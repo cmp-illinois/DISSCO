@@ -272,6 +272,20 @@ if(BUILD_TESTING)
         TIMEOUT 30
     )
 
+    # Spatialization, reverb, filter and modifiers are hidden with Sound
+    # Synthesis off and on note Bottoms ("n..."), and their values are kept.
+    target_sources(LASSIE PRIVATE
+        tests/SoundOnlyFieldsTest.cpp
+        tests/SoundOnlyFieldsTest.hpp
+    )
+    add_test(NAME LASSIE.SoundOnlyFields
+        COMMAND LASSIE
+    )
+    set_tests_properties(LASSIE.SoundOnlyFields PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;DISSCO_TEST_SOUND_ONLY_FIELDS=1;DISSCO_TEST_PROJECT=${CMAKE_SOURCE_DIR}/Documents/examples/tutorial_sound/first_sound.dissco"
+        TIMEOUT 30
+    )
+
     # The function picker's Result String box wraps a long function string
     # at the box edge, shows all of it and stays editable.
     target_sources(LASSIE PRIVATE

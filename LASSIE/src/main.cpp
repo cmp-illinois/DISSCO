@@ -21,6 +21,7 @@
 #include "windows/EnvelopeLibraryWindow.hpp"
 #include "../tests/ProjectRoundTripTest.hpp"
 #include "../tests/FunctionPickerTest.hpp"
+#include "../tests/SoundOnlyFieldsTest.hpp"
 #include "../tests/ResultStringWrapTest.hpp"
 #endif
 #include "widgets/ComboBoxWheelGuard.hpp"
@@ -201,6 +202,10 @@ int main(int argc, char *argv[])
     // -- Tony Chai, 2026
     if (qEnvironmentVariableIsSet("DISSCO_TEST_FUNCTION_PICKER"))
         return runFunctionPickerTest();
+    // Sound-only fields are hidden where they cannot change the output
+    // (needs the registry to open a project).
+    if (qEnvironmentVariableIsSet("DISSCO_TEST_SOUND_ONLY_FIELDS"))
+        return runSoundOnlyFieldsTest();
     // Result String box wraps long strings and stays editable (needs the
     // registry).
     if (qEnvironmentVariableIsSet("DISSCO_TEST_RESULT_STRING_WRAP"))
