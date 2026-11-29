@@ -22,6 +22,7 @@
 #include "../tests/ProjectRoundTripTest.hpp"
 #include "../tests/FunctionPickerTest.hpp"
 #include "../tests/SoundOnlyFieldsTest.hpp"
+#include "../tests/ResultStringWrapTest.hpp"
 #endif
 #include "widgets/ComboBoxWheelGuard.hpp"
 #include "widgets/TextOverflowDisplayPolicy.hpp"
@@ -205,6 +206,10 @@ int main(int argc, char *argv[])
     // (needs the registry to open a project).
     if (qEnvironmentVariableIsSet("DISSCO_TEST_SOUND_ONLY_FIELDS"))
         return runSoundOnlyFieldsTest();
+    // Result String box wraps long strings and stays editable (needs the
+    // registry).
+    if (qEnvironmentVariableIsSet("DISSCO_TEST_RESULT_STRING_WRAP"))
+        return runResultStringWrapTest();
 #endif
     Inst *m = Inst::instance();
     MainWindow *w = new MainWindow(m);
