@@ -74,6 +74,7 @@ $(function() {
 <div class="header">
   <div class="summary">
 <a href="#pub-methods">Public Member Functions</a> &#124;
+<a href="#pro-methods">Protected Member Functions</a> &#124;
 <a href="classFunctionGenerator-members.html">List of all members</a>  </div>
   <div class="headertitle"><div class="title">FunctionGenerator Class Reference</div></div>
 </div><!--header-->
@@ -106,6 +107,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:addc84b37dccbf128021bf3d5b29db06e" id="r_addc84b37dccbf128021bf3d5b29db06e"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#addc84b37dccbf128021bf3d5b29db06e">FunctionGenerator</a> (QWidget *parent=nullptr, <a class="el" href="lassie_8hpp.html#ae2c60d9441531af374b18eeaf728ed99">FunctionReturnType</a> returnType=<a class="el" href="lassie_8hpp.html#ae2c60d9441531af374b18eeaf728ed99afe297e8dcd415188895c548c99af7e7e">FunctionReturnType::functionReturnFloat</a>, QString originalString=QString(), QList&lt; <a class="el" href="lassie_8hpp.html#a3b22db4d0c717ee8d4c739478f654744">CMODFunction</a> &gt; excluded={})</td></tr>
 <tr class="memitem:a937ecd90079299ba0cec4e70482832b4" id="r_a937ecd90079299ba0cec4e70482832b4"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a937ecd90079299ba0cec4e70482832b4">~FunctionGenerator</a> () override</td></tr>
 <tr class="memitem:ad22cbc76afd77a12811379570d947693" id="r_ad22cbc76afd77a12811379570d947693"><td class="memItemLeft" align="right" valign="top">QString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad22cbc76afd77a12811379570d947693">getResultString</a> ()</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
+Protected Member Functions</h2></td></tr>
+<tr class="memitem:ab36293e4209386f3a7c14c2113d45233" id="r_ab36293e4209386f3a7c14c2113d45233"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab36293e4209386f3a7c14c2113d45233">eventFilter</a> (QObject *watched, QEvent *event) override</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Dialog that hosts one <a class="el" href="classFunctionWidget.html">FunctionWidget</a> at a time, selected via a combo box filtered by the requested return type. The dialog is now just a thin shell &ndash; it pulls the available functions from <a class="el" href="classFunctionRegistry.html">FunctionRegistry</a>, instantiates them on demand, and mirrors each widget's xmlChanged signal into the result text edit. All per-function UI and slot logic lives in the <a class="el" href="classFunctionWidget.html">FunctionWidget</a> subclasses under dialogs/functions/impl/. </p>
@@ -149,7 +154,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="FunctionGenerator_8cpp_source.html#l00022">22</a> of file <a class="el" href="FunctionGenerator_8cpp_source.html">FunctionGenerator.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="FunctionGenerator_8cpp_source.html#l00026">26</a> of file <a class="el" href="FunctionGenerator_8cpp_source.html">FunctionGenerator.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -194,11 +199,42 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="FunctionGenerator_8cpp_source.html#l00053">53</a> of file <a class="el" href="FunctionGenerator_8cpp_source.html">FunctionGenerator.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="FunctionGenerator_8cpp_source.html#l00057">57</a> of file <a class="el" href="FunctionGenerator_8cpp_source.html">FunctionGenerator.cpp</a>.</p>
 
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="ab36293e4209386f3a7c14c2113d45233" name="ab36293e4209386f3a7c14c2113d45233"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab36293e4209386f3a7c14c2113d45233">&#9670;&#160;</a></span>eventFilter()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool FunctionGenerator::eventFilter </td>
+          <td>(</td>
+          <td class="paramtype">QObject *</td>          <td class="paramname"><span class="paramname"><em>watched</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">QEvent *</td>          <td class="paramname"><span class="paramname"><em>event</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="FunctionGenerator_8cpp_source.html#l00145">145</a> of file <a class="el" href="FunctionGenerator_8cpp_source.html">FunctionGenerator.cpp</a>.</p>
+
+</div>
+</div>
 <a id="ad22cbc76afd77a12811379570d947693" name="ad22cbc76afd77a12811379570d947693"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ad22cbc76afd77a12811379570d947693">&#9670;&#160;</a></span>getResultString()</h2>
 
@@ -214,7 +250,7 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="FunctionGenerator_8cpp_source.html#l00059">59</a> of file <a class="el" href="FunctionGenerator_8cpp_source.html">FunctionGenerator.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="FunctionGenerator_8cpp_source.html#l00063">63</a> of file <a class="el" href="FunctionGenerator_8cpp_source.html">FunctionGenerator.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">

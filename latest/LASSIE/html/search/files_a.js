@@ -10,9 +10,11 @@ var searchData=
   ['randomorderintid_2ehpp_7',['RandomOrderIntId.hpp',['../RandomOrderIntId_8hpp.html',1,'']]],
   ['readfilefunctions_2ehpp_8',['ReadFileFunctions.hpp',['../ReadFileFunctions_8hpp.html',1,'']]],
   ['releaseassetselector_2ehpp_9',['ReleaseAssetSelector.hpp',['../ReleaseAssetSelector_8hpp.html',1,'']]],
-  ['revchannel_2ecpp_10',['REVChannel.cpp',['../REVChannel_8cpp.html',1,'']]],
-  ['revchannel_2ehpp_11',['REVChannel.hpp',['../REVChannel_8hpp.html',1,'']]],
-  ['revfunctionbase_2ecpp_12',['RevFunctionBase.cpp',['../RevFunctionBase_8cpp.html',1,'']]],
-  ['revfunctionbase_2ehpp_13',['RevFunctionBase.hpp',['../RevFunctionBase_8hpp.html',1,'']]],
-  ['revfunctions_2ehpp_14',['RevFunctions.hpp',['../RevFunctions_8hpp.html',1,'']]]
+  ['resultstringbox_2ecpp_10',['ResultStringBox.cpp',['../ResultStringBox_8cpp.html',1,'']]],
+  ['resultstringbox_2ehpp_11',['ResultStringBox.hpp',['../ResultStringBox_8hpp.html',1,'']]],
+  ['revchannel_2ecpp_12',['REVChannel.cpp',['../REVChannel_8cpp.html',1,'']]],
+  ['revchannel_2ehpp_13',['REVChannel.hpp',['../REVChannel_8hpp.html',1,'']]],
+  ['revfunctionbase_2ecpp_14',['RevFunctionBase.cpp',['../RevFunctionBase_8cpp.html',1,'']]],
+  ['revfunctionbase_2ehpp_15',['RevFunctionBase.hpp',['../RevFunctionBase_8hpp.html',1,'']]],
+  ['revfunctions_2ehpp_16',['RevFunctions.hpp',['../RevFunctions_8hpp.html',1,'']]]
 ];

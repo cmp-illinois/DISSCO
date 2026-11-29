@@ -83,17 +83,21 @@ $(function() {
 <div class="contents">
 <div class="textblock"><code>#include &quot;<a class="el" href="FunctionGenerator_8hpp_source.html">FunctionGenerator.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="FunctionXmlFormat_8hpp_source.html">FunctionXmlFormat.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="ResultStringBox_8hpp_source.html">ResultStringBox.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="RandomOrderIntId_8hpp_source.html">../core/RandomOrderIntId.hpp</a>&quot;</code><br />
 <code>#include &quot;../ui/ui_FunctionGenerator.h&quot;</code><br />
 <code>#include &quot;<a class="el" href="FunctionRegistry_8hpp_source.html">functions/FunctionRegistry.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="FunctionWidget_8hpp_source.html">functions/FunctionWidget.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="RandomOrderIntFunction_8hpp_source.html">functions/impl/RandomOrderIntFunction.hpp</a>&quot;</code><br />
+<code>#include &lt;QAbstractTextDocumentLayout&gt;</code><br />
 <code>#include &lt;QComboBox&gt;</code><br />
 <code>#include &lt;QDialogButtonBox&gt;</code><br />
 <code>#include &lt;QFontDatabase&gt;</code><br />
 <code>#include &lt;QFontInfo&gt;</code><br />
+<code>#include &lt;QKeyEvent&gt;</code><br />
 <code>#include &lt;QStackedWidget&gt;</code><br />
 <code>#include &lt;QTextEdit&gt;</code><br />
+<code>#include &lt;QTimer&gt;</code><br />
 <code>#include &lt;QVariant&gt;</code><br />
 <code>#include &lt;QXmlStreamReader&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
@@ -101,37 +105,45 @@ Include dependency graph for FunctionGenerator.cpp:</div>
 <div class="dyncontent">
 <div class="center"><img src="FunctionGenerator_8cpp__incl.png" border="0" usemap="#aLASSIE_2src_2dialogs_2FunctionGenerator_8cpp" loading="lazy" alt=""/></div>
 <map name="aLASSIE_2src_2dialogs_2FunctionGenerator_8cpp" id="aLASSIE_2src_2dialogs_2FunctionGenerator_8cpp">
-<area shape="rect" title=" " alt="" coords="1000,5,1171,50"/>
+<area shape="rect" title=" " alt="" coords="1149,5,1320,50"/>
 <area shape="rect" href="FunctionGenerator_8hpp.html" title=" " alt="" coords="352,191,520,218"/>
-<area shape="poly" title=" " alt="" coords="997,31,874,38,729,49,595,69,542,83,504,100,485,116,469,136,447,178,444,174,465,133,481,112,501,96,541,78,594,64,728,44,873,33,1002,30"/>
+<area shape="poly" title=" " alt="" coords="1146,28,991,32,802,41,709,50,625,62,555,79,504,100,485,116,469,136,447,178,444,174,465,133,481,112,501,96,553,74,624,57,709,44,802,36,991,27,1151,27"/>
 <area shape="rect" href="FunctionXmlFormat_8hpp.html" title=" " alt="" coords="5,266,182,294"/>
-<area shape="poly" title=" " alt="" coords="997,29,869,35,703,45,518,66,425,81,334,101,262,114,204,124,178,132,153,145,129,164,105,192,98,206,93,221,92,252,87,251,88,220,93,204,101,189,126,161,150,140,176,127,202,118,261,108,333,95,424,76,517,61,702,40,869,30,1002,28"/>
+<area shape="poly" title=" " alt="" coords="1146,30,940,35,676,44,542,53,419,65,314,81,236,101,192,116,159,132,131,155,105,192,95,221,93,252,88,250,90,220,100,189,127,152,156,128,190,111,234,95,313,75,418,60,542,48,675,39,940,29,1151,28"/>
+<area shape="rect" href="ResultStringBox_8hpp.html" title=" " alt="" coords="286,106,440,134"/>
+<area shape="poly" title=" " alt="" coords="1146,34,844,57,652,75,459,101,433,105,431,100,458,95,651,70,843,51,1151,32"/>
 <area shape="rect" href="RandomOrderIntId_8hpp.html" title=" " alt="" coords="115,191,328,218"/>
-<area shape="poly" title=" " alt="" coords="997,31,890,38,754,49,605,69,458,101,402,119,348,141,259,185,256,181,345,136,400,114,457,95,604,64,753,43,890,32,1002,29"/>
+<area shape="poly" title=" " alt="" coords="1146,31,929,39,656,51,525,59,411,71,324,84,295,92,276,100,259,116,246,135,230,177,225,174,241,133,255,112,273,96,293,87,323,79,410,65,524,54,655,45,928,33,1151,30"/>
 <area shape="rect" title=" " alt="" coords="515,106,714,134"/>
-<area shape="poly" title=" " alt="" coords="997,46,699,106,698,100,1002,45"/>
+<area shape="poly" title=" " alt="" coords="1146,41,734,101,702,106,700,101,733,95,1151,39"/>
 <area shape="rect" href="FunctionRegistry_8hpp.html" title=" " alt="" coords="545,191,765,218"/>
-<area shape="poly" title=" " alt="" coords="997,39,895,62,839,78,786,100,683,183,681,178,783,96,837,73,893,56,1002,37"/>
+<area shape="poly" title=" " alt="" coords="1146,29,1069,36,977,47,879,68,831,83,786,100,683,183,681,178,783,96,829,77,878,63,976,42,1069,31,1152,28"/>
 <area shape="rect" href="FunctionWidget_8hpp.html" title=" " alt="" coords="758,266,909,294"/>
-<area shape="poly" title=" " alt="" coords="997,41,897,66,856,81,830,100,820,117,814,136,811,177,816,217,825,253,821,250,811,218,805,177,809,135,815,115,826,96,853,77,896,61,1002,40"/>
+<area shape="poly" title=" " alt="" coords="1146,32,1059,39,964,51,881,71,850,84,830,100,819,117,813,135,809,177,815,217,825,253,820,251,810,218,804,177,807,134,815,114,826,96,848,79,879,66,963,46,1059,34,1151,31"/>
 <area shape="rect" title=" " alt="" coords="1029,342,1179,370"/>
-<area shape="poly" title=" " alt="" coords="1087,48,1094,95,1101,119,1113,141,1132,157,1152,163,1174,171,1192,189,1199,209,1200,229,1195,249,1186,269,1161,305,1133,334,1130,329,1157,301,1181,266,1190,248,1194,229,1194,210,1187,192,1171,175,1151,168,1129,162,1109,144,1096,121,1088,96,1084,52"/>
+<area shape="poly" title=" " alt="" coords="1170,50,1137,72,1113,99,1106,120,1113,141,1121,152,1130,158,1151,164,1173,171,1183,178,1192,189,1196,204,1192,219,1180,251,1163,282,1127,332,1124,328,1159,279,1175,249,1187,218,1190,204,1187,192,1179,182,1170,176,1149,169,1128,163,1117,155,1108,144,1101,120,1109,97,1134,68,1165,52"/>
 <area shape="rect" href="RandomOrderIntFunction_8hpp.html" title=" " alt="" coords="840,98,1048,143"/>
-<area shape="poly" title=" " alt="" coords="1054,49,991,92,989,87,1049,52"/>
-<area shape="rect" title=" " alt="" coords="1122,106,1225,134"/>
-<area shape="poly" title=" " alt="" coords="1107,48,1153,96,1148,95,1106,53"/>
-<area shape="rect" title=" " alt="" coords="1248,106,1390,134"/>
-<area shape="poly" title=" " alt="" coords="1142,48,1273,100,1268,100,1141,53"/>
-<area shape="rect" title=" " alt="" coords="1414,106,1536,134"/>
-<area shape="poly" title=" " alt="" coords="1172,44,1402,95,1419,102,1413,102,1401,101,1172,49"/>
-<area shape="rect" title=" " alt="" coords="1559,106,1644,134"/>
-<area shape="poly" title=" " alt="" coords="1171,33,1347,55,1449,72,1549,95,1561,101,1555,101,1547,101,1448,78,1346,60,1172,39"/>
-<area shape="rect" title=" " alt="" coords="1668,106,1796,134"/>
-<area shape="poly" title=" " alt="" coords="1172,33,1393,55,1525,73,1657,95,1677,102,1672,102,1656,101,1524,78,1392,60,1172,38"/>
-<area shape="rect" title=" " alt="" coords="1820,106,1903,134"/>
-<area shape="poly" title=" " alt="" coords="1171,27,1297,31,1457,42,1633,62,1722,77,1809,95,1821,101,1816,101,1808,101,1721,82,1632,67,1456,47,1297,36,1172,32"/>
-<area shape="rect" title=" " alt="" coords="1927,106,2004,134"/>
-<area shape="poly" title=" " alt="" coords="1172,30,1560,53,1766,72,1851,83,1915,95,1927,101,1921,100,1914,101,1850,88,1765,77,1560,59,1172,35"/>
+<area shape="poly" title=" " alt="" coords="1168,50,1029,96,1027,90,1163,51"/>
+<area shape="rect" title=" " alt="" coords="1123,106,1346,134"/>
+<area shape="poly" title=" " alt="" coords="1237,48,1237,93,1233,89,1233,52"/>
+<area shape="rect" title=" " alt="" coords="1370,106,1473,134"/>
+<area shape="poly" title=" " alt="" coords="1280,48,1383,100,1378,99,1279,53"/>
+<area shape="rect" title=" " alt="" coords="1496,106,1638,134"/>
+<area shape="poly" title=" " alt="" coords="1315,48,1506,102,1501,102,1314,53"/>
+<area shape="rect" title=" " alt="" coords="1662,106,1784,134"/>
+<area shape="poly" title=" " alt="" coords="1321,38,1475,62,1650,95,1668,102,1663,102,1649,101,1474,67,1321,43"/>
+<area shape="rect" title=" " alt="" coords="1807,106,1892,134"/>
+<area shape="poly" title=" " alt="" coords="1321,30,1419,37,1539,49,1668,68,1797,95,1809,101,1803,101,1796,101,1667,74,1538,55,1418,42,1321,35"/>
+<area shape="rect" title=" " alt="" coords="1915,106,2008,134"/>
+<area shape="poly" title=" " alt="" coords="1321,28,1438,34,1584,46,1745,66,1905,95,1919,101,1913,101,1904,101,1744,71,1583,51,1437,39,1321,34"/>
+<area shape="rect" title=" " alt="" coords="2032,106,2160,134"/>
+<area shape="poly" title=" " alt="" coords="1321,29,1456,35,1631,47,1826,67,2021,95,2042,102,2037,102,2020,101,1825,72,1630,52,1456,40,1321,34"/>
+<area shape="rect" title=" " alt="" coords="2184,106,2267,134"/>
+<area shape="poly" title=" " alt="" coords="1321,29,1761,51,2000,71,2098,82,2173,95,2186,101,2180,101,2172,101,2097,88,1999,76,1761,57,1321,35"/>
+<area shape="rect" title=" " alt="" coords="2291,106,2360,134"/>
+<area shape="poly" title=" " alt="" coords="1321,28,1537,34,1813,47,2084,67,2195,80,2279,95,2290,101,2284,100,2278,101,2194,85,2083,72,1813,52,1536,40,1321,33"/>
+<area shape="rect" title=" " alt="" coords="2384,106,2462,134"/>
+<area shape="poly" title=" " alt="" coords="1321,28,1554,34,1858,46,2156,66,2279,79,2373,95,2385,101,2379,101,2372,101,2279,85,2156,71,1858,51,1554,39,1321,33"/>
 <area shape="rect" href="lassie_8hpp.html" title="Project&#45;wide enum definitions for LASSIE." alt="" coords="537,342,636,370"/>
 <area shape="poly" title=" " alt="" coords="438,217,445,254,452,274,464,292,492,317,527,337,521,336,489,321,459,296,448,277,440,256,435,221"/>
 <area shape="rect" title=" " alt="" coords="325,266,398,294"/>
