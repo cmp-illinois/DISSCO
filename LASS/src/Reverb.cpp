@@ -548,10 +548,13 @@ SoundSample *Reverb::constructAmp(SoundSample *wave)
 		}
 	    }
 	}
-      else if(maxAmp < (*wave)[min(ctr1+windowRadius, nSamples)])
+      // Valid indices are 0..nSamples-1; clamping to nSamples read one
+      // element past the end of the wave buffer near the end of every track.
+      // (Fix adapted from DISSCO 2.1 bd151af.)
+      else if(maxAmp < (*wave)[min(ctr1+windowRadius, nSamples-1)])
 	{
-	  maxAmp = (*wave)[min(ctr1+windowRadius, nSamples)];
-	  maxAmpPos = min(ctr1+windowRadius, nSamples);
+	  maxAmp = (*wave)[min(ctr1+windowRadius, nSamples-1)];
+	  maxAmpPos = min(ctr1+windowRadius, nSamples-1);
 	}
       (*ampWave)[ctr1] = maxAmp;
     }

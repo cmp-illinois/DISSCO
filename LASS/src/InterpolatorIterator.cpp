@@ -153,7 +153,10 @@ m_value_type& ExponentialInterpolatorIterator::next()
 {
     if( queue_.empty() ) return value_;
 
-    Entry& e = queue_.front();
+    // A copy, as in the Linear and CubicSpline iterators: with a reference,
+    // "e = queue_.front()" below wrote the next entry into the list node that
+    // pop_front() had just freed (heap-use-after-free, found by ASan on VT2).
+    Entry e = queue_.front();
     if( ! stepsLeft_ ) // we're at the beginning of an entry, so just return
                        // that value and set up the steps for the next
     {
