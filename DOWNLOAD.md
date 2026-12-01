@@ -12,7 +12,7 @@ Download a `DISSCO-*` asset for the complete application. The optional `CMOD-*` 
 
 AppImage is a Linux format. The standalone CMOD download for Windows is a `.zip` archive.
 
-Released binaries are currently available for Windows x64 and Linux x86_64. macOS downloads are [temporarily unavailable](#macos). If there is no asset for your CPU architecture, use the [source-build guides](#building-from-source) instead of running a mismatched binary.
+Released binaries are available for Windows x64, Linux x86_64, and macOS on Apple Silicon (arm64). The macOS packages do not run on Intel Macs. If there is no asset for your CPU architecture, use the [source-build guides](#building-from-source) instead of running a mismatched binary.
 
 ## Windows 10 or 11 (x64)
 
@@ -37,9 +37,40 @@ The installer includes all three DISSCO components, Qt, and CMOD's audio librari
 
 The archive includes the Microsoft Visual C++ runtime and CMOD's audio libraries. It does not require administrator access.
 
-## macOS
+## macOS (Apple Silicon)
 
-> **macOS downloads are temporarily unavailable.** No macOS release has been published yet. Developers can still [build from source](BUILDING_MACOS.md).
+Prebuilt macOS packages are available for Apple Silicon Macs (M-series chips). These packages are signed with the University of Illinois Developer ID certificate and notarized by Apple.
+
+Intel Mac users should [build from source](BUILDING_MACOS.md).
+
+### Complete DISSCO application
+
+1. Download `DISSCO-<version>-macOS-arm64.zip`.
+2. Double-click the ZIP to extract `lassie.app`.
+3. Drag `lassie.app` into your Applications folder.
+4. Open LASSIE from Applications. If macOS asks you to confirm opening an application downloaded from the internet, click **Open**.
+
+The app includes LASSIE, CMOD, LASS, Qt, and the required audio libraries. Homebrew and a separate Qt installation are not required.
+
+### Standalone CMOD
+
+For command-line use without LASSIE, choose either of these packages:
+
+- **DMG (recommended):** `CMOD-<version>-Darwin-arm64-signed-notarized.dmg`. The disk image includes a stapled notarization ticket.
+- **Archive:** `CMOD-<version>-Darwin-arm64-signed-notarized.tar.gz`. This contains the same signed and notarized binaries, but macOS may need internet access to retrieve their notarization ticket.
+
+“Darwin” in the filenames refers to macOS.
+
+For the DMG, double-click it and copy all its contents into a folder on your Mac. For the archive, extract it. Keep the `bin` and `lib` directories together; do not move `cmod` out of `bin`.
+
+Open Terminal, change into the folder containing `bin` and `lib`, then run:
+
+```bash
+./bin/cmod --help
+./bin/cmod /path/to/project.dissco
+```
+
+CMOD is a command-line tool and does not open a graphical application window.
 
 ## Linux
 
