@@ -1,0 +1,13 @@
+<map id="TimeSignature::TimeSignature" name="TimeSignature::TimeSignature">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,83,225,111"/>
+<area shape="rect" id="Node000002" href="$structTimeSignature.html#a44e670f49b9b4a167c62121aba9a9f93" title=" " alt="" coords="273,5,458,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="167,80,270,53,266,56,169,85"/>
+<area shape="rect" id="Node000003" href="$structTimeSignature.html#aa5b16f0fa1d1c88ae9b58971512bb195" title=" " alt="" coords="273,75,459,119"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="225,94,259,97,254,97,226,100"/>
+<area shape="rect" id="Node000006" href="$classNote.html#a03026f5244abb170a163ee10e199ffdf" title=" " alt="" coords="305,143,426,171"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="176,109,292,138,288,140,175,114"/>
+<area shape="rect" id="Node000004" href="$structTimeSignature.html#af05d336db1c7d494e11a1bb490f8deec" title=" " alt="" coords="507,45,692,90"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="459,83,494,81,489,82,460,88"/>
+<area shape="rect" id="Node000005" href="$classNote.html#a6e1a38b045f9de544534ebc01db170b3" title=" " alt="" coords="539,114,660,142"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="459,107,526,118,521,118,459,112"/>
+</map>

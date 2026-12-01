@@ -1,0 +1,9 @@
+<map id="EnvelopeLibraryEntry::duplicateEnvelope" name="EnvelopeLibraryEntry::duplicateEnvelope">
+<area shape="rect" id="Node000001" title="Append a duplicated envelope entry after this one." alt="" coords="698,5,859,50"/>
+<area shape="rect" id="Node000002" href="$namespaceEnvelopeUtilities.html#a4395145df1803e65d6da9e3edff4bf6d" title=" " alt="" coords="466,5,650,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="680,28,651,30,651,25,685,28"/>
+<area shape="rect" id="Node000003" href="$classEnvelopeLibraryWindow.html#aa5ccfd6bcfce9d10dbd3706bb2645b60" title="Duplicate the selected envelope." alt="" coords="240,5,418,50"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="448,28,419,30,418,25,453,28"/>
+<area shape="rect" id="Node000004" href="$classEnvelopeLibraryWindow.html#a0fc6921f519c11a1692c3a45a79fc900" title="Constructor: builds the UI." alt="" coords="5,5,192,50"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="222,28,192,30,192,25,227,27"/>
+</map>

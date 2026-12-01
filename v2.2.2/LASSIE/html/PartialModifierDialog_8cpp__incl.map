@@ -1,0 +1,74 @@
+<map id="LASSIE/src/dialogs/PartialModifierDialog.cpp" name="LASSIE/src/dialogs/PartialModifierDialog.cpp">
+<area shape="rect" id="Node000001" title=" " alt="" coords="1899,5,2088,50"/>
+<area shape="rect" id="Node000002" href="$PartialModifierDialog_8hpp.html" title=" " alt="" coords="428,98,613,126"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="1899,37,629,107,628,102,1899,32"/>
+<area shape="rect" id="Node000013" title=" " alt="" coords="1127,249,1212,277"/>
+<area shape="poly" id="edge40_Node000001_Node000013" title=" " alt="" coords="1896,30,1703,37,1471,48,1362,56,1269,68,1200,82,1177,91,1163,100,1153,114,1147,130,1144,166,1150,203,1160,236,1155,233,1145,204,1139,167,1142,129,1149,112,1160,96,1174,86,1198,77,1268,63,1361,51,1471,42,1703,31,1902,29"/>
+<area shape="rect" id="Node000015" href="$FunctionGenerator_8hpp.html" title=" " alt="" coords="880,98,1048,126"/>
+<area shape="poly" id="edge19_Node000001_Node000015" title=" " alt="" coords="1896,37,1116,101,1064,105,1064,100,1116,95,1901,36"/>
+<area shape="rect" id="Node000018" href="$FunctionXmlFormat_8hpp.html" title=" " alt="" coords="5,174,182,201"/>
+<area shape="poly" id="edge24_Node000001_Node000018" title=" " alt="" coords="1896,31,1583,39,1155,52,728,72,551,85,417,101,342,115,268,134,146,171,144,166,267,128,341,110,416,95,550,80,728,66,1155,46,1583,34,1901,30"/>
+<area shape="rect" id="Node000019" href="$ResultStringBox_8hpp.html" title=" " alt="" coords="1173,98,1326,126"/>
+<area shape="poly" id="edge26_Node000001_Node000019" title=" " alt="" coords="1896,38,1651,65,1342,100,1341,95,1651,60,1902,37"/>
+<area shape="rect" id="Node000020" title=" " alt="" coords="1350,98,1573,126"/>
+<area shape="poly" id="edge27_Node000001_Node000020" title=" " alt="" coords="1896,44,1563,98,1562,92,1902,43"/>
+<area shape="rect" id="Node000021" title=" " alt="" coords="1598,98,1739,126"/>
+<area shape="poly" id="edge28_Node000001_Node000021" title=" " alt="" coords="1910,50,1736,96,1735,91,1905,51"/>
+<area shape="rect" id="Node000022" title=" " alt="" coords="1763,98,1858,126"/>
+<area shape="poly" id="edge29_Node000001_Node000022" title=" " alt="" coords="1948,50,1855,94,1853,89,1942,51"/>
+<area shape="rect" id="Node000023" title=" " alt="" coords="1882,98,1993,126"/>
+<area shape="poly" id="edge30_Node000001_Node000023" title=" " alt="" coords="1981,49,1956,87,1954,83,1977,52"/>
+<area shape="rect" id="Node000024" title=" " alt="" coords="2016,98,2083,126"/>
+<area shape="poly" id="edge31_Node000001_Node000024" title=" " alt="" coords="2009,48,2034,86,2030,84,2007,53"/>
+<area shape="rect" id="Node000025" title=" " alt="" coords="2106,98,2190,126"/>
+<area shape="poly" id="edge32_Node000001_Node000025" title=" " alt="" coords="2035,48,2113,91,2107,90,2034,53"/>
+<area shape="rect" id="Node000026" title=" " alt="" coords="2214,98,2328,126"/>
+<area shape="poly" id="edge33_Node000001_Node000026" title=" " alt="" coords="2067,48,2215,93,2209,93,2067,53"/>
+<area shape="rect" id="Node000027" title=" " alt="" coords="2352,98,2457,126"/>
+<area shape="poly" id="edge34_Node000001_Node000027" title=" " alt="" coords="2088,45,2339,97,2334,97,2088,50"/>
+<area shape="rect" id="Node000028" title=" " alt="" coords="2481,98,2578,126"/>
+<area shape="poly" id="edge35_Node000001_Node000028" title=" " alt="" coords="2088,38,2260,62,2468,97,2463,97,2259,67,2088,44"/>
+<area shape="rect" id="Node000029" title=" " alt="" coords="2602,98,2686,126"/>
+<area shape="poly" id="edge36_Node000001_Node000029" title=" " alt="" coords="2088,34,2312,56,2448,74,2590,98,2584,97,2447,79,2312,62,2088,39"/>
+<area shape="rect" id="Node000030" title=" " alt="" coords="2710,98,2802,126"/>
+<area shape="poly" id="edge37_Node000001_Node000030" title=" " alt="" coords="2088,32,2357,54,2524,72,2698,98,2692,98,2524,77,2357,59,2088,37"/>
+<area shape="rect" id="Node000031" title=" " alt="" coords="2826,98,2910,126"/>
+<area shape="poly" id="edge38_Node000001_Node000031" title=" " alt="" coords="2088,30,2406,49,2607,68,2814,98,2809,98,2606,74,2405,55,2088,35"/>
+<area shape="rect" id="Node000032" title=" " alt="" coords="2934,98,3043,126"/>
+<area shape="poly" id="edge39_Node000001_Node000032" title=" " alt="" coords="2088,30,2449,50,2681,69,2921,98,2915,98,2680,74,2448,55,2088,35"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="521,174,594,201"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="528,124,547,161,542,159,526,129"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="474,325,543,353"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="519,124,512,174,509,247,509,311,505,308,504,247,507,173,515,128"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="269,249,342,277"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="425,122,372,132,318,142,273,157,257,166,246,175,241,191,246,207,259,223,276,240,271,240,255,227,241,209,235,191,242,172,254,161,271,152,317,137,371,126,430,120"/>
+<area shape="rect" id="Node000006" href="$PartialModifierFormat_8hpp.html" title=" " alt="" coords="256,174,446,201"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="487,127,396,170,394,165,492,125"/>
+<area shape="rect" id="Node000007" href="$ModifierUiPolicy_8hpp.html" title=" " alt="" coords="670,174,890,201"/>
+<area shape="poly" id="edge8_Node000002_Node000007" title=" " alt="" coords="567,124,722,169,717,169,566,129"/>
+<area shape="poly" id="edge6_Node000006_Node000004" title=" " alt="" coords="365,199,486,314,481,314,363,204"/>
+<area shape="poly" id="edge7_Node000006_Node000005" title=" " alt="" coords="345,200,323,238,320,234,341,203"/>
+<area shape="poly" id="edge14_Node000007_Node000004" title=" " alt="" coords="730,201,670,224,611,252,568,283,532,316,530,311,564,279,608,247,668,219,725,203"/>
+<area shape="rect" id="Node000008" href="$event__struct_8hpp.html" title=" " alt="" coords="878,249,1053,277"/>
+<area shape="poly" id="edge9_Node000007_Node000008" title=" " alt="" coords="814,199,921,244,916,243,813,205"/>
+<area shape="rect" id="Node000011" title=" " alt="" coords="1048,325,1110,353"/>
+<area shape="poly" id="edge17_Node000007_Node000011" title=" " alt="" coords="865,199,989,222,1039,235,1066,247,1076,261,1081,278,1084,311,1080,308,1076,279,1071,264,1062,251,1037,240,988,228,865,205"/>
+<area shape="rect" id="Node000012" title=" " alt="" coords="704,249,854,277"/>
+<area shape="poly" id="edge15_Node000007_Node000012" title=" " alt="" coords="782,200,781,235,777,232,778,204"/>
+<area shape="poly" id="edge16_Node000007_Node000013" title=" " alt="" coords="853,199,1109,247,1115,250,1110,250,1108,252,853,205"/>
+<area shape="rect" id="Node000014" title=" " alt="" coords="622,249,680,277"/>
+<area shape="poly" id="edge18_Node000007_Node000014" title=" " alt="" coords="760,201,688,244,686,239,755,203"/>
+<area shape="poly" id="edge11_Node000008_Node000004" title=" " alt="" coords="886,278,559,332,558,327,881,278"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="866,325,921,353"/>
+<area shape="poly" id="edge10_Node000008_Node000009" title=" " alt="" coords="955,277,918,316,916,311,950,279"/>
+<area shape="rect" id="Node000010" title=" " alt="" coords="944,325,1006,353"/>
+<area shape="poly" id="edge12_Node000008_Node000010" title=" " alt="" coords="969,276,973,311,969,308,965,280"/>
+<area shape="poly" id="edge13_Node000008_Node000011" title=" " alt="" coords="987,275,1049,317,1044,316,985,280"/>
+<area shape="poly" id="edge21_Node000015_Node000003" title=" " alt="" coords="878,127,614,176,610,177,609,172,613,171,884,126"/>
+<area shape="poly" id="edge23_Node000015_Node000004" title=" " alt="" coords="877,119,772,139,714,155,659,176,629,192,609,207,568,251,544,282,524,314,521,309,539,279,563,248,605,203,626,187,656,171,712,149,770,134,882,118"/>
+<area shape="rect" id="Node000016" href="$lassie_8hpp.html" title="Project&#45;wide enum definitions for LASSIE." alt="" coords="914,174,1014,201"/>
+<area shape="poly" id="edge20_Node000015_Node000016" title=" " alt="" coords="966,124,966,160,962,156,962,128"/>
+<area shape="rect" id="Node000017" title=" " alt="" coords="1038,174,1098,201"/>
+<area shape="poly" id="edge22_Node000015_Node000017" title=" " alt="" coords="983,124,1040,165,1035,164,982,129"/>
+<area shape="poly" id="edge25_Node000018_Node000004" title=" " alt="" coords="114,199,177,236,258,275,364,307,461,329,455,329,363,312,257,279,175,241,113,204"/>
+</map>

@@ -1,0 +1,19 @@
+<map id="LayerRefs::applyRename" name="LayerRefs::applyRename">
+<area shape="rect" id="Node000001" title="Rewrite the event_name field of every package collected in refs." alt="" coords="5,136,190,164"/>
+<area shape="rect" id="Node000002" href="$namespaceLayerRefs.html#a88af7fddaa76aac27994e46d3b303b0a" title="Dereference an OwnerKey to the actual HEvent in the project." alt="" coords="238,136,422,164"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="190,147,224,149,219,151,191,152"/>
+<area shape="rect" id="Node000003" href="$classProjectManager.html#a48bad9d94ff6de5ff8bc8c473db36639" title=" " alt="" coords="470,5,692,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="345,133,397,89,431,64,469,43,491,37,486,39,471,48,434,69,400,93,348,138"/>
+<area shape="rect" id="Node000004" href="$classInst.html#a730b7c5af1b0c9ed3804c8c028aadb76" title=" " alt="" coords="486,57,677,85"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="365,133,469,95,503,88,498,90,471,100,367,138"/>
+<area shape="rect" id="Node000006" href="$classProjectManager.html#a490f88c635ce3806608462afd13fd163" title=" " alt="" coords="480,109,683,137"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="422,137,467,135,461,136,423,143"/>
+<area shape="rect" id="Node000007" href="$classProjectManager.html#ae3c228c1a19a399bf505a49e77e374d2" title=" " alt="" coords="482,161,680,189"/>
+<area shape="poly" id="edge6_Node000002_Node000007" title=" " alt="" coords="422,156,469,163,464,164,423,162"/>
+<area shape="rect" id="Node000008" href="$classProjectManager.html#ab368d43e6d98ea7a117b09dccdf973cb" title=" " alt="" coords="481,213,681,241"/>
+<area shape="poly" id="edge7_Node000002_Node000008" title=" " alt="" coords="368,162,471,198,503,209,498,209,469,203,367,167"/>
+<area shape="rect" id="Node000009" href="$classProjectManager.html#aa0f7ca3b2943123ef1e497434ece1363" title=" " alt="" coords="486,265,676,293"/>
+<area shape="poly" id="edge8_Node000002_Node000009" title=" " alt="" coords="347,162,400,206,434,230,471,250,492,261,486,260,469,255,432,234,397,210,345,167"/>
+<area shape="rect" id="Node000005" href="$classInst.html#a381828beaa899ba49afd23d835ac514f" title=" " alt="" coords="740,57,849,85"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="677,69,727,71,722,72,678,74"/>
+</map>

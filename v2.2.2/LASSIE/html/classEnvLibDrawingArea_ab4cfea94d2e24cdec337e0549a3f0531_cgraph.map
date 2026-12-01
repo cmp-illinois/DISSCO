@@ -1,0 +1,5 @@
+<map id="EnvLibDrawingArea::paintEvent" name="EnvLibDrawingArea::paintEvent">
+<area shape="rect" id="Node000001" title="Paint the envelope graph." alt="" coords="5,5,162,50"/>
+<area shape="rect" id="Node000002" href="$classEnvLibDrawingArea.html#a049ecb2a281b1b7801303d5cc354f890" title="Recompute upperY/lowerY based on envelope data." alt="" coords="210,5,366,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="162,25,197,27,192,28,162,30"/>
+</map>

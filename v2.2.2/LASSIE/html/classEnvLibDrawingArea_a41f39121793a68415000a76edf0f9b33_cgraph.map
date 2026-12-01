@@ -1,0 +1,17 @@
+<map id="EnvLibDrawingArea::setActiveNodeCoordinate" name="EnvLibDrawingArea::setActiveNodeCoordinate">
+<area shape="rect" id="Node000001" title="Update the active node&#39;s coords from external input." alt="" coords="5,65,193,110"/>
+<area shape="rect" id="Node000002" href="$classEnvLibDrawingArea.html#a049ecb2a281b1b7801303d5cc354f890" title="Recompute upperY/lowerY based on envelope data." alt="" coords="241,5,397,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="182,62,228,52,223,54,184,67"/>
+<area shape="rect" id="Node000003" href="$namespaceMUtilities.html#af0186a1311c3bcb1d2040a21dc4ba160" title=" " alt="" coords="244,74,394,102"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="193,85,231,87,226,88,193,90"/>
+<area shape="rect" id="Node000008" href="$classEnvLibDrawingArea.html#aec8c2261fe1ab157a1f7323c71dabc5b" title="Trigger a redraw of the envelope library&#39;s active envelope." alt="" coords="241,125,397,170"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="183,108,228,122,223,123,183,113"/>
+<area shape="rect" id="Node000004" href="$classInst.html#a730b7c5af1b0c9ed3804c8c028aadb76" title=" " alt="" coords="460,48,651,76"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="393,77,447,74,442,75,394,82"/>
+<area shape="rect" id="Node000006" href="$classProjectManager.html#a02c96a91da7bebdb54dfcd2ea6688d4b" title="Mark the current project as having unsaved changes and emit dataModified()." alt="" coords="445,100,666,128"/>
+<area shape="poly" id="edge5_Node000003_Node000006" title=" " alt="" coords="394,93,432,100,427,100,394,99"/>
+<area shape="rect" id="Node000005" href="$classInst.html#a381828beaa899ba49afd23d835ac514f" title=" " alt="" coords="768,48,877,76"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="652,60,756,62,750,63,652,65"/>
+<area shape="rect" id="Node000007" href="$classProjectManager.html#ac3696b7040a19b457dc4e4d2dcbe3c11" title=" " alt="" coords="714,100,931,128"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="667,112,702,114,696,114,667,117"/>
+</map>

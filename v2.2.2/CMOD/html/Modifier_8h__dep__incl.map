@@ -1,0 +1,24 @@
+<map id="CMOD/src/Modifier.h" name="CMOD/src/Modifier.h">
+<area shape="rect" id="Node000001" title="Per&#45;note synthesis modifier (tremolo, vibrato, ring_mod, bend, etc.)." alt="" coords="400,5,554,33"/>
+<area shape="rect" id="Node000002" href="$Bottom_8h.html" title="Leaf event in a DISSCO composition." alt="" coords="402,81,552,109"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="478,47,479,82,474,79,475,51"/>
+<area shape="rect" id="Node000004" href="$CMOD_8h.html" title="Umbrella header for the Composition Module (CMOD)." alt="" coords="228,157,371,184"/>
+<area shape="poly" id="edge11_Node000001_Node000004" title=" " alt="" coords="446,40,392,83,348,123,313,159,310,154,344,120,388,79,442,43"/>
+<area shape="rect" id="Node000010" href="$Modifier_8cpp.html" title=" " alt="" coords="575,81,744,109"/>
+<area shape="poly" id="edge12_Node000001_Node000010" title=" " alt="" coords="524,37,630,80,624,81,523,42"/>
+<area shape="rect" id="Node000003" href="$Bottom_8cpp.html" title=" " alt="" coords="395,157,559,184"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="478,122,479,158,475,155,475,127"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="429,116,332,159,330,154,433,114"/>
+<area shape="rect" id="Node000009" href="$Event_8cpp.html" title=" " alt="" coords="583,157,736,184"/>
+<area shape="poly" id="edge10_Node000002_Node000009" title=" " alt="" coords="524,112,630,156,624,156,523,118"/>
+<area shape="rect" id="Node000005" href="$Piece_8h.html" title="Top&#45;level composition object and supporting filesystem helpers." alt="" coords="231,232,368,260"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="292,198,295,233,290,231,289,202"/>
+<area shape="poly" id="edge5_Node000005_Node000002" title=" " alt="" coords="383,243,483,241,592,232,643,225,688,214,723,200,747,183,752,171,747,159,723,147,674,134,552,111,552,105,675,129,725,142,751,155,757,171,751,186,726,205,689,219,644,230,593,238,483,247,383,249"/>
+<area shape="poly" id="edge6_Node000005_Node000004" title=" " alt="" coords="306,215,305,187,308,183,311,218"/>
+<area shape="rect" id="Node000006" href="$Main_8cpp.html" title="CMOD command&#45;line entry point." alt="" coords="5,308,154,336"/>
+<area shape="poly" id="edge7_Node000005_Node000006" title=" " alt="" coords="247,268,120,310,118,305,244,263"/>
+<area shape="rect" id="Node000007" href="$Piece-experimental_8cpp.html" title=" " alt="" coords="178,308,421,336"/>
+<area shape="poly" id="edge8_Node000005_Node000007" title=" " alt="" coords="301,274,302,309,297,306,298,278"/>
+<area shape="rect" id="Node000008" href="$Utilities_8cpp.html" title=" " alt="" coords="445,308,612,336"/>
+<area shape="poly" id="edge9_Node000005_Node000008" title=" " alt="" coords="355,263,490,307,485,308,354,268"/>
+</map>

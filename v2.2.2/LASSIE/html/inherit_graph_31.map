@@ -1,0 +1,9 @@
+<map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
+<area shape="rect" id="Node000000" title=" " alt="" coords="5,57,121,85"/>
+<area shape="rect" id="Node000001" href="$classEnvelopeLibraryWindow.html" title="Main window for managing envelope library entries." alt="" coords="183,5,361,33"/>
+<area shape="poly" id="edge17_Node000000_Node000001" title=" " alt="" coords="135,51,215,32,211,35,137,56"/>
+<area shape="rect" id="Node000002" href="$classMainWindow.html" title="Top&#45;level Qt main window for LASSIE." alt="" coords="219,57,324,85"/>
+<area shape="poly" id="edge18_Node000000_Node000002" title=" " alt="" coords="136,69,221,70,216,72,137,74"/>
+<area shape="rect" id="Node000003" href="$classMarkovModelLibraryWindow.html" title=" " alt="" coords="169,109,375,137"/>
+<area shape="poly" id="edge19_Node000000_Node000003" title=" " alt="" coords="136,87,216,108,211,110,136,92"/>
+</map>

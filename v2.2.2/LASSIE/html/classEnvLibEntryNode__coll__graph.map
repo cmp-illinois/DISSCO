@@ -1,0 +1,6 @@
+<map id="EnvLibEntryNode" name="EnvLibEntryNode">
+<area shape="rect" id="Node000001" title="Represents a node (control point) in an envelope." alt="" coords="5,5,138,33"/>
+<area shape="rect" id="Node000002" href="$classEnvLibEntrySeg.html" title="Represents a segment between two nodes in an envelope." alt="" coords="10,128,133,156"/>
+<area shape="poly" id="edge2_Node000002_Node000001" title=" " alt="" coords="28,45,19,58,12,81,19,103,29,116,44,127,39,129,26,120,14,106,7,81,14,56,30,40"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="88,113,92,104,96,81,92,58,81,36,83,31,97,56,101,81,97,105,92,117"/>
+</map>

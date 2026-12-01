@@ -1,0 +1,17 @@
+<map id="LASSIE/src/dialogs/ModifierDetailsDialog.hpp" name="LASSIE/src/dialogs/ModifierDetailsDialog.hpp">
+<area shape="rect" id="Node000001" title=" " alt="" coords="42,5,236,50"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,98,79,126"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="112,53,71,90,67,86,115,48"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="103,98,176,126"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="141,48,142,83,137,82,138,53"/>
+<area shape="rect" id="Node000004" href="$event__struct_8hpp.html" title=" " alt="" coords="200,98,374,126"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="179,48,253,89,248,91,178,53"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="130,174,184,201"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="267,126,194,168,192,163,261,127"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="207,174,277,201"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="282,125,260,162,256,158,277,128"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="301,174,362,201"/>
+<area shape="poly" id="edge6_Node000004_Node000007" title=" " alt="" coords="296,124,318,161,313,159,294,129"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="386,174,448,201"/>
+<area shape="poly" id="edge7_Node000004_Node000008" title=" " alt="" coords="311,124,383,166,378,166,310,129"/>
+</map>

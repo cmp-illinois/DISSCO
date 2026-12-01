@@ -1,0 +1,7 @@
+<map id="EnvelopeLibraryWindow::valueEntriesChanged" name="EnvelopeLibraryWindow::valueEntriesChanged">
+<area shape="rect" id="Node000001" title="Called when either X or Y QLineEdit text changes." alt="" coords="240,40,418,85"/>
+<area shape="rect" id="Node000002" href="$classEnvelopeLibraryWindow.html#a0fc6921f519c11a1692c3a45a79fc900" title="Constructor: builds the UI." alt="" coords="5,5,192,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="222,47,192,44,192,39,227,46"/>
+<area shape="rect" id="Node000003" href="$classEnvelopeLibraryWindow.html#a5569ae9d30f88f6080575130f28c64cf" title="Programmatically update the X/Y entries." alt="" coords="9,75,188,119"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="222,78,188,86,188,81,227,78"/>
+</map>

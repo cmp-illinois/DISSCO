@@ -1,0 +1,7 @@
+<map id="ProjectManager::seed" name="ProjectManager::seed">
+<area shape="rect" id="Node000001" title=" " alt="" coords="250,36,412,64"/>
+<area shape="rect" id="Node000002" href="$classProjectView.html#a2ccc2bcbd3fa20e55c9322e347da55e2" title=" " alt="" coords="35,5,172,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="231,37,172,31,172,26,237,36"/>
+<area shape="rect" id="Node000003" href="$classProjectManager.html#a5ab0cb47f0f7e9d2f90a69b6b04967b9" title="Persist the user&#45;supplied PRNG seed for the active project to disk." alt="" coords="5,57,202,102"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="232,63,202,69,202,64,237,62"/>
+</map>

@@ -1,0 +1,19 @@
+<map id="MultiTrack::add" name="MultiTrack::add">
+<area shape="rect" id="Node000001" title=" " alt="" coords="530,136,650,164"/>
+<area shape="rect" id="Node000002" href="$classFilter.html#a65ee6011869f1304d5dc1b9cbed5792f" title=" " alt="" coords="280,5,470,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="566,123,529,85,506,65,481,48,454,36,454,31,483,43,509,61,533,81,571,124"/>
+<area shape="rect" id="Node000003" href="$classReverb.html#a42bdd4e8f5d952841436c79f73d43a17" title=" " alt="" coords="268,57,482,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="547,128,481,100,442,88,442,83,483,95,552,128"/>
+<area shape="rect" id="Node000005" href="$classMultiTrack.html#ae15c4938ae6b6a4be1cc0d13d5e73375" title=" " alt="" coords="293,109,456,137"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="512,141,457,136,457,131,517,140"/>
+<area shape="rect" id="Node000006" href="$classMultiTrack.html#a563b4432960a22abd7da11c2ebdf3da1" title=" " alt="" coords="293,161,456,189"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="512,159,457,168,456,163,517,158"/>
+<area shape="rect" id="Node000007" href="$classMultiTrack.html#a4627f3f1fb8100f3be281a6069154e81" title=" " alt="" coords="294,213,456,241"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="551,170,483,203,442,215,441,210,481,198,546,172"/>
+<area shape="rect" id="Node000008" href="$classSpatializer.html#a85146a717cd374a807f13899328b6403" title=" " alt="" coords="294,265,456,310"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="570,175,532,217,483,255,457,268,455,263,481,250,528,213,565,177"/>
+<area shape="rect" id="Node000004" href="$classReverb.html#a8bd7f920f397363c7265ace64f78a1e2" title=" " alt="" coords="5,57,220,85"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="250,72,221,74,219,69,254,70"/>
+<area shape="rect" id="Node000009" href="$classSpatializer.html#a66c634b61bd59f6afaeeb8fd46350525" title=" " alt="" coords="32,265,193,310"/>
+<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="276,287,194,290,194,285,281,287"/>
+</map>

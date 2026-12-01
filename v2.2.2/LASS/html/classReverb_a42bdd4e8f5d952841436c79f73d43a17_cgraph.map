@@ -1,0 +1,20 @@
+<map id="Reverb::do_reverb_MultiTrack" name="Reverb::do_reverb_MultiTrack">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,83,220,110"/>
+<area shape="rect" id="Node000002" href="$classMultiTrack.html#a552838b6f90ef378dd8ae9e795e58f13" title=" " alt="" coords="326,31,446,58"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="189,79,313,57,308,60,190,85"/>
+<area shape="rect" id="Node000003" href="$classReverb.html#a195b8f9b4f2c827a610eb89d5893f599" title=" " alt="" coords="268,83,504,110"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="220,94,255,96,250,97,220,99"/>
+<area shape="rect" id="Node000009" href="$classReverb.html#a8e5b74b8cd84a26019b3d4759c94bf3f" title=" " alt="" coords="332,159,440,186"/>
+<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="166,108,321,152,316,155,165,114"/>
+<area shape="rect" id="Node000004" href="$classReverb.html#a1cff433c04ff5cf8b010761fbdc9de96" title=" " alt="" coords="597,31,737,58"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="464,79,584,60,579,61,465,85"/>
+<area shape="rect" id="Node000007" href="$classSoundSample.html#a8fe1248c64570253ba40d68a75114057" title=" " alt="" coords="554,83,780,110"/>
+<area shape="poly" id="edge6_Node000003_Node000007" title=" " alt="" coords="504,94,541,96,536,97,505,99"/>
+<area shape="rect" id="Node000008" href="$classSoundSample.html#a08fd608ef3ada608ca32828c427c9741" title=" " alt="" coords="552,135,782,162"/>
+<area shape="poly" id="edge7_Node000003_Node000008" title=" " alt="" coords="465,108,576,131,571,131,465,114"/>
+<area shape="rect" id="Node000005" href="$classDynamicVariable.html#ad535d26db2fb71e8e9fd05f142d9d844" title=" " alt="" coords="848,5,1065,33"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="738,36,835,30,829,30,738,41"/>
+<area shape="rect" id="Node000006" href="$classDynamicVariable.html#ae748c97f7a5831e8138bcc5a6f1cdd76" title=" " alt="" coords="830,57,1083,85"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="738,48,817,58,812,58,738,54"/>
+<area shape="poly" id="edge9_Node000009_Node000009" title=" " alt="" coords="339,157,332,150,338,140,356,134,386,132,418,134,437,144,431,143,417,140,386,137,357,139,341,144,337,149,344,159"/>
+</map>

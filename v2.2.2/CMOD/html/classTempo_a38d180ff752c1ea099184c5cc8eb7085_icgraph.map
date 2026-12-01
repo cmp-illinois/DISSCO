@@ -1,0 +1,14 @@
+<map id="Tempo::getEDUPerSecond" name="Tempo::getEDUPerSecond">
+<area shape="rect" id="Node000001" title=" " alt="" coords="981,32,1170,60"/>
+<area shape="rect" id="Node000002" href="$classTempo.html#a3122d6fb16d6e52a94564b27c96d505e" title=" " alt="" coords="708,5,933,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="962,34,933,34,933,28,968,34"/>
+<area shape="rect" id="Node000006" href="$classTempo.html#a34883b5a49197cc97db0b6516744b0ba" title=" " alt="" coords="741,57,900,85"/>
+<area shape="poly" id="edge6_Node000001_Node000006" title=" " alt="" coords="968,57,901,66,900,61,963,57"/>
+<area shape="rect" id="Node000003" href="$classNotationScore.html#a535f63a351b1bcb6ffe0cf9efa3ee853" title=" " alt="" coords="252,7,406,34"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="690,16,660,18,454,18,406,19,406,14,454,13,660,13,696,16"/>
+<area shape="rect" id="Node000005" href="$classSection.html#a5ca46aba1b2911855e0a61aebf5c3f3b" title=" " alt="" coords="454,28,660,72"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="695,34,661,40,661,35,690,34"/>
+<area shape="rect" id="Node000004" href="$classNotationScore.html#a9fcb6628558106290b6455eb2d46c449" title=" " alt="" coords="5,7,204,34"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="233,21,205,23,204,18,239,20"/>
+<area shape="poly" id="edge5_Node000005_Node000003" title=" " alt="" coords="436,35,406,33,406,28,441,35"/>
+</map>

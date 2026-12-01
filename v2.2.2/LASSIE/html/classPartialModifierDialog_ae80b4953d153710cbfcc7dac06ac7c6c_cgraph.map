@@ -1,0 +1,24 @@
+<map id="PartialModifierDialog::PartialModifierDialog" name="PartialModifierDialog::PartialModifierDialog">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,264,171,309"/>
+<area shape="rect" id="Node000002" href="$classPartialModifierDialog.html#a6801ac2b6604549367ef67c94381c147" title=" " alt="" coords="235,109,392,154"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="121,261,268,160,266,166,124,266"/>
+<area shape="rect" id="Node000008" href="$namespacePartialModifierFormat.html#a926e66a7fa597d21cf05cc79b4a8939a" title=" " alt="" coords="700,173,862,218"/>
+<area shape="poly" id="edge10_Node000001_Node000008" title=" " alt="" coords="166,261,218,249,344,229,470,215,687,200,682,201,471,220,345,235,219,254,168,266"/>
+<area shape="rect" id="Node000009" href="$namespaceModifierUiPolicy.html#a5606150df80372e2b78702ffbfd48945" title=" " alt="" coords="227,264,400,309"/>
+<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="170,284,214,285,209,287,172,289"/>
+<area shape="rect" id="Node000010" href="$namespaceResultStringBox.html#a4323c37b7b33119593b3112c9d7f4e7c" title=" " alt="" coords="219,332,408,360"/>
+<area shape="poly" id="edge9_Node000001_Node000010" title=" " alt="" coords="171,306,246,327,241,329,171,311"/>
+<area shape="rect" id="Node000011" href="$namespaceResultStringBox.html#ac5e44fad7df1b69b96cc4e7b613ee595" title=" " alt="" coords="228,384,399,412"/>
+<area shape="poly" id="edge11_Node000001_Node000011" title=" " alt="" coords="119,306,165,339,220,369,239,379,234,379,218,374,163,343,118,312"/>
+<area shape="rect" id="Node000003" href="$classPartialModifierDialog.html#a70398f166d240f00994c93b6067862b0" title=" " alt="" coords="476,5,633,50"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="357,107,455,60,474,55,469,57,457,65,359,111"/>
+<area shape="rect" id="Node000006" href="$namespaceModifierUiPolicy.html#a827b6b091388dc725421a60e09debe05" title=" " alt="" coords="456,75,652,119"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="392,118,443,112,438,114,394,123"/>
+<area shape="rect" id="Node000007" href="$namespacePartialModifierFormat.html#a6cca1105fafae66b2760b8f3217b7236" title=" " alt="" coords="474,144,635,189"/>
+<area shape="poly" id="edge6_Node000002_Node000007" title=" " alt="" coords="392,140,461,152,456,153,393,146"/>
+<area shape="rect" id="Node000004" href="$namespacePartialModifierFormat.html#aa02a0fadc4d5fec127e31c7b3dddab97" title=" " alt="" coords="700,5,862,50"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="633,25,687,27,682,28,634,30"/>
+<area shape="rect" id="Node000005" href="$namespacePartialModifierFormat.html#a0cf3ac75b346cd1db0fbbfdfb1621ee4" title=" " alt="" coords="910,5,1071,50"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="862,25,897,27,892,28,863,30"/>
+<area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="635,174,688,183,682,184,635,179"/>
+</map>
