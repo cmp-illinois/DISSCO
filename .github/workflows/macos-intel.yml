@@ -1,0 +1,53 @@
+name: Intel Mac ZIP
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  intel:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: v2.2.2
+      - run: brew install cmake ninja libsndfile dylibbundler
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.0'
+          host: mac
+          target: desktop
+          arch: clang_64
+          cache: true
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=x86_64 -DCMAKE_OSX_DEPLOYMENT_TARGET=14.0 "-DCMAKE_PREFIX_PATH=$QT_ROOT_DIR"
+      - name: Build and test
+        run: |
+          cmake --build build --parallel
+          ctest --test-dir build --output-on-failure
+      - name: Bundle
+        run: |
+          cmake --build build --target package
+          bash packaging/macos/smoke-test-dissco-dmg.sh build/DISSCO-2.2.2-Darwin.dmg
+      - name: Create ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          mount_dir="$(mktemp -d)"
+          trap 'hdiutil detach "$mount_dir" >/dev/null 2>&1 || true' EXIT
+          hdiutil attach build/DISSCO-2.2.2-Darwin.dmg -readonly -nobrowse -mountpoint "$mount_dir"
+          ditto "$mount_dir/lassie.app" "$RUNNER_TEMP/lassie.app"
+          while IFS= read -r -d '' binary; do
+            if file -b "$binary" | grep -q 'Mach-O'; then
+              lipo -verify_arch x86_64 "$binary"
+            fi
+          done < <(find "$RUNNER_TEMP/lassie.app" -type f -print0)
+          codesign --verify --deep --strict "$RUNNER_TEMP/lassie.app"
+          ditto -c -k --sequesterRsrc --keepParent "$RUNNER_TEMP/lassie.app" dist/DISSCO-2.2.2-macOS-x86_64.zip
+          cd dist
+          shasum -a 256 DISSCO-2.2.2-macOS-x86_64.zip > SHA256SUMS
+      - uses: actions/upload-artifact@v5
+        with:
+          name: DISSCO-2.2.2-Intel-Mac
+          path: dist/*
+          if-no-files-found: error
