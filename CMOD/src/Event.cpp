@@ -1140,6 +1140,10 @@ void Event::tryToRestart(void) {
   for (auto* child : childSoundsAndNotes) delete child;
   childSoundsAndNotes.clear();
 
+  // Free the stored patterns before forgetting them (~Event frees them on the
+  // normal path; every retry used to leak them). GetPattern only uses a
+  // pattern pointer for the duration of one call, so none outlive this.
+  for (auto* p : patternStorage) delete p;
   patternStorage.clear();
 }
 
