@@ -578,130 +578,133 @@ $(function() {
 <div class="line"><a id="l00548" name="l00548"></a><span class="lineno">  548</span>    }</div>
 <div class="line"><a id="l00549" name="l00549"></a><span class="lineno">  549</span>      }</div>
 <div class="line"><a id="l00550" name="l00550"></a><span class="lineno">  550</span>  }</div>
-<div class="line"><a id="l00551" name="l00551"></a><span class="lineno">  551</span>      <span class="keywordflow">else</span> <span class="keywordflow">if</span>(maxAmp &lt; (*wave)[min(ctr1+windowRadius, nSamples)])</div>
-<div class="line"><a id="l00552" name="l00552"></a><span class="lineno">  552</span>  {</div>
-<div class="line"><a id="l00553" name="l00553"></a><span class="lineno">  553</span>    maxAmp = (*wave)[min(ctr1+windowRadius, nSamples)];</div>
-<div class="line"><a id="l00554" name="l00554"></a><span class="lineno">  554</span>    maxAmpPos = min(ctr1+windowRadius, nSamples);</div>
-<div class="line"><a id="l00555" name="l00555"></a><span class="lineno">  555</span>  }</div>
-<div class="line"><a id="l00556" name="l00556"></a><span class="lineno">  556</span>      (*ampWave)[ctr1] = maxAmp;</div>
-<div class="line"><a id="l00557" name="l00557"></a><span class="lineno">  557</span>    }</div>
-<div class="line"><a id="l00558" name="l00558"></a><span class="lineno">  558</span>  <span class="keywordflow">return</span> ampWave;</div>
-<div class="line"><a id="l00559" name="l00559"></a><span class="lineno">  559</span>}</div>
-<div class="line"><a id="l00560" name="l00560"></a><span class="lineno">  560</span></div>
-<div class="foldopen" id="foldopen00565" data-start="{" data-end="}">
-<div class="line"><a id="l00565" name="l00565"></a><span class="lineno"><a class="line" href="classReverb.html#ae51418b7048cf1da43733a6a657ba4fe">  565</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classReverb.html#ae51418b7048cf1da43733a6a657ba4fe">Reverb::xml_print</a>( ofstream&amp; xmlOutput )</div>
-<div class="line"><a id="l00566" name="l00566"></a><span class="lineno">  566</span>{</div>
-<div class="line"><a id="l00567" name="l00567"></a><span class="lineno">  567</span>  <span class="keywordtype">int</span> i;</div>
-<div class="line"><a id="l00568" name="l00568"></a><span class="lineno">  568</span>  <a class="code hl_function" href="classReverb.html#af7cd1f214ec64221a690e4fb53a87770">Reverb</a>* pnt2rev = <span class="keyword">this</span>;</div>
-<div class="line"><a id="l00569" name="l00569"></a><span class="lineno">  569</span>  xmlOutput &lt;&lt; <span class="stringliteral">&quot;&lt;reverb id=\&quot;&quot;</span> &lt;&lt; <span class="keyword">reinterpret_cast&lt;</span><a class="code hl_typedef" href="Types_8h.html#abbde631f57b45e3eff4637d62a3717d5">m_xml_id_type</a><span class="keyword">&gt;</span>(pnt2rev) &lt;&lt; <span class="stringliteral">&quot;\&quot;&gt;&quot;</span> &lt;&lt; endl;</div>
-<div class="line"><a id="l00570" name="l00570"></a><span class="lineno">  570</span>  <span class="comment">//  I don&#39;t know if this next line will work -AL</span></div>
-<div class="line"><a id="l00571" name="l00571"></a><span class="lineno">  571</span>  xmlOutput &lt;&lt; <span class="stringliteral">&quot;\t&lt;percentReverb value=\&quot;&quot;</span> &lt;&lt; percentReverb &lt;&lt; <span class="stringliteral">&quot;\&quot; /&gt;&quot;</span> &lt;&lt; endl;</div>
-<div class="line"><a id="l00572" name="l00572"></a><span class="lineno">  572</span>  xmlOutput &lt;&lt; <span class="stringliteral">&quot;\t&lt;allPassDelay value=\&quot;&quot;</span> &lt;&lt; allPassDelay &lt;&lt; <span class="stringliteral">&quot;\&quot; /&gt;&quot;</span> &lt;&lt; endl;</div>
-<div class="line"><a id="l00573" name="l00573"></a><span class="lineno">  573</span>  xmlOutput &lt;&lt; <span class="stringliteral">&quot;\t&lt;decay_duration value=\&quot;&quot;</span> &lt;&lt; decay_duration &lt;&lt; <span class="stringliteral">&quot;\&quot; /&gt;&quot;</span> &lt;&lt; endl;</div>
-<div class="line"><a id="l00574" name="l00574"></a><span class="lineno">  574</span> </div>
-<div class="line"><a id="l00575" name="l00575"></a><span class="lineno">  575</span>  <span class="comment">// XML for each LPCombFilter</span></div>
-<div class="line"><a id="l00576" name="l00576"></a><span class="lineno">  576</span>  <span class="keywordflow">for</span>( i=0; i&lt;<a class="code hl_define" href="Reverb_8h.html#afea42ca0cd96b2023d112572d0b319e8">REVERB_NUM_COMB_FILTERS</a>; i++ )</div>
-<div class="line"><a id="l00577" name="l00577"></a><span class="lineno">  577</span>    {</div>
-<div class="line"><a id="l00578" name="l00578"></a><span class="lineno">  578</span>      lpcfilter[i]-&gt;xml_print( xmlOutput );</div>
-<div class="line"><a id="l00579" name="l00579"></a><span class="lineno">  579</span>    }</div>
-<div class="line"><a id="l00580" name="l00580"></a><span class="lineno">  580</span> </div>
-<div class="line"><a id="l00581" name="l00581"></a><span class="lineno">  581</span>  apfilter-&gt;xml_print( xmlOutput );</div>
-<div class="line"><a id="l00582" name="l00582"></a><span class="lineno">  582</span>  xmlOutput &lt;&lt; <span class="stringliteral">&quot;&lt;/reverb&gt;&quot;</span> &lt;&lt; endl;</div>
-<div class="line"><a id="l00583" name="l00583"></a><span class="lineno">  583</span>}</div>
+<div class="line"><a id="l00551" name="l00551"></a><span class="lineno">  551</span>      <span class="comment">// Valid indices are 0..nSamples-1; clamping to nSamples read one</span></div>
+<div class="line"><a id="l00552" name="l00552"></a><span class="lineno">  552</span>      <span class="comment">// element past the end of the wave buffer near the end of every track.</span></div>
+<div class="line"><a id="l00553" name="l00553"></a><span class="lineno">  553</span>      <span class="comment">// (Fix adapted from DISSCO 2.1 bd151af.)</span></div>
+<div class="line"><a id="l00554" name="l00554"></a><span class="lineno">  554</span>      <span class="keywordflow">else</span> <span class="keywordflow">if</span>(maxAmp &lt; (*wave)[min(ctr1+windowRadius, nSamples-1)])</div>
+<div class="line"><a id="l00555" name="l00555"></a><span class="lineno">  555</span>  {</div>
+<div class="line"><a id="l00556" name="l00556"></a><span class="lineno">  556</span>    maxAmp = (*wave)[min(ctr1+windowRadius, nSamples-1)];</div>
+<div class="line"><a id="l00557" name="l00557"></a><span class="lineno">  557</span>    maxAmpPos = min(ctr1+windowRadius, nSamples-1);</div>
+<div class="line"><a id="l00558" name="l00558"></a><span class="lineno">  558</span>  }</div>
+<div class="line"><a id="l00559" name="l00559"></a><span class="lineno">  559</span>      (*ampWave)[ctr1] = maxAmp;</div>
+<div class="line"><a id="l00560" name="l00560"></a><span class="lineno">  560</span>    }</div>
+<div class="line"><a id="l00561" name="l00561"></a><span class="lineno">  561</span>  <span class="keywordflow">return</span> ampWave;</div>
+<div class="line"><a id="l00562" name="l00562"></a><span class="lineno">  562</span>}</div>
+<div class="line"><a id="l00563" name="l00563"></a><span class="lineno">  563</span></div>
+<div class="foldopen" id="foldopen00568" data-start="{" data-end="}">
+<div class="line"><a id="l00568" name="l00568"></a><span class="lineno"><a class="line" href="classReverb.html#ae51418b7048cf1da43733a6a657ba4fe">  568</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classReverb.html#ae51418b7048cf1da43733a6a657ba4fe">Reverb::xml_print</a>( ofstream&amp; xmlOutput )</div>
+<div class="line"><a id="l00569" name="l00569"></a><span class="lineno">  569</span>{</div>
+<div class="line"><a id="l00570" name="l00570"></a><span class="lineno">  570</span>  <span class="keywordtype">int</span> i;</div>
+<div class="line"><a id="l00571" name="l00571"></a><span class="lineno">  571</span>  <a class="code hl_function" href="classReverb.html#af7cd1f214ec64221a690e4fb53a87770">Reverb</a>* pnt2rev = <span class="keyword">this</span>;</div>
+<div class="line"><a id="l00572" name="l00572"></a><span class="lineno">  572</span>  xmlOutput &lt;&lt; <span class="stringliteral">&quot;&lt;reverb id=\&quot;&quot;</span> &lt;&lt; <span class="keyword">reinterpret_cast&lt;</span><a class="code hl_typedef" href="Types_8h.html#abbde631f57b45e3eff4637d62a3717d5">m_xml_id_type</a><span class="keyword">&gt;</span>(pnt2rev) &lt;&lt; <span class="stringliteral">&quot;\&quot;&gt;&quot;</span> &lt;&lt; endl;</div>
+<div class="line"><a id="l00573" name="l00573"></a><span class="lineno">  573</span>  <span class="comment">//  I don&#39;t know if this next line will work -AL</span></div>
+<div class="line"><a id="l00574" name="l00574"></a><span class="lineno">  574</span>  xmlOutput &lt;&lt; <span class="stringliteral">&quot;\t&lt;percentReverb value=\&quot;&quot;</span> &lt;&lt; percentReverb &lt;&lt; <span class="stringliteral">&quot;\&quot; /&gt;&quot;</span> &lt;&lt; endl;</div>
+<div class="line"><a id="l00575" name="l00575"></a><span class="lineno">  575</span>  xmlOutput &lt;&lt; <span class="stringliteral">&quot;\t&lt;allPassDelay value=\&quot;&quot;</span> &lt;&lt; allPassDelay &lt;&lt; <span class="stringliteral">&quot;\&quot; /&gt;&quot;</span> &lt;&lt; endl;</div>
+<div class="line"><a id="l00576" name="l00576"></a><span class="lineno">  576</span>  xmlOutput &lt;&lt; <span class="stringliteral">&quot;\t&lt;decay_duration value=\&quot;&quot;</span> &lt;&lt; decay_duration &lt;&lt; <span class="stringliteral">&quot;\&quot; /&gt;&quot;</span> &lt;&lt; endl;</div>
+<div class="line"><a id="l00577" name="l00577"></a><span class="lineno">  577</span> </div>
+<div class="line"><a id="l00578" name="l00578"></a><span class="lineno">  578</span>  <span class="comment">// XML for each LPCombFilter</span></div>
+<div class="line"><a id="l00579" name="l00579"></a><span class="lineno">  579</span>  <span class="keywordflow">for</span>( i=0; i&lt;<a class="code hl_define" href="Reverb_8h.html#afea42ca0cd96b2023d112572d0b319e8">REVERB_NUM_COMB_FILTERS</a>; i++ )</div>
+<div class="line"><a id="l00580" name="l00580"></a><span class="lineno">  580</span>    {</div>
+<div class="line"><a id="l00581" name="l00581"></a><span class="lineno">  581</span>      lpcfilter[i]-&gt;xml_print( xmlOutput );</div>
+<div class="line"><a id="l00582" name="l00582"></a><span class="lineno">  582</span>    }</div>
+<div class="line"><a id="l00583" name="l00583"></a><span class="lineno">  583</span> </div>
+<div class="line"><a id="l00584" name="l00584"></a><span class="lineno">  584</span>  apfilter-&gt;xml_print( xmlOutput );</div>
+<div class="line"><a id="l00585" name="l00585"></a><span class="lineno">  585</span>  xmlOutput &lt;&lt; <span class="stringliteral">&quot;&lt;/reverb&gt;&quot;</span> &lt;&lt; endl;</div>
+<div class="line"><a id="l00586" name="l00586"></a><span class="lineno">  586</span>}</div>
 </div>
-<div class="line"><a id="l00584" name="l00584"></a><span class="lineno">  584</span> </div>
-<div class="foldopen" id="foldopen00585" data-start="{" data-end="}">
-<div class="line"><a id="l00585" name="l00585"></a><span class="lineno"><a class="line" href="classReverb.html#ae2ec03f17618e0eb4bc75c8b0a53f6e4">  585</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classReverb.html#ae2ec03f17618e0eb4bc75c8b0a53f6e4">Reverb::xml_read</a>(<a class="code hl_class" href="classXmlReader_1_1xmltag.html">XmlReader::xmltag</a> *reverbtag)</div>
-<div class="line"><a id="l00586" name="l00586"></a><span class="lineno">  586</span>{</div>
 <div class="line"><a id="l00587" name="l00587"></a><span class="lineno">  587</span> </div>
-<div class="line"><a id="l00588" name="l00588"></a><span class="lineno">  588</span>  <span class="comment">// Sanity Check</span></div>
-<div class="line"><a id="l00589" name="l00589"></a><span class="lineno">  589</span>  <span class="keywordflow">if</span>(strcmp(<span class="stringliteral">&quot;reverb&quot;</span>,reverbtag-&gt;<a class="code hl_variable" href="classXmlReader_1_1xmltag.html#a2bde3432cce51e24ef7ab4fb3d7896dc">name</a>))</div>
-<div class="line"><a id="l00590" name="l00590"></a><span class="lineno">  590</span>    {</div>
-<div class="line"><a id="l00591" name="l00591"></a><span class="lineno">  591</span>      printf(<span class="stringliteral">&quot;Not a reverb tag!  This is a %s tag!\n&quot;</span>,reverbtag-&gt;<a class="code hl_variable" href="classXmlReader_1_1xmltag.html#a2bde3432cce51e24ef7ab4fb3d7896dc">name</a>);</div>
-<div class="line"><a id="l00592" name="l00592"></a><span class="lineno">  592</span>      <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00593" name="l00593"></a><span class="lineno">  593</span>    }</div>
-<div class="line"><a id="l00594" name="l00594"></a><span class="lineno">  594</span> </div>
-<div class="line"><a id="l00595" name="l00595"></a><span class="lineno">  595</span>  <span class="keywordtype">char</span> *value;</div>
-<div class="line"><a id="l00596" name="l00596"></a><span class="lineno">  596</span>  <span class="keywordflow">if</span>((value = reverbtag-&gt;<a class="code hl_function" href="classXmlReader_1_1xmltag.html#a4106875a07a0bf0080e0bc4e396da589">findChildParamValue</a>(<span class="stringliteral">&quot;gainDirect&quot;</span>,<span class="stringliteral">&quot;value&quot;</span>)) != 0)</div>
-<div class="line"><a id="l00597" name="l00597"></a><span class="lineno">  597</span>      <a class="code hl_function" href="classReverb.html#a007658593bcc4d01ec040c2bac2a43eb">set_gainDirect</a>(<span class="keyword">static_cast&lt;</span><span class="keywordtype">float</span><span class="keyword">&gt;</span>(atof(value)));</div>
-<div class="line"><a id="l00598" name="l00598"></a><span class="lineno">  598</span> </div>
-<div class="line"><a id="l00599" name="l00599"></a><span class="lineno">  599</span>  <span class="keywordflow">if</span>((value = reverbtag-&gt;<a class="code hl_function" href="classXmlReader_1_1xmltag.html#a4106875a07a0bf0080e0bc4e396da589">findChildParamValue</a>(<span class="stringliteral">&quot;gainReverb&quot;</span>,<span class="stringliteral">&quot;value&quot;</span>)) != 0)</div>
-<div class="line"><a id="l00600" name="l00600"></a><span class="lineno">  600</span>      <a class="code hl_function" href="classReverb.html#aae9abab074f2245f20dfd2d464ef8754">set_gainReverb</a>(<span class="keyword">static_cast&lt;</span><span class="keywordtype">float</span><span class="keyword">&gt;</span>(atof(value)));</div>
+<div class="foldopen" id="foldopen00588" data-start="{" data-end="}">
+<div class="line"><a id="l00588" name="l00588"></a><span class="lineno"><a class="line" href="classReverb.html#ae2ec03f17618e0eb4bc75c8b0a53f6e4">  588</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classReverb.html#ae2ec03f17618e0eb4bc75c8b0a53f6e4">Reverb::xml_read</a>(<a class="code hl_class" href="classXmlReader_1_1xmltag.html">XmlReader::xmltag</a> *reverbtag)</div>
+<div class="line"><a id="l00589" name="l00589"></a><span class="lineno">  589</span>{</div>
+<div class="line"><a id="l00590" name="l00590"></a><span class="lineno">  590</span> </div>
+<div class="line"><a id="l00591" name="l00591"></a><span class="lineno">  591</span>  <span class="comment">// Sanity Check</span></div>
+<div class="line"><a id="l00592" name="l00592"></a><span class="lineno">  592</span>  <span class="keywordflow">if</span>(strcmp(<span class="stringliteral">&quot;reverb&quot;</span>,reverbtag-&gt;<a class="code hl_variable" href="classXmlReader_1_1xmltag.html#a2bde3432cce51e24ef7ab4fb3d7896dc">name</a>))</div>
+<div class="line"><a id="l00593" name="l00593"></a><span class="lineno">  593</span>    {</div>
+<div class="line"><a id="l00594" name="l00594"></a><span class="lineno">  594</span>      printf(<span class="stringliteral">&quot;Not a reverb tag!  This is a %s tag!\n&quot;</span>,reverbtag-&gt;<a class="code hl_variable" href="classXmlReader_1_1xmltag.html#a2bde3432cce51e24ef7ab4fb3d7896dc">name</a>);</div>
+<div class="line"><a id="l00595" name="l00595"></a><span class="lineno">  595</span>      <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00596" name="l00596"></a><span class="lineno">  596</span>    }</div>
+<div class="line"><a id="l00597" name="l00597"></a><span class="lineno">  597</span> </div>
+<div class="line"><a id="l00598" name="l00598"></a><span class="lineno">  598</span>  <span class="keywordtype">char</span> *value;</div>
+<div class="line"><a id="l00599" name="l00599"></a><span class="lineno">  599</span>  <span class="keywordflow">if</span>((value = reverbtag-&gt;<a class="code hl_function" href="classXmlReader_1_1xmltag.html#a4106875a07a0bf0080e0bc4e396da589">findChildParamValue</a>(<span class="stringliteral">&quot;gainDirect&quot;</span>,<span class="stringliteral">&quot;value&quot;</span>)) != 0)</div>
+<div class="line"><a id="l00600" name="l00600"></a><span class="lineno">  600</span>      <a class="code hl_function" href="classReverb.html#a007658593bcc4d01ec040c2bac2a43eb">set_gainDirect</a>(<span class="keyword">static_cast&lt;</span><span class="keywordtype">float</span><span class="keyword">&gt;</span>(atof(value)));</div>
 <div class="line"><a id="l00601" name="l00601"></a><span class="lineno">  601</span> </div>
-<div class="line"><a id="l00602" name="l00602"></a><span class="lineno">  602</span>  <span class="keywordflow">if</span>((value = reverbtag-&gt;<a class="code hl_function" href="classXmlReader_1_1xmltag.html#a4106875a07a0bf0080e0bc4e396da589">findChildParamValue</a>(<span class="stringliteral">&quot;allPassDelay&quot;</span>,<span class="stringliteral">&quot;value&quot;</span>)) != 0)</div>
-<div class="line"><a id="l00603" name="l00603"></a><span class="lineno">  603</span>      <a class="code hl_function" href="classReverb.html#a4c06fddab5728639f2a65017cbb5f15d">set_allPassDelay</a>(<span class="keyword">static_cast&lt;</span><span class="keywordtype">float</span><span class="keyword">&gt;</span>(atof(value)));</div>
+<div class="line"><a id="l00602" name="l00602"></a><span class="lineno">  602</span>  <span class="keywordflow">if</span>((value = reverbtag-&gt;<a class="code hl_function" href="classXmlReader_1_1xmltag.html#a4106875a07a0bf0080e0bc4e396da589">findChildParamValue</a>(<span class="stringliteral">&quot;gainReverb&quot;</span>,<span class="stringliteral">&quot;value&quot;</span>)) != 0)</div>
+<div class="line"><a id="l00603" name="l00603"></a><span class="lineno">  603</span>      <a class="code hl_function" href="classReverb.html#aae9abab074f2245f20dfd2d464ef8754">set_gainReverb</a>(<span class="keyword">static_cast&lt;</span><span class="keywordtype">float</span><span class="keyword">&gt;</span>(atof(value)));</div>
 <div class="line"><a id="l00604" name="l00604"></a><span class="lineno">  604</span> </div>
-<div class="line"><a id="l00605" name="l00605"></a><span class="lineno">  605</span>  <span class="keywordflow">if</span>((value = reverbtag-&gt;<a class="code hl_function" href="classXmlReader_1_1xmltag.html#a4106875a07a0bf0080e0bc4e396da589">findChildParamValue</a>(<span class="stringliteral">&quot;decay_duration&quot;</span>,<span class="stringliteral">&quot;value&quot;</span>)) != 0)</div>
-<div class="line"><a id="l00606" name="l00606"></a><span class="lineno">  606</span>      <a class="code hl_function" href="classReverb.html#aca8e5eaefb63e1cbf86b8d60008d8997">set_decay_duration</a>(<span class="keyword">static_cast&lt;</span><span class="keywordtype">float</span><span class="keyword">&gt;</span>(atof(value)));</div>
+<div class="line"><a id="l00605" name="l00605"></a><span class="lineno">  605</span>  <span class="keywordflow">if</span>((value = reverbtag-&gt;<a class="code hl_function" href="classXmlReader_1_1xmltag.html#a4106875a07a0bf0080e0bc4e396da589">findChildParamValue</a>(<span class="stringliteral">&quot;allPassDelay&quot;</span>,<span class="stringliteral">&quot;value&quot;</span>)) != 0)</div>
+<div class="line"><a id="l00606" name="l00606"></a><span class="lineno">  606</span>      <a class="code hl_function" href="classReverb.html#a4c06fddab5728639f2a65017cbb5f15d">set_allPassDelay</a>(<span class="keyword">static_cast&lt;</span><span class="keywordtype">float</span><span class="keyword">&gt;</span>(atof(value)));</div>
 <div class="line"><a id="l00607" name="l00607"></a><span class="lineno">  607</span> </div>
-<div class="line"><a id="l00608" name="l00608"></a><span class="lineno">  608</span>  <a class="code hl_class" href="classXmlReader_1_1xmltag.html">XmlReader::xmltag</a> *childtag;</div>
-<div class="line"><a id="l00609" name="l00609"></a><span class="lineno">  609</span>  <span class="keywordtype">int</span> lpIndex = 0;</div>
-<div class="line"><a id="l00610" name="l00610"></a><span class="lineno">  610</span>  <span class="keywordflow">while</span>((childtag = reverbtag-&gt;<a class="code hl_variable" href="classXmlReader_1_1xmltag.html#aaeae8d79e742ec6b36ae59824447263f">children</a>-&gt;<a class="code hl_function" href="classXmlReader_1_1xmltagset.html#a5b1dbfb02d0da93232285c907959a6a0">find</a>(<span class="stringliteral">&quot;LPCombFilter&quot;</span>)) != 0)</div>
-<div class="line"><a id="l00611" name="l00611"></a><span class="lineno">  611</span>  {</div>
-<div class="line"><a id="l00612" name="l00612"></a><span class="lineno">  612</span>    <a class="code hl_class" href="classLPCombFilter.html">LPCombFilter</a>* lp = <span class="keyword">new</span> <a class="code hl_class" href="classLPCombFilter.html">LPCombFilter</a>();</div>
-<div class="line"><a id="l00613" name="l00613"></a><span class="lineno">  613</span>    lp-&gt;<a class="code hl_function" href="classLPCombFilter.html#abb769cf72b7b6e289b398c57283691d2">xml_read</a>(childtag);</div>
-<div class="line"><a id="l00614" name="l00614"></a><span class="lineno">  614</span>    <a class="code hl_function" href="classReverb.html#a030f3ae5d7d733f22c89cdf130551c23">setLPComb</a>(lpIndex, lp);</div>
-<div class="line"><a id="l00615" name="l00615"></a><span class="lineno">  615</span>    lpIndex++;</div>
-<div class="line"><a id="l00616" name="l00616"></a><span class="lineno">  616</span>  }</div>
-<div class="line"><a id="l00617" name="l00617"></a><span class="lineno">  617</span> </div>
-<div class="line"><a id="l00618" name="l00618"></a><span class="lineno">  618</span>  <span class="keywordflow">while</span>((childtag = reverbtag-&gt;<a class="code hl_variable" href="classXmlReader_1_1xmltag.html#aaeae8d79e742ec6b36ae59824447263f">children</a>-&gt;<a class="code hl_function" href="classXmlReader_1_1xmltagset.html#a5b1dbfb02d0da93232285c907959a6a0">find</a>(<span class="stringliteral">&quot;AllPassFilter&quot;</span>)) != 0)</div>
-<div class="line"><a id="l00619" name="l00619"></a><span class="lineno">  619</span>  {</div>
-<div class="line"><a id="l00620" name="l00620"></a><span class="lineno">  620</span>    <a class="code hl_class" href="classAllPassFilter.html">AllPassFilter</a>* apf = <span class="keyword">new</span> <a class="code hl_class" href="classAllPassFilter.html">AllPassFilter</a>();</div>
-<div class="line"><a id="l00621" name="l00621"></a><span class="lineno">  621</span>    apf-&gt;<a class="code hl_function" href="classAllPassFilter.html#aacd03ff1edec06259e5d71a75072b86b">xml_read</a>(childtag);</div>
-<div class="line"><a id="l00622" name="l00622"></a><span class="lineno">  622</span>    <a class="code hl_function" href="classReverb.html#a64030cca9aaff905556e50d9f588a031">setAllPass</a>(apf);</div>
-<div class="line"><a id="l00623" name="l00623"></a><span class="lineno">  623</span>  }</div>
-<div class="line"><a id="l00624" name="l00624"></a><span class="lineno">  624</span>}</div>
+<div class="line"><a id="l00608" name="l00608"></a><span class="lineno">  608</span>  <span class="keywordflow">if</span>((value = reverbtag-&gt;<a class="code hl_function" href="classXmlReader_1_1xmltag.html#a4106875a07a0bf0080e0bc4e396da589">findChildParamValue</a>(<span class="stringliteral">&quot;decay_duration&quot;</span>,<span class="stringliteral">&quot;value&quot;</span>)) != 0)</div>
+<div class="line"><a id="l00609" name="l00609"></a><span class="lineno">  609</span>      <a class="code hl_function" href="classReverb.html#aca8e5eaefb63e1cbf86b8d60008d8997">set_decay_duration</a>(<span class="keyword">static_cast&lt;</span><span class="keywordtype">float</span><span class="keyword">&gt;</span>(atof(value)));</div>
+<div class="line"><a id="l00610" name="l00610"></a><span class="lineno">  610</span> </div>
+<div class="line"><a id="l00611" name="l00611"></a><span class="lineno">  611</span>  <a class="code hl_class" href="classXmlReader_1_1xmltag.html">XmlReader::xmltag</a> *childtag;</div>
+<div class="line"><a id="l00612" name="l00612"></a><span class="lineno">  612</span>  <span class="keywordtype">int</span> lpIndex = 0;</div>
+<div class="line"><a id="l00613" name="l00613"></a><span class="lineno">  613</span>  <span class="keywordflow">while</span>((childtag = reverbtag-&gt;<a class="code hl_variable" href="classXmlReader_1_1xmltag.html#aaeae8d79e742ec6b36ae59824447263f">children</a>-&gt;<a class="code hl_function" href="classXmlReader_1_1xmltagset.html#a5b1dbfb02d0da93232285c907959a6a0">find</a>(<span class="stringliteral">&quot;LPCombFilter&quot;</span>)) != 0)</div>
+<div class="line"><a id="l00614" name="l00614"></a><span class="lineno">  614</span>  {</div>
+<div class="line"><a id="l00615" name="l00615"></a><span class="lineno">  615</span>    <a class="code hl_class" href="classLPCombFilter.html">LPCombFilter</a>* lp = <span class="keyword">new</span> <a class="code hl_class" href="classLPCombFilter.html">LPCombFilter</a>();</div>
+<div class="line"><a id="l00616" name="l00616"></a><span class="lineno">  616</span>    lp-&gt;<a class="code hl_function" href="classLPCombFilter.html#abb769cf72b7b6e289b398c57283691d2">xml_read</a>(childtag);</div>
+<div class="line"><a id="l00617" name="l00617"></a><span class="lineno">  617</span>    <a class="code hl_function" href="classReverb.html#a030f3ae5d7d733f22c89cdf130551c23">setLPComb</a>(lpIndex, lp);</div>
+<div class="line"><a id="l00618" name="l00618"></a><span class="lineno">  618</span>    lpIndex++;</div>
+<div class="line"><a id="l00619" name="l00619"></a><span class="lineno">  619</span>  }</div>
+<div class="line"><a id="l00620" name="l00620"></a><span class="lineno">  620</span> </div>
+<div class="line"><a id="l00621" name="l00621"></a><span class="lineno">  621</span>  <span class="keywordflow">while</span>((childtag = reverbtag-&gt;<a class="code hl_variable" href="classXmlReader_1_1xmltag.html#aaeae8d79e742ec6b36ae59824447263f">children</a>-&gt;<a class="code hl_function" href="classXmlReader_1_1xmltagset.html#a5b1dbfb02d0da93232285c907959a6a0">find</a>(<span class="stringliteral">&quot;AllPassFilter&quot;</span>)) != 0)</div>
+<div class="line"><a id="l00622" name="l00622"></a><span class="lineno">  622</span>  {</div>
+<div class="line"><a id="l00623" name="l00623"></a><span class="lineno">  623</span>    <a class="code hl_class" href="classAllPassFilter.html">AllPassFilter</a>* apf = <span class="keyword">new</span> <a class="code hl_class" href="classAllPassFilter.html">AllPassFilter</a>();</div>
+<div class="line"><a id="l00624" name="l00624"></a><span class="lineno">  624</span>    apf-&gt;<a class="code hl_function" href="classAllPassFilter.html#aacd03ff1edec06259e5d71a75072b86b">xml_read</a>(childtag);</div>
+<div class="line"><a id="l00625" name="l00625"></a><span class="lineno">  625</span>    <a class="code hl_function" href="classReverb.html#a64030cca9aaff905556e50d9f588a031">setAllPass</a>(apf);</div>
+<div class="line"><a id="l00626" name="l00626"></a><span class="lineno">  626</span>  }</div>
+<div class="line"><a id="l00627" name="l00627"></a><span class="lineno">  627</span>}</div>
 </div>
-<div class="line"><a id="l00625" name="l00625"></a><span class="lineno">  625</span> </div>
-<div class="foldopen" id="foldopen00626" data-start="{" data-end="}">
-<div class="line"><a id="l00626" name="l00626"></a><span class="lineno"><a class="line" href="classReverb.html#a007658593bcc4d01ec040c2bac2a43eb">  626</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classReverb.html#a007658593bcc4d01ec040c2bac2a43eb">Reverb::set_gainDirect</a>(<span class="keywordtype">float</span> new_gainDirect)</div>
-<div class="line"><a id="l00627" name="l00627"></a><span class="lineno">  627</span>{</div>
-<div class="line"><a id="l00628" name="l00628"></a><span class="lineno">  628</span>  <span class="comment">// new_gainDirect = 0.0;</span></div>
-<div class="line"><a id="l00629" name="l00629"></a><span class="lineno">  629</span>  <span class="comment">// TODO: unused variable</span></div>
-<div class="line"><a id="l00630" name="l00630"></a><span class="lineno">  630</span>  (void) new_gainDirect;</div>
-<div class="line"><a id="l00631" name="l00631"></a><span class="lineno">  631</span>  gainDirect = 1; <span class="comment">//new_gainDirect</span></div>
-<div class="line"><a id="l00632" name="l00632"></a><span class="lineno">  632</span>}</div>
+<div class="line"><a id="l00628" name="l00628"></a><span class="lineno">  628</span> </div>
+<div class="foldopen" id="foldopen00629" data-start="{" data-end="}">
+<div class="line"><a id="l00629" name="l00629"></a><span class="lineno"><a class="line" href="classReverb.html#a007658593bcc4d01ec040c2bac2a43eb">  629</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classReverb.html#a007658593bcc4d01ec040c2bac2a43eb">Reverb::set_gainDirect</a>(<span class="keywordtype">float</span> new_gainDirect)</div>
+<div class="line"><a id="l00630" name="l00630"></a><span class="lineno">  630</span>{</div>
+<div class="line"><a id="l00631" name="l00631"></a><span class="lineno">  631</span>  <span class="comment">// new_gainDirect = 0.0;</span></div>
+<div class="line"><a id="l00632" name="l00632"></a><span class="lineno">  632</span>  <span class="comment">// TODO: unused variable</span></div>
+<div class="line"><a id="l00633" name="l00633"></a><span class="lineno">  633</span>  (void) new_gainDirect;</div>
+<div class="line"><a id="l00634" name="l00634"></a><span class="lineno">  634</span>  gainDirect = 1; <span class="comment">//new_gainDirect</span></div>
+<div class="line"><a id="l00635" name="l00635"></a><span class="lineno">  635</span>}</div>
 </div>
-<div class="line"><a id="l00633" name="l00633"></a><span class="lineno">  633</span> </div>
-<div class="foldopen" id="foldopen00634" data-start="{" data-end="}">
-<div class="line"><a id="l00634" name="l00634"></a><span class="lineno"><a class="line" href="classReverb.html#aae9abab074f2245f20dfd2d464ef8754">  634</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classReverb.html#aae9abab074f2245f20dfd2d464ef8754">Reverb::set_gainReverb</a>(<span class="keywordtype">float</span> new_gainReverb)</div>
-<div class="line"><a id="l00635" name="l00635"></a><span class="lineno">  635</span>{</div>
-<div class="line"><a id="l00636" name="l00636"></a><span class="lineno">  636</span>  <span class="comment">// new_gainReverb = 0.0;</span></div>
-<div class="line"><a id="l00637" name="l00637"></a><span class="lineno">  637</span>  <span class="comment">// TODO: unused variable</span></div>
-<div class="line"><a id="l00638" name="l00638"></a><span class="lineno">  638</span>  (void) new_gainReverb;</div>
-<div class="line"><a id="l00639" name="l00639"></a><span class="lineno">  639</span>  gainReverb = 1; <span class="comment">//new_gainReverb;</span></div>
-<div class="line"><a id="l00640" name="l00640"></a><span class="lineno">  640</span>}</div>
+<div class="line"><a id="l00636" name="l00636"></a><span class="lineno">  636</span> </div>
+<div class="foldopen" id="foldopen00637" data-start="{" data-end="}">
+<div class="line"><a id="l00637" name="l00637"></a><span class="lineno"><a class="line" href="classReverb.html#aae9abab074f2245f20dfd2d464ef8754">  637</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classReverb.html#aae9abab074f2245f20dfd2d464ef8754">Reverb::set_gainReverb</a>(<span class="keywordtype">float</span> new_gainReverb)</div>
+<div class="line"><a id="l00638" name="l00638"></a><span class="lineno">  638</span>{</div>
+<div class="line"><a id="l00639" name="l00639"></a><span class="lineno">  639</span>  <span class="comment">// new_gainReverb = 0.0;</span></div>
+<div class="line"><a id="l00640" name="l00640"></a><span class="lineno">  640</span>  <span class="comment">// TODO: unused variable</span></div>
+<div class="line"><a id="l00641" name="l00641"></a><span class="lineno">  641</span>  (void) new_gainReverb;</div>
+<div class="line"><a id="l00642" name="l00642"></a><span class="lineno">  642</span>  gainReverb = 1; <span class="comment">//new_gainReverb;</span></div>
+<div class="line"><a id="l00643" name="l00643"></a><span class="lineno">  643</span>}</div>
 </div>
-<div class="line"><a id="l00641" name="l00641"></a><span class="lineno">  641</span> </div>
-<div class="foldopen" id="foldopen00642" data-start="{" data-end="}">
-<div class="line"><a id="l00642" name="l00642"></a><span class="lineno"><a class="line" href="classReverb.html#a4c06fddab5728639f2a65017cbb5f15d">  642</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classReverb.html#a4c06fddab5728639f2a65017cbb5f15d">Reverb::set_allPassDelay</a>(<span class="keywordtype">float</span> new_allPassDelay)</div>
-<div class="line"><a id="l00643" name="l00643"></a><span class="lineno">  643</span>{</div>
-<div class="line"><a id="l00644" name="l00644"></a><span class="lineno">  644</span>  allPassDelay = new_allPassDelay;</div>
-<div class="line"><a id="l00645" name="l00645"></a><span class="lineno">  645</span>}</div>
+<div class="line"><a id="l00644" name="l00644"></a><span class="lineno">  644</span> </div>
+<div class="foldopen" id="foldopen00645" data-start="{" data-end="}">
+<div class="line"><a id="l00645" name="l00645"></a><span class="lineno"><a class="line" href="classReverb.html#a4c06fddab5728639f2a65017cbb5f15d">  645</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classReverb.html#a4c06fddab5728639f2a65017cbb5f15d">Reverb::set_allPassDelay</a>(<span class="keywordtype">float</span> new_allPassDelay)</div>
+<div class="line"><a id="l00646" name="l00646"></a><span class="lineno">  646</span>{</div>
+<div class="line"><a id="l00647" name="l00647"></a><span class="lineno">  647</span>  allPassDelay = new_allPassDelay;</div>
+<div class="line"><a id="l00648" name="l00648"></a><span class="lineno">  648</span>}</div>
 </div>
-<div class="line"><a id="l00646" name="l00646"></a><span class="lineno">  646</span> </div>
-<div class="foldopen" id="foldopen00647" data-start="{" data-end="}">
-<div class="line"><a id="l00647" name="l00647"></a><span class="lineno"><a class="line" href="classReverb.html#aca8e5eaefb63e1cbf86b8d60008d8997">  647</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classReverb.html#aca8e5eaefb63e1cbf86b8d60008d8997">Reverb::set_decay_duration</a>(<span class="keywordtype">float</span> new_decay_duration)</div>
-<div class="line"><a id="l00648" name="l00648"></a><span class="lineno">  648</span>{</div>
-<div class="line"><a id="l00649" name="l00649"></a><span class="lineno">  649</span>  decay_duration = new_decay_duration;</div>
-<div class="line"><a id="l00650" name="l00650"></a><span class="lineno">  650</span>}</div>
+<div class="line"><a id="l00649" name="l00649"></a><span class="lineno">  649</span> </div>
+<div class="foldopen" id="foldopen00650" data-start="{" data-end="}">
+<div class="line"><a id="l00650" name="l00650"></a><span class="lineno"><a class="line" href="classReverb.html#aca8e5eaefb63e1cbf86b8d60008d8997">  650</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classReverb.html#aca8e5eaefb63e1cbf86b8d60008d8997">Reverb::set_decay_duration</a>(<span class="keywordtype">float</span> new_decay_duration)</div>
+<div class="line"><a id="l00651" name="l00651"></a><span class="lineno">  651</span>{</div>
+<div class="line"><a id="l00652" name="l00652"></a><span class="lineno">  652</span>  decay_duration = new_decay_duration;</div>
+<div class="line"><a id="l00653" name="l00653"></a><span class="lineno">  653</span>}</div>
 </div>
-<div class="line"><a id="l00651" name="l00651"></a><span class="lineno">  651</span> </div>
-<div class="foldopen" id="foldopen00652" data-start="{" data-end="}">
-<div class="line"><a id="l00652" name="l00652"></a><span class="lineno"><a class="line" href="classReverb.html#a030f3ae5d7d733f22c89cdf130551c23">  652</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classReverb.html#a030f3ae5d7d733f22c89cdf130551c23">Reverb::setLPComb</a>(<span class="keywordtype">int</span> idx, <a class="code hl_class" href="classLPCombFilter.html">LPCombFilter</a> *f)</div>
-<div class="line"><a id="l00653" name="l00653"></a><span class="lineno">  653</span>{</div>
-<div class="line"><a id="l00654" name="l00654"></a><span class="lineno">  654</span>  lpcfilter[idx] = f;</div>
-<div class="line"><a id="l00655" name="l00655"></a><span class="lineno">  655</span>}</div>
+<div class="line"><a id="l00654" name="l00654"></a><span class="lineno">  654</span> </div>
+<div class="foldopen" id="foldopen00655" data-start="{" data-end="}">
+<div class="line"><a id="l00655" name="l00655"></a><span class="lineno"><a class="line" href="classReverb.html#a030f3ae5d7d733f22c89cdf130551c23">  655</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classReverb.html#a030f3ae5d7d733f22c89cdf130551c23">Reverb::setLPComb</a>(<span class="keywordtype">int</span> idx, <a class="code hl_class" href="classLPCombFilter.html">LPCombFilter</a> *f)</div>
+<div class="line"><a id="l00656" name="l00656"></a><span class="lineno">  656</span>{</div>
+<div class="line"><a id="l00657" name="l00657"></a><span class="lineno">  657</span>  lpcfilter[idx] = f;</div>
+<div class="line"><a id="l00658" name="l00658"></a><span class="lineno">  658</span>}</div>
 </div>
-<div class="line"><a id="l00656" name="l00656"></a><span class="lineno">  656</span> </div>
-<div class="foldopen" id="foldopen00657" data-start="{" data-end="}">
-<div class="line"><a id="l00657" name="l00657"></a><span class="lineno"><a class="line" href="classReverb.html#a64030cca9aaff905556e50d9f588a031">  657</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classReverb.html#a64030cca9aaff905556e50d9f588a031">Reverb::setAllPass</a>(<a class="code hl_class" href="classAllPassFilter.html">AllPassFilter</a> *f)</div>
-<div class="line"><a id="l00658" name="l00658"></a><span class="lineno">  658</span>{</div>
-<div class="line"><a id="l00659" name="l00659"></a><span class="lineno">  659</span>  apfilter = f;</div>
-<div class="line"><a id="l00660" name="l00660"></a><span class="lineno">  660</span>}</div>
+<div class="line"><a id="l00659" name="l00659"></a><span class="lineno">  659</span> </div>
+<div class="foldopen" id="foldopen00660" data-start="{" data-end="}">
+<div class="line"><a id="l00660" name="l00660"></a><span class="lineno"><a class="line" href="classReverb.html#a64030cca9aaff905556e50d9f588a031">  660</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classReverb.html#a64030cca9aaff905556e50d9f588a031">Reverb::setAllPass</a>(<a class="code hl_class" href="classAllPassFilter.html">AllPassFilter</a> *f)</div>
+<div class="line"><a id="l00661" name="l00661"></a><span class="lineno">  661</span>{</div>
+<div class="line"><a id="l00662" name="l00662"></a><span class="lineno">  662</span>  apfilter = f;</div>
+<div class="line"><a id="l00663" name="l00663"></a><span class="lineno">  663</span>}</div>
 </div>
-<div class="line"><a id="l00661" name="l00661"></a><span class="lineno">  661</span> </div>
-<div class="line"><a id="l00662" name="l00662"></a><span class="lineno">  662</span><span class="preprocessor">#endif </span><span class="comment">//MOSS_REVERB_CPP</span></div>
+<div class="line"><a id="l00664" name="l00664"></a><span class="lineno">  664</span> </div>
+<div class="line"><a id="l00665" name="l00665"></a><span class="lineno">  665</span><span class="preprocessor">#endif </span><span class="comment">//MOSS_REVERB_CPP</span></div>
 <div class="ttc" id="aAllPassFilter_8h_html"><div class="ttname"><a href="AllPassFilter_8h.html">AllPassFilter.h</a></div></div>
 <div class="ttc" id="aLPCombFilter_8h_html"><div class="ttname"><a href="LPCombFilter_8h.html">LPCombFilter.h</a></div></div>
 <div class="ttc" id="aMultiTrack_8h_html"><div class="ttname"><a href="MultiTrack_8h.html">MultiTrack.h</a></div></div>
@@ -727,23 +730,23 @@ $(function() {
 <div class="ttc" id="aclassLPCombFilter_html_abb769cf72b7b6e289b398c57283691d2"><div class="ttname"><a href="classLPCombFilter.html#abb769cf72b7b6e289b398c57283691d2">LPCombFilter::xml_read</a></div><div class="ttdeci">void xml_read(XmlReader::xmltag *lptag)</div><div class="ttdef"><b>Definition</b> <a href="LPCombFilter_8cpp_source.html#l00162">LPCombFilter.cpp:162</a></div></div>
 <div class="ttc" id="aclassMultiTrack_html"><div class="ttname"><a href="classMultiTrack.html">MultiTrack</a></div><div class="ttdef"><b>Definition</b> <a href="MultiTrack_8h_source.html#l00049">MultiTrack.h:50</a></div></div>
 <div class="ttc" id="aclassMultiTrack_html_a552838b6f90ef378dd8ae9e795e58f13"><div class="ttname"><a href="classMultiTrack.html#a552838b6f90ef378dd8ae9e795e58f13">MultiTrack::add</a></div><div class="ttdeci">void add(Track *track)</div><div class="ttdef"><b>Definition</b> <a href="MultiTrack_8cpp_source.html#l00104">MultiTrack.cpp:104</a></div></div>
-<div class="ttc" id="aclassReverb_html_a007658593bcc4d01ec040c2bac2a43eb"><div class="ttname"><a href="classReverb.html#a007658593bcc4d01ec040c2bac2a43eb">Reverb::set_gainDirect</a></div><div class="ttdeci">void set_gainDirect(float new_gainDirect)</div><div class="ttdef"><b>Definition</b> <a href="#l00626">Reverb.cpp:626</a></div></div>
-<div class="ttc" id="aclassReverb_html_a030f3ae5d7d733f22c89cdf130551c23"><div class="ttname"><a href="classReverb.html#a030f3ae5d7d733f22c89cdf130551c23">Reverb::setLPComb</a></div><div class="ttdeci">void setLPComb(int idx, LPCombFilter *f)</div><div class="ttdef"><b>Definition</b> <a href="#l00652">Reverb.cpp:652</a></div></div>
+<div class="ttc" id="aclassReverb_html_a007658593bcc4d01ec040c2bac2a43eb"><div class="ttname"><a href="classReverb.html#a007658593bcc4d01ec040c2bac2a43eb">Reverb::set_gainDirect</a></div><div class="ttdeci">void set_gainDirect(float new_gainDirect)</div><div class="ttdef"><b>Definition</b> <a href="#l00629">Reverb.cpp:629</a></div></div>
+<div class="ttc" id="aclassReverb_html_a030f3ae5d7d733f22c89cdf130551c23"><div class="ttname"><a href="classReverb.html#a030f3ae5d7d733f22c89cdf130551c23">Reverb::setLPComb</a></div><div class="ttdeci">void setLPComb(int idx, LPCombFilter *f)</div><div class="ttdef"><b>Definition</b> <a href="#l00655">Reverb.cpp:655</a></div></div>
 <div class="ttc" id="aclassReverb_html_a195b8f9b4f2c827a610eb89d5893f599"><div class="ttname"><a href="classReverb.html#a195b8f9b4f2c827a610eb89d5893f599">Reverb::do_reverb_SoundSample</a></div><div class="ttdeci">SoundSample * do_reverb_SoundSample(SoundSample *inWave, Envelope *percentreverb)</div><div class="ttdef"><b>Definition</b> <a href="#l00398">Reverb.cpp:398</a></div></div>
 <div class="ttc" id="aclassReverb_html_a1b9f4baa454ce4524a88aa2f79f6584f"><div class="ttname"><a href="classReverb.html#a1b9f4baa454ce4524a88aa2f79f6584f">Reverb::ConstructorCommon</a></div><div class="ttdeci">void ConstructorCommon(Envelope *percentReverb, float *combGainList, float *lpGainList, float gainAllPass, float delay, m_rate_type samplingRate)</div><div class="ttdef"><b>Definition</b> <a href="#l00209">Reverb.cpp:209</a></div></div>
 <div class="ttc" id="aclassReverb_html_a1cff433c04ff5cf8b010761fbdc9de96"><div class="ttname"><a href="classReverb.html#a1cff433c04ff5cf8b010761fbdc9de96">Reverb::do_reverb</a></div><div class="ttdeci">m_sample_type do_reverb(m_sample_type x_t, float x_value, Envelope *percentReverb)</div><div class="ttdef"><b>Definition</b> <a href="#l00271">Reverb.cpp:271</a></div></div>
 <div class="ttc" id="aclassReverb_html_a42bdd4e8f5d952841436c79f73d43a17"><div class="ttname"><a href="classReverb.html#a42bdd4e8f5d952841436c79f73d43a17">Reverb::do_reverb_MultiTrack</a></div><div class="ttdeci">MultiTrack &amp; do_reverb_MultiTrack(MultiTrack &amp;inWave, Envelope *percentreverb)</div><div class="ttdef"><b>Definition</b> <a href="#l00331">Reverb.cpp:331</a></div></div>
 <div class="ttc" id="aclassReverb_html_a48cf62c86f8dde52190ae8c0850b246b"><div class="ttname"><a href="classReverb.html#a48cf62c86f8dde52190ae8c0850b246b">Reverb::getEnvelope</a></div><div class="ttdeci">Envelope * getEnvelope(void)</div><div class="ttdef"><b>Definition</b> <a href="#l00475">Reverb.cpp:475</a></div></div>
-<div class="ttc" id="aclassReverb_html_a4c06fddab5728639f2a65017cbb5f15d"><div class="ttname"><a href="classReverb.html#a4c06fddab5728639f2a65017cbb5f15d">Reverb::set_allPassDelay</a></div><div class="ttdeci">void set_allPassDelay(float new_allPassDelay)</div><div class="ttdef"><b>Definition</b> <a href="#l00642">Reverb.cpp:642</a></div></div>
-<div class="ttc" id="aclassReverb_html_a64030cca9aaff905556e50d9f588a031"><div class="ttname"><a href="classReverb.html#a64030cca9aaff905556e50d9f588a031">Reverb::setAllPass</a></div><div class="ttdeci">void setAllPass(AllPassFilter *f)</div><div class="ttdef"><b>Definition</b> <a href="#l00657">Reverb.cpp:657</a></div></div>
+<div class="ttc" id="aclassReverb_html_a4c06fddab5728639f2a65017cbb5f15d"><div class="ttname"><a href="classReverb.html#a4c06fddab5728639f2a65017cbb5f15d">Reverb::set_allPassDelay</a></div><div class="ttdeci">void set_allPassDelay(float new_allPassDelay)</div><div class="ttdef"><b>Definition</b> <a href="#l00645">Reverb.cpp:645</a></div></div>
+<div class="ttc" id="aclassReverb_html_a64030cca9aaff905556e50d9f588a031"><div class="ttname"><a href="classReverb.html#a64030cca9aaff905556e50d9f588a031">Reverb::setAllPass</a></div><div class="ttdeci">void setAllPass(AllPassFilter *f)</div><div class="ttdef"><b>Definition</b> <a href="#l00660">Reverb.cpp:660</a></div></div>
 <div class="ttc" id="aclassReverb_html_a8e5b74b8cd84a26019b3d4759c94bf3f"><div class="ttname"><a href="classReverb.html#a8e5b74b8cd84a26019b3d4759c94bf3f">Reverb::reset</a></div><div class="ttdeci">void reset(void)</div><div class="ttdef"><b>Definition</b> <a href="#l00314">Reverb.cpp:314</a></div></div>
 <div class="ttc" id="aclassReverb_html_aa6f4b3abeb52759de5b8f84de09c6be7"><div class="ttname"><a href="classReverb.html#aa6f4b3abeb52759de5b8f84de09c6be7">Reverb::getDecay</a></div><div class="ttdeci">float getDecay(void)</div><div class="ttdef"><b>Definition</b> <a href="#l00463">Reverb.cpp:463</a></div></div>
-<div class="ttc" id="aclassReverb_html_aae9abab074f2245f20dfd2d464ef8754"><div class="ttname"><a href="classReverb.html#aae9abab074f2245f20dfd2d464ef8754">Reverb::set_gainReverb</a></div><div class="ttdeci">void set_gainReverb(float new_gainReverb)</div><div class="ttdef"><b>Definition</b> <a href="#l00634">Reverb.cpp:634</a></div></div>
+<div class="ttc" id="aclassReverb_html_aae9abab074f2245f20dfd2d464ef8754"><div class="ttname"><a href="classReverb.html#aae9abab074f2245f20dfd2d464ef8754">Reverb::set_gainReverb</a></div><div class="ttdeci">void set_gainReverb(float new_gainReverb)</div><div class="ttdef"><b>Definition</b> <a href="#l00637">Reverb.cpp:637</a></div></div>
 <div class="ttc" id="aclassReverb_html_ac346d0968d387c19fbfc2cb79c533250"><div class="ttname"><a href="classReverb.html#ac346d0968d387c19fbfc2cb79c533250">Reverb::~Reverb</a></div><div class="ttdeci">~Reverb()</div><div class="ttdef"><b>Definition</b> <a href="#l00252">Reverb.cpp:252</a></div></div>
-<div class="ttc" id="aclassReverb_html_aca8e5eaefb63e1cbf86b8d60008d8997"><div class="ttname"><a href="classReverb.html#aca8e5eaefb63e1cbf86b8d60008d8997">Reverb::set_decay_duration</a></div><div class="ttdeci">void set_decay_duration(float new_decay_duration)</div><div class="ttdef"><b>Definition</b> <a href="#l00647">Reverb.cpp:647</a></div></div>
+<div class="ttc" id="aclassReverb_html_aca8e5eaefb63e1cbf86b8d60008d8997"><div class="ttname"><a href="classReverb.html#aca8e5eaefb63e1cbf86b8d60008d8997">Reverb::set_decay_duration</a></div><div class="ttdeci">void set_decay_duration(float new_decay_duration)</div><div class="ttdef"><b>Definition</b> <a href="#l00650">Reverb.cpp:650</a></div></div>
 <div class="ttc" id="aclassReverb_html_ace20af68ae86853a9e9ef803b9eb2a4d"><div class="ttname"><a href="classReverb.html#ace20af68ae86853a9e9ef803b9eb2a4d">Reverb::do_reverb_Track</a></div><div class="ttdeci">Track &amp; do_reverb_Track(Track &amp;inWave, Envelope *percentreverb)</div><div class="ttdef"><b>Definition</b> <a href="#l00370">Reverb.cpp:370</a></div></div>
-<div class="ttc" id="aclassReverb_html_ae2ec03f17618e0eb4bc75c8b0a53f6e4"><div class="ttname"><a href="classReverb.html#ae2ec03f17618e0eb4bc75c8b0a53f6e4">Reverb::xml_read</a></div><div class="ttdeci">void xml_read(XmlReader::xmltag *reverbtag)</div><div class="ttdef"><b>Definition</b> <a href="#l00585">Reverb.cpp:585</a></div></div>
-<div class="ttc" id="aclassReverb_html_ae51418b7048cf1da43733a6a657ba4fe"><div class="ttname"><a href="classReverb.html#ae51418b7048cf1da43733a6a657ba4fe">Reverb::xml_print</a></div><div class="ttdeci">void xml_print(ofstream &amp;xmlOutput)</div><div class="ttdef"><b>Definition</b> <a href="#l00565">Reverb.cpp:565</a></div></div>
+<div class="ttc" id="aclassReverb_html_ae2ec03f17618e0eb4bc75c8b0a53f6e4"><div class="ttname"><a href="classReverb.html#ae2ec03f17618e0eb4bc75c8b0a53f6e4">Reverb::xml_read</a></div><div class="ttdeci">void xml_read(XmlReader::xmltag *reverbtag)</div><div class="ttdef"><b>Definition</b> <a href="#l00588">Reverb.cpp:588</a></div></div>
+<div class="ttc" id="aclassReverb_html_ae51418b7048cf1da43733a6a657ba4fe"><div class="ttname"><a href="classReverb.html#ae51418b7048cf1da43733a6a657ba4fe">Reverb::xml_print</a></div><div class="ttdeci">void xml_print(ofstream &amp;xmlOutput)</div><div class="ttdef"><b>Definition</b> <a href="#l00568">Reverb.cpp:568</a></div></div>
 <div class="ttc" id="aclassReverb_html_af7cd1f214ec64221a690e4fb53a87770"><div class="ttname"><a href="classReverb.html#af7cd1f214ec64221a690e4fb53a87770">Reverb::Reverb</a></div><div class="ttdeci">Reverb(m_rate_type samplingRate)</div><div class="ttdef"><b>Definition</b> <a href="#l00041">Reverb.cpp:41</a></div></div>
 <div class="ttc" id="aclassSoundSample_html"><div class="ttname"><a href="classSoundSample.html">SoundSample</a></div><div class="ttdef"><b>Definition</b> <a href="SoundSample_8h_source.html#l00042">SoundSample.h:43</a></div></div>
 <div class="ttc" id="aclassSoundSample_html_a08fd608ef3ada608ca32828c427c9741"><div class="ttname"><a href="classSoundSample.html#a08fd608ef3ada608ca32828c427c9741">SoundSample::getSamplingRate</a></div><div class="ttdeci">m_rate_type getSamplingRate()</div><div class="ttdef"><b>Definition</b> <a href="SoundSample_8cpp_source.html#l00094">SoundSample.cpp:94</a></div></div>
