@@ -1503,7 +1503,10 @@ string Utilities::function_RandomDensity(pugi::xml_node _functionElement, void* 
   double lowBound = evaluate(XMLTranscode(lowBoundElement), _object);
   double highBound = evaluate(XMLTranscode(highBoundElement), _object);
 
-  ProbabilityEnvelope env(*(envelopeLibrary->getEnvelope(envelopeNumber)));
+  // getEnvelope returns a clone the caller owns; only its contents are
+  // needed here, and it used to leak once per evaluation.
+  std::unique_ptr<Envelope> libraryEnvelope(envelopeLibrary->getEnvelope(envelopeNumber));
+  ProbabilityEnvelope env(*libraryEnvelope);
   // initialize the count table
   env.generateCountTable(1000);
 
@@ -1567,12 +1570,16 @@ Sieve* Utilities::getSieveHelper(void* _object, pugi::xml_node _SIVFunction){
     // Get minVal
     pugi::xml_node elementIter = GNES(GFEC(GFEC(_SIVFunction)));
 
-    Envelope *envLow = (Envelope*)evaluateObject(XMLTC(elementIter), _object, eventEnv);
+    // evaluateObject returns a new Envelope the caller owns (Bottom and
+    // sieve_ChooseL delete theirs); these two were leaked on every MakeSieve.
+    std::unique_ptr<Envelope> envLow(
+        (Envelope*)evaluateObject(XMLTC(elementIter), _object, eventEnv));
     int minVal = (int)floor( envLow->getScaledValueNew(checkpoint, 1) + 0.5);
 
     // Get maxVal
     elementIter = GNES(elementIter);
-    Envelope *envHigh = (Envelope*)evaluateObject(XMLTC(elementIter), _object, eventEnv);
+    std::unique_ptr<Envelope> envHigh(
+        (Envelope*)evaluateObject(XMLTC(elementIter), _object, eventEnv));
     int maxVal = (int)floor( envHigh->getScaledValueNew(checkpoint, 1) + 0.5);
     //cout << "Utilities::getSieve. min: " << minVal << " max: " << maxVal << endl;
     // Get eMethod
@@ -1616,8 +1623,8 @@ Sieve* Utilities::getSieveHelper(void* _object, pugi::xml_node _SIVFunction){
       }
     }
 
-    // Build the Sieve
-    Sieve* siv = new Sieve();
+    // Build the Sieve (owned until returned, so a build error does not leak it)
+    std::unique_ptr<Sieve> siv(new Sieve());
     if (eMethod == "MODS") {
       siv->BuildFromExpr(minVal, maxVal,
                          eMethod.c_str(), wMethod.c_str(),
@@ -1629,7 +1636,7 @@ Sieve* Utilities::getSieveHelper(void* _object, pugi::xml_node _SIVFunction){
                  eArgInts, wArgInts,
                  offsetVect);
     }
-    return siv;
+    return siv.release();
   }//end MakeSieve
 
   // If the function is Select:
@@ -1730,9 +1737,10 @@ cout << "intList size: " << stringList.size() << "    " << endl;
 
     // Recurse on the pattern to expand
     elementIter = GNES(elementIter);
-    Patter* pattern = getPatternHelper(_object, elementIter);
+    // Owned until returned, so an Expand error does not leak it.
+    std::unique_ptr<Patter> pattern(getPatternHelper(_object, elementIter));
     pattern->Expand( method, mod, low, high );
-    return pattern;
+    return pattern.release();
 
   }
 
@@ -2073,11 +2081,12 @@ Envelope* Utilities::envLib(pugi::xml_node _functionElement, void* _object){
 //  <Scale>1.0</Scale>
   const int envelopeNumber = checkedEnvelopeNumber(
       evaluate(XMLTranscode(_functionElement), _object), envelopeLibrary->size(), "EnvLib");
-  Envelope* env = envelopeLibrary->getEnvelope(envelopeNumber);
+  // Owned until returned, so an error evaluating Scale does not leak it.
+  std::unique_ptr<Envelope> env(envelopeLibrary->getEnvelope(envelopeNumber));
   //cout <<"EnvLib: #"<<envelopeNumber<<endl;
   double scale = evaluate(XMLTranscode(GNES(_functionElement)), _object);
   env->scale(static_cast<m_value_type>(scale));
-  return env;
+  return env.release();
 
 }
 
