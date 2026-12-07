@@ -44,8 +44,14 @@ jobs:
           done < <(find "$RUNNER_TEMP/lassie.app" -type f -print0)
           codesign --verify --deep --strict "$RUNNER_TEMP/lassie.app"
           ditto -c -k --sequesterRsrc --keepParent "$RUNNER_TEMP/lassie.app" dist/DISSCO-2.2.2-macOS-x86_64.zip
-          cd dist
-          shasum -a 256 DISSCO-2.2.2-macOS-x86_64.zip > SHA256SUMS
+      - name: Package standalone CMOD
+        run: |
+          cmake --build build --target cmod-package
+          test -s build/CMOD-2.2.2-Darwin-x86_64.tar.gz
+          cp build/CMOD-2.2.2-Darwin-x86_64.tar.gz dist/
+      - name: Generate checksums for both packages
+        working-directory: dist
+        run: shasum -a 256 DISSCO-2.2.2-macOS-x86_64.zip CMOD-2.2.2-Darwin-x86_64.tar.gz > SHA256SUMS
       - uses: actions/upload-artifact@v5
         with:
           name: DISSCO-2.2.2-Intel-Mac
