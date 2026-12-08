@@ -57,6 +57,24 @@ if(BUILD_TESTING)
     # -- Tony Chai, 2026
     set_tests_properties(CMOD.ExampleProjectsCompose PROPERTIES TIMEOUT 60)
 
+    # Renders an example project several ways that must not change the music
+    # (4 render threads, DISSCO_PROFILE, GPU versus CPU in CUDA builds) and
+    # checks each sound file is byte-identical to a 1-thread render.
+    add_executable(CmodRenderParityTests
+        tests/CmodRenderParityTests.cpp
+    )
+    target_link_libraries(CmodRenderParityTests PRIVATE ${SNDFILE_LIBRARY})
+    target_include_directories(CmodRenderParityTests PRIVATE ${SNDFILE_INCLUDE_DIR})
+    target_compile_features(CmodRenderParityTests PRIVATE cxx_std_20)
+    add_dependencies(CmodRenderParityTests CMOD)
+    add_test(NAME CMOD.RenderParity
+        COMMAND CmodRenderParityTests
+            $<TARGET_FILE:CMOD>
+            "${CMAKE_SOURCE_DIR}/Documents/examples/tutorial_sound/tutorial_sound.dissco"
+    )
+    # Four renders of a 30 s piece; a few seconds each.
+    set_tests_properties(CMOD.RenderParity PROPERTIES TIMEOUT 300)
+
     # Checks the functions composers type into LASSIE fields (RandomInt,
     # Select, Stochos, ...). CMOD is only built as a program, so this
     # compiles CMOD's sources (minus its main()) into the test. -- Tony Chai, 2026

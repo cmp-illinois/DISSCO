@@ -33,11 +33,13 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "Random.h"
 #include "Utilities.h"
 #include "CmodError.h"
+#include "StageProfiler.h"
 #include <fstream>
 
 #include <cerrno>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <filesystem>
 #include <sys/stat.h>
@@ -379,6 +381,11 @@ Piece::Piece(string _workingPath, string _projectTitle){
   if (numRuns < 1) { numRuns = 1; }
   if (numRuns > 10) { numRuns = 10; }
 
+  // The prompts are answered: start the computation clock here, so the
+  // reported Computation Time leaves out time spent typing at them.
+  // Adapted from DISSCO 2.1 (uncommitted viskores-restructure edit).
+  time(&computationStart_);
+
   //Convert seed string to seed number and seed the random number generator
   int seedNumber = PieceHelper::getSeedNumber(seed);
   Random::Seed((unsigned int)seedNumber);
@@ -397,6 +404,25 @@ Piece::Piece(string _workingPath, string _projectTitle){
                             numChannels,
                             sampleRate,
                             this);
+
+  // Deterministic rendering (default): every sound and partial gets its own
+  // random stream, derived from the seed, this run's number, and the sound's
+  // place in the score. Render threads start while the piece is still being
+  // composed, and used to reseed (srand(time(0))) and draw from the same
+  // global stream the composition uses, so how fast rendering ran changed
+  // the piece itself. Now the same project and seed give the same audio at
+  // any thread count and render speed. Detune, transients and random waves
+  // get different (but repeatable) values than the old clock-seeded ones.
+  // DISSCO_DETERMINISTIC_RENDER=0 restores the old shared stream.
+  // Adapted from DISSCO 2.1 viskores-restructure 831c764.
+  const char* deterministic = std::getenv("DISSCO_DETERMINISTIC_RENDER");
+  if (deterministic && std::strcmp(deterministic, "0") == 0) {
+    cout << "Deterministic rendering: off (DISSCO_DETERMINISTIC_RENDER=0)" << endl;
+  } else {
+    utilities->setRenderSeed(RenderRandom::derive(
+        static_cast<std::uint64_t>(static_cast<unsigned int>(seedNumber)),
+        static_cast<std::uint64_t>(run)));
+  }
 
   // setup TimeSpan and Tempo
   TimeSpan pieceSpan;
@@ -453,7 +479,10 @@ Piece::Piece(string _workingPath, string _projectTitle){
   utilities->currChild = 0;
   Event* topEvent = new Event(topElement,
         pieceSpan,0, mainTempo, utilities, {},{},{},{});
-  topEvent->buildChildren();
+  {
+    StageProfiler::Scope composeTime(StageProfiler::COMPOSE);
+    topEvent->buildChildren();
+  }
 
   //get the final MultiTrack object and write it to disk
   if (soundSynthesis){
@@ -461,7 +490,11 @@ Piece::Piece(string _workingPath, string _projectTitle){
     MultiTrack* renderedScore = utilities->doneCMOD();
     string soundFilename = getNextSoundFile();
     //Write to file.
-    const bool written = AuWriter::write(*renderedScore, soundFilename);
+    bool written;
+    {
+      StageProfiler::Scope writeTime(StageProfiler::WRITE_FILE);
+      written = AuWriter::write(*renderedScore, soundFilename);
+    }
     delete renderedScore;
     if (!written) {
       throw CmodError(CmodError::Kind::Output, "Could not write the rendered audio file.",

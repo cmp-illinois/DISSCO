@@ -36,6 +36,9 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "Piece.h"
 #include "Patter.h"
 #include "ProbabilityEnvelope.h" // consider moving this into LASS.h
+#include <cstdlib>
+#include <cstring>
+#include <thread>
 #include <cmath>
 #include <algorithm>
 #include <iomanip>
@@ -105,6 +108,36 @@ static int checkedIntegerArgument(double value, const string& function,
   return static_cast<int>(integer);
 }
 
+//----------------------------------------------------------------------------//
+// The render thread count: the LASS_THREADS environment variable (a positive
+// integer, or "auto" for the machine's hardware threads minus one for the
+// mixing thread) overrides the project's NumberOfThreads, e.g. to benchmark
+// without editing the project. Unset keeps the project value silently.
+// Adapted from DISSCO 2.1 (uncommitted viskores-restructure edit).
+static int resolveNumThreads(int projectValue)
+{
+  const char* env = std::getenv("LASS_THREADS");
+  if (env == NULL || *env == '\0')
+    return projectValue;
+  int resolved = 0;
+  if (std::strcmp(env, "auto") == 0) {
+    const unsigned hardware = std::thread::hardware_concurrency();
+    resolved = hardware > 1 ? static_cast<int>(hardware) - 1 : 1;
+  } else {
+    char* end = NULL;
+    const long value = std::strtol(env, &end, 10);
+    if (end == env || *end != '\0' || value < 1 || value > 4096) {
+      cerr << "LASS_THREADS: invalid value \"" << env
+           << "\", using the project's NumberOfThreads (" << projectValue << ")" << endl;
+      return projectValue;
+    }
+    resolved = static_cast<int>(value);
+  }
+  cout << "LASS_THREADS: rendering with " << resolved
+       << " threads (the project says " << projectValue << ")" << endl;
+  return resolved;
+}
+
 Utilities::Utilities(pugi::xml_node root,
                      string,
                      bool _soundSynthesis,
@@ -117,7 +150,7 @@ Utilities::Utilities(pugi::xml_node root,
   soundSynthesis(_soundSynthesis),
   scorePrinting(_scorePrinting),
   outputParticel(_outputParticel),
-  numThreads(_numThreads),
+  numThreads(resolveNumThreads(_numThreads)),
   numChannels(_numChannels),
   samplingRate(_samplingRate),
   piece(_piece){
@@ -687,6 +720,13 @@ void Utilities::addSound(Sound* _sound){
 
 //----------------------------------------------------------------------------//
 
+void Utilities::setRenderSeed(std::uint64_t seed){
+  if (score != NULL)
+    score->setRenderSeed(seed);
+}
+
+//----------------------------------------------------------------------------//
+
 MultiTrack* Utilities::doneCMOD(){
   if (score != NULL){
    return score->doneAddingSounds();
@@ -1062,7 +1102,7 @@ string Utilities::function_Stochos(pugi::xml_node _functionElement, void* _objec
 
   if (_object != NULL) {
     checkpoint = ((Event*)_object)->getCheckPoint();
-    if (checkpoint < 0 || checkpoint > 1) {
+    if (!(checkpoint >= 0 && checkpoint <= 1)) { // the negated form also catches NaN
       cerr << "Utilities:Stochos -- checkpoint error!" << endl;
       cerr << "   checkPoint = " << checkpoint;
       cerr << ", filename = " << ((Event*)_object)->getEventName();

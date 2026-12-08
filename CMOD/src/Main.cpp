@@ -47,6 +47,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "Note.h"
 #include "SignalHandlers.h"
 #include "CmodError.h"
+#include "StageProfiler.h"
 
 			//added by Sever must be a more elegant way
 #include <filesystem>
@@ -100,7 +101,14 @@ static int runCmod(int parameterCount, char **parameterList) {
   time_t endTime;
   time(&endTime);
 
-  int seconds = static_cast<int>(difftime(endTime, startTime));
+  // DISSCO_PROFILE: per-stage timings (nothing when unset).
+  StageProfiler::report();
+
+  // From when the prompts were answered (see Piece::computationStart), or
+  // from program start if the piece never got that far.
+  const time_t computationStart =
+      piece.computationStart() != 0 ? piece.computationStart() : startTime;
+  int seconds = static_cast<int>(difftime(endTime, computationStart));
   int hr = seconds / 3600;
   int min = (seconds % 3600) / 60;
   int sec = seconds % 60;

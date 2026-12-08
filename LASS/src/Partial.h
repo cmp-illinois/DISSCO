@@ -36,7 +36,9 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "Spatializer.h"
 #include "Reverb.h"
 
+#include <cstdint>
 #include <memory>
+#include <optional>
 
 //----------------------------------------------------------------------------//
 /**
@@ -226,6 +228,24 @@ public:
 		m_time_type duration,
 		m_rate_type samplingRate = DEFAULT_SAMPLING_RATE);
 
+	/**
+	 * Give render() a private random stream (see RenderRandom.h) for its
+	 * transients and random wave, instead of reseeding and drawing from the
+	 * global rand() stream. Sound::render sets this when its Score has a
+	 * render seed; std::nullopt (the default) keeps the global stream.
+	 **/
+	void setRenderSeed(std::optional<std::uint64_t> seed) { renderSeed_ = seed; }
+
+	/** The render seed set by setRenderSeed, if any. **/
+	std::optional<std::uint64_t> getRenderSeed() const { return renderSeed_; }
+
+	/** True when this partial has its own Reverb. **/
+	bool hasReverb() const { return reverbObj != nullptr; }
+
+	/** True when this partial's Spatializer is the default one, which
+	 *  spreads the partial evenly over all channels (not a Pan/MultiPan). **/
+	bool hasDefaultSpatializer() const;
+
     /** ZIYUAN CHEN, July 2023
     *	This function sets the Spatializer used for this partial.
     *	The given parameter is copied into this object's memory.
@@ -282,6 +302,9 @@ private:
 
 	/** The Spatializer, owned; every copy of the Partial gets its own clone. **/
 	std::unique_ptr<Spatializer> spatializer_;
+
+	/** Seed of the private random stream for render(), if any. **/
+	std::optional<std::uint64_t> renderSeed_;
 
 };
 

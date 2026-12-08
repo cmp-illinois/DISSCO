@@ -33,6 +33,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "Loudness.h"
 #include "InterpolatorTypes.h"
 #include "Partial.h"
+#include "SampledVariable.h"
+
+#include <bit>
+#include <cstdint>
 
 //----------------------------------------------------------------------------//
 
@@ -45,10 +49,6 @@ void Loudness::calculate(Sound& snd, m_rate_type rate)
     // count the number of Partials:
     int numPartials = snd.size();
 
-    // Create a linear interpolator for each partial.
-    // this will become that partial's loudness scaling factor
-    vector<LinearInterpolator> scalingFactors(numPartials);
-    
     // Set each partial's Frequency
     // Dynamic Variable to the proper duration and sampling rate:
     m_time_type duration = snd.getParam(DURATION);
@@ -80,11 +80,32 @@ void Loudness::calculate(Sound& snd, m_rate_type rate)
     // calculate the number of samples to do loudness on:
     m_sample_count_type numSamples = (m_sample_count_type) ((m_time_type)rate * (m_time_type)duration);
 
+    // Each partial's loudness scaling factor, one entry per sample at the
+    // relative time s / numSamples. It used to always be a LinearInterpolator,
+    // whose iterator copied every entry into a list when the partial rendered:
+    // tens of bytes per sample per partial for each sound in flight. The
+    // SampledVariable stores the same entries run-length compressed and
+    // iterates them with identical arithmetic. The interpolator is kept for
+    // the lengths SampledVariable cannot reproduce exactly.
+    // Adapted from DISSCO 2.1 viskores-restructure a72bf9e.
+    const bool compact = SampledVariable::canRepresent(numSamples);
+    vector<SampledVariable> compactFactors(compact ? numPartials : 0);
+    vector<LinearInterpolator> scalingFactors(compact ? 0 : numPartials);
+
     // LOUDNESS is a static param (constant over time); read it once
     m_value_type loudness = snd.getParam(LOUDNESS);
 
     // fully overwritten each sample, so allocate once and reuse
     vector<m_value_type> bandGamma(NUM_BANDS);
+
+    // Each partial's band this sample, and the factors computed for the band
+    // assignment (and maxAmp) in factorsBandOf / factorsMaxAmpBits.
+    vector<int> bandOf(numPartials);
+    vector<m_value_type> freqOf(numPartials);
+    vector<int> factorsBandOf;
+    std::uint32_t factorsMaxAmpBits = 0;
+    bool haveFactors = false;
+    vector<m_value_type> factors(numPartials);
 
     // iterate over time:
     for (int s=0; s<numSamples; s++)
@@ -108,60 +129,96 @@ void Loudness::calculate(Sound& snd, m_rate_type rate)
             // is this the loudest partial?
             if (thisAmp > maxAmp) maxAmp = thisAmp;
         
-            // create a snapshot for this moment in time:
-            PartialSnapshot snap(p, freq, waveShape);
-            
-            // add this snapshot to the appropriate critical band:
-            CBands[criticalBandIndex(freq)].partials_.push_back(snap);
+            // which critical band this partial is in at this moment:
+            freqOf[p] = freq;
+            bandOf[p] = criticalBandIndex(freq);
         }
-        
-        // calculate the band gamma for each band:
-        for (int i=0; i<NUM_BANDS; i++)
-            bandGamma[i] = CBands[i].getBandGamma(maxAmp);
-        
-        // find the maximum band gamma:
-        m_value_type maxGamma = 0;
-        for (int i=0; i<NUM_BANDS; i++)
-            if (bandGamma[i] > bandGamma[(int)maxGamma]) bandGamma[(int)maxGamma] = bandGamma[i];
 
-        // calculate the numerator:
-        m_value_type gammaTotal = 0.0;
-        for (int i=0; i<NUM_BANDS; i++)
-            if (i != maxGamma) gammaTotal = static_cast<m_value_type>(gammaTotal + bandGamma[i] * BANDS[i][F_FACTOR]);
-        m_value_type numerator = loudness / (bandGamma[(int)maxGamma] + gammaTotal);
-        
-        // for each band:
-        for (int b=0; b<NUM_BANDS; b++)
+        // The factors below depend only on which band each partial is in
+        // (and on maxAmp, the partials' amplitudes and LOUDNESS, which do not
+        // change during the sound); a partial's frequency matters only
+        // through its band. So when no partial changed band since the last
+        // sample, the last sample's factors are exactly what this sample
+        // would compute, and the pow/log work is skipped.
+        const bool sameAsLastSample = haveFactors &&
+            std::bit_cast<std::uint32_t>(maxAmp) == factorsMaxAmpBits &&
+            bandOf == factorsBandOf;
+
+        if (!sameAsLastSample)
         {
-            int size = static_cast<int>(CBands[b].partials_.size());
-            // for each partial
-            for (int p=0; p<size; p++)
+            for (int p=0; p<numPartials; p++)
             {
-                //calculate the scaling factor
-                m_value_type scaleFactor = CBands[b].partials_[p].getScalingFactor(
-                    b, maxAmp, numerator);
-                //grab the id of this partial:
-                int partial_id = CBands[b].partials_[p].ID_;
-                
-                // scale the factor by the relative amplitude again:
-                scaleFactor *= relAmp[partial_id];
-
-                //add the scaling factor for this moment in time.
-                scalingFactors[partial_id].addEntry(relativeTime, scaleFactor);
+                // create a snapshot for this moment in time, and add it
+                // to the appropriate critical band:
+                CBands[bandOf[p]].partials_.push_back(
+                    PartialSnapshot(p, freqOf[p], maxWaveShape[p]));
             }
+
+            // calculate the band gamma for each band:
+            for (int i=0; i<NUM_BANDS; i++)
+                bandGamma[i] = CBands[i].getBandGamma(maxAmp);
+            
+            // find the maximum band gamma:
+            m_value_type maxGamma = 0;
+            for (int i=0; i<NUM_BANDS; i++)
+                if (bandGamma[i] > bandGamma[(int)maxGamma]) bandGamma[(int)maxGamma] = bandGamma[i];
+
+            // calculate the numerator:
+            m_value_type gammaTotal = 0.0;
+            for (int i=0; i<NUM_BANDS; i++)
+                if (i != maxGamma) gammaTotal = static_cast<m_value_type>(gammaTotal + bandGamma[i] * BANDS[i][F_FACTOR]);
+            m_value_type numerator = loudness / (bandGamma[(int)maxGamma] + gammaTotal);
+            
+            // for each band:
+            for (int b=0; b<NUM_BANDS; b++)
+            {
+                int size = static_cast<int>(CBands[b].partials_.size());
+                // for each partial
+                for (int p=0; p<size; p++)
+                {
+                    //calculate the scaling factor
+                    m_value_type scaleFactor = CBands[b].partials_[p].getScalingFactor(
+                        b, maxAmp, numerator);
+                    //grab the id of this partial:
+                    int partial_id = CBands[b].partials_[p].ID_;
+                    
+                    // scale the factor by the relative amplitude again:
+                    scaleFactor *= relAmp[partial_id];
+
+                    factors[partial_id] = scaleFactor;
+                }
+            }
+            
+            // clear the critical bands:
+            for (int i=0; i<NUM_BANDS; i++)
+                CBands[i].partials_.clear();
+
+            haveFactors = true;
+            factorsMaxAmpBits = std::bit_cast<std::uint32_t>(maxAmp);
+            factorsBandOf = bandOf;
         }
-        
-        
-        // clear the critical bands:
-        for (int i=0; i<NUM_BANDS; i++)
-            CBands[i].partials_.clear();
-        
+
+        //add the scaling factors for this moment in time.
+        // (every partial is in exactly one band, so each partial gets
+        // exactly one entry per sample, in order)
+        for (int p=0; p<numPartials; p++)
+        {
+            if (compact)
+                compactFactors[p].append(factors[p]);
+            else
+                scalingFactors[p].addEntry(relativeTime, factors[p]);
+        }
         
     } // end iterating over time
 
     // set every partial's scaling factors:
     for (int p=0; p<numPartials; p++)
-        snd.get(p).setParam(LOUDNESS_SCALAR, scalingFactors[p]);
+    {
+        if (compact)
+            snd.get(p).setParam(LOUDNESS_SCALAR, compactFactors[p]);
+        else
+            snd.get(p).setParam(LOUDNESS_SCALAR, scalingFactors[p]);
+    }
 }
 
 

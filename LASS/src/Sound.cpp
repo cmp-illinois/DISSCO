@@ -30,6 +30,13 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "Sound.h"
 #include "Score.h"
 #include "Loudness.h"
+#include "StageProfiler.h"
+#ifdef LASS_HAVE_CUDA
+#include "../gpu/GpuFastSound.h"
+#endif
+
+#include <cstdlib>
+#include <cstring>
 
 #include <cmath>
 
@@ -254,6 +261,7 @@ MultiTrack* Sound::render(
     if (getParam(LOUDNESS) >= 0)
     {
         cout << "\t Calculating Loudness..." << endl;
+        StageProfiler::Scope loudnessTime(StageProfiler::LOUDNESS);
         //m_rate_type loudnessRate = m_rate_type(getParam(LOUDNESS_RATE));
         //Loudness::calculate(*this, loudnessRate);
         Loudness::calculate(*this);
@@ -262,6 +270,18 @@ MultiTrack* Sound::render(
     //------------------
     // do the detuning setup 
     //------------------
+    // With a render seed, stream 0 is for this sound's detune draws and
+    // stream i+1 is partial i's; otherwise everything uses the global stream.
+    std::optional<RenderRandom> detuneRandom;
+    if (renderSeed_)
+      detuneRandom.emplace(RenderRandom::derive(*renderSeed_, 0));
+    RenderRandom* detuneRandomPtr = detuneRandom ? &*detuneRandom : nullptr;
+    for (size_t index = 0; index < partials_.size(); ++index)
+      partials_[index].setRenderSeed(
+          renderSeed_ ? std::optional<std::uint64_t>(
+                            RenderRandom::derive(*renderSeed_, index + 1))
+                      : std::nullopt);
+
     if (size() != 0) {
       cout << "\t Creating Envelopes..." << endl;
 
@@ -287,14 +307,14 @@ MultiTrack* Sound::render(
           // sequence for the rest of the piece.
           if (settings.velocity == 0.5){
 	    LinearInterpolator dv;
-            setup_detuning_env(&dv, settings);
+            setup_detuning_env(&dv, settings, detuneRandomPtr);
             // With no spread the envelope is a flat 1.0 (no detune). Skip it
             // so an envelope set directly on the partial is not overwritten.
             if (hasOwnDetune || settings.spread != 0.0)
               partial.setParam(DETUNING_ENV,dv);
   	  } else{
             ExponentialInterpolator detuning_env;
-            setup_detuning_env(&detuning_env, settings);
+            setup_detuning_env(&detuning_env, settings, detuneRandomPtr);
             if (hasOwnDetune || settings.spread != 0.0)
               partial.setParam(DETUNING_ENV,detuning_env);
 	  }
@@ -328,9 +348,33 @@ MultiTrack* Sound::render(
     sampleCount = (m_sample_count_type) ((m_time_type)getTotalDuration() * (m_time_type)samplingRate);
 
     /* ZIYUAN CHEN, July 2023: Partial::render() now returns (potentially spatialized) MultiTracks */
-    MultiTrack* composite;
+    StageProfiler::Scope partialsTime(StageProfiler::PARTIALS);
+    MultiTrack* composite = NULL;
+    // True when every channel of `composite` holds the same samples.
+    bool identicalChannels = false;
 
-    if (size() == 0)
+#ifdef LASS_HAVE_CUDA
+    // CUDA rendering of the partials, in CUDA builds with a working GPU; see
+    // gpu/GpuFastSound.h. NULL means this sound renders on the CPU below.
+    if (size() != 0 && lass_gpu::gpuFastRequested())
+    {
+        composite = lass_gpu::renderPartials(*this, numChannels, sampleCount,
+                                             duration, samplingRate);
+        identicalChannels = composite != NULL;
+        if (composite != NULL)
+        {
+            cout << "\t Rendered partials on the GPU" << endl;
+            lass_gpu::verifyAgainstCpu(*this, *composite, numChannels,
+                                       sampleCount, duration, samplingRate);
+        }
+    }
+#endif
+
+    if (composite != NULL)
+    {
+        // already rendered
+    }
+    else if (size() == 0)
     {
         // there are no partials
         // create a new empty MultiTrack:
@@ -357,8 +401,12 @@ MultiTrack* Sound::render(
      * ...   ---spatialize_MultiTrack--> MultiTrack   in Sound::render()
      */
   
+    partialsTime.stop();
+
     // do the filter
     if (filterObj != NULL){
+      StageProfiler::Scope filterTime(StageProfiler::SOUND_FILTER);
+      identicalChannels = false;
       cout << "\t Applying Filter..." << endl;
       MultiTrack &filteredTrack = filterObj->do_filter_MultiTrack(*composite);
 		delete composite;
@@ -368,9 +416,33 @@ MultiTrack* Sound::render(
   
     // do the reverb
     if (reverbObj != NULL) {
+      StageProfiler::Scope reverbTime(StageProfiler::SOUND_REVERB);
       cout << "\t Applying Reverb..." << endl;
-      MultiTrack &reverbedTrack = reverbObj->do_reverb_MultiTrack(*composite);
+      MultiTrack* reverbed;
+      static const bool duplicateReverb = [] {
+        const char* env = std::getenv("LASS_GPUFAST_DUP_REVERB");
+        return !(env && std::strcmp(env, "0") == 0);
+      }();
+      if (identicalChannels && duplicateReverb && composite->size() > 1)
+      {
+        // Every channel is the same and do_reverb_MultiTrack resets the
+        // reverb between channels, so reverberate one channel and copy it.
+        // Adapted from DISSCO 2.1 viskores-restructure 3a8b566.
+        MultiTrack first;
+        first.add(new Track(*composite->get(0)));
+        MultiTrack& once = reverbObj->do_reverb_MultiTrack(first);
+        reverbed = new MultiTrack();
+        for (int c = 0; c < composite->size(); c++)
+          reverbed->add(new Track(*once.get(0)));
+        delete &once;
+      }
+      else
+      {
+        reverbed = &reverbObj->do_reverb_MultiTrack(*composite);
+      }
+      MultiTrack &reverbedTrack = *reverbed;
       delete composite;
+      reverbTime.stop();
 
 	//------------------
 	// spatialize the sound into a MultiTrack object
@@ -389,6 +461,7 @@ MultiTrack* Sound::render(
 	if (!spa_modified_)
 		return &reverbedTrack;
 
+	StageProfiler::Scope spatializeTime(StageProfiler::SOUND_SPATIALIZE);
 	MultiTrack* mt = spatializer_->spatialize_MultiTrack(reverbedTrack, numChannels, sampleCount, samplingRate);
 
 	// delete the temporary track object that held the unspatialized reverbed sound
@@ -408,6 +481,7 @@ MultiTrack* Sound::render(
 	if (!spa_modified_)
 		return composite;
 
+	StageProfiler::Scope spatializeTime(StageProfiler::SOUND_SPATIALIZE);
 	MultiTrack* mt = spatializer_->spatialize_MultiTrack(*composite, numChannels, sampleCount, samplingRate);
 	delete composite;
 	return mt;
@@ -441,8 +515,15 @@ void Sound::use_filter(Filter *newFilterObj){
 
 
 //----------------------------------------------------------------------------//
+long Sound::detuneDraw(RenderRandom* random)
+{
+  return random ? random->next() : ::random();
+}
+
+//----------------------------------------------------------------------------//
 void Sound::setup_detuning_env(ExponentialInterpolator *detuning_env,
-                               const DetuneSettings& settings)
+                               const DetuneSettings& settings,
+                               RenderRandom* random)
 {
 //cout << "               EXPONENTIAL Interpolator" << endl;
 
@@ -452,7 +533,7 @@ void Sound::setup_detuning_env(ExponentialInterpolator *detuning_env,
   }
 
   double x[3], y[3], spread0, spread, vel;
-  double randy = (float)random() / (float)RAND_MAX;
+  double randy = (float)detuneDraw(random) / (float)RAND_MAX;
 
   // determine the shape of the envelope
   vel = settings.velocity;
@@ -511,7 +592,8 @@ cout << "   	x2=" << x[2] << " y2=" << y[2] << endl;
 //----------------------------------------------------------------------------//
 
 void Sound::setup_detuning_env(LinearInterpolator *detuning_env,
-                               const DetuneSettings& settings){
+                               const DetuneSettings& settings,
+                               RenderRandom* random){
 	
 //cout << "		LINEAR Interpolator" << endl;
 
@@ -521,7 +603,7 @@ void Sound::setup_detuning_env(LinearInterpolator *detuning_env,
   }
 
   float x[3], y[3], spread0, spread, vel;
-  double randy = (float)random() / (float)RAND_MAX;
+  double randy = (float)detuneDraw(random) / (float)RAND_MAX;
 
   // determine the shape of the envelope
   vel = static_cast<float>(settings.velocity);

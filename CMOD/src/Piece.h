@@ -110,6 +110,12 @@ class Piece {
   Piece(string _workingPath, string _projectTitle);
 
   /**
+  * When the piece started computing: after the seed and run-count prompts
+  * were answered, so the reported computation time leaves out the wait.
+  **/
+  time_t computationStart() const { return computationStart_; }
+
+  /**
   * Destructor
   **/
   ~Piece();
@@ -150,6 +156,7 @@ class Piece {
   // Exp 2: List
 
   private:
+  time_t computationStart_ = 0;
 
   string path;
   string projectName;

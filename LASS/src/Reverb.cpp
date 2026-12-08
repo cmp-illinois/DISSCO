@@ -447,10 +447,17 @@ SoundSample *Reverb::do_reverb_SoundSample(SoundSample *inWave, Envelope *percen
            outData, 1, (vDSP_Length)N);
 
 #else
-  for (int i = 0; i < inWave->getSampleCount(); i++)
-    (*outWave)[i] = do_reverb((*inWave)[i],
-                              (float)i / inWave->getSampleCount(),
-                              percentReverb);
+  // The sample count and data pointers are read once instead of per sample.
+  // (float)s / N divides by the count converted to float, exactly as
+  // (float)i / getSampleCount() did. From DISSCO 2.1 viskores-restructure b8360cc.
+  const m_sample_count_type N = inWave->getSampleCount();
+  if (N > 0) {
+    const float* inData = &(*inWave)[0];
+    float* outData = &(*outWave)[0];
+    const float fN = (float)N;
+    for (m_sample_count_type s = 0; s < N; s++)
+      outData[s] = do_reverb(inData[s], (float)s / fN, percentReverb);
+  }
 #endif
 
   return outWave;

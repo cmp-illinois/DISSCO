@@ -246,6 +246,13 @@ std::map<int, string> notesEventnames;
   MultiTrack* doneCMOD();
 
   /**
+  * Render with private random streams derived from `seed` (see LASS
+  * RenderRandom.h and Score::setRenderSeed). Call before the first sound
+  * is added. Does nothing when sound synthesis is off.
+  **/
+  void setRenderSeed(std::uint64_t seed);
+
+  /**
    * Removes the unnecessary space in a string
    * \param _originalString The string to clean upper
    * \return The _originalString without any spaces

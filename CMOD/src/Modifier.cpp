@@ -159,7 +159,7 @@ void Modifier::addDirection(double dir_){
 //----------------------------------------------------------------------------//
 
 float Modifier::getProbability(double checkPoint) {
-  if (checkPoint < 0 || checkPoint > 1) {
+  if (!(checkPoint >= 0 && checkPoint <= 1)) { // the negated form also catches NaN
     cerr << "Modifier::getProbability -- Error: checkPt out of bounds;" << endl;
     cerr << "        checkPoint = " << checkPoint << endl;
     return -1;

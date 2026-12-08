@@ -32,7 +32,9 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "Constant.h"
 #include "Track.h"
 #include "Iterator.h"
+#include "RenderRandom.h"
 #include <memory>
+#include <typeinfo>
 
 //----------------------------------------------------------------------------//
 Partial::Partial()
@@ -70,7 +72,8 @@ Partial::Partial()
 Partial::Partial(const Partial& other)
     : ParameterLib<PartialStaticParam, PartialDynamicParam>(other),
       reverbObj(other.reverbObj),
-      spatializer_(other.spatializer_ ? other.spatializer_->clone() : nullptr)
+      spatializer_(other.spatializer_ ? other.spatializer_->clone() : nullptr),
+      renderSeed_(other.renderSeed_)
 {
 }
 
@@ -83,6 +86,7 @@ Partial& Partial::operator=(const Partial& other)
         ParameterLib<PartialStaticParam, PartialDynamicParam>::operator=(other);
         reverbObj = other.reverbObj;
         spatializer_ = std::move(spatializer);
+        renderSeed_ = other.renderSeed_;
     }
     return *this;
 }
@@ -247,7 +251,17 @@ MultiTrack* Partial::render(int numChannels,
     m_time_type freqtransprob;
     m_value_type rm;
 
-    srand(static_cast<unsigned int>(time(0)));
+    // Random draws for transients and the random wave. With a render seed
+    // they come from this partial's own stream; otherwise from the global
+    // stream, reseeded from the clock as before.
+    std::optional<RenderRandom> privateRandom;
+    if (renderSeed_)
+        privateRandom.emplace(*renderSeed_);
+    else
+        srand(static_cast<unsigned int>(time(0)));
+    auto drawRandom = [&privateRandom]() -> int {
+        return privateRandom ? privateRandom->next() : std::rand();
+    };
 
     //flags to tell if we are in a transient
     int amptransflag = 0;
@@ -284,11 +298,11 @@ MultiTrack* Partial::render(int numChannels,
 	//once counter reaches 0, check for transient
 	if(amptranscheck <= 0 && s+amptrans_width < numSamplesToRender)
 	  {
-	    random = ((float)std::rand()/(float)RAND_MAX);
+	    random = ((float)drawRandom()/(float)RAND_MAX);
 	    if(random <= amptransprob)
 	      {
-		trans_amplifier *= (float)std::rand()/(float)RAND_MAX;
-		if(((float)std::rand()/(float)RAND_MAX) <= 0.5)
+		trans_amplifier *= (float)drawRandom()/(float)RAND_MAX;
+		if(((float)drawRandom()/(float)RAND_MAX) <= 0.5)
 		  trans_amplifier *= -1;
 		amplifier = trans_amplifier;
 		amptransflag = 1;
@@ -344,11 +358,11 @@ MultiTrack* Partial::render(int numChannels,
 	//if we should check, check
 	if(freqtranscheck <= 0 && s+freqtrans_width < numSamplesToRender)
 	  {
-	    random = ((float)std::rand()/(float)RAND_MAX);
+	    random = ((float)drawRandom()/(float)RAND_MAX);
 	    if(random <= freqtransprob)
 	      {
-		trans_freqmod *= (float)std::rand()/(float)RAND_MAX;
-		if(((float)std::rand()/(float)RAND_MAX) <= 0.5)
+		trans_freqmod *= (float)drawRandom()/(float)RAND_MAX;
+		if(((float)drawRandom()/(float)RAND_MAX) <= 0.5)
 		  trans_freqmod *= -1;
 		freqmod = trans_freqmod;
 		freqtransflag = 1;
@@ -417,7 +431,7 @@ MultiTrack* Partial::render(int numChannels,
         {
             case 1:
                 // random
-                sample = static_cast<m_sample_type>(amplitude * 2 * ((((double) std::rand()) / ((double) RAND_MAX)) - 0.5));
+                sample = static_cast<m_sample_type>(amplitude * 2 * ((((double) drawRandom()) / ((double) RAND_MAX)) - 0.5));
                 break;
 
             default:
@@ -471,6 +485,16 @@ inline m_value_type Partial::pmod(m_value_type num)
     return num;
 }
 
+
+//----------------------------------------------------------------------------//
+bool Partial::hasDefaultSpatializer() const
+{
+    if (!spatializer_)
+        return false;
+    // Bound first: clang warns about a dereference inside typeid.
+    const Spatializer& spatializer = *spatializer_;
+    return typeid(spatializer) == typeid(Spatializer);
+}
 
 //----------------------------------------------------------------------------//
 /* ZIYUAN CHEN, July 2023 */
