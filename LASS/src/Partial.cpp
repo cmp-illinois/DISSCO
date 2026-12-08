@@ -489,7 +489,11 @@ inline m_value_type Partial::pmod(m_value_type num)
 //----------------------------------------------------------------------------//
 bool Partial::hasDefaultSpatializer() const
 {
-    return spatializer_ && typeid(*spatializer_) == typeid(Spatializer);
+    if (!spatializer_)
+        return false;
+    // Bound first: clang warns about a dereference inside typeid.
+    const Spatializer& spatializer = *spatializer_;
+    return typeid(spatializer) == typeid(Spatializer);
 }
 
 //----------------------------------------------------------------------------//
