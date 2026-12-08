@@ -14,7 +14,12 @@
 // (1 - m) + m*sin(2*pi*r*t): at depth 1 a partial at f Hz disappears and
 // two sidebands at f - r and f + r appear, each half as loud as it was.
 
+#ifdef _WIN32
+// Lets the test open sound files whose paths aren't in the Windows code page.
+// Only on Windows: older libsndfile (Ubuntu 22.04) declares sf_wchar_open
+// with Windows types whenever this is defined.
 #define ENABLE_SNDFILE_WINDOWS_PROTOTYPES 1
+#endif
 #include <sndfile.h>
 
 #include <algorithm>
