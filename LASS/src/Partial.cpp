@@ -34,6 +34,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "Iterator.h"
 #include "RenderRandom.h"
 #include <memory>
+#include <typeinfo>
 
 //----------------------------------------------------------------------------//
 Partial::Partial()
@@ -484,6 +485,12 @@ inline m_value_type Partial::pmod(m_value_type num)
     return num;
 }
 
+
+//----------------------------------------------------------------------------//
+bool Partial::hasDefaultSpatializer() const
+{
+    return spatializer_ && typeid(*spatializer_) == typeid(Spatializer);
+}
 
 //----------------------------------------------------------------------------//
 /* ZIYUAN CHEN, July 2023 */

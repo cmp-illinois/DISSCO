@@ -246,6 +246,29 @@ public:
   Iterator<m_value_type> valueIterator();
 
   /**
+   *	One interpolator of the sequence valueIterator() walks, described
+   *	exactly enough to reproduce its output elsewhere (the optional CUDA
+   *	renderer). `steps` is the step count the interpolator's iterator
+   *	computes; vFrom/vTo are its two entry values and tFrom/tTo its two
+   *	entry times.
+   **/
+  struct IteratorSegment {
+    interpolation_type type;
+    m_sample_count_type steps;
+    m_time_type tFrom, tTo;
+    m_value_type vFrom, vTo;
+  };
+
+  /**
+   *	Describes the interpolators valueIterator() would walk right now (at
+   *	the current duration and sampling rate), rebuilding them the same way
+   *	valueIterator() does when those changed. Returns false, leaving `out`
+   *	empty, when some interpolator is not a two-entry linear or exponential
+   *	one with increasing times (callers then iterate instead).
+   **/
+  bool iteratorSegments(vector<IteratorSegment>& out);
+
+  /**
    *	This function scales all Entries' values by this factor.
    *	\param factor The factor by which to scale
    **/

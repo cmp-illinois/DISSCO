@@ -239,6 +239,13 @@ public:
 	/** The render seed set by setRenderSeed, if any. **/
 	std::optional<std::uint64_t> getRenderSeed() const { return renderSeed_; }
 
+	/** True when this partial has its own Reverb. **/
+	bool hasReverb() const { return reverbObj != nullptr; }
+
+	/** True when this partial's Spatializer is the default one, which
+	 *  spreads the partial evenly over all channels (not a Pan/MultiPan). **/
+	bool hasDefaultSpatializer() const;
+
     /** ZIYUAN CHEN, July 2023
     *	This function sets the Spatializer used for this partial.
     *	The given parameter is copied into this object's memory.

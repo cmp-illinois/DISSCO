@@ -668,6 +668,59 @@ Iterator<m_value_type> Envelope::valueIterator()
 }
 
 //----------------------------------------------------------------------------//
+bool Envelope::iteratorSegments(vector<IteratorSegment>& out)
+{
+    out.clear();
+
+    // Same rebuild condition as valueIterator().
+    if (totalLength_ != getDuration() || currentInterpolatorRate_ != getSamplingRate()) {
+	    totalLength_ = getDuration();
+	    currentInterpolatorRate_ = getSamplingRate();
+	    generateLengths(totalLength_);
+	    addInterpolators(currentInterpolatorRate_);
+	}
+
+    for (const std::unique_ptr<Interpolator>& interpolator : interpolators_) {
+        IteratorSegment segment;
+        if (dynamic_cast<LinearInterpolator*>(interpolator.get()))
+            segment.type = LINEAR;
+        else if (dynamic_cast<ExponentialInterpolator*>(interpolator.get()))
+            segment.type = EXPONENTIAL;
+        else {
+            out.clear();
+            return false;
+        }
+        if (interpolator->size() != 2) {
+            out.clear();
+            return false;
+        }
+        const InterpolatorEntry& first = interpolator->get(0);
+        const InterpolatorEntry& last = interpolator->get(1);
+        // valueIterator() sorts its entries by time; only accept the case
+        // where that sort keeps them in place.
+        if (!(first.time_ < last.time_)) {
+            out.clear();
+            return false;
+        }
+        // The step count, as Linear/ExponentialInterpolator::valueIterator()
+        // compute it for two sorted entries.
+        m_time_type maxTime = last.time_;
+        m_value_type mySamplingRate =
+            (interpolator->getDuration() / maxTime) * interpolator->getSamplingRate();
+        m_time_type timeDiff = last.time_ - first.time_;
+        segment.steps = (m_sample_count_type) (timeDiff * mySamplingRate);
+        segment.tFrom = first.time_;
+        segment.tTo = last.time_;
+        segment.vFrom = first.value_;
+        segment.vTo = last.value_;
+        out.push_back(segment);
+    }
+    if (out.empty())
+        return false;
+    return true;
+}
+
+//----------------------------------------------------------------------------//
 void Envelope::generateLengths(m_time_type totalLength)
 {
     // valueIterator also regenerates these shared lengths. Reset only the

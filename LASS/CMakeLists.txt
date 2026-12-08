@@ -34,6 +34,56 @@ target_include_directories(LASS PUBLIC
 )
 message(STATUS "libsndfile included in target!")
 
+### CUDA renderer for a sound's partials, used at run time when a working CUDA
+### GPU is present (LASS_PIPELINE=cpu opts out). See gpu/GpuFastSound.h.
+### DISSCO_ENABLE_CUDA: AUTO (default) builds it when CMake finds a CUDA
+### compiler and otherwise builds without it; ON requires it; OFF skips it.
+set(DISSCO_ENABLE_CUDA AUTO CACHE STRING "Build LASS's CUDA partial renderer: AUTO, ON or OFF")
+set_property(CACHE DISSCO_ENABLE_CUDA PROPERTY STRINGS AUTO ON OFF)
+set(LASS_BUILD_CUDA OFF)
+if(DISSCO_ENABLE_CUDA STREQUAL "AUTO")
+    include(CheckLanguage)
+    check_language(CUDA)
+    if(CMAKE_CUDA_COMPILER)
+        set(LASS_BUILD_CUDA ON)
+    else()
+        message(STATUS "LASS CUDA renderer: no CUDA compiler found, building without it")
+    endif()
+elseif(DISSCO_ENABLE_CUDA)
+    set(LASS_BUILD_CUDA ON)
+endif()
+if(LASS_BUILD_CUDA)
+    # Without CMAKE_CUDA_ARCHITECTURES, CMake's default architecture is used
+    # (its PTX also runs on newer GPUs); pass -DCMAKE_CUDA_ARCHITECTURES=native
+    # to build for the GPU in this machine.
+    enable_language(CUDA)
+    if(NOT CMAKE_CUDA_ARCHITECTURES)
+        if(CMAKE_CUDA_ARCHITECTURES_DEFAULT)
+            set(CMAKE_CUDA_ARCHITECTURES ${CMAKE_CUDA_ARCHITECTURES_DEFAULT})
+        else()
+            set(CMAKE_CUDA_ARCHITECTURES all-major)
+        endif()
+    endif()
+    find_package(CUDAToolkit REQUIRED)
+    target_sources(LASS PRIVATE
+        "${PROJECT_SOURCE_DIR}/gpu/GpuFastSound.cpp"
+        "${PROJECT_SOURCE_DIR}/gpu/GpuSynth.cu"
+    )
+    target_include_directories(LASS PRIVATE "${PROJECT_SOURCE_DIR}/gpu")
+    target_compile_definitions(LASS PUBLIC LASS_HAVE_CUDA)
+    # Static runtime: the program still starts (and renders on the CPU) on
+    # machines without CUDA; only the NVIDIA driver is needed to use a GPU.
+    target_link_libraries(LASS PUBLIC CUDA::cudart_static)
+    # The LASS target exists before CUDA is enabled, so set its architectures here.
+    set_target_properties(LASS PROPERTIES
+        CUDA_ARCHITECTURES "${CMAKE_CUDA_ARCHITECTURES}"
+        CUDA_STANDARD 20 CUDA_STANDARD_REQUIRED ON)
+    # The device code repeats the CPU's separately rounded float operations;
+    # fused multiply-adds would round differently.
+    target_compile_options(LASS PRIVATE $<$<COMPILE_LANGUAGE:CUDA>:--fmad=false>)
+    message(STATUS "LASS CUDA renderer enabled (architectures: ${CMAKE_CUDA_ARCHITECTURES})")
+endif()
+
 ### _external_ library checker for informative errors ###
 if(NOT SNDFILE_FOUND)
     message(SEND_ERROR "Couldn't find libsndfile, won't go well; check BUILDING docs")

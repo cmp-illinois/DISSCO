@@ -31,6 +31,12 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "Score.h"
 #include "Loudness.h"
 #include "StageProfiler.h"
+#ifdef LASS_HAVE_CUDA
+#include "../gpu/GpuFastSound.h"
+#endif
+
+#include <cstdlib>
+#include <cstring>
 
 #include <cmath>
 
@@ -344,8 +350,31 @@ MultiTrack* Sound::render(
     /* ZIYUAN CHEN, July 2023: Partial::render() now returns (potentially spatialized) MultiTracks */
     StageProfiler::Scope partialsTime(StageProfiler::PARTIALS);
     MultiTrack* composite = NULL;
+    // True when every channel of `composite` holds the same samples.
+    bool identicalChannels = false;
 
-    if (size() == 0)
+#ifdef LASS_HAVE_CUDA
+    // CUDA rendering of the partials, in CUDA builds with a working GPU; see
+    // gpu/GpuFastSound.h. NULL means this sound renders on the CPU below.
+    if (size() != 0 && lass_gpu::gpuFastRequested())
+    {
+        composite = lass_gpu::renderPartials(*this, numChannels, sampleCount,
+                                             duration, samplingRate);
+        identicalChannels = composite != NULL;
+        if (composite != NULL)
+        {
+            cout << "\t Rendered partials on the GPU" << endl;
+            lass_gpu::verifyAgainstCpu(*this, *composite, numChannels,
+                                       sampleCount, duration, samplingRate);
+        }
+    }
+#endif
+
+    if (composite != NULL)
+    {
+        // already rendered
+    }
+    else if (size() == 0)
     {
         // there are no partials
         // create a new empty MultiTrack:
@@ -377,6 +406,7 @@ MultiTrack* Sound::render(
     // do the filter
     if (filterObj != NULL){
       StageProfiler::Scope filterTime(StageProfiler::SOUND_FILTER);
+      identicalChannels = false;
       cout << "\t Applying Filter..." << endl;
       MultiTrack &filteredTrack = filterObj->do_filter_MultiTrack(*composite);
 		delete composite;
@@ -388,7 +418,29 @@ MultiTrack* Sound::render(
     if (reverbObj != NULL) {
       StageProfiler::Scope reverbTime(StageProfiler::SOUND_REVERB);
       cout << "\t Applying Reverb..." << endl;
-      MultiTrack &reverbedTrack = reverbObj->do_reverb_MultiTrack(*composite);
+      MultiTrack* reverbed;
+      static const bool duplicateReverb = [] {
+        const char* env = std::getenv("LASS_GPUFAST_DUP_REVERB");
+        return !(env && std::strcmp(env, "0") == 0);
+      }();
+      if (identicalChannels && duplicateReverb && composite->size() > 1)
+      {
+        // Every channel is the same and do_reverb_MultiTrack resets the
+        // reverb between channels, so reverberate one channel and copy it.
+        // Adapted from DISSCO 2.1 viskores-restructure 3a8b566.
+        MultiTrack first;
+        first.add(new Track(*composite->get(0)));
+        MultiTrack& once = reverbObj->do_reverb_MultiTrack(first);
+        reverbed = new MultiTrack();
+        for (int c = 0; c < composite->size(); c++)
+          reverbed->add(new Track(*once.get(0)));
+        delete &once;
+      }
+      else
+      {
+        reverbed = &reverbObj->do_reverb_MultiTrack(*composite);
+      }
+      MultiTrack &reverbedTrack = *reverbed;
       delete composite;
       reverbTime.stop();
 
