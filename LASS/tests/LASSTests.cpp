@@ -10,6 +10,10 @@
 #include "Pan.h"
 #include "Reverb.h"
 #include "Sound.h"
+#include "Partial.h"
+#include "Score.h"
+#include "RenderRandom.h"
+#include "DynamicVariable.h"
 #include "SoundSample.h"
 #include "Spatializer.h"
 #include "Track.h"
@@ -17,6 +21,8 @@
 
 #include <algorithm>
 #include <cmath>
+#include <ctime>
+#include <cstdint>
 #include <iostream>
 #include <limits>
 #include <memory>
@@ -451,6 +457,385 @@ void testSoundRendersItsPitchAndLength()
     }
 }
 
+// The Score settings the random-effects tests mix with.
+constexpr m_rate_type scoreRate = 44100;
+constexpr int scoreChannels = 2;
+
+// Expects two mixes to be identical down to the last bit, and says how many
+// samples differ (and the first few) if they aren't.
+void expectIdenticalMix(MultiTrack& actual, MultiTrack& expected, const std::string& what)
+{
+    if (actual.size() != expected.size()) {
+        expect(false, what + ": " + std::to_string(actual.size()) + " channels instead of "
+                          + std::to_string(expected.size()));
+        return;
+    }
+    for (int c = 0; c < expected.size(); c++) {
+        SoundSample& a = actual.get(c)->getWave();
+        SoundSample& e = expected.get(c)->getWave();
+        const std::string channel = what + ": channel " + std::to_string(c);
+        if (a.getSampleCount() != e.getSampleCount()) {
+            expect(false, channel + " has " + std::to_string(a.getSampleCount())
+                              + " samples instead of " + std::to_string(e.getSampleCount()));
+            continue;
+        }
+        long long differing = 0;
+        std::string firstFew;
+        for (m_sample_count_type i = 0; i < e.getSampleCount(); i++) {
+            if (a[i] != e[i] && differing++ < 3)
+                firstFew += " sample " + std::to_string(i) + " (" + std::to_string(a[i])
+                            + " vs " + std::to_string(e[i]) + ")";
+        }
+        expect(differing == 0, channel + ": " + std::to_string(differing)
+                                   + " samples differ, e.g." + firstFew);
+    }
+}
+
+//----------------------------------------------------------------------------//
+// LASS's random effects: amplitude and frequency transients, the noise wave
+// (WAVE_TYPE 1) and DETUNE's random spread.
+
+constexpr m_rate_type effectsRate = 44100;
+
+// A one-second sound whose partials all play at amplitude 1: a LOUDNESS
+// below 0 skips the loudness pass, so no partial is scaled. Partial i
+// (counting from 1) plays at i * baseFrequency.
+std::unique_ptr<Sound> equalPartials(int partialCount, double baseFrequency)
+{
+    auto sound = std::make_unique<Sound>(partialCount, static_cast<m_value_type>(baseFrequency));
+    sound->setParam(DURATION, 1.0);
+    sound->setParam(LOUDNESS, -1.0);
+    return sound;
+}
+
+// Renders the sound in mono.
+std::unique_ptr<MultiTrack> renderMono(Sound& sound)
+{
+    return std::unique_ptr<MultiTrack>(sound.render(1, effectsRate));
+}
+
+// Lets each partial of the sound have random numbers of its own for the
+// effect, as applying it by PARTIAL in CMOD does.
+void giveEachPartialItsOwn(Sound& sound, Partial::RandomEffect effect)
+{
+    for (int i = 0; i < sound.size(); i++)
+        sound.get(i).setOwnRandomNumbers(effect, true);
+}
+
+// How loud the wave is at `frequency` Hz in the `width` samples from
+// `start`: the size of that sine, measured through a Hann window.
+double amplitudeNear(SoundSample& wave, m_sample_count_type start, int width, double frequency)
+{
+    double re = 0.0, im = 0.0, windowSum = 0.0;
+    for (int n = 0; n < width; n++) {
+        const double window = 0.5 - 0.5 * cos(2.0 * M_PI * n / (width - 1));
+        const double angle = 2.0 * M_PI * frequency * n / effectsRate;
+        const double x = wave[start + n];
+        re += window * x * cos(angle);
+        im += window * x * sin(angle);
+        windowSum += window;
+    }
+    return 2.0 * std::sqrt(re * re + im * im) / windowSum;
+}
+
+// How loud the wave is at `frequency` Hz over time: one value every 10 ms,
+// each measured over 20 ms (far shorter than a 50 ms transient).
+std::vector<double> loudnessOverTime(SoundSample& wave, double frequency)
+{
+    constexpr int width = 882;
+    constexpr int hop = 441;
+    std::vector<double> values;
+    for (m_sample_count_type start = 0; start + width <= wave.getSampleCount(); start += hop)
+        values.push_back(amplitudeNear(wave, start, width, frequency));
+    return values;
+}
+
+// How much two series rise and fall together: 1 = exactly together,
+// 0 = unrelated.
+double correlation(const std::vector<double>& a, const std::vector<double>& b)
+{
+    const size_t n = std::min(a.size(), b.size());
+    double meanA = 0.0, meanB = 0.0;
+    for (size_t i = 0; i < n; i++) {
+        meanA += a[i];
+        meanB += b[i];
+    }
+    meanA /= n;
+    meanB /= n;
+    double ab = 0.0, aa = 0.0, bb = 0.0;
+    for (size_t i = 0; i < n; i++) {
+        ab += (a[i] - meanA) * (b[i] - meanB);
+        aa += (a[i] - meanA) * (a[i] - meanA);
+        bb += (b[i] - meanB) * (b[i] - meanB);
+    }
+    return (aa > 0.0 && bb > 0.0) ? ab / std::sqrt(aa * bb) : 0.0;
+}
+
+double rms(SoundSample& wave)
+{
+    double sum = 0.0;
+    for (m_sample_count_type i = 0; i < wave.getSampleCount(); i++)
+        sum += static_cast<double>(wave[i]) * wave[i];
+    return std::sqrt(sum / std::max<m_sample_count_type>(1, wave.getSampleCount()));
+}
+
+// How closely two partials (440 and 880 Hz) of one sound swell and dip
+// together, with frequent, deep amplitude transients: the correlation of how
+// loud each is over time (1 = together, near 0 = each on its own).
+double transientsTogether(bool eachPartialItsOwn)
+{
+    auto sound = equalPartials(2, 440.0);
+    sound->setRenderSeed(std::uint64_t(20261201));
+    sound->setPartialParam(AMPTRANS_AMP_ENV, static_cast<m_value_type>(0.9));
+    sound->setPartialParam(AMPTRANS_RATE_ENV, static_cast<m_value_type>(0.5));
+    sound->setPartialParam(AMPTRANS_WIDTH, static_cast<m_value_type>(2205));
+    if (eachPartialItsOwn)
+        giveEachPartialItsOwn(*sound, Partial::RandomEffect::AmplitudeTransients);
+    std::unique_ptr<MultiTrack> result = renderMono(*sound);
+    SoundSample& wave = result->get(0)->getWave();
+
+    const std::vector<double> low = loudnessOverTime(wave, 440.0);
+    const std::vector<double> high = loudnessOverTime(wave, 880.0);
+    double lowest = 1.0, highest = 0.0;
+    for (double v : low) {
+        lowest = std::min(lowest, v);
+        highest = std::max(highest, v);
+    }
+    // Without any transients the 440 Hz partial stays at 1, so the test
+    // would show nothing.
+    expect(highest - lowest > 0.1,
+           "the 440 Hz partial should swell and dip with its transients, but its loudness "
+           "only ranged from " + std::to_string(lowest) + " to " + std::to_string(highest));
+    return correlation(low, high);
+}
+
+// Transients applied to the whole sound (ApplyHow SOUND, the default) are
+// shared by its partials: the sound swells and dips as a whole.
+void testASoundsPartialsGetTheirTransientsTogether()
+{
+    const double together = transientsTogether(false);
+    expect(together > 0.9,
+           "the 440 and 880 Hz partials should swell and dip together (correlation above "
+           "0.9), got " + std::to_string(together));
+}
+
+// Transients applied to each partial (ApplyHow PARTIAL) are each partial's
+// own: the partials swell and dip on their own.
+void testPartialsWithTheirOwnTransientsSwellOnTheirOwn()
+{
+    const double together = transientsTogether(true);
+    expect(together < 0.5,
+           "with transients of their own, the 440 and 880 Hz partials should swell and dip "
+           "independently (correlation below 0.5), got " + std::to_string(together));
+}
+
+// How many times as loud three noise partials (WAVE_TYPE 1) are as one.
+double threeNoisePartialsAgainstOne(bool eachPartialItsOwn)
+{
+    auto one = equalPartials(1, 440.0);
+    one->setRenderSeed(std::uint64_t(1));
+    one->setPartialParam(WAVE_TYPE, static_cast<m_value_type>(1));
+    std::unique_ptr<MultiTrack> oneResult = renderMono(*one);
+
+    auto three = equalPartials(3, 440.0);
+    three->setRenderSeed(std::uint64_t(2));
+    three->setPartialParam(WAVE_TYPE, static_cast<m_value_type>(1));
+    if (eachPartialItsOwn)
+        giveEachPartialItsOwn(*three, Partial::RandomEffect::Noise);
+    std::unique_ptr<MultiTrack> threeResult = renderMono(*three);
+
+    const double oneLevel = rms(oneResult->get(0)->getWave());
+    expect(oneLevel > 0.1, "one noise partial should be audible, its level was "
+                               + std::to_string(oneLevel));
+    return rms(threeResult->get(0)->getWave()) / std::max(oneLevel, 1e-12);
+}
+
+// Noise applied to the whole sound is the same noise in every partial, so
+// three noise partials are 3 times as loud as one, as they were with one
+// render thread through v2.2.2.
+void testNoisePartialsOfASoundKeepTheirLoudness()
+{
+    const double ratio = threeNoisePartialsAgainstOne(false);
+    expect(ratio > 2.8 && ratio < 3.2,
+           "three noise partials sharing the sound's noise should be 3 times as loud as one, "
+           "got " + std::to_string(ratio) + " times");
+}
+
+// Noise applied to each partial is each partial's own, so three of them add
+// up like independent noises: about sqrt(3) = 1.73 times as loud as one.
+void testNoisePartialsWithTheirOwnNoiseAddUpIndependently()
+{
+    const double ratio = threeNoisePartialsAgainstOne(true);
+    expect(ratio > 1.6 && ratio < 1.9,
+           "three noise partials with noise of their own should be about 1.73 times as loud "
+           "as one, got " + std::to_string(ratio) + " times");
+}
+
+// CMOD makes all its random choices with the C library's rand(), seeded with
+// the project's Seed, while sounds render on other threads. Rendering a sound
+// must neither reset nor use that generator, or the same project and Seed
+// could give a different piece on every run. Since #244, CMOD gives
+// the Score a render seed (unless DISSCO_DETERMINISTIC_RENDER=0), and every
+// sound then draws from its own streams (RenderRandom.h); the sound here
+// gets one the same way. The sound uses every random effect LASS has:
+// amplitude and frequency transients, noise, and DETUNE's random spread.
+void testRenderingLeavesCmodsRandomNumbersAlone()
+{
+    constexpr int count = 5;
+    srand(20261201);
+    std::vector<int> expected;
+    for (int i = 0; i < count; i++)
+        expected.push_back(rand());
+
+    srand(20261201);
+    auto sound = equalPartials(3, 440.0);
+    sound->setPartialParam(AMPTRANS_AMP_ENV, static_cast<m_value_type>(0.5));
+    sound->setPartialParam(AMPTRANS_RATE_ENV, static_cast<m_value_type>(0.5));
+    sound->setPartialParam(FREQTRANS_AMP_ENV, static_cast<m_value_type>(0.5));
+    sound->setPartialParam(FREQTRANS_RATE_ENV, static_cast<m_value_type>(0.5));
+    sound->get(2).setParam(WAVE_TYPE, static_cast<m_value_type>(1));
+    sound->setParam(DETUNE_SPREAD, static_cast<m_value_type>(0.05));
+    sound->setRenderSeed(std::uint64_t(20261201));
+    std::unique_ptr<MultiTrack> result(sound->render(1, effectsRate));
+
+    for (int i = 0; i < count; i++) {
+        const int after = rand();
+        expect(after == expected[i],
+               "rand() number " + std::to_string(i + 1) + " after rendering should be "
+                   + std::to_string(expected[i]) + " as if nothing had rendered, got "
+                   + std::to_string(after));
+    }
+}
+
+// A sound using every random effect LASS has: amplitude and frequency
+// transients, a noise partial (its third) and DETUNE's random spread.
+std::unique_ptr<Sound> soundWithEveryRandomEffect(double baseFrequency, double duration)
+{
+    auto sound = equalPartials(3, baseFrequency);
+    sound->setParam(DURATION, static_cast<m_value_type>(duration));
+    sound->setPartialParam(AMPTRANS_AMP_ENV, static_cast<m_value_type>(0.5));
+    sound->setPartialParam(AMPTRANS_RATE_ENV, static_cast<m_value_type>(0.5));
+    sound->setPartialParam(FREQTRANS_AMP_ENV, static_cast<m_value_type>(0.5));
+    sound->setPartialParam(FREQTRANS_RATE_ENV, static_cast<m_value_type>(0.5));
+    sound->get(2).setParam(WAVE_TYPE, static_cast<m_value_type>(1));
+    sound->setParam(DETUNE_SPREAD, static_cast<m_value_type>(0.05));
+    return sound;
+}
+
+// A sound's random effects follow its render seed (#244). The
+// same seed gives the same sound, down to the last bit, on every render;
+// another seed gives another sound. Through v2.2.2 they followed the clock.
+void testASoundsRandomEffectsFollowItsSeed()
+{
+    auto first = soundWithEveryRandomEffect(440.0, 0.5);
+    first->setRenderSeed(std::uint64_t(42));
+    std::unique_ptr<MultiTrack> firstResult = renderMono(*first);
+
+    auto again = soundWithEveryRandomEffect(440.0, 0.5);
+    again->setRenderSeed(std::uint64_t(42));
+    std::unique_ptr<MultiTrack> againResult = renderMono(*again);
+    expectIdenticalMix(*againResult, *firstResult, "the same seed rendered twice");
+
+    auto other = soundWithEveryRandomEffect(440.0, 0.5);
+    other->setRenderSeed(std::uint64_t(43));
+    std::unique_ptr<MultiTrack> otherResult = renderMono(*other);
+    SoundSample& a = firstResult->get(0)->getWave();
+    SoundSample& b = otherResult->get(0)->getWave();
+    long long differing = 0;
+    for (m_sample_count_type i = 0; i < std::min(a.getSampleCount(), b.getSampleCount()); i++)
+        differing += (a[i] != b[i]) ? 1 : 0;
+    expect(differing > a.getSampleCount() / 2,
+           "seeds 42 and 43 should give different sounds, but only "
+           + std::to_string(differing) + " of " + std::to_string(a.getSampleCount())
+           + " samples differ");
+}
+
+// Where DETUNE starts each partial's pitch, as a multiple of its true pitch.
+std::vector<double> detuneStarts(std::uint32_t seed)
+{
+    auto sound = equalPartials(3, 440.0);
+    sound->setRenderSeed(std::uint64_t(seed));
+    sound->setParam(DETUNE_SPREAD, static_cast<m_value_type>(0.05));
+    sound->setParam(DETUNE_DIRECTION, static_cast<m_value_type>(1.0));  // start detuned, then tune
+    std::unique_ptr<MultiTrack> result = renderMono(*sound);
+    std::vector<double> starts;
+    for (int i = 0; i < sound->size(); i++) {
+        DynamicVariable& detuning = sound->get(i).getParam(DETUNING_ENV);
+        detuning.setDuration(1.0);
+        detuning.setSamplingRate(100);
+        starts.push_back(detuning.valueIterator().next());
+    }
+    return starts;
+}
+
+// DETUNE gives every partial its own random amount, so the partials start
+// apart and then settle (as Prof. Tipei confirmed on 2026-12-01), and the
+// amounts follow the sound's seed.
+void testDetuneGivesEachPartialItsOwnAmountFromTheSeed()
+{
+    const std::vector<double> starts = detuneStarts(7);
+    for (size_t i = 0; i < starts.size(); i++)
+        expect(std::abs(starts[i] - 1.0) <= 0.05 + 1e-6,
+               "partial " + std::to_string(i + 1) + " should start within 5% of its pitch, "
+               "starts at " + std::to_string(starts[i]) + " times it");
+    expect(starts.size() == 3 && starts[0] != starts[1] && starts[1] != starts[2]
+               && starts[0] != starts[2],
+           "each partial should start detuned by its own amount");
+    expect(detuneStarts(7) == starts, "the same seed should detune the partials the same way");
+    expect(detuneStarts(8) != starts, "another seed should detune the partials differently");
+}
+
+// Mixes 8 sounds that use every random effect, with a Score using `threads`
+// render threads and the given project Seed and run.
+std::unique_ptr<MultiTrack> mixRandomPiece(int threads, std::uint32_t seed, std::uint32_t run)
+{
+    Score score(threads, scoreChannels, scoreRate);
+    score.setRenderSeed(RenderRandom::derive(seed, run));  // as cmod does
+    for (int k = 0; k < 8; k++) {
+        std::unique_ptr<Sound> sound = soundWithEveryRandomEffect(220.0 + 31.0 * k, 0.25);
+        sound->setParam(START_TIME, static_cast<m_value_type>(k / 16.0));
+        score.add(sound.release());  // the Score deletes each sound once rendered
+    }
+    return std::unique_ptr<MultiTrack>(score.doneAddingSounds());
+}
+
+// A piece's random effects follow the project's Seed: the Score
+// gives every sound its own seed from the project's Seed, the run and the
+// sound's number, so the piece comes out the same whatever the number of
+// render threads, and another Seed or run gives another piece. Through
+// v2.2.2 the clock decided, and with several threads the threads' timing too.
+void testAPiecesRandomEffectsFollowTheSeedWithAnyThreadCount()
+{
+    // Building a Score switches Track's amplitude tracking for its clipping
+    // mode; put it back afterwards so later tests aren't affected.
+    const bool amplitudeTrackingBefore = Track::amplitudeTrackingEnabled();
+    std::unique_ptr<MultiTrack> oneThread = mixRandomPiece(1, 7, 0);
+    std::unique_ptr<MultiTrack> fourThreads = mixRandomPiece(4, 7, 0);
+    std::unique_ptr<MultiTrack> otherSeed = mixRandomPiece(1, 8, 0);
+    std::unique_ptr<MultiTrack> otherRun = mixRandomPiece(1, 7, 1);
+    Track::setAmplitudeTracking(amplitudeTrackingBefore);
+
+    expectIdenticalMix(*fourThreads, *oneThread, "Seed 7 with 4 threads against 1 thread");
+
+    auto samplesThatDiffer = [](MultiTrack& x, MultiTrack& y) {
+        SoundSample& a = x.get(0)->getWave();
+        SoundSample& b = y.get(0)->getWave();
+        long long differing = 0;
+        for (m_sample_count_type i = 0; i < std::min(a.getSampleCount(), b.getSampleCount()); i++)
+            differing += (a[i] != b[i]) ? 1 : 0;
+        return differing;
+    };
+    const long long samples = oneThread->get(0)->getWave().getSampleCount();
+    const long long bySeed = samplesThatDiffer(*oneThread, *otherSeed);
+    const long long byRun = samplesThatDiffer(*oneThread, *otherRun);
+    expect(bySeed > samples / 2, "Seeds 7 and 8 should give different pieces, but only "
+                                     + std::to_string(bySeed) + " of "
+                                     + std::to_string(samples) + " samples differ");
+    expect(byRun > samples / 2, "runs 1 and 2 of Seed 7 should give different pieces, but only "
+                                    + std::to_string(byRun) + " of "
+                                    + std::to_string(samples) + " samples differ");
+}
+
 // Runs one test and reports it by name. An unexpected exception counts as a
 // failure of that test only, so the remaining tests still run. Everything goes
 // to std::cerr (unbuffered), so if a test crashes outright, the last
@@ -496,6 +881,14 @@ int main()
     runTest("testPanCenteredAcrossThreeChannels", testPanCenteredAcrossThreeChannels, failedTests);
     runTest("testPanSingleChannelIsUnscaled", testPanSingleChannelIsUnscaled, failedTests);
     runTest("testSoundRendersItsPitchAndLength", testSoundRendersItsPitchAndLength, failedTests);
+    runTest("testASoundsPartialsGetTheirTransientsTogether", testASoundsPartialsGetTheirTransientsTogether, failedTests);
+    runTest("testPartialsWithTheirOwnTransientsSwellOnTheirOwn", testPartialsWithTheirOwnTransientsSwellOnTheirOwn, failedTests);
+    runTest("testNoisePartialsOfASoundKeepTheirLoudness", testNoisePartialsOfASoundKeepTheirLoudness, failedTests);
+    runTest("testNoisePartialsWithTheirOwnNoiseAddUpIndependently", testNoisePartialsWithTheirOwnNoiseAddUpIndependently, failedTests);
+    runTest("testRenderingLeavesCmodsRandomNumbersAlone", testRenderingLeavesCmodsRandomNumbersAlone, failedTests);
+    runTest("testASoundsRandomEffectsFollowItsSeed", testASoundsRandomEffectsFollowItsSeed, failedTests);
+    runTest("testDetuneGivesEachPartialItsOwnAmountFromTheSeed", testDetuneGivesEachPartialItsOwnAmountFromTheSeed, failedTests);
+    runTest("testAPiecesRandomEffectsFollowTheSeedWithAnyThreadCount", testAPiecesRandomEffectsFollowTheSeedWithAnyThreadCount, failedTests);
 
     if (!failedTests.empty()) {
         std::cerr << '\n' << failedTests.size() << " LASS test(s) failed:\n";

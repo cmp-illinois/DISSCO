@@ -103,6 +103,35 @@ if(BUILD_TESTING)
     # Under 1 s; 60 s is still plenty. -- Tony Chai, 2026
     set_tests_properties(CMOD.EventFunctions PROPERTIES TIMEOUT 60)
 
+    # Checks what Bottom modifiers (RING_MOD, ...) do to the sound, by running
+    # the real cmod program on small generated projects and measuring the
+    # frequencies in the sound file it writes. -- Tony Chai, 2026
+    add_executable(CmodModifierTests
+        tests/CmodModifierTests.cpp
+    )
+    target_link_libraries(CmodModifierTests PRIVATE ${SNDFILE_LIBRARY})
+    target_include_directories(CmodModifierTests PRIVATE ${SNDFILE_INCLUDE_DIR})
+    target_compile_features(CmodModifierTests PRIVATE cxx_std_20)
+    add_dependencies(CmodModifierTests CMOD)
+    add_test(NAME CMOD.Modifiers
+        COMMAND CmodModifierTests $<TARGET_FILE:CMOD>
+    )
+    # A few seconds; 60 s is still plenty. -- Tony Chai, 2026
+    set_tests_properties(CMOD.Modifiers PROPERTIES TIMEOUT 60)
+
+    # Composes a 400-sound piece four times and checks the Seed decides the
+    # piece. A few seconds in Release; 180 s leaves room for Debug
+    # builds on CI. -- Tony Chai, 2026
+    add_executable(CmodSeedTests
+        tests/CmodSeedTests.cpp
+    )
+    target_compile_features(CmodSeedTests PRIVATE cxx_std_20)
+    add_dependencies(CmodSeedTests CMOD)
+    add_test(NAME CMOD.Seed
+        COMMAND CmodSeedTests $<TARGET_FILE:CMOD>
+    )
+    set_tests_properties(CMOD.Seed PROPERTIES TIMEOUT 180)
+
     # Tag every test registered in this folder (including future ones) with
     # the "CMOD" label, so CI can run and report each part of DISSCO as its
     # own step (ctest -L '^CMOD$'). -- Tony Chai, 2026

@@ -23,6 +23,7 @@
 #include "../tests/FunctionPickerTest.hpp"
 #include "../tests/SoundOnlyFieldsTest.hpp"
 #include "../tests/ResultStringWrapTest.hpp"
+#include "../tests/DetuneSoundOnlyTest.hpp"
 #endif
 #include "widgets/ComboBoxWheelGuard.hpp"
 #include "widgets/TextOverflowDisplayPolicy.hpp"
@@ -210,6 +211,9 @@ int main(int argc, char *argv[])
     // registry).
     if (qEnvironmentVariableIsSet("DISSCO_TEST_RESULT_STRING_WRAP"))
         return runResultStringWrapTest();
+    // DETUNE only applies to whole sounds. -- Tony Chai, 2026
+    if (qEnvironmentVariableIsSet("DISSCO_TEST_DETUNE_SOUND_ONLY"))
+        return runDetuneSoundOnlyTest();
 #endif
     Inst *m = Inst::instance();
     MainWindow *w = new MainWindow(m);

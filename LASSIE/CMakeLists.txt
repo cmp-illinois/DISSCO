@@ -300,6 +300,20 @@ if(BUILD_TESTING)
         TIMEOUT 30
     )
 
+    # DETUNE only applies to whole sounds: LASSIE offers only SOUND for it
+    # and reports one saved as PARTIAL. -- Tony Chai, 2026
+    target_sources(LASSIE PRIVATE
+        tests/DetuneSoundOnlyTest.cpp
+        tests/DetuneSoundOnlyTest.hpp
+    )
+    add_test(NAME LASSIE.DetuneAppliesToSoundsOnly
+        COMMAND LASSIE
+    )
+    set_tests_properties(LASSIE.DetuneAppliesToSoundsOnly PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_FORCE_STDERR_LOGGING=1;DISSCO_TEST_DETUNE_SOUND_ONLY=1"
+        TIMEOUT 30
+    )
+
     # Tag every test registered in this folder (including future ones) with
     # the "LASSIE" label, so CI can run and report each part of DISSCO as its
     # own step (ctest -L '^LASSIE$'). -- Tony Chai, 2026
