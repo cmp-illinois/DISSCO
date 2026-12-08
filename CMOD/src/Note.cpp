@@ -25,6 +25,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #include "Note.h"
 #include "CmodError.h"
+#include "NotationMarks.hpp"
 #include "Event.h"
 #include "Output.h"
 #include "Rational.h"
@@ -218,27 +219,22 @@ void Note::setLoudnessSones(float sones) {
 
 //----------------------------------------------------------------------------//
 
-bool is_attach_mark(string mod_name){
-    for (int i=0; i< 39; i++)
-        if (mod_name == modifiers[i])
-            return true;
-    return false;
-}
-
-// bool is_attach_mark(string mod_name){
-//     for (int i=0; i< 40; i++)
-//         if (mod_name == modifiers[i])
-//             return true;
-//     return false;
-// }
-
 //----------------------------------------------------------------------------//
 
 void Note::setModifiers(vector<string> modNames) {
   modifiers.clear();
-  for(unsigned i = 0; i < modNames.size(); i++) {
-    if (is_attach_mark(modNames[i])){
-      modifiers.push_back("\\" + modNames[i]);
+  for (const string& name : modNames) {
+    if (dissco::notation_marks::isPrintable(name)) {
+      modifiers.push_back("\\" + name);
+      continue;
+    }
+    // "null" was a LASSIE checkbox meaning "no mark". Anything else (+8va,
+    // -8va, a misspelled name) would silently vanish from the score, so say
+    // so once per name.
+    static set<string> reported;
+    if (name != "null" && reported.insert(name).second) {
+      cerr << "Warning: the score mark \"" << name << "\" is not one DISSCO "
+           << "can print, so it was left out of the score." << endl;
     }
   }
 

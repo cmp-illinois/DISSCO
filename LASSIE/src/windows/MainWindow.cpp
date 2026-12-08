@@ -266,6 +266,22 @@ void MainWindow::openProjectPath(const QString &path)
     currentFile = path;
     addToRecentProjects(currentFile);
     showFile();
+
+    const QStringList notesWithOctaveMarks = pm->noteswithremovedoctavemarks();
+    if (!notesWithOctaveMarks.isEmpty()) {
+        pm->markModified();
+        // Plain text, so a Note object's name shows exactly as typed.
+        QMessageBox notice(
+            QMessageBox::Information, tr("Octave marks removed"),
+            tr("These Note objects had +8va or -8va checked: %1.\n\n"
+               "DISSCO never printed those two marks, so LASSIE removed them. "
+               "The score does not change. Save the project to keep this "
+               "change.")
+                .arg(notesWithOctaveMarks.join(QStringLiteral(", "))),
+            QMessageBox::Ok, this);
+        notice.setTextFormat(Qt::PlainText);
+        notice.exec();
+    }
 }
 
 bool MainWindow::saveFile()

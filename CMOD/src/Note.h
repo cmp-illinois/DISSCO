@@ -233,14 +233,10 @@ class Note {
     void setLoudnessSones(float sones);
 
     /**
-     *  Assigns any modifiers to the sound: expressive mark attached to notes:
-     *   accent, espressivo, marcato, portato, staccatissimo, staccato, tenuto,
-     *   prall, prallup, pralldown, upprall, downprall, prallprall, lineprall,
-     *   prall mordent mordent upmordent downmordent trill turn reverseturn
-     *   shortfermata, fermata, longfermata, verylongfermata, upbow, downbow,
-     *   flageolet, open, halfopen, lheel, rheel, ltoe, rtoe, snappizzicato,
-     *    stopped, segno, coda, varcoda (LyliPond markings)
-     *  \param modNames LilyPond modifier names to attach to this note
+     *  Attaches score marks (accent, staccato, trill, fermata, ...) to the
+     *  note. Names that are not in dissco::notation_marks::kMarks are left
+     *  out, with one warning per name.
+     *  \param modNames LilyPond mark names to attach to this note
      **/
     void setModifiers(std::vector<std::string> modNames);
     /**
