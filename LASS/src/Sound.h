@@ -38,6 +38,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "Reverb.h"
 #include "Filter.h"
 #include "InterpolatorTypes.h"
+#include "RenderRandom.h"
+
+#include <cstdint>
+#include <optional>
 
 //----------------------------------------------------------------------------//
 
@@ -288,6 +292,14 @@ public:
    This function shows the corresponding detune parameters when detune is called on
    **/
    void showDetune();
+
+   /**
+   *	Render this sound with private random streams derived from `seed`
+   *	(see RenderRandom.h) instead of the global rand() stream. Score::add
+   *	sets this when the Score has a render seed. std::nullopt (the default)
+   *	keeps the global stream.
+   **/
+   void setRenderSeed(std::optional<std::uint64_t> seed) { renderSeed_ = seed; }
     
 private:
   
@@ -308,7 +320,8 @@ private:
     *	\param settings The detune settings to use
     **/
     void setup_detuning_env(ExponentialInterpolator *env,
-                            const DetuneSettings& settings);
+                            const DetuneSettings& settings,
+                            RenderRandom* random);
 
     /**
     *   This function creates a detuning envelope
@@ -317,7 +330,15 @@ private:
     *	\param settings The detune settings to use
     **/
     void setup_detuning_env(LinearInterpolator *detuning_env,
-                            const DetuneSettings& settings);
+                            const DetuneSettings& settings,
+                            RenderRandom* random);
+
+    /** Draws for the detune envelopes: from `random` if given, otherwise
+     *  from the global random() stream. **/
+    static long detuneDraw(RenderRandom* random);
+
+    /** Seed of this sound's private random streams, if any. **/
+    std::optional<std::uint64_t> renderSeed_;
 
     /**
     *	Pointer to a filter object that will apply filter to this sound

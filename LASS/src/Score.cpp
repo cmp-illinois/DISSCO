@@ -82,16 +82,24 @@ void Score::add(Sound* _sound){
     sounds.push_back(_sound);
     soundObjectsCreated ++;
 
-    //update scoreEndTime
+    // Sounds are numbered in the order they are added; that number, not the
+    // thread that renders it, picks the sound's private random stream.
+    if (renderSeed_)
+      _sound->setRenderSeed(
+          RenderRandom::derive(*renderSeed_, (std::uint64_t) soundObjectsCreated));
+
+    //update scoreEndTime (computed locally, then published to the mixing thread)
+    m_time_type endTime = scoreEndTime.load();
     m_time_type soundEndTime = _sound->getParam(START_TIME) +
                                      _sound->getTotalDuration();
-    if (soundEndTime > scoreEndTime) {
-      scoreEndTime = soundEndTime;
+    if (soundEndTime > endTime) {
+      endTime = soundEndTime;
       //cout<<"Score End Time Updated: "<< scoreEndTime << "seconds"<<endl;
     }
       // figure in the reverb die-out period
     if(reverbObj != NULL)
-    scoreEndTime += reverbObj->getDecay();
+    endTime += reverbObj->getDecay();
+    scoreEndTime.store(endTime);
   }
 
   semFullSlotsSounds.post();  // Signal that there is a full slot in sounds vector
@@ -316,8 +324,9 @@ MultiTrack* Score::joinThreadsAndMix(){
 
 void Score::checkScoreMultiTrackLength(){
 
-  if ( scoreEndTime > scoreMultiTrackLength ){
-      scoreMultiTrackLength = scoreEndTime;
+  const m_time_type endTime = scoreEndTime.load();
+  if ( endTime > scoreMultiTrackLength ){
+      scoreMultiTrackLength = endTime;
       m_sample_count_type newNumSamples =
         (m_sample_count_type) (scoreMultiTrackLength * float(samplingRate));
       MultiTrack* newScoreMultiTrack = new MultiTrack
@@ -328,7 +337,7 @@ void Score::checkScoreMultiTrackLength(){
       scoreMultiTrack = newScoreMultiTrack;
 
       //pthread_mutex_unlock( &mutexVectorRenderedSound );
-      cout<<"Get a longer score with length = " << scoreEndTime << " seconds."<<endl;
+      cout<<"Get a longer score with length = " << endTime << " seconds."<<endl;
 
   }
 }

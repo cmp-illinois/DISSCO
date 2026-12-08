@@ -687,6 +687,13 @@ void Utilities::addSound(Sound* _sound){
 
 //----------------------------------------------------------------------------//
 
+void Utilities::setRenderSeed(std::uint64_t seed){
+  if (score != NULL)
+    score->setRenderSeed(seed);
+}
+
+//----------------------------------------------------------------------------//
+
 MultiTrack* Utilities::doneCMOD(){
   if (score != NULL){
    return score->doneAddingSounds();

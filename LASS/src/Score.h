@@ -28,7 +28,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 //----------------------------------------------------------------------------//
 #include "StandardHeaders.h"
 
+#include <atomic>
+#include <cstdint>
 #include <deque>
+#include <optional>
 #include <mutex>
 #include <thread>
 
@@ -83,7 +86,7 @@ public:
     * has finished adding sounds to the score. If vector<Sound*> sounds has 
     * size 0 and doneGettingSoundObjects is true, the working thread returns.
     **/
-    bool isDoneGettingSoundObjects(){return doneGettingSoundObjects;}
+    bool isDoneGettingSoundObjects(){return doneGettingSoundObjects.load();}
     
     /**
     * This function is called by the compositeThread.
@@ -99,7 +102,7 @@ public:
     * Called by the working threads to determine if they need to update the
     * duration of the MultiTrack objects currently in use.
     **/
-    m_time_type getScoreEndTime(){return scoreEndTime;}
+    m_time_type getScoreEndTime(){return scoreEndTime.load();}
     
     /**
     *	\enum ClippingManagementMode
@@ -182,6 +185,15 @@ public:
     *	\param newReverbObj The Reverb object
     **/
 	  void use_reverb(Reverb *newReverbObj);
+
+    /**
+    *   Render every sound added from now on with private random streams
+    *   derived from `seed` and the sound's place in the score (see
+    *   RenderRandom.h), instead of the global rand() stream that CMOD also
+    *   composes with. The same project and seed then give the same audio at
+    *   any thread count. Call before the first add().
+    **/
+    void setRenderSeed(std::uint64_t seed) { renderSeed_ = seed; }
 	
 	
 	  /**
@@ -278,7 +290,8 @@ private:
     /**
     * The max end time seen among the added sound objects
     **/
-    m_time_type scoreEndTime;
+    // Written by add() on the composing thread, read by the mixing thread.
+    std::atomic<m_time_type> scoreEndTime;
     m_time_type scoreMultiTrackLength;
     
     /**
@@ -306,8 +319,13 @@ private:
     * A flag to indicate that the Score object has done receiving all the 
     * sound objects.
     **/
-    bool doneGettingSoundObjects;
-    bool workerThreadsAllJoined;
+    // Read by other threads without a lock, so atomic (as in DISSCO 2.1
+    // viskores-restructure c9f6c85).
+    std::atomic<bool> doneGettingSoundObjects;
+    std::atomic<bool> workerThreadsAllJoined;
+
+    /** Base seed for private render streams, if set (see setRenderSeed). **/
+    std::optional<std::uint64_t> renderSeed_;
   
     /**
     * mutex to protect vector<Sound*> sounds

@@ -262,6 +262,18 @@ MultiTrack* Sound::render(
     //------------------
     // do the detuning setup 
     //------------------
+    // With a render seed, stream 0 is for this sound's detune draws and
+    // stream i+1 is partial i's; otherwise everything uses the global stream.
+    std::optional<RenderRandom> detuneRandom;
+    if (renderSeed_)
+      detuneRandom.emplace(RenderRandom::derive(*renderSeed_, 0));
+    RenderRandom* detuneRandomPtr = detuneRandom ? &*detuneRandom : nullptr;
+    for (size_t index = 0; index < partials_.size(); ++index)
+      partials_[index].setRenderSeed(
+          renderSeed_ ? std::optional<std::uint64_t>(
+                            RenderRandom::derive(*renderSeed_, index + 1))
+                      : std::nullopt);
+
     if (size() != 0) {
       cout << "\t Creating Envelopes..." << endl;
 
@@ -287,14 +299,14 @@ MultiTrack* Sound::render(
           // sequence for the rest of the piece.
           if (settings.velocity == 0.5){
 	    LinearInterpolator dv;
-            setup_detuning_env(&dv, settings);
+            setup_detuning_env(&dv, settings, detuneRandomPtr);
             // With no spread the envelope is a flat 1.0 (no detune). Skip it
             // so an envelope set directly on the partial is not overwritten.
             if (hasOwnDetune || settings.spread != 0.0)
               partial.setParam(DETUNING_ENV,dv);
   	  } else{
             ExponentialInterpolator detuning_env;
-            setup_detuning_env(&detuning_env, settings);
+            setup_detuning_env(&detuning_env, settings, detuneRandomPtr);
             if (hasOwnDetune || settings.spread != 0.0)
               partial.setParam(DETUNING_ENV,detuning_env);
 	  }
@@ -441,8 +453,15 @@ void Sound::use_filter(Filter *newFilterObj){
 
 
 //----------------------------------------------------------------------------//
+long Sound::detuneDraw(RenderRandom* random)
+{
+  return random ? random->next() : ::random();
+}
+
+//----------------------------------------------------------------------------//
 void Sound::setup_detuning_env(ExponentialInterpolator *detuning_env,
-                               const DetuneSettings& settings)
+                               const DetuneSettings& settings,
+                               RenderRandom* random)
 {
 //cout << "               EXPONENTIAL Interpolator" << endl;
 
@@ -452,7 +471,7 @@ void Sound::setup_detuning_env(ExponentialInterpolator *detuning_env,
   }
 
   double x[3], y[3], spread0, spread, vel;
-  double randy = (float)random() / (float)RAND_MAX;
+  double randy = (float)detuneDraw(random) / (float)RAND_MAX;
 
   // determine the shape of the envelope
   vel = settings.velocity;
@@ -511,7 +530,8 @@ cout << "   	x2=" << x[2] << " y2=" << y[2] << endl;
 //----------------------------------------------------------------------------//
 
 void Sound::setup_detuning_env(LinearInterpolator *detuning_env,
-                               const DetuneSettings& settings){
+                               const DetuneSettings& settings,
+                               RenderRandom* random){
 	
 //cout << "		LINEAR Interpolator" << endl;
 
@@ -521,7 +541,7 @@ void Sound::setup_detuning_env(LinearInterpolator *detuning_env,
   }
 
   float x[3], y[3], spread0, spread, vel;
-  double randy = (float)random() / (float)RAND_MAX;
+  double randy = (float)detuneDraw(random) / (float)RAND_MAX;
 
   // determine the shape of the envelope
   vel = static_cast<float>(settings.velocity);
