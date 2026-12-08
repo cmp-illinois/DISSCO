@@ -12,7 +12,7 @@ Download a `DISSCO-*` asset for the complete application. The optional `CMOD-*` 
 
 AppImage is a Linux format. The standalone CMOD download for Windows is a `.zip` archive.
 
-Released binaries are available for Windows x64, Linux x86_64, and macOS on Apple Silicon (arm64). The macOS packages do not run on Intel Macs. If there is no asset for your CPU architecture, use the [source-build guides](#building-from-source) instead of running a mismatched binary.
+Released binaries are available for Windows x64, Linux x86_64, and macOS on Apple Silicon (arm64) and Intel (x86_64). Choose the package matching your Mac’s processor. If there is no asset for your CPU architecture, use the [source-build guides](#building-from-source) instead of running a mismatched binary.
 
 ## Windows 10 or 11 (x64)
 
@@ -40,8 +40,6 @@ The archive includes the Microsoft Visual C++ runtime and CMOD's audio libraries
 ## macOS (Apple Silicon)
 
 Prebuilt macOS packages are available for Apple Silicon Macs (M-series chips). These packages are signed with the University of Illinois Developer ID certificate and notarized by Apple.
-
-Intel Mac users should [build from source](BUILDING_MACOS.md).
 
 ### Complete DISSCO application
 
@@ -71,6 +69,21 @@ Open Terminal, change into the folder containing `bin` and `lib`, then run:
 ```
 
 CMOD is a command-line tool and does not open a graphical application window.
+
+## macOS (Intel)
+
+This package supports Intel Macs (x86_64) running macOS 14 or later.
+
+### Complete DISSCO application
+
+1. Download `DISSCO-2.2.2-macOS-x86_64-signed-notarized.zip` from the release assets.
+2. Double-click the ZIP to extract `lassie.app`.
+3. Drag `lassie.app` into your Applications folder.
+4. Open LASSIE from Applications. If macOS asks you to confirm opening an application downloaded from the internet, click **Open**.
+
+The application is signed with the University of Illinois Developer ID certificate and notarized by Apple. It includes LASSIE, CMOD, LASS, Qt, and the required audio libraries. Homebrew and a separate Qt installation are not required.
+
+Choose the `x86_64` package for Intel Macs and the `arm64` package for Apple Silicon Macs.
 
 ## Linux
 
