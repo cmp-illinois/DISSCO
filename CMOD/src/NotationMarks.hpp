@@ -11,21 +11,42 @@
 
 namespace dissco::notation_marks {
 
+// The sections of LilyPond's "List of articulations" (Notation Reference,
+// https://lilypond.org/doc/v2.24/Documentation/notation/list-of-articulations)
+// that have marks DISSCO prints. Its "Ancient scripts" section has none.
 enum class Group {
     Articulation,
     Ornament,
     Fermata,
-    InstrumentTechnique,
-    Pedal,
-    Repeat,
+    InstrumentSpecific,
+    RepeatSign,
 };
+
+// The section's heading in the manual, shown above its marks in LASSIE.
+inline constexpr std::string_view heading(Group group)
+{
+    switch (group) {
+    case Group::Articulation:
+        return "Articulation scripts";
+    case Group::Ornament:
+        return "Ornament scripts";
+    case Group::Fermata:
+        return "Fermata scripts";
+    case Group::InstrumentSpecific:
+        return "Instrument-specific scripts";
+    case Group::RepeatSign:
+        return "Repeat sign scripts";
+    }
+    return {};
+}
 
 struct Mark {
     std::string_view name;
     Group group;
 };
 
-// Grouped by kind; within each group, in LilyPond's order.
+// In the manual's sections and order. The manual also lists marks DISSCO
+// has never offered (thumb, haydnturn, the Henze fermatas and others).
 inline constexpr std::array<Mark, 39> kMarks{{
     {"accent", Group::Articulation},
     {"espressivo", Group::Articulation},
@@ -55,22 +76,21 @@ inline constexpr std::array<Mark, 39> kMarks{{
     {"longfermata", Group::Fermata},
     {"verylongfermata", Group::Fermata},
 
-    {"upbow", Group::InstrumentTechnique},
-    {"downbow", Group::InstrumentTechnique},
-    {"flageolet", Group::InstrumentTechnique},
-    {"open", Group::InstrumentTechnique},
-    {"halfopen", Group::InstrumentTechnique},
-    {"snappizzicato", Group::InstrumentTechnique},
-    {"stopped", Group::InstrumentTechnique},
+    {"upbow", Group::InstrumentSpecific},
+    {"downbow", Group::InstrumentSpecific},
+    {"flageolet", Group::InstrumentSpecific},
+    {"open", Group::InstrumentSpecific},
+    {"halfopen", Group::InstrumentSpecific},
+    {"lheel", Group::InstrumentSpecific},
+    {"rheel", Group::InstrumentSpecific},
+    {"ltoe", Group::InstrumentSpecific},
+    {"rtoe", Group::InstrumentSpecific},
+    {"snappizzicato", Group::InstrumentSpecific},
+    {"stopped", Group::InstrumentSpecific},
 
-    {"lheel", Group::Pedal},
-    {"rheel", Group::Pedal},
-    {"ltoe", Group::Pedal},
-    {"rtoe", Group::Pedal},
-
-    {"segno", Group::Repeat},
-    {"coda", Group::Repeat},
-    {"varcoda", Group::Repeat},
+    {"segno", Group::RepeatSign},
+    {"coda", Group::RepeatSign},
+    {"varcoda", Group::RepeatSign},
 }};
 
 inline constexpr bool isPrintable(std::string_view name)

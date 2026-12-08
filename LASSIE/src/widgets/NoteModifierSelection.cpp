@@ -3,7 +3,6 @@
 #include <NotationMarks.hpp>
 
 #include <QCheckBox>
-#include <QCoreApplication>
 #include <QFont>
 #include <QGridLayout>
 #include <QLabel>
@@ -16,22 +15,8 @@ namespace {
 
 QString groupTitle(dissco::notation_marks::Group group)
 {
-    using Group = dissco::notation_marks::Group;
-    switch (group) {
-    case Group::Articulation:
-        return QCoreApplication::translate("NoteModifierSelection", "Articulations");
-    case Group::Ornament:
-        return QCoreApplication::translate("NoteModifierSelection", "Ornaments");
-    case Group::Fermata:
-        return QCoreApplication::translate("NoteModifierSelection", "Fermatas");
-    case Group::InstrumentTechnique:
-        return QCoreApplication::translate("NoteModifierSelection", "Playing techniques");
-    case Group::Pedal:
-        return QCoreApplication::translate("NoteModifierSelection", "Organ pedal");
-    case Group::Repeat:
-        return QCoreApplication::translate("NoteModifierSelection", "Repeat signs");
-    }
-    return {};
+    const std::string_view heading = dissco::notation_marks::heading(group);
+    return QString::fromLatin1(heading.data(), qsizetype(heading.size()));
 }
 
 constexpr int kColumns = 4;

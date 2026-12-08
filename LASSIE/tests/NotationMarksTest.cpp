@@ -10,6 +10,8 @@
 
 #include <QApplication>
 #include <QCheckBox>
+#include <QGridLayout>
+#include <QLabel>
 #include <QDebug>
 #include <QScrollArea>
 #include <QSettings>
@@ -93,6 +95,36 @@ int runNotationMarksTest()
         check(shown == expected,
               "The Note page must offer exactly the marks CMOD prints, in its order.\n"
               "  expected: " + expected.join(", ") + "\n  shown:    " + shown.join(", "));
+        // The page follows LilyPond's "List of articulations"
+        // (https://lilypond.org/doc/v2.24/Documentation/notation/list-of-articulations):
+        // its section headings, in its order, each with the marks DISSCO
+        // prints from that section in the manual's order. Keep it that way
+        // rather than regrouping the marks.
+        const QStringList manual = {
+            "Articulation scripts: accent espressivo marcato portato staccatissimo staccato "
+            "tenuto",
+            "Ornament scripts: prall prallup pralldown upprall downprall prallprall lineprall "
+            "prallmordent mordent upmordent downmordent trill turn reverseturn",
+            "Fermata scripts: shortfermata fermata longfermata verylongfermata",
+            "Instrument-specific scripts: upbow downbow flageolet open halfopen lheel rheel ltoe "
+            "rtoe snappizzicato stopped",
+            "Repeat sign scripts: segno coda varcoda",
+        };
+        QStringList sections;
+        for (QGridLayout* grid : notePage->findChildren<QGridLayout*>()) {
+            if (boxes.isEmpty() || grid->indexOf(boxes.first()) < 0)
+                continue;
+            for (int i = 0; i < grid->count(); ++i) {
+                QWidget* item = grid->itemAt(i)->widget();
+                if (auto* title = qobject_cast<QLabel*>(item))
+                    sections << title->text() + ":";
+                else if (auto* box = qobject_cast<QCheckBox*>(item); box && !sections.isEmpty())
+                    sections.last() += " " + box->text();
+            }
+        }
+        check(sections == manual,
+              "The Note page must group the marks as LilyPond's manual does.\n  expected:\n    "
+                  + manual.join("\n    ") + "\n  shown:\n    " + sections.join("\n    "));
         check(checked == QStringList({"accent", "staccato"}),
               "The Note page must show accent and staccato checked, shows: "
                   + checked.join(", "));
