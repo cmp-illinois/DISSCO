@@ -53,8 +53,26 @@ ModifierDetailsDialog::ModifierDetailsDialog(const Modifier& modifier,
 
     auto* applyLabel = new QLabel(tr("Apply to:"), effectGroup);
     m_applyCombo = new QComboBox(effectGroup);
-    m_applyCombo->addItems({tr("SOUND"), tr("PARTIAL")});
-    m_applyCombo->setCurrentIndex(m_modifier.applyhow_flag ? 1 : 0);
+    // DETUNE only applies to whole sounds, so it is offered SOUND only. A
+    // DETUNE saved as PARTIAL (cmod skips it) opens as SOUND, with a note,
+    // and OK saves it that way. -- Tony Chai, 2026
+    const bool partialAllowed = ModifierUiPolicy::canApplyByPartial(
+        static_cast<int>(m_modifier.type));
+    m_applyCombo->addItem(tr("SOUND"));
+    if (partialAllowed)
+        m_applyCombo->addItem(tr("PARTIAL"));
+    m_applyCombo->setCurrentIndex(
+        partialAllowed && m_modifier.applyhow_flag ? 1 : 0);
+    if (!partialAllowed && m_modifier.applyhow_flag) {
+        auto* switchNote = new QLabel(
+            tr("This Detune was set to PARTIAL, which cmod skips. Detune "
+               "only applies to whole sounds (each partial still gets its "
+               "own random detune amount). Enter the Detune values below and "
+               "press OK to switch it to SOUND."),
+            this);
+        switchNote->setWordWrap(true);
+        root->addWidget(switchNote);
+    }
     applyLabel->setBuddy(m_applyCombo);
     effectLayout->addWidget(applyLabel, 0, 0);
     effectLayout->addWidget(m_applyCombo, 0, 1, 1, 2);

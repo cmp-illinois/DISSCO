@@ -38,6 +38,7 @@
 #include <limits>
 #include <memory>
 #include <optional>
+#include <set>
 #include <sstream>
 #include <unordered_map>
 #include <unordered_set>
@@ -63,6 +64,23 @@ void warnBottom(const string& name, const string& field,
   cerr << "CMOD warning: " << message << '\n'
        << "Context: Bottom '" << name << "' / " << field << '\n'
        << "Suggestion: " << suggestion << endl;
+}
+
+// DETUNE only applies to whole sounds (Prof. Tipei's decision, 2026-12-01):
+// each partial still gets its own random detune amount, but DETUNE can't be
+// applied to partials directly. A DETUNE set to PARTIAL is skipped, as
+// DISSCO did before v2.2.2 (where it had no effect), with this warning once
+// per Bottom and modifier rather than for every sound. -- Tony Chai, 2026
+void warnDetuneByPartialSkipped(const string& bottomName, const string& usageId) {
+  static std::set<string> warned;
+  if (!warned.insert(bottomName + '\n' + usageId).second) {
+    return;
+  }
+  warnBottom(bottomName, "Modifiers / DETUNE '" + usageId + "'",
+             "DETUNE only applies to whole sounds, so this DETUNE set to "
+             "PARTIAL is skipped.",
+             "Open the modifier in LASSIE and set Apply to SOUND; each partial "
+             "still gets its own random detune amount.");
 }
 
 bool parseStrictDouble(const char* text, double& value) {
@@ -1835,6 +1853,13 @@ void Bottom::applyModifierUsage(Sound *s, int numPartials) {
     }
     const int applyHowCode = static_cast<int>(applyValue);
     const bool applyByPartial = applyHowCode == 1;
+    if (applyByPartial && modType == "DETUNE") {
+      // Skipped with a warning; the ID stays as a no-op so Modifier Usage
+      // rules that name it still work.
+      warnDetuneByPartialSkipped(name, usageId);
+      modifiersById[usageId];
+      continue;
+    }
 
     const string ampStr = XMLTC(modifierElement.child("Amplitude"));
     const string rateStr = XMLTC(modifierElement.child("Rate"));
@@ -1843,8 +1868,8 @@ void Bottom::applyModifierUsage(Sound *s, int numPartials) {
     const string directionStr = XMLTC(modifierElement.child("DetuneDirection"));
     const string velocityStr = XMLTC(modifierElement.child("DetuneVelocity"));
 
-    // DETUNE takes three numbers, both for SOUND (DetuneSpread/Direction/
-    // Velocity) and for each PARTIAL row (Magnitude/Width/Rate slots).
+    // DETUNE takes three numbers: DetuneSpread, DetuneDirection and
+    // DetuneVelocity.
     auto parseDetune = [&runtimeError, &usageId](
                            const string& spreadText,
                            const string& directionText,
@@ -1883,7 +1908,7 @@ void Bottom::applyModifierUsage(Sound *s, int numPartials) {
     double detuneSpread = 0.0;
     double detuneDirection = 0.0;
     double detuneVelocity = 0.0;
-    if (!applyByPartial && modType == "DETUNE"
+    if (modType == "DETUNE"
         && !parseDetune(spreadStr, directionStr, velocityStr, "",
                         detuneSpread, detuneDirection, detuneVelocity)) {
       continue;
@@ -1997,34 +2022,6 @@ void Bottom::applyModifierUsage(Sound *s, int numPartials) {
       auto effect = std::make_unique<Modifier>(
           modType, probabilityEnvelope, "PARTIAL", partialIndex);
       delete probabilityEnvelope;
-
-      if (modType == "DETUNE") {
-        // Same three parameters as SOUND, stored in the Magnitude (spread),
-        // Width (direction) and Rate (velocity) slots of this row.
-        double spread = 0.0;
-        double direction = 0.0;
-        double velocity = 0.0;
-        if (amplitudeElement.first_child().type() == pugi::node_element) {
-          runtimeError("DETUNE modifier '" + usageId + "' (partial "
-                       + std::to_string(partialIndex + 1)
-                       + ") still uses the old Detuning envelope; DETUNE by "
-                         "partial now takes spread, direction, and velocity "
-                         "numbers, like DETUNE by sound.");
-          break;
-        }
-        if (!parseDetune(XMLTC(amplitudeElement), XMLTC(widthElement),
-                         XMLTC(rateElement),
-                         " (partial " + std::to_string(partialIndex + 1) + ")",
-                         spread, direction, velocity)) {
-          break;
-        }
-        effect->addSpread(spread);
-        effect->addDirection(direction);
-        effect->addVelocity(velocity);
-        runtimeModifiers.push_back(RuntimeModifier{std::move(effect), true});
-        envelopeElement = rateElement.next_sibling("Envelope");
-        continue;
-      }
 
       int envelopeCount = 0;
       envelopeCount += addEnvelope(

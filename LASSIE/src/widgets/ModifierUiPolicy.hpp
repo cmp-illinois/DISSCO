@@ -187,6 +187,14 @@ inline bool soundFieldApplies(int modifierType, int field)
     return field < 6 && fields[modifierType][field];
 }
 
+// DETUNE only applies to whole sounds (Prof. Tipei's decision, 2026-12-01):
+// each partial still gets its own random detune amount, but DETUNE can't be
+// applied to partials directly. Every other modifier can be. -- Tony Chai, 2026
+inline bool canApplyByPartial(int modifierType)
+{
+    return modifierType != 3;
+}
+
 inline bool fieldVisible(int modifierType, int field, bool applyByPartial)
 {
     if (modifierType < 0 || modifierType >= 9 || field < 0 || field >= fieldCount)

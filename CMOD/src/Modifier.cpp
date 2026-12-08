@@ -280,8 +280,10 @@ void Modifier::applyModPartial(Sound* snd) {
     delete env_values.front();
     env_values.pop_front();
   } else if (type == "DETUNE") {
-    // Same spread/direction/velocity as SOUND, applied to this partial only.
-    snd->setPartialDetune(partialNum, direction, spread, velocity);
+    // DETUNE only applies to whole sounds (Prof. Tipei, 2026-12-01). Bottom
+    // skips a DETUNE set to PARTIAL with a warning, so nothing is applied
+    // here. -- Tony Chai, 2026
+    return;
   } else if (type == "TREMOLO") {
     snd->get(partialNum).setParam(TREMOLO_AMP, *(env_values.front()));
     delete env_values.front();

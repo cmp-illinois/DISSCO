@@ -86,6 +86,11 @@ Modifiers::Modifiers(Eventtype eventType, unsigned eventIndex,
                 const int type = currentModifierType();
                 if (type >= 0)
                     backendModifier().type = static_cast<unsigned>(type);
+                // DETUNE only applies to whole sounds: a modifier changed
+                // to DETUNE is set to SOUND. Its partial rows stay in memory
+                // if it is changed back. -- Tony Chai, 2026
+                if (type >= 0 && !ModifierUiPolicy::canApplyByPartial(type))
+                    backendModifier().applyhow_flag = false;
                 updateRow();
                 emit dataChanged();
             });
