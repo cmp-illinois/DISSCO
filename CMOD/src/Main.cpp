@@ -100,7 +100,11 @@ static int runCmod(int parameterCount, char **parameterList) {
   time_t endTime;
   time(&endTime);
 
-  int seconds = static_cast<int>(difftime(endTime, startTime));
+  // From when the prompts were answered (see Piece::computationStart), or
+  // from program start if the piece never got that far.
+  const time_t computationStart =
+      piece.computationStart() != 0 ? piece.computationStart() : startTime;
+  int seconds = static_cast<int>(difftime(endTime, computationStart));
   int hr = seconds / 3600;
   int min = (seconds % 3600) / 60;
   int sec = seconds % 60;

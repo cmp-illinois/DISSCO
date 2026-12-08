@@ -195,7 +195,11 @@ public:
 			int old_back_idx;
 
 			old_back_idx = back_idx;
-			back_idx = (back_idx + 1) % length;
+			// The indices stay in [0, length) and advance by 1, so this wrap
+			// equals (back_idx + 1) % length without an integer divide in the
+			// reverb's per-sample loop. From DISSCO 2.1 viskores-restructure b8360cc.
+			back_idx = back_idx + 1;
+			if (back_idx == length) back_idx = 0;
 			return array[old_back_idx];
 		}
 
@@ -207,7 +211,8 @@ public:
 		void enqueue(ElemType new_val)
 		{
 			array[front_idx] = new_val;
-			front_idx = (front_idx + 1) % length;
+			front_idx = front_idx + 1; // as in dequeue()
+			if (front_idx == length) front_idx = 0;
 		}
 
 		/**

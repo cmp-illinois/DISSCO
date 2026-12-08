@@ -292,7 +292,12 @@ void Bottom::modifyChildren(){            //Incomplete Override
 
 void Bottom::constructChild(SoundAndNoteWrapper* _soundNoteWrapper) try {
   //Just to get the checkpoint. Not used any other time.
-  checkPoint = (_soundNoteWrapper->ts.start - ts.start) / ts.duration;
+  // A zero-duration timespan (e.g. from EDU quantization) would make this
+  // 0/0 = NaN, which passes the warn-only range checks downstream; use the
+  // start instead. Adapted from DISSCO 2.1 (uncommitted viskores-restructure edit).
+  checkPoint = (ts.duration != 0)
+      ? (_soundNoteWrapper->ts.start - ts.start) / ts.duration
+      : 0;
   if (name.substr(0,1) == "s"){
     // buildNote(_soundNoteWrapper);
     buildSound(_soundNoteWrapper);

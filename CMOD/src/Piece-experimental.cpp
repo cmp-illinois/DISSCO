@@ -380,6 +380,11 @@ Piece::Piece(string _workingPath, string _projectTitle){
   if (numRuns < 1) { numRuns = 1; }
   if (numRuns > 10) { numRuns = 10; }
 
+  // The prompts are answered: start the computation clock here, so the
+  // reported Computation Time leaves out time spent typing at them.
+  // Adapted from DISSCO 2.1 (uncommitted viskores-restructure edit).
+  time(&computationStart_);
+
   //Convert seed string to seed number and seed the random number generator
   int seedNumber = PieceHelper::getSeedNumber(seed);
   Random::Seed((unsigned int)seedNumber);

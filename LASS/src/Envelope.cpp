@@ -187,9 +187,15 @@ Envelope* Envelope::clone()
 //----------------------------------------------------------------------------//
 m_value_type Envelope::getValue(m_value_type x, m_value_type totalLength)
 {
-	if (x > totalLength || x < 0) {
-		// invalid values, so let them know
+	if (!(x >= 0 && x <= totalLength)) {
+		// Invalid values (the negated form also catches NaN): say so, and
+		// return the nearest end's value. The search below would otherwise
+		// run off the segment list and throw std::out_of_range.
+		// Adapted from DISSCO 2.1 (uncommitted viskores-restructure edit).
 		cout << "Envelope::getValue(...): invalid x or totalLength parameter" << endl;
+		if (x > totalLength) return segments_.at(segments_.size() - 1).y;
+		if (x < 0) return segments_.at(0).y;
+		return 0;
 	}
 
 	//Handle special case where absolute end of envelope is asked for

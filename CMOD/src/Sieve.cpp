@@ -427,7 +427,7 @@ void Sieve::AddEnvelope(Envelope *env, string method) {
     if (wList.size() > 1) {
       checkPoint = (float)index / (float)(wList.size()-1);
       // check for valid checkpoint
-      if (checkPoint < 0 || checkPoint > 1) {
+      if (!(checkPoint >= 0 && checkPoint <= 1)) { // the negated form also catches NaN
         cerr << "Sieve::AddEnvelope -- checkpoint error:" << endl;
         cerr << "   checkPoint = " << checkPoint << endl;
       }
