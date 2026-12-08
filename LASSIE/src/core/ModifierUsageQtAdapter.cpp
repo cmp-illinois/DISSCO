@@ -3,6 +3,7 @@
 #include "../dialogs/PartialModifierFormat.hpp"
 
 #include <ModifierUsage.hpp>
+#include <NotationMarks.hpp>
 
 #include <QObject>
 
@@ -126,6 +127,30 @@ void validateEffectParameters(const Modifier& modifier,
     }
 }
 
+// The same checks CMOD makes when it reads a notation Bottom's marks.
+void validateNotationMark(const QList<Modifier>& marks, int index,
+                          QStringList& diagnostics)
+{
+    const QString& name = marks[index].notation_mark;
+    if (!dissco::notation_marks::isPrintable(utf8(name))) {
+        diagnostics.append(
+            QObject::tr("Row %1 (%2) is not a score mark DISSCO can print.")
+                .arg(index + 1)
+                .arg(name));
+    }
+    for (int earlier = 0; earlier < index; ++earlier) {
+        if (marks[earlier].notation_mark == name) {
+            diagnostics.append(
+                QObject::tr("Rows %1 and %2 both use %3. Each mark can "
+                            "appear only once.")
+                    .arg(earlier + 1)
+                    .arg(index + 1)
+                    .arg(name));
+            break;
+        }
+    }
+}
+
 } // namespace
 
 ModifierUsageAnalysis analyzeModifierUsage(
@@ -146,8 +171,13 @@ ModifierUsageAnalysis analyzeModifierUsage(
          modifierIndex < modifiers.size();
          ++modifierIndex) {
         const Modifier& modifier = modifiers[modifierIndex];
-        validateEffectParameters(
-            modifier, modifierIndex + 1, analysis.diagnostics);
+        if (modifier.notation_mark.isEmpty()) {
+            validateEffectParameters(
+                modifier, modifierIndex + 1, analysis.diagnostics);
+        } else {
+            validateNotationMark(modifiers, modifierIndex,
+                                 analysis.diagnostics);
+        }
         Entry entry;
         entry.id = utf8(modifier.instance_id);
         // An envelope's chance depends on time; validate the rest of the

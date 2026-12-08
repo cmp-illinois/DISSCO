@@ -173,6 +173,8 @@ private:
     // index of event in QList in ProjectManager
     int m_curreventindex = -1;
     bool m_hasCurrentEvent = false;
+    // True while the modifier rows show a notation Bottom's score marks.
+    bool m_rowsShowNotationMarks = false;
     // class LayerBox*              m_modifiers;             // head of doubly-linked modifiers
     QList<Modifiers*>               m_modifiers;  
     QList<Partials*>                m_partials;   
@@ -195,6 +197,9 @@ private:
     bool currentIsNotationBottom() const;
     void applyNotationBottomState();
     bool soundOnlyFieldsVisible() const;
+    bool notationMarksVisible() const;
+    ModifierSamplingScope* currentSamplingScope();
+    void showSamplingScope();
     void updateModifierUsageSummary();
     void deleteModifierRow(Modifiers* row);
     void moveModifierRow(Modifiers* row, int offset);

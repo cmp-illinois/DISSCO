@@ -20,7 +20,7 @@ namespace {
 QString modifierLabel(const Modifier& modifier, int oneBasedPosition)
 {
     return QObject::tr("%1 (%2)")
-        .arg(ModifierUiPolicy::displayName(static_cast<int>(modifier.type)))
+        .arg(ModifierUiPolicy::displayName(modifier))
         .arg(oneBasedPosition);
 }
 
@@ -34,9 +34,11 @@ class RuleEditDialog : public QDialog
 public:
     RuleEditDialog(const QList<Modifier>& earlierModifiers,
                    const ModifierChanceRule* existing,
+                   bool marks,
                    QWidget* parent)
         : QDialog(parent),
-          m_earlierModifiers(earlierModifiers)
+          m_earlierModifiers(earlierModifiers),
+          m_marks(marks)
     {
         setWindowTitle(existing
             ? tr("Edit conditional exception")
@@ -45,9 +47,13 @@ public:
 
         auto* root = new QVBoxLayout(this);
         auto* explanation = new QLabel(
-            tr("Choose only the earlier states that matter; Any ignores that "
-               "modifier. When the selected context occurs, the target uses the "
-               "ON chance below instead of its default."),
+            marks
+                ? tr("Choose only the earlier marks that matter; Any ignores "
+                     "that mark. When the earlier marks are as chosen, this "
+                     "mark uses the ON chance below instead of its Default ON.")
+                : tr("Choose only the earlier states that matter; Any ignores "
+                     "that modifier. When the selected context occurs, the "
+                     "target uses the ON chance below instead of its default."),
             this);
         explanation->setWordWrap(true);
         root->addWidget(explanation);
@@ -122,11 +128,13 @@ protected:
         }
         QMessageBox::warning(
             this, tr("Condition required"),
-            tr("Choose ON or OFF for at least one earlier modifier."));
+            m_marks ? tr("Choose ON or OFF for at least one earlier mark.")
+                    : tr("Choose ON or OFF for at least one earlier modifier."));
     }
 
 private:
     QList<Modifier> m_earlierModifiers;
+    bool m_marks = false;
     QList<QComboBox*> m_stateCombos;
     QDoubleSpinBox* m_chanceSpin = nullptr;
 };
@@ -139,10 +147,12 @@ ModifierRulesDialog::ModifierRulesDialog(
     QWidget* parent)
     : QDialog(parent),
       m_earlierModifiers(earlierModifiers),
-      m_rules(target.rules)
+      m_rules(target.rules),
+      m_marks(!target.notation_mark.isEmpty())
 {
-    setWindowTitle(tr("%1 conditional exceptions")
-        .arg(ModifierUiPolicy::displayName(static_cast<int>(target.type))));
+    setWindowTitle((m_marks ? tr("Exceptions for %1")
+                            : tr("%1 conditional exceptions"))
+        .arg(ModifierUiPolicy::displayName(target)));
     setModal(true);
     resize(680, 360);
 
@@ -154,7 +164,8 @@ ModifierRulesDialog::ModifierRulesDialog(
     m_table = new QTableWidget(this);
     m_table->setColumnCount(2);
     m_table->setHorizontalHeaderLabels(
-        {tr("Earlier modifier context"), tr("Use ON chance")});
+        {m_marks ? tr("When earlier marks are") : tr("Earlier modifier context"),
+         tr("Use ON chance")});
     m_table->horizontalHeader()->setSectionResizeMode(
         0, QHeaderView::Stretch);
     m_table->horizontalHeader()->setSectionResizeMode(
@@ -198,13 +209,20 @@ ModifierRulesDialog::ModifierRulesDialog(
 
     if (m_earlierModifiers.isEmpty()) {
         m_explanation->setText(
-            tr("This modifier is evaluated first, so it has no earlier "
-               "modifier context and always uses its Default ON chance."));
+            m_marks
+                ? tr("This mark is checked first, so there are no earlier "
+                     "marks to depend on. It always uses its Default ON chance.")
+                : tr("This modifier is evaluated first, so it has no earlier "
+                     "modifier context and always uses its Default ON chance."));
         m_addButton->setEnabled(false);
     } else {
         m_explanation->setText(
-            tr("Default ON chance is the fallback. Add only contexts that "
-               "should use a different chance."));
+            m_marks
+                ? tr("Default ON is the chance used when no exception "
+                     "applies. Add an exception only where a different "
+                     "chance is needed.")
+                : tr("Default ON chance is the fallback. Add only contexts "
+                     "that should use a different chance."));
     }
 
     rebuildTable();
@@ -216,8 +234,10 @@ void ModifierRulesDialog::accept()
         if (m_rules[index].conditions.isEmpty()) {
             QMessageBox::warning(
                 this, tr("Condition required"),
-                tr("Every exception must depend on at least one earlier "
-                   "modifier."));
+                m_marks ? tr("Every exception must depend on at least one "
+                             "earlier mark.")
+                        : tr("Every exception must depend on at least one "
+                             "earlier modifier."));
             return;
         }
         if (hasDuplicateContext(m_rules[index], index)
@@ -253,7 +273,7 @@ void ModifierRulesDialog::rebuildTable()
 
 void ModifierRulesDialog::addRule()
 {
-    RuleEditDialog dialog(m_earlierModifiers, nullptr, this);
+    RuleEditDialog dialog(m_earlierModifiers, nullptr, m_marks, this);
     if (dialog.exec() != QDialog::Accepted)
         return;
 
@@ -261,7 +281,8 @@ void ModifierRulesDialog::addRule()
     if (hasDuplicateContext(rule)) {
         QMessageBox::warning(
             this, tr("Duplicate context"),
-            tr("An exception already exists for this earlier modifier context."));
+            m_marks ? tr("An exception already exists for these earlier marks.")
+                    : tr("An exception already exists for this earlier modifier context."));
         return;
     }
     if (hasAmbiguousContext(rule)) {
@@ -283,7 +304,7 @@ void ModifierRulesDialog::editSelectedRule()
     if (row < 0)
         return;
 
-    RuleEditDialog dialog(m_earlierModifiers, &m_rules[row], this);
+    RuleEditDialog dialog(m_earlierModifiers, &m_rules[row], m_marks, this);
     if (dialog.exec() != QDialog::Accepted)
         return;
 
@@ -291,7 +312,8 @@ void ModifierRulesDialog::editSelectedRule()
     if (hasDuplicateContext(rule, row)) {
         QMessageBox::warning(
             this, tr("Duplicate context"),
-            tr("An exception already exists for this earlier modifier context."));
+            m_marks ? tr("An exception already exists for these earlier marks.")
+                    : tr("An exception already exists for this earlier modifier context."));
         return;
     }
     if (hasAmbiguousContext(rule, row)) {

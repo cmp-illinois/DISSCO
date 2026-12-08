@@ -233,12 +233,16 @@ class Note {
     void setLoudnessSones(float sones);
 
     /**
-     *  Attaches score marks (accent, staccato, trill, fermata, ...) to the
-     *  note. Names that are not in dissco::notation_marks::kMarks are left
-     *  out, with one warning per name.
+     *  Sets the note's score marks (accent, staccato, trill, fermata, ...).
+     *  A name listed twice prints once. Names that are not in
+     *  dissco::notation_marks::kMarks are left out, with one warning per
+     *  name.
      *  \param modNames LilyPond mark names to attach to this note
      **/
     void setModifiers(std::vector<std::string> modNames);
+
+    /** The note's score marks, e.g. "accent, staccato", or "none". */
+    std::string markNames() const;
     /**
      * Set or get the staff number of this Note.
     **/

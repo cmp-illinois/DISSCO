@@ -100,15 +100,28 @@ class Bottom : public Event {
     TimeSpan parentTimeSpan;
     bool hasParentTimeSpan = false;
 
+    /** A note Bottom's score marks, in table order ("n" Bottoms only;
+     *  empty when the Bottom has none or the score is not printed).
+     *  notationMarkNames is parallel to the runtime's entries. */
+    std::unique_ptr<ModifierUsageRuntime> notationMarkRuntime;
+    vector<string> notationMarkNames;
+
     /**
      * Position (0 to 1) at which Default ON envelopes are read: the Bottom's
      * start in its parent event for per-bottom sampling, or the current
-     * sound's start in the parent event for per-sound sampling.
+     * sound's or note's start in the parent event otherwise.
      **/
-    double defaultOnEnvelopePosition() const;
+    double defaultOnEnvelopePosition(bool perBottom) const;
+
+    /** Draws one selection from runtime (sound modifiers or score marks) and
+     *  returns the IDs that are ON. field and selectionField name the list in
+     *  error messages. */
+    vector<string> selectUsage(ModifierUsageRuntime& runtime,
+                               const string& field,
+                               const string& selectionField);
 
     //Current partial during the processing of the event
-    int currPartialNum;
+    int currPartialNum = 0;
 
 
     /*Maps each mod name to an indicator if it's being used:
@@ -166,9 +179,11 @@ class Bottom : public Event {
 
 
     /**
-     *  Returns the number of current partial -- overrides Event
+     *  Returns the number of current partial -- overrides Event. A note
+     *  Bottom ("n...") has no partials, so CURRENT_PARTIAL_NUM there is a
+     *  project error.
      **/
-    int getCurrPartialNum() {return currPartialNum;};
+    int getCurrPartialNum();
 
     /**
      * Creates a sound and adds the sound to the Score.
@@ -499,6 +514,10 @@ class Bottom : public Event {
     /** Select and apply modifiers using conditional Modifier Usage. */
     void applyModifiers(Sound *s, int numPartials);
     void initializeModifierUsage(pugi::xml_node modifierUsageElement);
+    /** Reads a note Bottom's <NotationMarks> table. */
+    void initializeNotationMarks(pugi::xml_node notationMarksElement);
+    /** The marks the table turns ON for the current note, in table order. */
+    vector<string> drawNotationMarks();
     void applyModifierUsage(Sound *s, int numPartials);
 
     /**

@@ -82,14 +82,20 @@ void writeModifierUsage(QXmlStreamWriter& writer, const Modifier& modifier)
 {
     writer.writeStartElement(QStringLiteral("Usage"));
     writer.writeAttribute(QStringLiteral("id"), modifier.instance_id);
-    // A Default ON envelope replaces the fixed chance. The attribute is left
-    // out so an older CMOD reports the project instead of ignoring the curve.
+    // A Default ON envelope replaces the fixed chance. The defaultOn
+    // attribute is left out so an older CMOD reports the project instead of
+    // ignoring the curve. The fixed chance is kept on <DefaultOn number="...">
+    // for "Use number"; CMOD reads only the envelope inside.
     const QString envelope = modifier.default_on_envelope.trimmed();
     if (envelope.isEmpty()) {
         writer.writeAttribute(QStringLiteral("defaultOn"),
                               modifier.default_on_chance);
     } else {
-        writeElement(writer, QStringLiteral("DefaultOn"), envelope);
+        writer.writeStartElement(QStringLiteral("DefaultOn"));
+        writer.writeAttribute(QStringLiteral("number"),
+                              modifier.default_on_chance);
+        ProjectXmlWriter::writeInlineXml(writer, envelope);
+        writer.writeEndElement();
     }
 
     writer.writeStartElement(QStringLiteral("Exceptions"));
@@ -176,6 +182,27 @@ void ProjectXmlWriter::writeBottomExtraInfo(QXmlStreamWriter& writer,
     for (const Modifier& modifier : extraInfo.modifiers)
         writeModifier(writer, modifier);
     writer.writeEndElement();
+
+    // Score marks of a notation Bottom. Left out when there are none, so
+    // projects that never use them do not change.
+    if (!extraInfo.notation_marks.isEmpty()
+        || extraInfo.notation_mark_sampling_scope
+               == ModifierSamplingScope::PerBottom) {
+        writer.writeStartElement(QStringLiteral("NotationMarks"));
+        writer.writeAttribute(
+            QStringLiteral("samplingScope"),
+            extraInfo.notation_mark_sampling_scope
+                    == ModifierSamplingScope::PerBottom
+                ? QStringLiteral("per-bottom")
+                : QStringLiteral("per-note"));
+        for (const Modifier& mark : extraInfo.notation_marks) {
+            writer.writeStartElement(QStringLiteral("Mark"));
+            writeElement(writer, QStringLiteral("Name"), mark.notation_mark);
+            writeModifierUsage(writer, mark);
+            writer.writeEndElement();
+        }
+        writer.writeEndElement();
+    }
     writer.writeEndElement();
 }
 

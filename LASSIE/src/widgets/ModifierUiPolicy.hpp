@@ -81,18 +81,33 @@ inline bool samplingScopeVisible(Eventtype eventType, int modifierCount)
     return eventType == bottom && modifierCount > 0;
 }
 
+// CMOD builds score notes, never sounds, from a Bottom whose name starts
+// with "n".
+inline bool isNotationBottom(Eventtype eventType, const QString& eventName)
+{
+    return eventType == bottom && eventName.startsWith(QLatin1Char('n'));
+}
+
 // Spatialization, reverb, filter and modifiers change only synthesized sound.
 // Show them only where they can have an effect: not when the project has
-// Sound Synthesis turned off (CMOD discards every sound), and not on a Bottom
-// whose name starts with "n" (CMOD builds notes from it, never sounds).
-// Hidden values stay in the project file.
+// Sound Synthesis turned off (CMOD discards every sound), and not on a
+// notation Bottom. Hidden values stay in the project file.
 inline bool soundOnlyFieldsVisible(Eventtype eventType,
                                    bool soundSynthesis,
                                    const QString& eventName)
 {
     if (!soundSynthesis)
         return false;
-    return !(eventType == bottom && eventName.startsWith(QLatin1Char('n')));
+    return !isNotationBottom(eventType, eventName);
+}
+
+// A notation Bottom's Modifiers area lists score marks instead of sound
+// modifiers. It matters only when the project prints a score.
+inline bool notationMarksVisible(Eventtype eventType,
+                                 bool score,
+                                 const QString& eventName)
+{
+    return score && isNotationBottom(eventType, eventName);
 }
 
 inline QString displayName(int modifierType)
@@ -109,6 +124,14 @@ inline QString displayName(int modifierType)
     case 8: return QStringLiteral("Ring Modulation");
     default: return QStringLiteral("Unknown Modifier");
     }
+}
+
+// A score mark row shows its mark's name; a sound modifier row its type.
+inline QString displayName(const Modifier& modifier)
+{
+    if (!modifier.notation_mark.isEmpty())
+        return modifier.notation_mark;
+    return displayName(static_cast<int>(modifier.type));
 }
 
 inline SpectrumPartialCount spectrumPartialCount(const SpectrumEvent& spectrum)

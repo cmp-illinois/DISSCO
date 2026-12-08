@@ -254,6 +254,10 @@ struct Modifier {
     // The writer always emits Usage and deliberately never serializes this.
     bool usage_metadata_needs_review = false;
 
+    // Set only on a row of a notation Bottom's score mark list: the mark's
+    // name from DISSCO::NotationMarks. Such a row uses only the fields above.
+    QString notation_mark;
+
     unsigned type = 0;
     bool applyhow_flag = false; // false == SOUND, true == PARTIAL
     QString amplitude;
@@ -281,6 +285,12 @@ struct ExtraInfo {
     // Transient import warning. It is true only while an older file without a
     // <ModifierUsage> marker is open and is deliberately never serialized.
     bool modifier_usage_needs_review = false;
+    // Score marks drawn by chance for each note of a notation Bottom (name
+    // starting with "n"). Kept apart from the sound modifiers, so renaming a
+    // Bottom between "s..." and "n..." keeps both lists.
+    QList<Modifier> notation_marks;
+    ModifierSamplingScope notation_mark_sampling_scope =
+        ModifierSamplingScope::PerSound;
     bool operator==(const ExtraInfo&) const = default;
 };
 

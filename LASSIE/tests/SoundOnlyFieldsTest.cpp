@@ -1,6 +1,8 @@
 // Spatialization, reverb, filter and modifiers are hidden wherever they
 // cannot change the output: with Sound Synthesis off, and on "n..." (note)
-// Bottoms. Hidden values must survive saving.
+// Bottoms. Hidden values must survive saving. (The test project has Score
+// off; with Score on, a note Bottom's Modifiers area lists score marks
+// instead, which NotationMarksTest checks.)
 #include "SoundOnlyFieldsTest.hpp"
 
 #include "../src/core/project_struct.hpp"

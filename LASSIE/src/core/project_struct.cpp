@@ -263,6 +263,11 @@ namespace QtParser {
         modifier.default_on_envelope.clear();
         while (r.readNextStartElement()) {
             if (r.name() == QStringView(u"DefaultOn")) {
+                // number: the fixed chance kept for "Use number".
+                const QString number =
+                    r.attributes().value(QStringLiteral("number")).toString();
+                if (!hasDefaultOn && !number.isEmpty())
+                    modifier.default_on_chance = number;
                 modifier.default_on_envelope = readInner(r).trimmed();
                 continue;
             }
@@ -449,6 +454,31 @@ namespace QtParser {
         consumeRest(r);
     }
 
+    inline void parseNotationMarks(QXmlStreamReader& r, ExtraInfo& info) {
+        // r at <NotationMarks samplingScope="per-note|per-bottom">.
+        info.notation_mark_sampling_scope =
+            r.attributes().value(QStringLiteral("samplingScope")).trimmed()
+                    == QStringLiteral("per-bottom")
+                ? ModifierSamplingScope::PerBottom
+                : ModifierSamplingScope::PerSound;
+        while (r.readNextStartElement()) {
+            if (r.name() != QStringView(u"Mark")) {
+                r.skipCurrentElement();
+                continue;
+            }
+            Modifier mark;
+            while (r.readNextStartElement()) {
+                if (r.name() == QStringView(u"Name"))
+                    mark.notation_mark = readInner(r).trimmed();
+                else if (r.name() == QStringView(u"Usage"))
+                    parseModifierUsage(r, mark);
+                else
+                    r.skipCurrentElement();
+            }
+            info.notation_marks.append(mark);
+        }
+    }
+
     inline void parseExtraInfo(QXmlStreamReader& r, ExtraInfo& info) {
         // Phase was added after Loudness. Parse by tag rather than position so
         // projects written before <Phase> existed keep all following fields
@@ -511,6 +541,8 @@ namespace QtParser {
                 r.skipCurrentElement();
             } else if (tag == QStringLiteral("Modifiers")) {
                 parseModifiers(r, info.modifiers);
+            } else if (tag == QStringLiteral("NotationMarks")) {
+                parseNotationMarks(r, info);
             } else {
                 r.skipCurrentElement();
             }

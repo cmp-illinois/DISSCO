@@ -6,9 +6,11 @@
 #include "../inst.hpp"
 #include "../ui/ui_Modifiers.h"
 #include "ModifierUiPolicy.hpp"
+#include "NoteModifierSelection.hpp"
 
 #include <QComboBox>
 #include <QDoubleSpinBox>
+#include <QLineEdit>
 #include <QPushButton>
 #include <QSignalBlocker>
 #include <QUuid>
@@ -28,20 +30,31 @@ QString normalizedChance(double percent)
 } // namespace
 
 Modifiers::Modifiers(Eventtype eventType, unsigned eventIndex,
-                     int modifierIndex, QWidget* parent)
+                     int modifierIndex, bool notationMark, QWidget* parent)
     : QFrame(parent),
       ui(new Ui::Modifiers),
       m_eventType(eventType),
       m_eventIndex(eventIndex),
-      m_modifierIndex(modifierIndex)
+      m_modifierIndex(modifierIndex),
+      m_notationMark(notationMark)
 {
     ui->setupUi(this);
     QSizePolicy rowPolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
     rowPolicy.setHeightForWidth(true);
     setSizePolicy(rowPolicy);
 
-    for (int index = 0; index < modifierTypeCount; ++index)
-        ui->modifierType->setItemData(index, modifierTypesByDisplayOrder[index]);
+    if (m_notationMark) {
+        NoteModifierSelection::fillMarkChoices(ui->modifierType);
+        ui->modifierType->setToolTip(
+            tr("The score mark this row adds. Each mark can be listed once."));
+        ui->parametersButton->hide();
+        ui->rulesButton->setToolTip(
+            tr("Make this mark's chance depend on marks earlier in the "
+               "list, for example no tenuto when staccato is ON."));
+    } else {
+        for (int index = 0; index < modifierTypeCount; ++index)
+            ui->modifierType->setItemData(index, modifierTypesByDisplayOrder[index]);
+    }
 
     Modifier& modifier = backendModifier();
     if (modifier.instance_id.trimmed().isEmpty()) {
@@ -64,10 +77,15 @@ Modifiers::Modifiers(Eventtype eventType, unsigned eventIndex,
     m_defaultEnvelopeButton->setObjectName(
         QStringLiteral("defaultChanceEnvelopeButton"));
     m_defaultEnvelopeButton->setToolTip(
-        tr("Use an envelope so the Default ON chance changes over time. It is "
-           "read on the timeline of the event that contains the Bottom: at "
-           "each sound's start (Per sound) or at the Bottom's start "
-           "(Per bottom)."));
+        m_notationMark
+            ? tr("Make the Default ON chance change over time with an "
+                 "envelope. It follows the timeline of the event that "
+                 "contains this Bottom, read at each note's start (Per note) "
+                 "or at the Bottom's start (Once per Bottom event).")
+            : tr("Use an envelope so the Default ON chance changes over time. "
+                 "It is read on the timeline of the event that contains the "
+                 "Bottom: at each sound's start (Per sound) or at the Bottom's "
+                 "start (Per bottom)."));
     m_defaultNumberButton = new QPushButton(tr("Use number"), this);
     m_defaultNumberButton->setObjectName(
         QStringLiteral("defaultChanceNumberButton"));
@@ -83,14 +101,21 @@ Modifiers::Modifiers(Eventtype eventType, unsigned eventIndex,
     connect(ui->modifierType,
             QOverload<int>::of(&QComboBox::currentIndexChanged),
             this, [this](int) {
-                const int type = currentModifierType();
-                if (type >= 0)
-                    backendModifier().type = static_cast<unsigned>(type);
-                // DETUNE only applies to whole sounds: a modifier changed
-                // to DETUNE is set to SOUND. Its partial rows stay in memory
-                // if it is changed back. -- Tony Chai, 2026
-                if (type >= 0 && !ModifierUiPolicy::canApplyByPartial(type))
-                    backendModifier().applyhow_flag = false;
+                if (m_notationMark) {
+                    const QString mark =
+                        ui->modifierType->currentData().toString();
+                    if (!mark.isEmpty())
+                        backendModifier().notation_mark = mark;
+                } else {
+                    const int type = currentModifierType();
+                    if (type >= 0)
+                        backendModifier().type = static_cast<unsigned>(type);
+                    // DETUNE only applies to whole sounds: a modifier changed
+                    // to DETUNE is set to SOUND. Its partial rows stay in memory
+                    // if it is changed back. -- Tony Chai, 2026
+                    if (type >= 0 && !ModifierUiPolicy::canApplyByPartial(type))
+                        backendModifier().applyhow_flag = false;
+                }
                 updateRow();
                 emit dataChanged();
             });
@@ -101,6 +126,18 @@ Modifiers::Modifiers(Eventtype eventType, unsigned eventIndex,
                     normalizedChance(value);
                 backendModifier().usage_metadata_needs_review = false;
                 emit dataChanged();
+            });
+    // The box shows one decimal, so a chance such as 0.0004 shows as 0.0%.
+    // Typing 0 there changes no value and valueChanged stays silent, so a
+    // typed chance is also stored when editing ends or the row is saved.
+    if (auto* edit = ui->defaultChanceSpin->findChild<QLineEdit*>()) {
+        connect(edit, &QLineEdit::textEdited,
+                this, [this]() { m_chanceTyped = true; });
+    }
+    connect(ui->defaultChanceSpin, &QAbstractSpinBox::editingFinished,
+            this, [this]() {
+                if (storeTypedChance())
+                    emit dataChanged();
             });
 
     updateRow();
@@ -117,7 +154,8 @@ QList<Modifier>& Modifiers::backendModifierList()
         return projectManager->midevents()[m_eventIndex].modifiers;
     if (m_eventType == low)
         return projectManager->lowevents()[m_eventIndex].modifiers;
-    return projectManager->bottomevents()[m_eventIndex].extra_info.modifiers;
+    ExtraInfo& extraInfo = projectManager->bottomevents()[m_eventIndex].extra_info;
+    return m_notationMark ? extraInfo.notation_marks : extraInfo.modifiers;
 }
 
 Modifier& Modifiers::backendModifier()
@@ -138,13 +176,36 @@ void Modifiers::setModifierIndex(int modifierIndex)
     updateRow();
 }
 
+void Modifiers::refresh()
+{
+    updateRow();
+}
+
 void Modifiers::saveModifierToBackend()
 {
-    const int type = currentModifierType();
+    // Default ON is stored only when the user edits it. The box shows one
+    // decimal of a percent, so writing it back unedited would round a chance
+    // such as 0.0004 to 0.
+    const int type = m_notationMark ? -1 : currentModifierType();
     if (type >= 0)
         backendModifier().type = static_cast<unsigned>(type);
-    backendModifier().default_on_chance =
-        normalizedChance(ui->defaultChanceSpin->value());
+    storeTypedChance();
+}
+
+// Stores the number typed in the Default ON box, if any. Returns whether
+// the stored chance changed.
+bool Modifiers::storeTypedChance()
+{
+    if (!m_chanceTyped)
+        return false;
+    m_chanceTyped = false;
+    const QString chance = normalizedChance(ui->defaultChanceSpin->value());
+    Modifier& modifier = backendModifier();
+    if (!modifier.default_on_envelope.isEmpty() || modifier.default_on_chance == chance)
+        return false;
+    modifier.default_on_chance = chance;
+    modifier.usage_metadata_needs_review = false;
+    return true;
 }
 
 void Modifiers::updateRow()
@@ -158,10 +219,25 @@ void Modifiers::updateRow()
 
     {
         const QSignalBlocker blocker(ui->modifierType);
-        ui->modifierType->setCurrentIndex(
-            ui->modifierType->findData(static_cast<int>(modifier.type)));
+        if (m_notationMark) {
+            QStringList usedElsewhere;
+            const QList<Modifier>& marks = backendModifierList();
+            for (int index = 0; index < marks.size(); ++index) {
+                if (index != m_modifierIndex)
+                    usedElsewhere.append(marks[index].notation_mark);
+            }
+            NoteModifierSelection::setMarksInUse(ui->modifierType,
+                                                 usedElsewhere);
+            ui->modifierType->setCurrentIndex(
+                ui->modifierType->findData(modifier.notation_mark));
+        } else {
+            ui->modifierType->setCurrentIndex(
+                ui->modifierType->findData(static_cast<int>(modifier.type)));
+        }
     }
 
+    // A number typed but not yet stored is kept, not overwritten.
+    storeTypedChance();
     bool validChance = false;
     const double chance = modifier.default_on_chance.toDouble(&validChance);
     {
@@ -184,12 +260,13 @@ void Modifiers::updateRow()
                   .arg(ruleCount)
                   .arg(ruleCount == 1 ? QString() : QStringLiteral("s")));
 
+    if (m_notationMark)
+        return;
     ui->parametersButton->setText(tr("Parameters..."));
     ui->parametersButton->setToolTip(
         tr("Edit Apply To, Magnitude, Rate, Width, Detune, and partial "
            "values for %1.")
-            .arg(ModifierUiPolicy::displayName(
-                static_cast<int>(modifier.type))));
+            .arg(ModifierUiPolicy::displayName(modifier)));
 }
 
 void Modifiers::openParameters()

@@ -43,6 +43,8 @@ private:
 
     QList<Modifier> m_earlierModifiers;
     QList<ModifierChanceRule> m_rules;
+    // True for a notation Bottom's score marks: the text says "mark".
+    bool m_marks = false;
     QTableWidget* m_table = nullptr;
     QLabel* m_explanation = nullptr;
     QPushButton* m_addButton = nullptr;

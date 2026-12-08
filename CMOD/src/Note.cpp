@@ -221,11 +221,25 @@ void Note::setLoudnessSones(float sones) {
 
 //----------------------------------------------------------------------------//
 
+string Note::markNames() const {
+  string names;
+  for (const string& mark : modifiers) {
+    names += (names.empty() ? "" : ", ") + mark.substr(1);
+  }
+  return names.empty() ? "none" : names;
+}
+
+//----------------------------------------------------------------------------//
+
 void Note::setModifiers(vector<string> modNames) {
   modifiers.clear();
   for (const string& name : modNames) {
     if (dissco::notation_marks::isPrintable(name)) {
-      modifiers.push_back("\\" + name);
+      // A mark checked on the Note object and also drawn by the Bottom's
+      // mark table prints once.
+      const string mark = "\\" + name;
+      if (std::find(modifiers.begin(), modifiers.end(), mark) == modifiers.end())
+        modifiers.push_back(mark);
       continue;
     }
     // "null" was a LASSIE checkbox meaning "no mark". Anything else (+8va,
