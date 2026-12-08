@@ -86,23 +86,30 @@ $(function() {
 <div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#include &lt;QStringList&gt;</span></div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span> </div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="keyword">class </span>QCheckBox;</div>
-<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span> </div>
-<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceNoteModifierSelection.html">NoteModifierSelection</a> {</div>
+<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="keyword">class </span>QVBoxLayout;</div>
+<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="keyword">class </span>QWidget;</div>
 <div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span> </div>
-<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span>QStringList <a class="code hl_function" href="namespaceNoteModifierSelection.html#a20d3108c5971f0faac81eda46b8c1159">save</a>(</div>
-<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span>    <span class="keyword">const</span> QStringList&amp; existingModifiers,</div>
-<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span>    <span class="keyword">const</span> QList&lt;QCheckBox*&gt;&amp; checkBoxes);</div>
-<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span> </div>
-<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><span class="keywordtype">void</span> <a class="code hl_function" href="namespaceNoteModifierSelection.html#a7c73eaead335ddae218f739f4b0868e4">load</a>(</div>
-<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span>    <span class="keyword">const</span> QStringList&amp; modifiers,</div>
-<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span>    <span class="keyword">const</span> QList&lt;QCheckBox*&gt;&amp; checkBoxes);</div>
-<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span> </div>
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span>} <span class="comment">// namespace NoteModifierSelection</span></div>
+<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceNoteModifierSelection.html">NoteModifierSelection</a> {</div>
+<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span> </div>
+<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="comment">// Adds one checkbox per score mark in DISSCO::NotationMarks to layout, under</span></div>
+<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="comment">// a title for each group. Each checkbox&#39;s text is the mark&#39;s name.</span></div>
+<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span>QList&lt;QCheckBox*&gt; <a class="code hl_function" href="namespaceNoteModifierSelection.html#add8ccf5cc9c3147354ca4ef69e1cd5ce">build</a>(QVBoxLayout* layout, QWidget* parent);</div>
+<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span> </div>
+<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span>QStringList <a class="code hl_function" href="namespaceNoteModifierSelection.html#a20d3108c5971f0faac81eda46b8c1159">save</a>(</div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span>    <span class="keyword">const</span> QStringList&amp; existingModifiers,</div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span>    <span class="keyword">const</span> QList&lt;QCheckBox*&gt;&amp; checkBoxes);</div>
 <div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span> </div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="preprocessor">#endif </span><span class="comment">// NOTEMODIFIERSELECTION_HPP</span></div>
-<div class="ttc" id="anamespaceNoteModifierSelection_html"><div class="ttname"><a href="namespaceNoteModifierSelection.html">NoteModifierSelection</a></div><div class="ttdef"><b>Definition</b> <a href="NoteModifierSelection_8cpp_source.html#l00006">NoteModifierSelection.cpp:6</a></div></div>
-<div class="ttc" id="anamespaceNoteModifierSelection_html_a20d3108c5971f0faac81eda46b8c1159"><div class="ttname"><a href="namespaceNoteModifierSelection.html#a20d3108c5971f0faac81eda46b8c1159">NoteModifierSelection::save</a></div><div class="ttdeci">QStringList save(const QStringList &amp;existingModifiers, const QList&lt; QCheckBox * &gt; &amp;checkBoxes)</div><div class="ttdef"><b>Definition</b> <a href="NoteModifierSelection_8cpp_source.html#l00008">NoteModifierSelection.cpp:8</a></div></div>
-<div class="ttc" id="anamespaceNoteModifierSelection_html_a7c73eaead335ddae218f739f4b0868e4"><div class="ttname"><a href="namespaceNoteModifierSelection.html#a7c73eaead335ddae218f739f4b0868e4">NoteModifierSelection::load</a></div><div class="ttdeci">void load(const QStringList &amp;modifiers, const QList&lt; QCheckBox * &gt; &amp;checkBoxes)</div><div class="ttdef"><b>Definition</b> <a href="NoteModifierSelection_8cpp_source.html#l00031">NoteModifierSelection.cpp:31</a></div></div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="keywordtype">void</span> <a class="code hl_function" href="namespaceNoteModifierSelection.html#a7c73eaead335ddae218f739f4b0868e4">load</a>(</div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>    <span class="keyword">const</span> QStringList&amp; modifiers,</div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>    <span class="keyword">const</span> QList&lt;QCheckBox*&gt;&amp; checkBoxes);</div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span> </div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>} <span class="comment">// namespace NoteModifierSelection</span></div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span> </div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span><span class="preprocessor">#endif </span><span class="comment">// NOTEMODIFIERSELECTION_HPP</span></div>
+<div class="ttc" id="anamespaceNoteModifierSelection_html"><div class="ttname"><a href="namespaceNoteModifierSelection.html">NoteModifierSelection</a></div><div class="ttdef"><b>Definition</b> <a href="NoteModifierSelection_8cpp_source.html#l00012">NoteModifierSelection.cpp:12</a></div></div>
+<div class="ttc" id="anamespaceNoteModifierSelection_html_a20d3108c5971f0faac81eda46b8c1159"><div class="ttname"><a href="namespaceNoteModifierSelection.html#a20d3108c5971f0faac81eda46b8c1159">NoteModifierSelection::save</a></div><div class="ttdeci">QStringList save(const QStringList &amp;existingModifiers, const QList&lt; QCheckBox * &gt; &amp;checkBoxes)</div><div class="ttdef"><b>Definition</b> <a href="NoteModifierSelection_8cpp_source.html#l00062">NoteModifierSelection.cpp:62</a></div></div>
+<div class="ttc" id="anamespaceNoteModifierSelection_html_a7c73eaead335ddae218f739f4b0868e4"><div class="ttname"><a href="namespaceNoteModifierSelection.html#a7c73eaead335ddae218f739f4b0868e4">NoteModifierSelection::load</a></div><div class="ttdeci">void load(const QStringList &amp;modifiers, const QList&lt; QCheckBox * &gt; &amp;checkBoxes)</div><div class="ttdef"><b>Definition</b> <a href="NoteModifierSelection_8cpp_source.html#l00092">NoteModifierSelection.cpp:92</a></div></div>
+<div class="ttc" id="anamespaceNoteModifierSelection_html_add8ccf5cc9c3147354ca4ef69e1cd5ce"><div class="ttname"><a href="namespaceNoteModifierSelection.html#add8ccf5cc9c3147354ca4ef69e1cd5ce">NoteModifierSelection::build</a></div><div class="ttdeci">QList&lt; QCheckBox * &gt; build(QVBoxLayout *layout, QWidget *parent)</div><div class="ttdef"><b>Definition</b> <a href="NoteModifierSelection_8cpp_source.html#l00026">NoteModifierSelection.cpp:26</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>

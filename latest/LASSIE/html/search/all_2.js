@@ -44,6 +44,5 @@ var searchData=
   ['currentplatform_41',['currentPlatform',['../namespaceDISSCO_1_1ReleaseAssets.html#a145b920ca00df90f97c03a270ca77950',1,'DISSCO::ReleaseAssets']]],
   ['currentsegmentfunction_42',['CurrentSegmentFunction',['../classCurrentSegmentFunction.html',1,'CurrentSegmentFunction'],['../classCurrentSegmentFunction.html#abee86bcb86a639205120bc0678987055',1,'CurrentSegmentFunction::CurrentSegmentFunction()']]],
   ['currenttypefunction_43',['CurrentTypeFunction',['../classCurrentTypeFunction.html',1,'CurrentTypeFunction'],['../classCurrentTypeFunction.html#a809171018ae29ec3a05dac62241365db',1,'CurrentTypeFunction::CurrentTypeFunction()']]],
-  ['currentversion_44',['currentVersion',['../classUpdater.html#a58033bd5e379e2049aa449ee05827244',1,'Updater']]],
-  ['customnotemodifiers_45',['customnotemodifiers',['../classProjectManager.html#ad195d12d75dfff5118eb2bf36b8f7cb6',1,'ProjectManager']]]
+  ['currentversion_44',['currentVersion',['../classUpdater.html#a58033bd5e379e2049aa449ee05827244',1,'Updater']]]
 ];

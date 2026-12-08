@@ -1,4 +1,5 @@
 var searchData=
 [
-  ['id_0',['id',['../structdissco_1_1modifier__usage_1_1Entry.html#a32a2eb3d4b630c4fbed43538bb33f7c6',1,'dissco::modifier_usage::Entry::id'],['../structdissco_1_1modifier__usage_1_1OverallUsage.html#aa96844a7e98f61e9716dd94aacac9357',1,'dissco::modifier_usage::OverallUsage::id']]]
+  ['higheventnames_0',['highEventnames',['../classUtilities.html#a2e8d0974fcfd72975bc26a1c05d23cf0',1,'Utilities']]],
+  ['higheventvalues_1',['highEventValues',['../classUtilities.html#a15064f08ce59ff534794672563900c94',1,'Utilities']]]
 ];

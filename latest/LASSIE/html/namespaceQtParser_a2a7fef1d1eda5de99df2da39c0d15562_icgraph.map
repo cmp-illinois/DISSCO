@@ -1,0 +1,7 @@
+<map id="QtParser::readInnerVerbatim" name="QtParser::readInnerVerbatim">
+<area shape="rect" id="Node000001" title="Like readInner, for a section that is kept and saved back as it is: every piece of text is kept exact..." alt="" coords="432,5,637,33"/>
+<area shape="rect" id="Node000002" href="$classProjectManager.html#ae02e10c5bae67bbc3fe488cce43c3841" title=" " alt="" coords="217,5,384,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="414,19,385,22,384,17,419,19"/>
+<area shape="rect" id="Node000003" href="$classProjectManager.html#ace67fedabf8ab2f225f83deeb01dd9e7" title="Validate and open a .dissco file from disk, returning a new Project." alt="" coords="5,5,169,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="199,19,169,22,169,17,204,19"/>
+</map>

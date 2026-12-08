@@ -14,7 +14,8 @@ var searchData=
   ['adjust_11',['Adjust',['../classPatter.html#a651bf043c131886cbf0ee9da4af48198',1,'Patter']]],
   ['ambiguousrules_12',['AmbiguousRules',['../namespacedissco_1_1modifier__usage.html#a81781cdce67e6031d84252ead99c90d8a5c27d4d677d4c169071c3f64df125e5c',1,'dissco::modifier_usage']]],
   ['applymodifier_13',['applyModifier',['../classModifier.html#a639c69b69fade3d47bfe19eec79ee81e',1,'Modifier']]],
-  ['assignprob_14',['AssignProb',['../classRandom.html#ad4e751851e6cd82329cb7d466a05dcd1',1,'Random']]],
-  ['attacksieveelement_15',['AttackSieveElement',['../classEvent.html#a277845479d2870c06acbf9e6a1e4211d',1,'Event']]],
-  ['attdurprob_16',['attdurprob',['../structMatPoint.html#ab753b03218c5bb3f52dae1b86ac68592',1,'MatPoint']]]
+  ['articulation_14',['Articulation',['../namespacedissco_1_1notation__marks.html#a7a52042798fef21588465428d8daf265ac19a0ac998185571f74ee5533c5a4c76',1,'dissco::notation_marks']]],
+  ['assignprob_15',['AssignProb',['../classRandom.html#ad4e751851e6cd82329cb7d466a05dcd1',1,'Random']]],
+  ['attacksieveelement_16',['AttackSieveElement',['../classEvent.html#a277845479d2870c06acbf9e6a1e4211d',1,'Event']]],
+  ['attdurprob_17',['attdurprob',['../structMatPoint.html#ab753b03218c5bb3f52dae1b86ac68592',1,'MatPoint']]]
 ];

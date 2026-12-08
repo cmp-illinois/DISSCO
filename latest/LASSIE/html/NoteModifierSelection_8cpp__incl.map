@@ -1,11 +1,21 @@
 <map id="LASSIE/src/widgets/NoteModifierSelection.cpp" name="LASSIE/src/widgets/NoteModifierSelection.cpp">
-<area shape="rect" id="Node000001" title=" " alt="" coords="173,5,370,50"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="496,5,692,50"/>
 <area shape="rect" id="Node000002" href="$NoteModifierSelection_8hpp.html" title=" " alt="" coords="5,98,199,126"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="224,52,144,93,141,89,228,49"/>
-<area shape="rect" id="Node000005" title=" " alt="" coords="223,98,320,126"/>
-<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="273,48,274,84,269,81,270,53"/>
-<area shape="rect" id="Node000006" title=" " alt="" coords="344,98,463,126"/>
-<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="307,48,372,90,367,90,306,53"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="495,48,197,98,196,92,496,43"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="223,98,368,126"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="512,51,359,96,357,91,517,50"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="392,98,489,126"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="556,50,479,93,477,88,551,51"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="512,98,572,126"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="583,49,560,87,557,82,578,52"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="596,98,698,126"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="609,48,633,86,628,84,607,53"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="722,98,788,126"/>
+<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="637,48,719,91,713,90,636,53"/>
+<area shape="rect" id="Node000010" title=" " alt="" coords="813,98,932,126"/>
+<area shape="poly" id="edge9_Node000001_Node000010" title=" " alt="" coords="668,48,816,93,811,93,668,53"/>
+<area shape="rect" id="Node000011" title=" " alt="" coords="957,98,1066,126"/>
+<area shape="poly" id="edge10_Node000001_Node000011" title=" " alt="" coords="693,46,944,97,939,97,692,51"/>
 <area shape="rect" id="Node000003" title=" " alt="" coords="27,174,81,201"/>
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="96,125,73,162,69,159,91,128"/>
 <area shape="rect" id="Node000004" title=" " alt="" coords="105,174,198,201"/>

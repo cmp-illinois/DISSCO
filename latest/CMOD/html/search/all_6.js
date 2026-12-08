@@ -75,5 +75,7 @@ var searchData=
   ['gettimesignaturestringfromdomelement_72',['getTimeSignatureStringFromDOMElement',['../classEvent.html#a6f2a6f54bc9dd773e755d582991a37c6',1,'Event']]],
   ['getxml_73',['getXML',['../structOutputNode.html#a2088ead0ed86566c95a79e7e15bd94f2',1,'OutputNode']]],
   ['gfec_74',['GFEC',['../Libraries_8h.html#ad8ae8ed9fbc892a9adb84d5f0b9051da',1,'Libraries.h']]],
-  ['gnes_75',['GNES',['../Libraries_8h.html#a1ecb0a878309e5bd7eadcecb2f701132',1,'Libraries.h']]]
+  ['gnes_75',['GNES',['../Libraries_8h.html#a1ecb0a878309e5bd7eadcecb2f701132',1,'Libraries.h']]],
+  ['group_76',['Group',['../namespacedissco_1_1notation__marks.html#a7a52042798fef21588465428d8daf265',1,'dissco::notation_marks']]],
+  ['group_77',['group',['../structdissco_1_1notation__marks_1_1Mark.html#a0a4fffdda9ecd286a05ad4a0fa5d2d11',1,'dissco::notation_marks::Mark']]]
 ];

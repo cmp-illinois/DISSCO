@@ -6,12 +6,12 @@
 <area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="168,69,204,70,199,72,170,74"/>
 <area shape="rect" id="Node000005" href="$classProjectManager.html#ae02e10c5bae67bbc3fe488cce43c3841" title=" " alt="" coords="221,109,388,137"/>
 <area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="148,83,231,104,226,106,148,88"/>
-<area shape="rect" id="Node000003" href="$classProjectManager.html#a1d2153ae538c181e0028a7edb987b505" title=" " alt="" coords="461,5,618,33"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="391,17,448,19,443,20,392,22"/>
-<area shape="rect" id="Node000006" href="$namespaceQtParser.html#a1c607189c29e0941542d67ce06688db6" title="Consume any remaining children of the element currently being read, advancing to its EndElement." alt="" coords="454,57,626,85"/>
-<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="370,106,456,90,462,88,371,111"/>
-<area shape="rect" id="Node000007" href="$namespaceQtParser.html#ab06fb415401799718483a80844375996" title="Capture the inner content of the element currently at StartElement. Returns plain text for text&#45;only ..." alt="" coords="466,109,613,137"/>
-<area shape="poly" id="edge6_Node000005_Node000007" title=" " alt="" coords="389,121,453,123,448,123,389,126"/>
-<area shape="rect" id="Node000008" href="$namespaceRandomOrderIntId.html#aa3744782c4d9b1c2d0dbc94f2706a5b3" title=" " alt="" coords="441,161,638,189"/>
-<area shape="poly" id="edge7_Node000005_Node000008" title=" " alt="" coords="371,135,462,157,456,157,371,140"/>
+<area shape="rect" id="Node000003" href="$classProjectManager.html#a1d2153ae538c181e0028a7edb987b505" title=" " alt="" coords="465,5,622,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="391,17,452,19,447,20,392,22"/>
+<area shape="rect" id="Node000006" href="$namespaceQtParser.html#ab06fb415401799718483a80844375996" title="Capture the inner content of the element currently at StartElement. Returns plain text for text&#45;only ..." alt="" coords="470,57,617,85"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="371,106,459,90,464,88,373,111"/>
+<area shape="rect" id="Node000007" href="$namespaceQtParser.html#a2a7fef1d1eda5de99df2da39c0d15562" title="Like readInner, for a section that is kept and saved back as it is: every piece of text is kept exact..." alt="" coords="441,109,646,137"/>
+<area shape="poly" id="edge6_Node000005_Node000007" title=" " alt="" coords="389,121,428,123,423,123,389,126"/>
+<area shape="rect" id="Node000008" href="$namespaceRandomOrderIntId.html#aa3744782c4d9b1c2d0dbc94f2706a5b3" title=" " alt="" coords="445,161,642,189"/>
+<area shape="poly" id="edge7_Node000005_Node000008" title=" " alt="" coords="372,135,464,157,459,157,372,140"/>
 </map>

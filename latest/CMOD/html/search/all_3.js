@@ -14,13 +14,14 @@ var searchData=
   ['discretelog2_11',['DiscreteLog2',['../structTimeSignature.html#ad9c43d3b078949af284f977e4b32ac6e',1,'TimeSignature']]],
   ['dissco_12',['dissco',['../namespacedissco.html',1,'']]],
   ['dissco_3a_3amodifier_5fusage_13',['modifier_usage',['../namespacedissco_1_1modifier__usage.html',1,'dissco']]],
-  ['distribution_5ftype_14',['distribution_type',['../classRandom.html#a54c7738bc26060489581ffc047dbfdc5',1,'Random']]],
-  ['doesfileexist_15',['doesFileExist',['../structPieceHelper.html#ac1627097c7b14e54837fde3adf6f9d92',1,'PieceHelper']]],
-  ['donecmod_16',['doneCMOD',['../classUtilities.html#abdaf48bb2075a2c263f419b5367a84c9',1,'Utilities']]],
-  ['duplicateid_17',['DuplicateId',['../namespacedissco_1_1modifier__usage.html#a81781cdce67e6031d84252ead99c90d8ad4c63c28ec149d5fa5212cb03253d63a',1,'dissco::modifier_usage']]],
-  ['duplicatepredicate_18',['DuplicatePredicate',['../namespacedissco_1_1modifier__usage.html#a81781cdce67e6031d84252ead99c90d8a4d0567fe58ff008f00a1e495ffd83ab9',1,'dissco::modifier_usage']]],
-  ['dur_19',['dur',['../structMatPoint.html#aa610151ae5879194bb4d4d5d438b119f',1,'MatPoint']]],
-  ['duration_20',['duration',['../structTimeSpan.html#a341ce8df04cffcd07ed644f8e51f17e2',1,'TimeSpan']]],
-  ['durationedu_21',['durationEDU',['../structTimeSpan.html#a5719aebef23d9711dc57633bd20e0972',1,'TimeSpan']]],
-  ['durationsieveelement_22',['DurationSieveElement',['../classEvent.html#ae45b28aa830042b7d5131974382528a9',1,'Event']]]
+  ['dissco_3a_3anotation_5fmarks_14',['notation_marks',['../namespacedissco_1_1notation__marks.html',1,'dissco']]],
+  ['distribution_5ftype_15',['distribution_type',['../classRandom.html#a54c7738bc26060489581ffc047dbfdc5',1,'Random']]],
+  ['doesfileexist_16',['doesFileExist',['../structPieceHelper.html#ac1627097c7b14e54837fde3adf6f9d92',1,'PieceHelper']]],
+  ['donecmod_17',['doneCMOD',['../classUtilities.html#abdaf48bb2075a2c263f419b5367a84c9',1,'Utilities']]],
+  ['duplicateid_18',['DuplicateId',['../namespacedissco_1_1modifier__usage.html#a81781cdce67e6031d84252ead99c90d8ad4c63c28ec149d5fa5212cb03253d63a',1,'dissco::modifier_usage']]],
+  ['duplicatepredicate_19',['DuplicatePredicate',['../namespacedissco_1_1modifier__usage.html#a81781cdce67e6031d84252ead99c90d8a4d0567fe58ff008f00a1e495ffd83ab9',1,'dissco::modifier_usage']]],
+  ['dur_20',['dur',['../structMatPoint.html#aa610151ae5879194bb4d4d5d438b119f',1,'MatPoint']]],
+  ['duration_21',['duration',['../structTimeSpan.html#a341ce8df04cffcd07ed644f8e51f17e2',1,'TimeSpan']]],
+  ['durationedu_22',['durationEDU',['../structTimeSpan.html#a5719aebef23d9711dc57633bd20e0972',1,'TimeSpan']]],
+  ['durationsieveelement_23',['DurationSieveElement',['../classEvent.html#ae45b28aa830042b7d5131974382528a9',1,'Event']]]
 ];

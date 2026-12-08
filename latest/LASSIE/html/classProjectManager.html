@@ -160,7 +160,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ad034eb0ddf517d732798522b12280925" id="r_ad034eb0ddf517d732798522b12280925"><td class="memItemLeft" align="right" valign="top">QList&lt; <a class="el" href="structFilterEvent.html">FilterEvent</a> &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad034eb0ddf517d732798522b12280925">filterevents</a> ()</td></tr>
 <tr class="memitem:aef96b4de43479dce1deecf558fce632e" id="r_aef96b4de43479dce1deecf558fce632e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classEnvelopeLibraryEntry.html">EnvelopeLibraryEntry</a> *&amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aef96b4de43479dce1deecf558fce632e">envlibentries</a> ()</td></tr>
 <tr class="memitem:a524f7bca146485d66b6b4809ec26b817" id="r_a524f7bca146485d66b6b4809ec26b817"><td class="memItemLeft" align="right" valign="top">QList&lt; <a class="el" href="classMarkovModel.html">MarkovModel</a>&lt; float &gt; &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a524f7bca146485d66b6b4809ec26b817">markovmodels</a> ()</td></tr>
-<tr class="memitem:ad195d12d75dfff5118eb2bf36b8f7cb6" id="r_ad195d12d75dfff5118eb2bf36b8f7cb6"><td class="memItemLeft" align="right" valign="top">QList&lt; QString &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad195d12d75dfff5118eb2bf36b8f7cb6">customnotemodifiers</a> ()</td></tr>
+<tr class="memitem:a725471a3a293164c41cbe0420adb7ffc" id="r_a725471a3a293164c41cbe0420adb7ffc"><td class="memItemLeft" align="right" valign="top">QStringList &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a725471a3a293164c41cbe0420adb7ffc">noteswithremovedoctavemarks</a> ()</td></tr>
+<tr class="memitem:a252e73523da08a44bf7f917fab444d99" id="r_a252e73523da08a44bf7f917fab444d99"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a252e73523da08a44bf7f917fab444d99">haslegacynotemodifiers</a> () const</td></tr>
+<tr class="memitem:adc9484ca1629dcf5688c695a27cf8f3b" id="r_adc9484ca1629dcf5688c695a27cf8f3b"><td class="memItemLeft" align="right" valign="top">const QString &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adc9484ca1629dcf5688c695a27cf8f3b">legacynotemodifiers</a> () const</td></tr>
 <tr class="memitem:a670de1f78faa4ada459f406e7ab05499" id="r_a670de1f78faa4ada459f406e7ab05499"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a670de1f78faa4ada459f406e7ab05499">addEvent</a> (<a class="el" href="event__struct_8hpp.html#ab79062bb6e4e9edab1293c4d05ad3b65">Eventtype</a> newEvent, QString eventName)</td></tr>
 <tr class="memdesc:a670de1f78faa4ada459f406e7ab05499"><td class="mdescLeft">&#160;</td><td class="mdescRight">Append a default-constructed event of the given type to the project.  <br /></td></tr>
 <tr class="memitem:a02c96a91da7bebdb54dfcd2ea6688d4b" id="r_a02c96a91da7bebdb54dfcd2ea6688d4b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a02c96a91da7bebdb54dfcd2ea6688d4b">markModified</a> ()</td></tr>
@@ -174,7 +176,7 @@ Public Member Functions</h2></td></tr>
 <p>Lifecycle methods (create / open / build / save / saveAs / close) are the only ones that allocate or destroy a <a class="el" href="classProject.html" title="Aggregate state for a single open DISSCO project.">Project</a> — UI code must never <span class="tt">new</span> or <span class="tt">delete</span> <a class="el" href="classProject.html" title="Aggregate state for a single open DISSCO project.">Project</a> itself.</p>
 <dl class="section warning"><dt>Warning</dt><dd>Every accessor that returns a <a class="el" href="classProject.html" title="Aggregate state for a single open DISSCO project.">Project</a> member dereferences <span class="tt">curr_project_</span> without a null check. Callers must ensure <span class="tt"><a class="el" href="#a20ac2050f271b7d7945136e51f1cdd75">get_curr_project()</a> != nullptr</span> before using them. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00155">155</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00140">140</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="af91771060ffbb786055aa2f1a9486ad0" name="af91771060ffbb786055aa2f1a9486ad0"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#af91771060ffbb786055aa2f1a9486ad0">&#9670;&#160;</a></span>ProjectManager()</h2>
@@ -199,7 +201,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00159">159</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00144">144</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
 
 </div>
 </div>
@@ -232,7 +234,7 @@ Public Member Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l01071">1071</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l01119">1119</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -303,7 +305,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00208">208</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00193">193</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -386,7 +388,7 @@ Here is the caller graph for this function:</div>
 
 <p>Build a <a class="el" href="classProject.html" title="Aggregate state for a single open DISSCO project.">Project</a> from an arbitrary file path (e.g. import path). </p>
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l01042">1042</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l01090">1090</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -423,7 +425,7 @@ Here is the call graph for this function:</div>
 
 <p>Tear down <code class="param">p</code> and free its resources. </p>
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l01065">1065</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l01113">1113</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
 
 </div>
 </div>
@@ -448,7 +450,7 @@ Here is the call graph for this function:</div>
 
 <p>Create a fresh in-memory <a class="el" href="classProject.html" title="Aggregate state for a single open DISSCO project.">Project</a>; not yet bound to a file on disk. </p>
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l01007">1007</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l01055">1055</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -471,43 +473,6 @@ Here is the caller graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="199,73,115,74,114,69,203,70"/>
 <area shape="rect" href="classProjectManager.html#ace67fedabf8ab2f225f83deeb01dd9e7" title="Validate and open a .dissco file from disk, returning a new Project." alt="" coords="5,109,169,137"/>
 <area shape="poly" title=" " alt="" coords="230,89,148,111,147,106,225,90"/>
-</map>
-</div>
-
-</div>
-</div>
-<a id="ad195d12d75dfff5118eb2bf36b8f7cb6" name="ad195d12d75dfff5118eb2bf36b8f7cb6"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad195d12d75dfff5118eb2bf36b8f7cb6">&#9670;&#160;</a></span>customnotemodifiers()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">QList&lt; QString &gt; &amp; ProjectManager::customnotemodifiers </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00221">221</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><img src="classProjectManager_ad195d12d75dfff5118eb2bf36b8f7cb6_icgraph.png" border="0" usemap="#aclassProjectManager_ad195d12d75dfff5118eb2bf36b8f7cb6_icgraph" loading="lazy" alt=""/></div>
-<map name="aclassProjectManager_ad195d12d75dfff5118eb2bf36b8f7cb6_icgraph" id="aclassProjectManager_ad195d12d75dfff5118eb2bf36b8f7cb6_icgraph">
-<area shape="rect" title=" " alt="" coords="190,5,459,33"/>
-<area shape="rect" href="classProjectView.html#a2ccc2bcbd3fa20e55c9322e347da55e2" title=" " alt="" coords="5,5,142,33"/>
-<area shape="poly" title=" " alt="" coords="171,19,142,22,142,17,177,19"/>
 </map>
 </div>
 
@@ -622,7 +587,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00188">188</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00173">173</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -661,7 +626,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00202">202</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00187">187</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
 
 </div>
 </div>
@@ -688,7 +653,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00211">211</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00196">196</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -760,7 +725,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00218">218</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00203">203</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -803,7 +768,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00186">186</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00171">171</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -842,7 +807,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00183">183</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00168">168</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -885,7 +850,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00216">216</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00201">201</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -957,7 +922,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00181">181</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00166">166</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -1002,7 +967,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00198">198</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00183">183</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -1013,6 +978,43 @@ Here is the caller graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="227,34,170,29,170,24,232,33"/>
 <area shape="rect" href="classProjectView.html#a9f4f43c4b6e1b2a95577c6c1ee52c5e9" title=" " alt="" coords="5,57,197,85"/>
 <area shape="poly" title=" " alt="" coords="226,58,197,64,197,58,232,57"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="a252e73523da08a44bf7f917fab444d99" name="a252e73523da08a44bf7f917fab444d99"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a252e73523da08a44bf7f917fab444d99">&#9670;&#160;</a></span>haslegacynotemodifiers()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool ProjectManager::haslegacynotemodifiers </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00207">207</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classProjectManager_a252e73523da08a44bf7f917fab444d99_icgraph.png" border="0" usemap="#aclassProjectManager_a252e73523da08a44bf7f917fab444d99_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassProjectManager_a252e73523da08a44bf7f917fab444d99_icgraph" id="aclassProjectManager_a252e73523da08a44bf7f917fab444d99_icgraph">
+<area shape="rect" title=" " alt="" coords="190,5,477,33"/>
+<area shape="rect" href="classProjectView.html#a2ccc2bcbd3fa20e55c9322e347da55e2" title=" " alt="" coords="5,5,142,33"/>
+<area shape="poly" title=" " alt="" coords="171,19,142,22,142,17,177,19"/>
 </map>
 </div>
 
@@ -1041,7 +1043,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00205">205</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00190">190</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -1103,6 +1105,43 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
+<a id="adc9484ca1629dcf5688c695a27cf8f3b" name="adc9484ca1629dcf5688c695a27cf8f3b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adc9484ca1629dcf5688c695a27cf8f3b">&#9670;&#160;</a></span>legacynotemodifiers()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const QString &amp; ProjectManager::legacynotemodifiers </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00208">208</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classProjectManager_adc9484ca1629dcf5688c695a27cf8f3b_icgraph.png" border="0" usemap="#aclassProjectManager_adc9484ca1629dcf5688c695a27cf8f3b_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassProjectManager_adc9484ca1629dcf5688c695a27cf8f3b_icgraph" id="aclassProjectManager_adc9484ca1629dcf5688c695a27cf8f3b_icgraph">
+<area shape="rect" title=" " alt="" coords="190,5,454,33"/>
+<area shape="rect" href="classProjectView.html#a2ccc2bcbd3fa20e55c9322e347da55e2" title=" " alt="" coords="5,5,142,33"/>
+<area shape="poly" title=" " alt="" coords="171,19,142,22,142,17,177,19"/>
+</map>
+</div>
+
+</div>
+</div>
 <a id="ae3c228c1a19a399bf505a49e77e374d2" name="ae3c228c1a19a399bf505a49e77e374d2"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ae3c228c1a19a399bf505a49e77e374d2">&#9670;&#160;</a></span>lowevents()</h2>
 
@@ -1126,7 +1165,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00207">207</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00192">192</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -1205,7 +1244,7 @@ Here is the caller graph for this function:</div>
 
 <p>Mark the current project as having unsaved changes and emit <a class="el" href="#ac3696b7040a19b457dc4e4d2dcbe3c11">dataModified()</a>. </p>
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l01182">1182</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l01230">1230</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -1296,7 +1335,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00219">219</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00204">204</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -1341,7 +1380,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00195">195</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00180">180</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
 
 </div>
 </div>
@@ -1368,7 +1407,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00206">206</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00191">191</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -1453,7 +1492,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00197">197</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00182">182</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
 
 </div>
 </div>
@@ -1480,7 +1519,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00210">210</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00195">195</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -1529,6 +1568,33 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
+<a id="a725471a3a293164c41cbe0420adb7ffc" name="a725471a3a293164c41cbe0420adb7ffc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a725471a3a293164c41cbe0420adb7ffc">&#9670;&#160;</a></span>noteswithremovedoctavemarks()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">QStringList &amp; ProjectManager::noteswithremovedoctavemarks </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00206">206</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
+
+</div>
+</div>
 <a id="a0f75f59df52a8eb7de0fb366f1f00f17" name="a0f75f59df52a8eb7de0fb366f1f00f17"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a0f75f59df52a8eb7de0fb366f1f00f17">&#9670;&#160;</a></span>numchannels()</h2>
 
@@ -1552,7 +1618,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00189">189</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00174">174</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -1591,7 +1657,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00193">193</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00178">178</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -1630,7 +1696,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00192">192</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00177">177</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -1677,7 +1743,7 @@ Here is the caller graph for this function:</div>
 
 <p>Validate and open a <span class="tt">.dissco</span> file from disk, returning a new <a class="el" href="classProject.html" title="Aggregate state for a single open DISSCO project.">Project</a>. </p>
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l01016">1016</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l01064">1064</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -1690,14 +1756,14 @@ Here is the call graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="168,69,204,70,199,72,170,74"/>
 <area shape="rect" href="classProjectManager.html#ae02e10c5bae67bbc3fe488cce43c3841" title=" " alt="" coords="221,109,388,137"/>
 <area shape="poly" title=" " alt="" coords="148,83,231,104,226,106,148,88"/>
-<area shape="rect" href="classProjectManager.html#a1d2153ae538c181e0028a7edb987b505" title=" " alt="" coords="461,5,618,33"/>
-<area shape="poly" title=" " alt="" coords="391,17,448,19,443,20,392,22"/>
-<area shape="rect" href="namespaceQtParser.html#a1c607189c29e0941542d67ce06688db6" title="Consume any remaining children of the element currently being read, advancing to its EndElement." alt="" coords="454,57,626,85"/>
-<area shape="poly" title=" " alt="" coords="370,106,456,90,462,88,371,111"/>
-<area shape="rect" href="namespaceQtParser.html#ab06fb415401799718483a80844375996" title="Capture the inner content of the element currently at StartElement. Returns plain text for text&#45;only ..." alt="" coords="466,109,613,137"/>
-<area shape="poly" title=" " alt="" coords="389,121,453,123,448,123,389,126"/>
-<area shape="rect" href="namespaceRandomOrderIntId.html#aa3744782c4d9b1c2d0dbc94f2706a5b3" title=" " alt="" coords="441,161,638,189"/>
-<area shape="poly" title=" " alt="" coords="371,135,462,157,456,157,371,140"/>
+<area shape="rect" href="classProjectManager.html#a1d2153ae538c181e0028a7edb987b505" title=" " alt="" coords="465,5,622,33"/>
+<area shape="poly" title=" " alt="" coords="391,17,452,19,447,20,392,22"/>
+<area shape="rect" href="namespaceQtParser.html#ab06fb415401799718483a80844375996" title="Capture the inner content of the element currently at StartElement. Returns plain text for text&#45;only ..." alt="" coords="470,57,617,85"/>
+<area shape="poly" title=" " alt="" coords="371,106,459,90,464,88,373,111"/>
+<area shape="rect" href="namespaceQtParser.html#a2a7fef1d1eda5de99df2da39c0d15562" title="Like readInner, for a section that is kept and saved back as it is: every piece of text is kept exact..." alt="" coords="441,109,646,137"/>
+<area shape="poly" title=" " alt="" coords="389,121,428,123,423,123,389,126"/>
+<area shape="rect" href="namespaceRandomOrderIntId.html#aa3744782c4d9b1c2d0dbc94f2706a5b3" title=" " alt="" coords="445,161,642,189"/>
+<area shape="poly" title=" " alt="" coords="372,135,464,157,459,157,372,140"/>
 </map>
 </div>
 
@@ -1726,7 +1792,7 @@ Here is the call graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00201">201</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00186">186</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -1767,19 +1833,19 @@ Here is the caller graph for this function:</div>
 </div><div class="memdoc">
 <p>Populate <code class="param">p</code> from the XML found in the file at <code class="param">filepath</code>. Returns false and describes the parse/structure error in <code class="param">errorMessage</code>. </p>
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l00718">718</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l00760">760</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classProjectManager_ae02e10c5bae67bbc3fe488cce43c3841_cgraph.png" border="0" usemap="#aclassProjectManager_ae02e10c5bae67bbc3fe488cce43c3841_cgraph" loading="lazy" alt=""/></div>
 <map name="aclassProjectManager_ae02e10c5bae67bbc3fe488cce43c3841_cgraph" id="aclassProjectManager_ae02e10c5bae67bbc3fe488cce43c3841_cgraph">
 <area shape="rect" title=" " alt="" coords="5,57,173,85"/>
-<area shape="rect" href="namespaceQtParser.html#a1c607189c29e0941542d67ce06688db6" title="Consume any remaining children of the element currently being read, advancing to its EndElement." alt="" coords="233,5,406,33"/>
-<area shape="poly" title=" " alt="" coords="153,54,242,36,237,38,155,59"/>
-<area shape="rect" href="namespaceQtParser.html#ab06fb415401799718483a80844375996" title="Capture the inner content of the element currently at StartElement. Returns plain text for text&#45;only ..." alt="" coords="246,57,392,85"/>
-<area shape="poly" title=" " alt="" coords="173,69,233,70,228,72,173,74"/>
-<area shape="rect" href="namespaceRandomOrderIntId.html#aa3744782c4d9b1c2d0dbc94f2706a5b3" title=" " alt="" coords="221,109,418,137"/>
-<area shape="poly" title=" " alt="" coords="154,83,242,104,237,106,154,88"/>
+<area shape="rect" href="namespaceQtParser.html#ab06fb415401799718483a80844375996" title="Capture the inner content of the element currently at StartElement. Returns plain text for text&#45;only ..." alt="" coords="250,5,396,33"/>
+<area shape="poly" title=" " alt="" coords="154,54,245,36,240,38,156,59"/>
+<area shape="rect" href="namespaceQtParser.html#a2a7fef1d1eda5de99df2da39c0d15562" title="Like readInner, for a section that is kept and saved back as it is: every piece of text is kept exact..." alt="" coords="221,57,426,85"/>
+<area shape="poly" title=" " alt="" coords="173,69,208,71,202,72,174,74"/>
+<area shape="rect" href="namespaceRandomOrderIntId.html#aa3744782c4d9b1c2d0dbc94f2706a5b3" title=" " alt="" coords="225,109,422,137"/>
+<area shape="poly" title=" " alt="" coords="155,83,245,105,240,106,155,88"/>
 </map>
 </div>
 <div class="dynheader">
@@ -1818,7 +1884,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00214">214</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00199">199</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -1890,7 +1956,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00215">215</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00200">200</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -1962,7 +2028,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00190">190</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00175">175</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -2001,7 +2067,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00191">191</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00176">176</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -2078,7 +2144,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00199">199</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00184">184</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -2117,7 +2183,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00194">194</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00179">179</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -2156,7 +2222,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00180">180</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00165">165</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -2193,7 +2259,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00212">212</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00197">197</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -2265,7 +2331,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00213">213</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00198">198</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -2337,7 +2403,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00209">209</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00194">194</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -2409,7 +2475,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00187">187</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00172">172</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -2446,7 +2512,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00200">200</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00185">185</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -2485,7 +2551,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00185">185</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00170">170</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -2532,7 +2598,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00204">204</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8hpp_source.html#l00189">189</a> of file <a class="el" href="project__struct_8hpp_source.html">project_struct.hpp</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -2594,7 +2660,7 @@ Here is the caller graph for this function:</div>
 
 <p>Persist the user-supplied PRNG seed for the active project to disk. </p>
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l01177">1177</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l01225">1225</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">

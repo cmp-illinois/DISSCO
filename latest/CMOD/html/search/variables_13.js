@@ -1,4 +1,5 @@
 var searchData=
 [
-  ['when_0',['when',['../structdissco_1_1modifier__usage_1_1Rule.html#af4869d2a3fdffdb0a893b2df6819a27c',1,'dissco::modifier_usage::Rule']]]
+  ['valid_5fdividers_5f_0',['valid_dividers_',['../structTimeSignature.html#a65a92a7fad7fdea20ae66603148259a6',1,'TimeSignature']]],
+  ['valid_5ftime_1',['valid_time',['../tables_8h.html#a33f33e41097647daa35b6ba85e827816',1,'tables.h']]]
 ];

@@ -82,6 +82,8 @@ $(function() {
 Functions</h2></td></tr>
 <tr class="memitem:ab06fb415401799718483a80844375996" id="r_ab06fb415401799718483a80844375996"><td class="memItemLeft" align="right" valign="top">QString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab06fb415401799718483a80844375996">readInner</a> (QXmlStreamReader &amp;r)</td></tr>
 <tr class="memdesc:ab06fb415401799718483a80844375996"><td class="mdescLeft">&#160;</td><td class="mdescRight">Capture the inner content of the element currently at StartElement. Returns plain text for text-only elements, or serialized inner XML for elements containing nested children (e.g. <span class="tt">&lt;Fun&gt;...&lt;/Fun&gt;</span> blocks). Pre: r.tokenType() == StartElement. Post: r.tokenType() == EndElement of the same element.  <br /></td></tr>
+<tr class="memitem:a2a7fef1d1eda5de99df2da39c0d15562" id="r_a2a7fef1d1eda5de99df2da39c0d15562"><td class="memItemLeft" align="right" valign="top">QString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2a7fef1d1eda5de99df2da39c0d15562">readInnerVerbatim</a> (QXmlStreamReader &amp;r)</td></tr>
+<tr class="memdesc:a2a7fef1d1eda5de99df2da39c0d15562"><td class="mdescLeft">&#160;</td><td class="mdescRight">Like readInner, for a section that is kept and saved back as it is: every piece of text is kept exactly as written, spaces included, and text split by CDATA is joined again. Only the whitespace between tags (indentation) is dropped.  <br /></td></tr>
 <tr class="memitem:a372f5d21adb222d0915eb0e1ed6467c4" id="r_a372f5d21adb222d0915eb0e1ed6467c4"><td class="memItemLeft" align="right" valign="top">QString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a372f5d21adb222d0915eb0e1ed6467c4">nextChildInner</a> (QXmlStreamReader &amp;r)</td></tr>
 <tr class="memdesc:a372f5d21adb222d0915eb0e1ed6467c4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Advance to the next child StartElement and return its inner content. Returns an empty QString if no further child element exists in the current scope (and leaves r at the parent EndElement).  <br /></td></tr>
 <tr class="memitem:a2bd311787418e867c53dc77117fc3db9" id="r_a2bd311787418e867c53dc77117fc3db9"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2bd311787418e867c53dc77117fc3db9">readNextRequiredChild</a> (QXmlStreamReader &amp;r, QStringView expectedName)</td></tr>
@@ -136,52 +138,48 @@ Functions</h2></td></tr>
 
 <p>Consume any remaining children of the element currently being read, advancing to its EndElement. </p>
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l00112">112</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l00154">154</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="namespaceQtParser_a1c607189c29e0941542d67ce06688db6_icgraph.png" border="0" usemap="#anamespaceQtParser_a1c607189c29e0941542d67ce06688db6_icgraph" loading="lazy" alt=""/></div>
 <map name="anamespaceQtParser_a1c607189c29e0941542d67ce06688db6_icgraph" id="anamespaceQtParser_a1c607189c29e0941542d67ce06688db6_icgraph">
-<area shape="rect" title="Consume any remaining children of the element currently being read, advancing to its EndElement." alt="" coords="1049,309,1221,337"/>
-<area shape="rect" href="classProjectManager.html#ae02e10c5bae67bbc3fe488cce43c3841" title=" " alt="" coords="807,5,975,33"/>
-<area shape="poly" title=" " alt="" coords="1125,293,1111,243,1086,178,1049,110,1026,80,999,53,970,36,970,31,1002,49,1030,76,1054,108,1091,175,1116,241,1130,295"/>
-<area shape="rect" href="namespaceQtParser.html#a2e0c1dee02c31335a748652b2b6aeedc" title=" " alt="" coords="13,98,219,143"/>
-<area shape="poly" title=" " alt="" coords="1123,294,1107,253,1081,202,1046,152,1024,130,999,112,971,98,936,87,851,73,753,68,646,69,437,82,275,98,221,104,218,100,274,93,436,77,646,63,753,62,852,68,937,82,972,93,1002,108,1027,126,1050,148,1086,199,1111,251,1128,296"/>
-<area shape="rect" href="namespaceQtParser.html#ad31f75c47a3863aa051c67b45a2350b4" title=" " alt="" coords="520,555,733,582"/>
-<area shape="poly" title=" " alt="" coords="1130,350,1117,403,1092,464,1075,496,1055,525,1031,551,1002,572,961,591,917,603,872,609,827,610,742,601,674,586,675,580,743,595,827,604,872,604,916,598,959,586,999,568,1027,547,1051,522,1071,493,1087,462,1112,401,1126,354"/>
-<area shape="rect" href="namespaceQtParser.html#a424656e1d022f7799c5edc1e51e8e8b9" title=" " alt="" coords="5,471,227,498"/>
-<area shape="poly" title=" " alt="" coords="1132,351,1122,411,1099,484,1082,522,1061,557,1034,589,1002,615,945,645,885,667,823,680,759,685,694,684,629,678,565,667,503,652,384,614,281,572,197,532,142,502,142,496,200,527,283,567,386,609,504,647,566,662,630,673,695,679,759,680,822,674,884,661,943,640,999,610,1030,585,1056,554,1077,519,1094,482,1117,410,1128,354"/>
-<area shape="rect" href="namespaceQtParser.html#a571d780a01c558d8bdb88e943c240925" title=" " alt="" coords="284,107,463,134"/>
-<area shape="poly" title=" " alt="" coords="1119,294,1101,260,1075,219,1041,179,999,148,957,133,899,122,830,116,754,112,598,112,464,117,462,112,598,107,754,107,831,110,900,117,958,128,1002,143,1045,175,1079,215,1106,257,1124,296"/>
-<area shape="rect" href="namespaceQtParser.html#a02b3427c7ac51e304c8a6e46e98576b3" title=" " alt="" coords="548,257,705,285"/>
-<area shape="poly" title=" " alt="" coords="1101,300,1055,273,1000,250,958,241,915,237,829,237,749,247,684,259,682,254,748,241,828,232,915,231,959,236,1001,245,1058,268,1106,300"/>
-<area shape="rect" href="namespaceQtParser.html#a4993d99e86d743ad600a811d34d73e5c" title=" " alt="" coords="532,369,721,414"/>
-<area shape="poly" title=" " alt="" coords="1106,345,1058,378,1001,402,929,415,855,419,784,416,721,410,721,405,784,411,855,414,928,410,1000,397,1055,374,1101,348"/>
-<area shape="rect" href="namespaceQtParser.html#a848d9d71f91762671fc64377a7fadb58" title=" " alt="" coords="803,360,979,388"/>
-<area shape="poly" title=" " alt="" coords="1048,341,962,362,960,357,1053,340"/>
-<area shape="rect" href="namespaceQtParser.html#af0cdf6c8d3bf375e76aa058dbd5690d1" title=" " alt="" coords="524,309,729,337"/>
-<area shape="poly" title=" " alt="" coords="1031,324,730,326,729,321,1036,322"/>
-<area shape="rect" href="namespaceQtParser.html#aa4986866630aa6d8569d6d6361a012b3" title=" " alt="" coords="804,259,978,286"/>
-<area shape="poly" title=" " alt="" coords="1048,306,961,290,961,284,1053,305"/>
-<area shape="rect" href="namespaceQtParser.html#a419a4afb165fe261129f9fedf93d5d21" title=" " alt="" coords="781,513,1001,558"/>
-<area shape="poly" title=" " alt="" coords="1121,349,1074,423,1041,462,1002,496,969,515,968,510,999,492,1037,458,1070,420,1117,352"/>
-<area shape="rect" href="namespaceQtParser.html#a8be54a861c2c957a4a887f266ffea752" title=" " alt="" coords="545,453,708,481"/>
-<area shape="poly" title=" " alt="" coords="1111,347,1063,389,1033,409,1002,424,926,448,848,462,774,469,709,472,708,466,773,464,848,457,925,443,1000,419,1030,404,1059,385,1106,349"/>
-<area shape="rect" href="namespaceQtParser.html#a0a930180da8911c655bfd3dd7e83706b" title=" " alt="" coords="804,157,978,185"/>
-<area shape="poly" title=" " alt="" coords="1109,297,1062,251,1032,227,999,206,958,188,958,183,1002,201,1035,222,1065,247,1114,298"/>
-<area shape="rect" href="classProjectManager.html#ace67fedabf8ab2f225f83deeb01dd9e7" title="Validate and open a .dissco file from disk, returning a new Project." alt="" coords="545,5,708,33"/>
-<area shape="poly" title=" " alt="" coords="789,20,710,22,708,17,794,18"/>
-<area shape="rect" href="namespaceQtParser.html#abcec34232af90241661ab2c936d01aed" title="Parse the shared &quot;HEvent core&quot; children of &lt;Event&gt;: from &lt;EventName&gt; through &lt;Filter&gt;...." alt="" coords="275,309,472,337"/>
-<area shape="poly" title=" " alt="" coords="587,546,518,495,476,452,438,409,384,340,386,335,442,405,480,449,522,490,593,546"/>
-<area shape="poly" title=" " alt="" coords="340,301,146,146,147,141,344,298"/>
-<area shape="poly" title=" " alt="" coords="336,348,141,472,138,468,337,343"/>
-<area shape="poly" title=" " alt="" coords="266,122,221,123,218,118,270,119"/>
-<area shape="poly" title=" " alt="" coords="538,290,446,311,444,306,543,287"/>
-<area shape="poly" title=" " alt="" coords="785,381,722,388,721,382,790,380"/>
-<area shape="poly" title=" " alt="" coords="506,324,473,326,472,321,511,322"/>
-<area shape="poly" title=" " alt="" coords="786,273,706,274,705,269,791,271"/>
-<area shape="poly" title=" " alt="" coords="565,448,519,428,446,382,392,340,392,335,449,378,521,423,570,447"/>
-<area shape="poly" title=" " alt="" coords="786,185,660,210,589,227,521,248,453,279,398,311,395,307,450,275,519,243,588,222,658,204,791,182"/>
+<area shape="rect" title="Consume any remaining children of the element currently being read, advancing to its EndElement." alt="" coords="1049,320,1221,348"/>
+<area shape="rect" href="namespaceQtParser.html#a2e0c1dee02c31335a748652b2b6aeedc" title=" " alt="" coords="13,84,219,128"/>
+<area shape="poly" title=" " alt="" coords="1124,304,1109,259,1084,202,1048,146,1025,122,999,102,949,73,896,51,841,33,784,21,727,13,669,9,553,12,442,24,340,43,253,65,185,85,181,81,251,60,339,38,441,19,552,6,669,4,727,8,785,16,842,28,898,46,951,68,1002,97,1029,118,1052,143,1089,200,1114,257,1129,306"/>
+<area shape="rect" href="namespaceQtParser.html#ad31f75c47a3863aa051c67b45a2350b4" title=" " alt="" coords="520,439,733,466"/>
+<area shape="poly" title=" " alt="" coords="1112,358,1064,403,1034,423,1002,438,934,456,864,466,796,469,734,467,733,462,796,463,863,460,933,451,1000,433,1031,418,1061,398,1107,361"/>
+<area shape="rect" href="namespaceQtParser.html#a424656e1d022f7799c5edc1e51e8e8b9" title=" " alt="" coords="5,456,227,484"/>
+<area shape="poly" title=" " alt="" coords="1131,361,1120,419,1096,487,1079,522,1058,555,1033,584,1002,608,945,638,884,659,822,671,757,676,693,675,628,668,563,656,501,641,383,602,279,559,196,518,141,487,142,482,199,513,281,554,385,597,502,635,565,651,628,663,693,669,757,671,821,666,883,654,943,633,999,604,1029,580,1054,552,1075,519,1092,485,1115,417,1127,365"/>
+<area shape="rect" href="namespaceQtParser.html#a571d780a01c558d8bdb88e943c240925" title=" " alt="" coords="284,92,463,120"/>
+<area shape="poly" title=" " alt="" coords="1120,305,1102,270,1076,228,1042,186,999,154,931,123,858,101,783,87,709,81,636,79,568,82,455,94,453,89,568,77,636,74,709,75,784,82,860,96,933,118,1002,149,1045,182,1080,224,1107,268,1125,307"/>
+<area shape="rect" href="namespaceQtParser.html#a02b3427c7ac51e304c8a6e46e98576b3" title=" " alt="" coords="548,192,705,220"/>
+<area shape="poly" title=" " alt="" coords="1117,305,1098,276,1071,242,1038,209,1000,184,957,169,911,161,865,159,819,162,735,176,669,194,667,189,734,171,819,156,865,154,912,156,958,164,1002,180,1042,205,1075,238,1102,273,1122,307"/>
+<area shape="rect" href="namespaceQtParser.html#a4993d99e86d743ad600a811d34d73e5c" title=" " alt="" coords="532,356,721,400"/>
+<area shape="poly" title=" " alt="" coords="1031,344,722,372,721,367,1036,342"/>
+<area shape="rect" href="namespaceQtParser.html#a848d9d71f91762671fc64377a7fadb58" title=" " alt="" coords="803,396,979,424"/>
+<area shape="poly" title=" " alt="" coords="1079,352,1001,381,943,398,942,393,1000,375,1074,354"/>
+<area shape="rect" href="namespaceQtParser.html#af0cdf6c8d3bf375e76aa058dbd5690d1" title=" " alt="" coords="524,244,729,272"/>
+<area shape="poly" title=" " alt="" coords="1059,316,1000,306,859,285,730,270,729,265,860,280,1001,301,1065,316"/>
+<area shape="rect" href="namespaceQtParser.html#aa4986866630aa6d8569d6d6361a012b3" title=" " alt="" coords="804,193,978,221"/>
+<area shape="poly" title=" " alt="" coords="1103,310,1057,276,1000,242,954,224,954,219,1002,237,1060,272,1108,310"/>
+<area shape="rect" href="namespaceQtParser.html#a419a4afb165fe261129f9fedf93d5d21" title=" " alt="" coords="781,498,1001,543"/>
+<area shape="poly" title=" " alt="" coords="1117,359,1069,422,1037,453,1002,482,967,500,965,495,999,477,1034,449,1065,418,1113,362"/>
+<area shape="rect" href="namespaceQtParser.html#a8be54a861c2c957a4a887f266ffea752" title=" " alt="" coords="545,296,708,324"/>
+<area shape="poly" title=" " alt="" coords="1031,330,709,316,709,311,1036,328"/>
+<area shape="rect" href="namespaceQtParser.html#a0a930180da8911c655bfd3dd7e83706b" title=" " alt="" coords="804,567,978,594"/>
+<area shape="poly" title=" " alt="" coords="1127,360,1110,407,1084,459,1049,513,1027,537,1002,557,979,570,977,565,999,553,1023,533,1044,509,1080,457,1106,404,1123,364"/>
+<area shape="rect" href="namespaceQtParser.html#abcec34232af90241661ab2c936d01aed" title="Parse the shared &quot;HEvent core&quot; children of &lt;Event&gt;: from &lt;EventName&gt; through &lt;Filter&gt;...." alt="" coords="275,296,472,324"/>
+<area shape="poly" title=" " alt="" coords="563,433,519,415,446,369,391,327,392,321,449,364,521,410,569,433"/>
+<area shape="poly" title=" " alt="" coords="340,288,145,131,146,126,345,285"/>
+<area shape="poly" title=" " alt="" coords="336,335,142,458,139,453,337,330"/>
+<area shape="poly" title=" " alt="" coords="266,108,221,108,218,104,270,104"/>
+<area shape="poly" title=" " alt="" coords="541,226,521,235,453,267,399,298,396,293,451,262,519,230,546,223"/>
+<area shape="poly" title=" " alt="" coords="785,398,721,392,721,387,790,397"/>
+<area shape="poly" title=" " alt="" coords="538,277,446,298,444,293,543,274"/>
+<area shape="poly" title=" " alt="" coords="786,208,706,209,705,204,791,206"/>
+<area shape="poly" title=" " alt="" coords="527,311,473,313,472,307,532,309"/>
+<area shape="poly" title=" " alt="" coords="786,569,725,560,655,541,584,515,519,480,472,443,432,399,382,327,384,322,436,396,476,439,521,476,587,510,657,536,726,554,792,569"/>
 </map>
 </div>
 
@@ -214,7 +212,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l00116">116</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l00158">158</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
 
 </div>
 </div>
@@ -243,7 +241,7 @@ Here is the caller graph for this function:</div>
 
 <p>Advance to the next child StartElement and return its inner content. Returns an empty QString if no further child element exists in the current scope (and leaves r at the parent EndElement). </p>
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l00081">81</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l00123">123</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -302,7 +300,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l00103">103</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l00145">145</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -381,7 +379,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l00487">487</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l00529">529</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -479,7 +477,7 @@ Here is the call graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l00334">334</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l00376">376</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -540,7 +538,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l00410">410</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l00452">452</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -612,7 +610,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l00401">401</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l00443">443</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -707,7 +705,7 @@ Here is the call graph for this function:</div>
 
 <p>Parse the shared "HEvent core" children of <span class="tt">&lt;Event&gt;</span>: from <span class="tt">&lt;EventName&gt;</span> through <span class="tt">&lt;Filter&gt;</span>. The <span class="tt">&lt;EventType&gt;</span> child must already have been consumed by the caller. Stops at <span class="tt">&lt;Filter&gt;</span> so callers can read the differing trailing siblings (<a class="el" href="structHEvent.html">HEvent</a>: <span class="tt">&lt;<a class="el" href="classModifiers.html">Modifiers</a>&gt;</span>; <a class="el" href="structBottomEvent.html">BottomEvent</a>: <span class="tt">&lt;<a class="el" href="structExtraInfo.html">ExtraInfo</a>&gt;</span>). </p>
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l00364">364</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l00406">406</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -790,7 +788,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l00143">143</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l00185">185</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -851,7 +849,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l00245">245</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l00287">287</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -913,7 +911,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l00173">173</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l00215">215</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -974,7 +972,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l00351">351</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l00393">393</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -1040,7 +1038,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l00156">156</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l00198">198</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -1093,7 +1091,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l00206">206</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l00248">248</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -1158,7 +1156,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l00536">536</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l00578">578</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -1208,7 +1206,7 @@ Here is the call graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l00525">525</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l00567">567</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -1267,7 +1265,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l00325">325</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l00367">367</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -1324,7 +1322,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l00125">125</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l00167">167</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -1383,7 +1381,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l00501">501</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l00543">543</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -1434,7 +1432,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l00510">510</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l00552">552</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -1485,7 +1483,7 @@ Here is the call graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l00312">312</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l00354">354</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -1546,7 +1544,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l00306">306</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l00348">348</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -1673,6 +1671,47 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
+<a id="a2a7fef1d1eda5de99df2da39c0d15562" name="a2a7fef1d1eda5de99df2da39c0d15562"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2a7fef1d1eda5de99df2da39c0d15562">&#9670;&#160;</a></span>readInnerVerbatim()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">QString QtParser::readInnerVerbatim </td>
+          <td>(</td>
+          <td class="paramtype">QXmlStreamReader &amp;</td>          <td class="paramname"><span class="paramname"><em>r</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Like readInner, for a section that is kept and saved back as it is: every piece of text is kept exactly as written, spaces included, and text split by CDATA is joined again. Only the whitespace between tags (indentation) is dropped. </p>
+
+<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l00082">82</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="namespaceQtParser_a2a7fef1d1eda5de99df2da39c0d15562_icgraph.png" border="0" usemap="#anamespaceQtParser_a2a7fef1d1eda5de99df2da39c0d15562_icgraph" loading="lazy" alt=""/></div>
+<map name="anamespaceQtParser_a2a7fef1d1eda5de99df2da39c0d15562_icgraph" id="anamespaceQtParser_a2a7fef1d1eda5de99df2da39c0d15562_icgraph">
+<area shape="rect" title="Like readInner, for a section that is kept and saved back as it is: every piece of text is kept exact..." alt="" coords="432,5,637,33"/>
+<area shape="rect" href="classProjectManager.html#ae02e10c5bae67bbc3fe488cce43c3841" title=" " alt="" coords="217,5,384,33"/>
+<area shape="poly" title=" " alt="" coords="414,19,385,22,384,17,419,19"/>
+<area shape="rect" href="classProjectManager.html#ace67fedabf8ab2f225f83deeb01dd9e7" title="Validate and open a .dissco file from disk, returning a new Project." alt="" coords="5,5,169,33"/>
+<area shape="poly" title=" " alt="" coords="199,19,169,22,169,17,204,19"/>
+</map>
+</div>
+
+</div>
+</div>
 <a id="a2bd311787418e867c53dc77117fc3db9" name="a2bd311787418e867c53dc77117fc3db9"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a2bd311787418e867c53dc77117fc3db9">&#9670;&#160;</a></span>readNextRequiredChild()</h2>
 
@@ -1700,7 +1739,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l00086">86</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="project__struct_8cpp_source.html#l00128">128</a> of file <a class="el" href="project__struct_8cpp_source.html">project_struct.cpp</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
