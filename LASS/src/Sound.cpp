@@ -30,6 +30,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "Sound.h"
 #include "Score.h"
 #include "Loudness.h"
+#include "StageProfiler.h"
 
 #include <cmath>
 
@@ -254,6 +255,7 @@ MultiTrack* Sound::render(
     if (getParam(LOUDNESS) >= 0)
     {
         cout << "\t Calculating Loudness..." << endl;
+        StageProfiler::Scope loudnessTime(StageProfiler::LOUDNESS);
         //m_rate_type loudnessRate = m_rate_type(getParam(LOUDNESS_RATE));
         //Loudness::calculate(*this, loudnessRate);
         Loudness::calculate(*this);
@@ -340,7 +342,8 @@ MultiTrack* Sound::render(
     sampleCount = (m_sample_count_type) ((m_time_type)getTotalDuration() * (m_time_type)samplingRate);
 
     /* ZIYUAN CHEN, July 2023: Partial::render() now returns (potentially spatialized) MultiTracks */
-    MultiTrack* composite;
+    StageProfiler::Scope partialsTime(StageProfiler::PARTIALS);
+    MultiTrack* composite = NULL;
 
     if (size() == 0)
     {
@@ -369,8 +372,11 @@ MultiTrack* Sound::render(
      * ...   ---spatialize_MultiTrack--> MultiTrack   in Sound::render()
      */
   
+    partialsTime.stop();
+
     // do the filter
     if (filterObj != NULL){
+      StageProfiler::Scope filterTime(StageProfiler::SOUND_FILTER);
       cout << "\t Applying Filter..." << endl;
       MultiTrack &filteredTrack = filterObj->do_filter_MultiTrack(*composite);
 		delete composite;
@@ -380,9 +386,11 @@ MultiTrack* Sound::render(
   
     // do the reverb
     if (reverbObj != NULL) {
+      StageProfiler::Scope reverbTime(StageProfiler::SOUND_REVERB);
       cout << "\t Applying Reverb..." << endl;
       MultiTrack &reverbedTrack = reverbObj->do_reverb_MultiTrack(*composite);
       delete composite;
+      reverbTime.stop();
 
 	//------------------
 	// spatialize the sound into a MultiTrack object
@@ -401,6 +409,7 @@ MultiTrack* Sound::render(
 	if (!spa_modified_)
 		return &reverbedTrack;
 
+	StageProfiler::Scope spatializeTime(StageProfiler::SOUND_SPATIALIZE);
 	MultiTrack* mt = spatializer_->spatialize_MultiTrack(reverbedTrack, numChannels, sampleCount, samplingRate);
 
 	// delete the temporary track object that held the unspatialized reverbed sound
@@ -420,6 +429,7 @@ MultiTrack* Sound::render(
 	if (!spa_modified_)
 		return composite;
 
+	StageProfiler::Scope spatializeTime(StageProfiler::SOUND_SPATIALIZE);
 	MultiTrack* mt = spatializer_->spatialize_MultiTrack(*composite, numChannels, sampleCount, samplingRate);
 	delete composite;
 	return mt;

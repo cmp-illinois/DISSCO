@@ -31,6 +31,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #include "Score.h"
 #include "Types.h"
+#include "StageProfiler.h"
 
 #include <map>
 #include <memory>
@@ -247,6 +248,7 @@ void Score::compositeRenderedSounds(){
   std::map<int, RenderedSound> waitingForTurn;
   int nextSoundNumber = 1;
   auto mix = [this](const RenderedSound& sound) {
+    StageProfiler::Scope mixTime(StageProfiler::SCORE_MIX);
     checkScoreMultiTrackLength();
     scoreMultiTrack->composite(*sound.track, sound.startTime);
     delete sound.track;
@@ -290,6 +292,7 @@ void Score::compositeRenderedSounds(){
 }
 //------------------------------------------------------------------------------
 MultiTrack* Score::joinThreadsAndMix(){
+  StageProfiler::Scope finishTime(StageProfiler::FINISH_RENDERING);
   //Join the threads
   for (int i = 0; i < numThreads; i ++){
     threads[i].join();
@@ -302,11 +305,13 @@ MultiTrack* Score::joinThreadsAndMix(){
 
   //join the composite thread
   compositeThread.join();
+  finishTime.stop();
 
   // do the reverb
   if(reverbObj != NULL)
   {
     cout << "Applying reverb to the score..." << endl;
+    StageProfiler::Scope reverbTime(StageProfiler::SCORE_REVERB);
     MultiTrack *tmp = & reverbObj->do_reverb_MultiTrack(*scoreMultiTrack);
     delete scoreMultiTrack;
     scoreMultiTrack = tmp;
@@ -314,7 +319,10 @@ MultiTrack* Score::joinThreadsAndMix(){
 
   // perform Clipping management on the composite:
   cout << "Managing Clipping for the score..." << endl;
-  manageClipping(scoreMultiTrack, cmm_);
+  {
+    StageProfiler::Scope clippingTime(StageProfiler::CLIPPING);
+    manageClipping(scoreMultiTrack, cmm_);
+  }
   // return the composite:
   return scoreMultiTrack;
 }

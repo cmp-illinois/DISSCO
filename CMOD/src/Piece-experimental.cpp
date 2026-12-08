@@ -33,6 +33,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "Random.h"
 #include "Utilities.h"
 #include "CmodError.h"
+#include "StageProfiler.h"
 #include <fstream>
 
 #include <cerrno>
@@ -478,7 +479,10 @@ Piece::Piece(string _workingPath, string _projectTitle){
   utilities->currChild = 0;
   Event* topEvent = new Event(topElement,
         pieceSpan,0, mainTempo, utilities, {},{},{},{});
-  topEvent->buildChildren();
+  {
+    StageProfiler::Scope composeTime(StageProfiler::COMPOSE);
+    topEvent->buildChildren();
+  }
 
   //get the final MultiTrack object and write it to disk
   if (soundSynthesis){
@@ -486,7 +490,11 @@ Piece::Piece(string _workingPath, string _projectTitle){
     MultiTrack* renderedScore = utilities->doneCMOD();
     string soundFilename = getNextSoundFile();
     //Write to file.
-    const bool written = AuWriter::write(*renderedScore, soundFilename);
+    bool written;
+    {
+      StageProfiler::Scope writeTime(StageProfiler::WRITE_FILE);
+      written = AuWriter::write(*renderedScore, soundFilename);
+    }
     delete renderedScore;
     if (!written) {
       throw CmodError(CmodError::Kind::Output, "Could not write the rendered audio file.",
