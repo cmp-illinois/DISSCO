@@ -2,7 +2,7 @@
 
 DISSCO combines the LASSIE graphical editor, the CMOD composition and synthesis engine, and the LASS sound synthesis library.
 
-- [Download DISSCO](DOWNLOAD.md) for Linux, Windows, and macOS (Apple Silicon). The macOS packages are Developer ID signed and notarized by Apple.
+- [Download DISSCO](DOWNLOAD.md) for Linux, Windows, and macOS. The macOS packages are Developer ID signed and notarized by Apple.
 - Build from source on [Linux](BUILDING_LINUX.md), [macOS](BUILDING_MACOS.md), or [Windows](BUILDING_WINDOWS.md)
 
 ## Contributing
