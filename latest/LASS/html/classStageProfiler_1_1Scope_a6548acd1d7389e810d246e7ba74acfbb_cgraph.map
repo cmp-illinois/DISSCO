@@ -1,0 +1,5 @@
+<map id="StageProfiler::Scope::stop" name="StageProfiler::Scope::stop">
+<area shape="rect" id="Node000001" title="Ends the interval early (later calls and the destructor do nothing)." alt="" coords="5,5,157,50"/>
+<area shape="rect" id="Node000002" href="$namespaceStageProfiler.html#a40d2d479d0c02217ec1b41a427980ab5" title="Adds one timed interval to a stage. Thread&#45;safe." alt="" coords="205,14,341,42"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="157,25,191,27,186,28,157,30"/>
+</map>

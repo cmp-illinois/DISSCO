@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['y_0',['y',['../structxy__point.html#adee12938d778a466838a27f9394217c4',1,'xy_point::y'],['../structenvelope__segment.html#a4313c89f50fd5867c91a0513b31bcd66',1,'envelope_segment::y'],['../structenv__seg.html#a1e054c588daf592190c3dad5e0a16b96',1,'env_seg::y']]]
+  ['x_0',['x',['../structxy__point.html#a4ea82357a95a576f5565ebb2189a3549',1,'xy_point::x'],['../structenvelope__segment.html#a548cdc8eb6f0762496fd554ec33f9b23',1,'envelope_segment::x'],['../structenv__seg.html#a5c64b300c5f014c0bac0b7f0e40f5378',1,'env_seg::x']]]
 ];

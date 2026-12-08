@@ -1,7 +1,11 @@
 <map id="Score::doneAddingSounds" name="Score::doneAddingSounds">
-<area shape="rect" id="Node000001" title=" " alt="" coords="5,5,195,33"/>
-<area shape="rect" id="Node000002" href="$classScore.html#ac480924baa909e86012b9672e1be2ec7" title=" " alt="" coords="243,5,433,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="195,17,230,19,225,19,195,22"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,36,195,64"/>
+<area shape="rect" id="Node000002" href="$classScore.html#ac480924baa909e86012b9672e1be2ec7" title=" " alt="" coords="243,36,433,64"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="195,47,230,49,225,50,196,52"/>
 <area shape="rect" id="Node000003" href="$classScore.html#a3ff72970d4db2ac8c71a48ad77e980d5" title=" " alt="" coords="481,5,652,33"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="433,17,468,19,463,19,433,22"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="433,34,468,32,463,33,433,40"/>
+<area shape="rect" id="Node000004" href="$classStageProfiler_1_1Scope.html#a6548acd1d7389e810d246e7ba74acfbb" title="Ends the interval early (later calls and the destructor do nothing)." alt="" coords="491,57,642,102"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="433,59,478,68,473,68,433,65"/>
+<area shape="rect" id="Node000005" href="$namespaceStageProfiler.html#a40d2d479d0c02217ec1b41a427980ab5" title="Adds one timed interval to a stage. Thread&#45;safe." alt="" coords="700,65,837,93"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="643,77,688,79,682,79,643,82"/>
 </map>

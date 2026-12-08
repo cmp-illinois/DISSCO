@@ -1,0 +1,11 @@
+<map id="StageProfiler::enabled" name="StageProfiler::enabled">
+<area shape="rect" id="Node000001" title="True when DISSCO_PROFILE is set (read once)." alt="" coords="404,36,568,64"/>
+<area shape="rect" id="Node000002" href="$namespaceStageProfiler.html#aa8128b6bf94d454520f5852f98550e04" title=" " alt="" coords="205,5,356,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="386,36,357,33,356,28,391,35"/>
+<area shape="rect" id="Node000003" href="$classStageProfiler_1_1Scope.html#af9f9fafa4fa8f43b8bb54703421643d3" title=" " alt="" coords="205,57,356,102"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="386,64,357,71,356,66,391,63"/>
+<area shape="rect" id="Node000004" href="$classStageProfiler_1_1Scope.html#a36c8f52820251d84be094e7a8403fced" title=" " alt="" coords="5,22,157,67"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="186,64,157,60,157,55,192,63"/>
+<area shape="rect" id="Node000005" href="$classStageProfiler_1_1Scope.html#acd4b4d1017eafa7d4ef40fb47b6327d1" title=" " alt="" coords="5,92,157,136"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="186,96,158,103,157,98,192,94"/>
+</map>

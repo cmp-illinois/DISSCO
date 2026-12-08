@@ -21,12 +21,13 @@ var searchData=
   ['_7eparameterlib_18',['~ParameterLib',['../classParameterLib.html#a55e0c351e18040c53356db4dcf488ef2',1,'ParameterLib']]],
   ['_7epartial_19',['~Partial',['../classPartial.html#aed73743d537c94cc7abe0f578f6a23bb',1,'Partial']]],
   ['_7ereverb_20',['~Reverb',['../classReverb.html#ac346d0968d387c19fbfc2cb79c533250',1,'Reverb']]],
-  ['_7esound_21',['~Sound',['../classSound.html#a0907389078bf740be2a5763366ad3376',1,'Sound']]],
-  ['_7esoundsample_22',['~SoundSample',['../classSoundSample.html#ad382edfd59f3c068c0ec75840aef47ec',1,'SoundSample']]],
-  ['_7espatializer_23',['~Spatializer',['../classSpatializer.html#ab8ce14101ee86bac530bc605101db683',1,'Spatializer']]],
-  ['_7etagparam_24',['~tagparam',['../classXmlReader_1_1tagparam.html#a5a42d2436d590d47f7c26edf6689ce02',1,'XmlReader::tagparam']]],
-  ['_7etrack_25',['~Track',['../classTrack.html#a416e75e66accc8eb9e3fafc3e8555216',1,'Track']]],
-  ['_7exmlreader_26',['~XmlReader',['../classXmlReader.html#a8903e46b5682f43a291617886a9b1fbf',1,'XmlReader']]],
-  ['_7exmltag_27',['~xmltag',['../classXmlReader_1_1xmltag.html#a2613552daa9c51f226075d867880a5e5',1,'XmlReader::xmltag']]],
-  ['_7exmltagset_28',['~xmltagset',['../classXmlReader_1_1xmltagset.html#ab47764d4b60cc4e3d03fbac09666eb0f',1,'XmlReader::xmltagset']]]
+  ['_7escope_21',['~Scope',['../classStageProfiler_1_1Scope.html#a0ebe7b17a89416c5e640beec5707d317',1,'StageProfiler::Scope']]],
+  ['_7esound_22',['~Sound',['../classSound.html#a0907389078bf740be2a5763366ad3376',1,'Sound']]],
+  ['_7esoundsample_23',['~SoundSample',['../classSoundSample.html#ad382edfd59f3c068c0ec75840aef47ec',1,'SoundSample']]],
+  ['_7espatializer_24',['~Spatializer',['../classSpatializer.html#ab8ce14101ee86bac530bc605101db683',1,'Spatializer']]],
+  ['_7etagparam_25',['~tagparam',['../classXmlReader_1_1tagparam.html#a5a42d2436d590d47f7c26edf6689ce02',1,'XmlReader::tagparam']]],
+  ['_7etrack_26',['~Track',['../classTrack.html#a416e75e66accc8eb9e3fafc3e8555216',1,'Track']]],
+  ['_7exmlreader_27',['~XmlReader',['../classXmlReader.html#a8903e46b5682f43a291617886a9b1fbf',1,'XmlReader']]],
+  ['_7exmltag_28',['~xmltag',['../classXmlReader_1_1xmltag.html#a2613552daa9c51f226075d867880a5e5',1,'XmlReader::xmltag']]],
+  ['_7exmltagset_29',['~xmltagset',['../classXmlReader_1_1xmltagset.html#ab47764d4b60cc4e3d03fbac09666eb0f',1,'XmlReader::xmltagset']]]
 ];

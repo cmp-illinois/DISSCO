@@ -123,6 +123,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ac6f4c83fd0c489af6c8e5f8ace846afc" id="r_ac6f4c83fd0c489af6c8e5f8ace846afc"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac6f4c83fd0c489af6c8e5f8ace846afc">setDetune</a> (double direction, double spread, double velocity)</td></tr>
 <tr class="memitem:a30920bb7c7a86e0504d83b926987f154" id="r_a30920bb7c7a86e0504d83b926987f154"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a30920bb7c7a86e0504d83b926987f154">setPartialDetune</a> (int partialIndex, double direction, double spread, double velocity)</td></tr>
 <tr class="memitem:a0aada32aab01f8eeb22a0c3b42b7c526" id="r_a0aada32aab01f8eeb22a0c3b42b7c526"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0aada32aab01f8eeb22a0c3b42b7c526">showDetune</a> ()</td></tr>
+<tr class="memitem:a29da68d83f6d1e4ad2702e6d52f3cd75" id="r_a29da68d83f6d1e4ad2702e6d52f3cd75"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a29da68d83f6d1e4ad2702e6d52f3cd75">setRenderSeed</a> (std::optional&lt; std::uint64_t &gt; seed)</td></tr>
 <tr class="inherit_header pub_methods_classParameterLib"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_classParameterLib')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Member Functions inherited from <a class="el" href="classParameterLib.html">ParameterLib&lt; SoundStaticParam, SoundDynamicParam &gt;</a></td></tr>
 <tr class="memitem:a02e5ad0a7b28796be4d55508d619824c inherit pub_methods_classParameterLib" id="r_a02e5ad0a7b28796be4d55508d619824c"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classParameterLib.html#a02e5ad0a7b28796be4d55508d619824c">ParameterLib</a> ()</td></tr>
 <tr class="memitem:a64ba625fd92911b468ab06ad0274a105 inherit pub_methods_classParameterLib" id="r_a64ba625fd92911b468ab06ad0274a105"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classParameterLib.html">ParameterLib</a>&lt; <a class="el" href="Sound_8h.html#a53659c963f5fce879f7cdfa711096e4b">SoundStaticParam</a>, <a class="el" href="Sound_8h.html#a5fe79930a335a7d12d2dfec402168c35">SoundDynamicParam</a> &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classParameterLib.html#a64ba625fd92911b468ab06ad0274a105">operator=</a> (const <a class="el" href="classParameterLib.html">ParameterLib</a>&lt; <a class="el" href="Sound_8h.html#a53659c963f5fce879f7cdfa711096e4b">SoundStaticParam</a>, <a class="el" href="Sound_8h.html#a5fe79930a335a7d12d2dfec402168c35">SoundDynamicParam</a> &gt; &amp;pl)</td></tr>
@@ -133,7 +134,7 @@ Public Member Functions</h2></td></tr>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Conceptually, A <a class="el" href="classSound.html">Sound</a> is made up from a set of partials. </p><dl class="section author"><dt>Author</dt><dd>Braden Kowitz </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="Sound_8h_source.html#l00135">135</a> of file <a class="el" href="Sound_8h_source.html">Sound.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Sound_8h_source.html#l00139">139</a> of file <a class="el" href="Sound_8h_source.html">Sound.h</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a539c205cdf06fe2c621fd77c37bcfac9" name="a539c205cdf06fe2c621fd77c37bcfac9"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a539c205cdf06fe2c621fd77c37bcfac9">&#9670;&#160;</a></span>Sound() <span class="overload">[1/2]</span></h2>
@@ -156,7 +157,7 @@ Public Member Functions</h2></td></tr>
 <li>LOUDNESS_RATE = 10 Hz </li>
 </ul>
 
-<p class="definition">Definition at line <a class="el" href="Sound_8cpp_source.html#l00037">37</a> of file <a class="el" href="Sound_8cpp_source.html">Sound.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Sound_8cpp_source.html#l00044">44</a> of file <a class="el" href="Sound_8cpp_source.html">Sound.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -196,7 +197,7 @@ Here is the call graph for this function:</div>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="Sound_8cpp_source.html#l00054">54</a> of file <a class="el" href="Sound_8cpp_source.html">Sound.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Sound_8cpp_source.html#l00061">61</a> of file <a class="el" href="Sound_8cpp_source.html">Sound.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -231,7 +232,7 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 <p>Destructor </p>
 
-<p class="definition">Definition at line <a class="el" href="Sound_8cpp_source.html#l00687">687</a> of file <a class="el" href="Sound_8cpp_source.html">Sound.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Sound_8cpp_source.html#l00769">769</a> of file <a class="el" href="Sound_8cpp_source.html">Sound.cpp</a>.</p>
 
 </div>
 </div>
@@ -252,7 +253,7 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 <p>Appends a partial to this sound. </p>
 
-<p class="definition">Definition at line <a class="el" href="Sound_8cpp_source.html#l00100">100</a> of file <a class="el" href="Sound_8cpp_source.html">Sound.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Sound_8cpp_source.html#l00107">107</a> of file <a class="el" href="Sound_8cpp_source.html">Sound.cpp</a>.</p>
 
 </div>
 </div>
@@ -272,7 +273,7 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 <dl class="section return"><dt>Returns</dt><dd>A reference to the partial at the given index. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="Sound_8cpp_source.html#l00106">106</a> of file <a class="el" href="Sound_8cpp_source.html">Sound.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Sound_8cpp_source.html#l00113">113</a> of file <a class="el" href="Sound_8cpp_source.html">Sound.cpp</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -327,7 +328,7 @@ Here is the caller graph for this function:</div>
 </div><div class="memdoc">
 <p>This returns the total duration of the sound. If there is no reverb on this sound or any of its partials, this will return exactly the value of getParam(DURATION). If any partial has reverb, though, that partial will need extra time for the reverb to die out. Likewise, if the sound has reverb, that will also take time to die out. </p><dl class="section return"><dt>Returns</dt><dd>The total duration of the sound including reverb </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="Sound_8cpp_source.html#l00576">576</a> of file <a class="el" href="Sound_8cpp_source.html">Sound.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Sound_8cpp_source.html#l00658">658</a> of file <a class="el" href="Sound_8cpp_source.html">Sound.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -381,67 +382,80 @@ Here is the caller graph for this function:</div>
 <dl class="section return"><dt>Returns</dt><dd>A <a class="el" href="classMultiTrack.html">MultiTrack</a> </dd></dl>
 <dl class="section note"><dt>Note</dt><dd>The object must be deleted by the user calling the function. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="Sound_8cpp_source.html#l00242">242</a> of file <a class="el" href="Sound_8cpp_source.html">Sound.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Sound_8cpp_source.html#l00249">249</a> of file <a class="el" href="Sound_8cpp_source.html">Sound.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classSound_a4f246242d337ab7ef8a646f69f2a04ae_cgraph.png" border="0" usemap="#aclassSound_a4f246242d337ab7ef8a646f69f2a04ae_cgraph" loading="lazy" alt=""/></div>
 <map name="aclassSound_a4f246242d337ab7ef8a646f69f2a04ae_cgraph" id="aclassSound_a4f246242d337ab7ef8a646f69f2a04ae_cgraph">
-<area shape="rect" title=" " alt="" coords="5,240,117,268"/>
-<area shape="rect" href="classLoudness.html#a5cd0fbde3dfe3cbefe82970f946186a5" title=" " alt="" coords="179,213,328,241"/>
-<area shape="poly" title=" " alt="" coords="116,244,165,238,161,241,119,248"/>
+<area shape="rect" title=" " alt="" coords="5,421,117,449"/>
+<area shape="rect" href="classMultiTrack.html#a552838b6f90ef378dd8ae9e795e58f13" title=" " alt="" coords="193,112,314,140"/>
+<area shape="poly" title=" " alt="" coords="61,421,66,370,82,298,95,258,113,219,135,183,163,151,181,140,178,144,166,154,139,186,117,222,100,260,87,299,72,371,66,421"/>
+<area shape="rect" href="classLoudness.html#a5cd0fbde3dfe3cbefe82970f946186a5" title=" " alt="" coords="179,265,328,293"/>
+<area shape="poly" title=" " alt="" coords="78,419,223,301,222,306,82,423"/>
 <area shape="rect" href="classParameterLib.html#ab7c9e5e33bc46baaa3e75514c53cd2b0" title=" " alt="" coords="427,5,604,33"/>
-<area shape="poly" title=" " alt="" coords="65,239,78,208,98,169,127,129,163,96,222,63,287,41,351,27,414,21,409,23,352,32,288,46,224,68,166,100,131,133,103,172,83,211,70,240"/>
-<area shape="rect" href="classParameterLib.html#a0f210f2092675bfccd5694cccf3aa372" title=" " alt="" coords="428,317,604,345"/>
-<area shape="poly" title=" " alt="" coords="117,261,416,312,413,316,117,266"/>
-<area shape="rect" href="classSound.html#a5133c350f1072948cac2b726b06b21fc" title=" " alt="" coords="468,369,563,397"/>
-<area shape="poly" title=" " alt="" coords="87,266,124,284,166,302,242,326,319,345,455,373,450,375,318,351,240,331,164,307,122,289,88,271"/>
-<area shape="rect" href="Score_8cpp.html#a2e1065ce25c966cc4228e217e80ce1e7" title=" " alt="" coords="209,399,298,426"/>
-<area shape="poly" title=" " alt="" coords="71,265,110,318,136,347,166,373,197,392,192,393,163,377,133,351,106,321,71,271"/>
-<area shape="rect" href="classSound.html#a6dea3ab5c56ffabb1a30163c62ecd211" title=" " alt="" coords="165,109,342,137"/>
-<area shape="poly" title=" " alt="" coords="81,237,220,143,218,148,85,241"/>
-<area shape="rect" href="classSound.html#a7870199ea1f109270168b209fcd71f76" title=" " alt="" coords="470,161,561,189"/>
-<area shape="poly" title=" " alt="" coords="326,210,457,186,453,189,328,215"/>
-<area shape="rect" href="classDynamicVariable.html#ae331d2533b7df75d08cc932f67ee2f95" title=" " alt="" coords="403,213,628,241"/>
-<area shape="poly" title=" " alt="" coords="328,225,390,226,385,228,329,230"/>
-<area shape="poly" title=" " alt="" coords="273,211,307,183,340,147,354,119,360,93,368,68,388,44,415,31,411,34,392,48,372,71,365,94,359,121,344,150,310,187,277,215"/>
-<area shape="rect" href="classDynamicVariable.html#aaf0614f6eb3be97b493cff2f7946dc67" title=" " alt="" coords="408,265,624,293"/>
-<area shape="poly" title=" " alt="" coords="327,239,430,261,425,263,327,244"/>
-<area shape="poly" title=" " alt="" coords="275,239,327,271,391,302,418,312,413,313,389,307,325,276,275,244"/>
-<area shape="rect" href="classDynamicVariable.html#a8c7752a0b37aa3d2b37bfbf22a65e104" title=" " alt="" coords="390,57,641,85"/>
-<area shape="poly" title=" " alt="" coords="269,211,340,147,362,119,372,107,389,96,406,89,402,92,391,100,376,111,366,122,344,150,273,215"/>
-<area shape="poly" title=" " alt="" coords="266,239,316,296,352,328,391,354,422,366,455,377,450,377,420,372,389,359,348,332,313,300,265,244"/>
-<area shape="rect" href="classDynamicVariable.html#a9b18059d44ec3050c1fc7723193dd9cd" title=" " alt="" coords="404,109,628,137"/>
-<area shape="poly" title=" " alt="" coords="274,211,325,179,389,147,417,140,413,143,391,152,327,183,277,215"/>
-<area shape="rect" href="classDynamicVariable.html#af52f45039b48b60f730fda41174b9cd8" title=" " alt="" coords="705,317,880,345"/>
-<area shape="poly" title=" " alt="" coords="604,329,692,331,686,332,604,334"/>
-<area shape="rect" href="classDynamicVariable.html#a9adada96b46fbf15b7cecc60b266f4e5" title=" " alt="" coords="944,309,1142,354"/>
-<area shape="poly" title=" " alt="" coords="881,329,931,331,926,331,881,334"/>
-<area shape="rect" href="classScore.html#a5454303993d1efa3db744d9d6e39bf58" title=" " alt="" coords="418,421,613,466"/>
-<area shape="poly" title=" " alt="" coords="298,415,405,429,400,431,298,420"/>
-<area shape="rect" href="classScore.html#a3a4fd110381c2d6dea6d7d84edf094c7" title=" " alt="" coords="689,421,896,466"/>
-<area shape="poly" title=" " alt="" coords="613,441,676,443,671,443,614,446"/>
-<area shape="rect" href="classMultiTrack.html#a330f89f6bbf73c2290f9a628ed47333d" title=" " alt="" coords="961,429,1125,457"/>
-<area shape="poly" title=" " alt="" coords="896,441,948,443,942,443,896,446"/>
-<area shape="rect" href="classTrack.html#a684dc87cb52830a8e9708973b230a9fa" title=" " alt="" coords="1206,351,1337,378"/>
-<area shape="poly" title=" " alt="" coords="1083,426,1189,389,1209,384,1215,383,1191,394,1084,431"/>
-<area shape="rect" href="classMultiTrack.html#ac63f602f0d8c705e33cfa71080346283" title=" " alt="" coords="1213,403,1330,430"/>
-<area shape="poly" title=" " alt="" coords="1125,431,1195,425,1200,425,1125,436"/>
-<area shape="rect" href="classMultiTrack.html#a6b7b95de0cb774045f0bae131f3a7ba9" title=" " alt="" coords="1190,455,1353,482"/>
-<area shape="poly" title=" " alt="" coords="1125,450,1177,458,1172,458,1125,455"/>
-<area shape="rect" href="classMultiTrack.html#a58628666119ee3c39068e41ef9430d1e" title=" " alt="" coords="1210,507,1333,534"/>
-<area shape="poly" title=" " alt="" coords="1085,455,1191,491,1215,502,1210,501,1189,496,1085,460"/>
-<area shape="rect" href="classSoundSample.html#a53b3afff0865d19546b82beede0a4132" title=" " alt="" coords="1401,299,1588,326"/>
-<area shape="poly" title=" " alt="" coords="1334,347,1414,331,1420,330,1335,353"/>
-<area shape="rect" href="classTrack.html#a3e7092c64e99d7c15280243167cacb06" title=" " alt="" coords="1436,351,1553,378"/>
-<area shape="poly" title=" " alt="" coords="1338,362,1423,364,1418,365,1338,367"/>
-<area shape="rect" href="classTrack.html#a2922a37082e0f31c2872cf81c8b69e06" title=" " alt="" coords="1446,403,1543,430"/>
-<area shape="poly" title=" " alt="" coords="1335,376,1433,402,1428,402,1334,382"/>
-<area shape="rect" href="classSoundSample.html#a8fe1248c64570253ba40d68a75114057" title=" " alt="" coords="1636,273,1862,301"/>
-<area shape="poly" title=" " alt="" coords="1588,301,1623,300,1617,300,1588,306"/>
-<area shape="rect" href="classSoundSample.html#afac3bd89adf1afa5c3d22c873cdf302e" title=" " alt="" coords="1645,325,1852,353"/>
-<area shape="poly" title=" " alt="" coords="1588,320,1632,327,1627,327,1588,325"/>
-<area shape="poly" title=" " alt="" coords="273,107,325,75,389,43,417,36,413,39,391,48,327,79,277,111"/>
+<area shape="poly" title=" " alt="" coords="64,420,75,386,95,340,124,293,163,252,187,237,211,230,255,228,298,226,319,217,340,201,354,182,361,163,363,124,365,84,372,63,388,44,414,29,410,33,392,48,377,66,370,85,368,124,367,164,359,185,344,205,322,222,299,231,256,234,212,235,189,242,166,256,129,296,100,343,80,388,69,422"/>
+<area shape="rect" href="classParameterLib.html#a0f210f2092675bfccd5694cccf3aa372" title=" " alt="" coords="428,369,604,397"/>
+<area shape="poly" title=" " alt="" coords="115,422,164,414,293,399,414,389,410,392,294,404,165,419,118,427"/>
+<area shape="rect" href="classSound.html#a5133c350f1072948cac2b726b06b21fc" title=" " alt="" coords="468,421,563,449"/>
+<area shape="poly" title=" " alt="" coords="117,433,454,433,452,438,118,438"/>
+<area shape="rect" href="Score_8cpp.html#a2e1065ce25c966cc4228e217e80ce1e7" title=" " alt="" coords="209,476,298,504"/>
+<area shape="poly" title=" " alt="" coords="112,447,196,472,192,475,113,452"/>
+<area shape="rect" href="classMultiTrack.html#ac63f602f0d8c705e33cfa71080346283" title=" " alt="" coords="1213,541,1330,569"/>
+<area shape="poly" title=" " alt="" coords="75,447,114,482,139,499,166,513,226,529,275,531,326,528,390,527,850,543,1200,553,1195,554,849,549,390,532,326,533,275,537,225,535,164,518,136,504,111,486,76,452"/>
+<area shape="rect" href="classRenderRandom.html#a6a096ff1d565b33e114d4bacc9bb61b2" title="A seed for child index of a stream seeded with parent." alt="" coords="168,587,338,614"/>
+<area shape="poly" title=" " alt="" coords="70,447,108,505,135,538,166,566,186,579,181,580,163,571,131,541,103,508,69,452"/>
+<area shape="rect" href="classSound.html#a6dea3ab5c56ffabb1a30163c62ecd211" title=" " alt="" coords="165,164,342,192"/>
+<area shape="poly" title=" " alt="" coords="62,420,72,379,91,322,120,262,140,233,163,208,181,197,178,201,166,212,144,236,125,264,96,324,77,380,67,421"/>
+<area shape="rect" href="classSound.html#a29da68d83f6d1e4ad2702e6d52f3cd75" title=" " alt="" coords="170,639,337,666"/>
+<area shape="poly" title=" " alt="" coords="66,447,80,484,99,532,128,581,146,604,166,624,174,631,169,631,163,628,142,608,123,584,94,534,75,486,66,452"/>
+<area shape="rect" href="classStageProfiler_1_1Scope.html#a6548acd1d7389e810d246e7ba74acfbb" title="Ends the interval early (later calls and the destructor do nothing)." alt="" coords="178,690,329,735"/>
+<area shape="poly" title=" " alt="" coords="65,447,76,492,94,553,123,618,143,649,167,676,170,681,165,680,163,680,139,652,119,621,89,555,71,494,64,452"/>
+<area shape="rect" href="classSampledVariable.html#a96b6b60eaa4b00c259352cb119cb0688" title="True when N entries can be represented exactly." alt="" coords="402,57,630,85"/>
+<area shape="poly" title=" " alt="" coords="314,263,340,245,353,227,360,209,362,171,365,133,373,114,388,96,397,91,394,96,392,100,377,117,370,134,367,171,365,210,358,229,344,249,318,267"/>
+<area shape="rect" href="classSound.html#a7870199ea1f109270168b209fcd71f76" title=" " alt="" coords="470,109,561,137"/>
+<area shape="poly" title=" " alt="" coords="311,263,340,245,351,233,357,222,363,197,369,172,376,160,388,148,420,131,457,124,453,127,422,136,392,152,381,163,374,174,368,198,362,223,355,236,344,249,315,267"/>
+<area shape="rect" href="classDynamicVariable.html#ae331d2533b7df75d08cc932f67ee2f95" title=" " alt="" coords="403,161,628,189"/>
+<area shape="poly" title=" " alt="" coords="303,263,341,245,354,234,364,222,373,211,389,200,408,193,404,196,391,204,377,214,368,226,358,237,343,249,306,267"/>
+<area shape="poly" title=" " alt="" coords="316,263,340,245,356,220,363,195,364,170,362,145,359,120,361,94,369,69,388,44,414,29,410,33,392,48,374,71,366,95,365,120,367,145,369,170,369,196,361,223,344,249,320,267"/>
+<area shape="rect" href="classDynamicVariable.html#aaf0614f6eb3be97b493cff2f7946dc67" title=" " alt="" coords="408,213,624,241"/>
+<area shape="poly" title=" " alt="" coords="326,262,429,243,425,246,328,267"/>
+<area shape="poly" title=" " alt="" coords="275,291,327,323,391,354,418,364,413,365,389,359,325,328,276,296"/>
+<area shape="rect" href="classDynamicVariable.html#a8c7752a0b37aa3d2b37bfbf22a65e104" title=" " alt="" coords="390,265,641,293"/>
+<area shape="poly" title=" " alt="" coords="327,277,377,278,372,280,329,282"/>
+<area shape="poly" title=" " alt="" coords="265,291,316,348,352,380,391,406,422,418,455,428,450,429,420,424,389,411,348,384,313,352,265,296"/>
+<area shape="rect" href="classDynamicVariable.html#a9b18059d44ec3050c1fc7723193dd9cd" title=" " alt="" coords="404,317,628,345"/>
+<area shape="poly" title=" " alt="" coords="326,291,430,313,425,315,328,296"/>
+<area shape="rect" href="classDynamicVariable.html#af52f45039b48b60f730fda41174b9cd8" title=" " alt="" coords="705,369,880,397"/>
+<area shape="poly" title=" " alt="" coords="604,381,692,382,686,384,605,386"/>
+<area shape="rect" href="classDynamicVariable.html#a9adada96b46fbf15b7cecc60b266f4e5" title=" " alt="" coords="944,361,1142,406"/>
+<area shape="poly" title=" " alt="" coords="880,381,931,383,926,384,881,386"/>
+<area shape="rect" href="classScore.html#a5454303993d1efa3db744d9d6e39bf58" title=" " alt="" coords="418,473,613,518"/>
+<area shape="poly" title=" " alt="" coords="298,488,405,492,400,494,299,493"/>
+<area shape="rect" href="classScore.html#a3a4fd110381c2d6dea6d7d84edf094c7" title=" " alt="" coords="689,473,896,518"/>
+<area shape="poly" title=" " alt="" coords="613,493,676,495,671,496,614,498"/>
+<area shape="rect" href="classMultiTrack.html#a330f89f6bbf73c2290f9a628ed47333d" title=" " alt="" coords="961,481,1125,509"/>
+<area shape="poly" title=" " alt="" coords="896,493,948,495,943,496,896,498"/>
+<area shape="rect" href="classTrack.html#a684dc87cb52830a8e9708973b230a9fa" title=" " alt="" coords="1206,385,1337,413"/>
+<area shape="poly" title=" " alt="" coords="1071,478,1189,423,1207,419,1212,418,1191,428,1073,483"/>
+<area shape="poly" title=" " alt="" coords="1099,507,1204,537,1198,537,1098,512"/>
+<area shape="rect" href="classMultiTrack.html#a6b7b95de0cb774045f0bae131f3a7ba9" title=" " alt="" coords="1190,437,1353,465"/>
+<area shape="poly" title=" " alt="" coords="1118,478,1184,468,1179,469,1119,483"/>
+<area shape="rect" href="classMultiTrack.html#a58628666119ee3c39068e41ef9430d1e" title=" " alt="" coords="1210,489,1333,517"/>
+<area shape="poly" title=" " alt="" coords="1125,495,1198,500,1192,501,1125,501"/>
+<area shape="rect" href="classSoundSample.html#a53b3afff0865d19546b82beede0a4132" title=" " alt="" coords="1401,333,1588,361"/>
+<area shape="poly" title=" " alt="" coords="1334,382,1420,364,1415,366,1335,387"/>
+<area shape="rect" href="classTrack.html#a3e7092c64e99d7c15280243167cacb06" title=" " alt="" coords="1436,385,1553,413"/>
+<area shape="poly" title=" " alt="" coords="1338,397,1423,399,1418,400,1338,402"/>
+<area shape="rect" href="classTrack.html#a2922a37082e0f31c2872cf81c8b69e06" title=" " alt="" coords="1446,437,1543,465"/>
+<area shape="poly" title=" " alt="" coords="1334,411,1433,436,1428,436,1334,416"/>
+<area shape="rect" href="classSoundSample.html#a8fe1248c64570253ba40d68a75114057" title=" " alt="" coords="1636,308,1862,336"/>
+<area shape="poly" title=" " alt="" coords="1588,335,1623,334,1617,335,1589,341"/>
+<area shape="rect" href="classSoundSample.html#afac3bd89adf1afa5c3d22c873cdf302e" title=" " alt="" coords="1645,360,1852,388"/>
+<area shape="poly" title=" " alt="" coords="1588,354,1632,361,1627,362,1588,360"/>
+<area shape="poly" title=" " alt="" coords="321,162,340,149,351,137,358,124,363,97,369,70,376,57,388,44,415,30,411,34,392,48,380,60,374,72,368,98,363,126,356,140,344,153,325,165"/>
+<area shape="rect" href="namespaceStageProfiler.html#a40d2d479d0c02217ec1b41a427980ab5" title="Adds one timed interval to a stage. Thread&#45;safe." alt="" coords="448,699,584,726"/>
+<area shape="poly" title=" " alt="" coords="329,710,435,712,429,713,329,715"/>
 </map>
 </div>
 
@@ -479,7 +493,7 @@ Here is the call graph for this function:</div>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="Sound_8cpp_source.html#l00151">151</a> of file <a class="el" href="Sound_8cpp_source.html">Sound.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Sound_8cpp_source.html#l00158">158</a> of file <a class="el" href="Sound_8cpp_source.html">Sound.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -541,7 +555,7 @@ Here is the caller graph for this function:</div>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="Sound_8cpp_source.html#l00184">184</a> of file <a class="el" href="Sound_8cpp_source.html">Sound.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Sound_8cpp_source.html#l00191">191</a> of file <a class="el" href="Sound_8cpp_source.html">Sound.cpp</a>.</p>
 
 </div>
 </div>
@@ -572,7 +586,7 @@ Here is the caller graph for this function:</div>
 </dl>
 <dl class="todo"><dt><b><a class="el" href="todo.html#_todo000006">Todo</a></b></dt><dd>Change FREQUENCY param like old MOSS </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="Sound_8cpp_source.html#l00125">125</a> of file <a class="el" href="Sound_8cpp_source.html">Sound.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Sound_8cpp_source.html#l00132">132</a> of file <a class="el" href="Sound_8cpp_source.html">Sound.cpp</a>.</p>
 
 </div>
 </div>
@@ -602,7 +616,7 @@ Here is the caller graph for this function:</div>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="Sound_8cpp_source.html#l00132">132</a> of file <a class="el" href="Sound_8cpp_source.html">Sound.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Sound_8cpp_source.html#l00139">139</a> of file <a class="el" href="Sound_8cpp_source.html">Sound.cpp</a>.</p>
 
 </div>
 </div>
@@ -632,7 +646,7 @@ Here is the caller graph for this function:</div>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="Sound_8cpp_source.html#l00118">118</a> of file <a class="el" href="Sound_8cpp_source.html">Sound.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Sound_8cpp_source.html#l00125">125</a> of file <a class="el" href="Sound_8cpp_source.html">Sound.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -645,6 +659,46 @@ Here is the call graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="402,25,436,28,431,28,402,30"/>
 <area shape="rect" href="classDynamicVariable.html#a9adada96b46fbf15b7cecc60b266f4e5" title=" " alt="" coords="672,5,871,50"/>
 <area shape="poly" title=" " alt="" coords="624,25,659,28,654,28,624,30"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="a29da68d83f6d1e4ad2702e6d52f3cd75" name="a29da68d83f6d1e4ad2702e6d52f3cd75"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a29da68d83f6d1e4ad2702e6d52f3cd75">&#9670;&#160;</a></span>setRenderSeed()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Sound::setRenderSeed </td>
+          <td>(</td>
+          <td class="paramtype">std::optional&lt; std::uint64_t &gt;</td>          <td class="paramname"><span class="paramname"><em>seed</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Render this sound with private random streams derived from <span class="tt">seed</span> (see <a class="el" href="RenderRandom_8h.html">RenderRandom.h</a>) instead of the global rand() stream. <a class="el" href="classScore.html#a21eb4c3d1a905b6a64f4121805a271a7">Score::add</a> sets this when the <a class="el" href="classScore.html">Score</a> has a render seed. std::nullopt (the default) keeps the global stream. </p>
+
+<p class="definition">Definition at line <a class="el" href="Sound_8h_source.html#l00302">302</a> of file <a class="el" href="Sound_8h_source.html">Sound.h</a>.</p>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classSound_a29da68d83f6d1e4ad2702e6d52f3cd75_icgraph.png" border="0" usemap="#aclassSound_a29da68d83f6d1e4ad2702e6d52f3cd75_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassSound_a29da68d83f6d1e4ad2702e6d52f3cd75_icgraph" id="aclassSound_a29da68d83f6d1e4ad2702e6d52f3cd75_icgraph">
+<area shape="rect" title=" " alt="" coords="165,32,332,60"/>
+<area shape="rect" href="classScore.html#a21eb4c3d1a905b6a64f4121805a271a7" title=" " alt="" coords="16,5,106,33"/>
+<area shape="poly" title=" " alt="" coords="147,33,106,28,106,23,152,31"/>
+<area shape="rect" href="classSound.html#a4f246242d337ab7ef8a646f69f2a04ae" title=" " alt="" coords="5,57,117,85"/>
+<area shape="poly" title=" " alt="" coords="147,60,118,66,117,61,152,59"/>
 </map>
 </div>
 
@@ -671,7 +725,7 @@ Here is the call graph for this function:</div>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="Sound_8cpp_source.html#l00418">418</a> of file <a class="el" href="Sound_8cpp_source.html">Sound.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Sound_8cpp_source.html#l00492">492</a> of file <a class="el" href="Sound_8cpp_source.html">Sound.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -701,7 +755,7 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 <p>This function shows the corresponding detune parameters when detune is called on </p>
 
-<p class="definition">Definition at line <a class="el" href="Sound_8cpp_source.html#l00213">213</a> of file <a class="el" href="Sound_8cpp_source.html">Sound.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Sound_8cpp_source.html#l00220">220</a> of file <a class="el" href="Sound_8cpp_source.html">Sound.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -731,7 +785,7 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 <dl class="section return"><dt>Returns</dt><dd>The number of partials in this sound. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="Sound_8cpp_source.html#l00112">112</a> of file <a class="el" href="Sound_8cpp_source.html">Sound.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Sound_8cpp_source.html#l00119">119</a> of file <a class="el" href="Sound_8cpp_source.html">Sound.cpp</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -769,7 +823,7 @@ Here is the caller graph for this function:</div>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="Sound_8cpp_source.html#l00435">435</a> of file <a class="el" href="Sound_8cpp_source.html">Sound.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Sound_8cpp_source.html#l00509">509</a> of file <a class="el" href="Sound_8cpp_source.html">Sound.cpp</a>.</p>
 
 </div>
 </div>
@@ -794,7 +848,7 @@ Here is the caller graph for this function:</div>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="Sound_8cpp_source.html#l00426">426</a> of file <a class="el" href="Sound_8cpp_source.html">Sound.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Sound_8cpp_source.html#l00500">500</a> of file <a class="el" href="Sound_8cpp_source.html">Sound.cpp</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -833,7 +887,7 @@ Here is the caller graph for this function:</div>
 </div><div class="memdoc">
 <dl class="deprecated"><dt><b><a class="el" href="deprecated.html#_deprecated000031">Deprecated</a></b></dt><dd>This outputs an XML representation of the object to STDOUT </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="Sound_8cpp_source.html#l00594">594</a> of file <a class="el" href="Sound_8cpp_source.html">Sound.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Sound_8cpp_source.html#l00676">676</a> of file <a class="el" href="Sound_8cpp_source.html">Sound.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -874,7 +928,7 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 <dl class="deprecated"><dt><b><a class="el" href="deprecated.html#_deprecated000032">Deprecated</a></b></dt><dd></dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="Sound_8cpp_source.html#l00634">634</a> of file <a class="el" href="Sound_8cpp_source.html">Sound.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Sound_8cpp_source.html#l00716">716</a> of file <a class="el" href="Sound_8cpp_source.html">Sound.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">

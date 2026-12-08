@@ -19,5 +19,7 @@ var searchData=
   ['isparamdefined_16',['isParamDefined',['../classXmlReader_1_1xmltag.html#a97a899eb64299838320fc1e05f970b9d',1,'XmlReader::xmltag']]],
   ['iterator_17',['Iterator',['../classIterator.html',1,'Iterator&lt; T &gt;'],['../classIterator.html#abe3962e5a043decacb8506483d9bbd2f',1,'Iterator::Iterator(AbstractIterator&lt; T &gt; *it)'],['../classIterator.html#abfebc28a6eaefd09391e47a56fbfc123',1,'Iterator::Iterator(const Iterator &amp;I)']]],
   ['iterator_2eh_18',['Iterator.h',['../Iterator_8h.html',1,'']]],
-  ['iterator_3c_20m_5fvalue_5ftype_20_3e_19',['Iterator&lt; m_value_type &gt;',['../classIterator.html',1,'']]]
+  ['iterator_3c_20m_5fvalue_5ftype_20_3e_19',['Iterator&lt; m_value_type &gt;',['../classIterator.html',1,'']]],
+  ['iteratorsegment_20',['IteratorSegment',['../structEnvelope_1_1IteratorSegment.html',1,'Envelope']]],
+  ['iteratorsegments_21',['iteratorSegments',['../classEnvelope.html#a5e00269193c4f3b63cad0d823fdfc11d',1,'Envelope']]]
 ];

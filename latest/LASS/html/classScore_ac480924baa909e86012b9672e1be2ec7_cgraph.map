@@ -1,5 +1,9 @@
 <map id="Score::joinThreadsAndMix" name="Score::joinThreadsAndMix">
-<area shape="rect" id="Node000001" title=" " alt="" coords="5,5,196,33"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,36,196,64"/>
 <area shape="rect" id="Node000002" href="$classScore.html#a3ff72970d4db2ac8c71a48ad77e980d5" title=" " alt="" coords="244,5,415,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="196,17,231,19,225,19,196,22"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="195,34,231,32,225,33,196,40"/>
+<area shape="rect" id="Node000003" href="$classStageProfiler_1_1Scope.html#a6548acd1d7389e810d246e7ba74acfbb" title="Ends the interval early (later calls and the destructor do nothing)." alt="" coords="254,57,405,102"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="196,59,241,67,236,68,196,65"/>
+<area shape="rect" id="Node000004" href="$namespaceStageProfiler.html#a40d2d479d0c02217ec1b41a427980ab5" title="Adds one timed interval to a stage. Thread&#45;safe." alt="" coords="463,65,599,93"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="405,77,450,79,445,79,405,82"/>
 </map>

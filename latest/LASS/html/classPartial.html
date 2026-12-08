@@ -108,6 +108,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ae874036a4ef647beae5125eebce59aad" id="r_ae874036a4ef647beae5125eebce59aad"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classPartial.html">Partial</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae874036a4ef647beae5125eebce59aad">operator=</a> (const <a class="el" href="classPartial.html">Partial</a> &amp;other)</td></tr>
 <tr class="memitem:aed73743d537c94cc7abe0f578f6a23bb" id="r_aed73743d537c94cc7abe0f578f6a23bb"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aed73743d537c94cc7abe0f578f6a23bb">~Partial</a> () override</td></tr>
 <tr class="memitem:a6ab80d7069346d873d3811de427a53d8" id="r_a6ab80d7069346d873d3811de427a53d8"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classMultiTrack.html">MultiTrack</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6ab80d7069346d873d3811de427a53d8">render</a> (int numChannels, <a class="el" href="Types_8h.html#a49c1579ca4315701997c706bf4da7924">m_sample_count_type</a> sampleCount, <a class="el" href="Types_8h.html#a1125b6e8b8f52765d5af0d4d33edf473">m_time_type</a> duration, <a class="el" href="Types_8h.html#ab7c593a9f05c6e76fb8e2c140c0bb92d">m_rate_type</a> samplingRate=DEFAULT_SAMPLING_RATE)</td></tr>
+<tr class="memitem:a8b14eb4dc2925b14750538a91db28bd8" id="r_a8b14eb4dc2925b14750538a91db28bd8"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8b14eb4dc2925b14750538a91db28bd8">setRenderSeed</a> (std::optional&lt; std::uint64_t &gt; seed)</td></tr>
+<tr class="memitem:ae98783b4ca6f4ff0199c6c1235d1f842" id="r_ae98783b4ca6f4ff0199c6c1235d1f842"><td class="memItemLeft" align="right" valign="top">std::optional&lt; std::uint64_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae98783b4ca6f4ff0199c6c1235d1f842">getRenderSeed</a> () const</td></tr>
+<tr class="memitem:a180613c6ba161f95a798da2c08f6337f" id="r_a180613c6ba161f95a798da2c08f6337f"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a180613c6ba161f95a798da2c08f6337f">hasReverb</a> () const</td></tr>
+<tr class="memitem:a6f8cb561d4df5abe117a0439c5f16f76" id="r_a6f8cb561d4df5abe117a0439c5f16f76"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6f8cb561d4df5abe117a0439c5f16f76">hasDefaultSpatializer</a> () const</td></tr>
 <tr class="memitem:a36533cc6edccf1fe8b8685cf66ed0eeb" id="r_a36533cc6edccf1fe8b8685cf66ed0eeb"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a36533cc6edccf1fe8b8685cf66ed0eeb">setSpatializer</a> (<a class="el" href="classSpatializer.html">Spatializer</a> &amp;s)</td></tr>
 <tr class="memitem:afb95a8f645988614c89ae5c23146d1a7" id="r_afb95a8f645988614c89ae5c23146d1a7"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afb95a8f645988614c89ae5c23146d1a7">use_reverb</a> (<a class="el" href="classReverb.html">Reverb</a> *newReverbObj)</td></tr>
 <tr class="memitem:aec07cb8ba220a9b4a0757fe066b75502" id="r_aec07cb8ba220a9b4a0757fe066b75502"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aec07cb8ba220a9b4a0757fe066b75502">xml_print</a> (ofstream &amp;xmlOutput, list&lt; <a class="el" href="classReverb.html">Reverb</a> * &gt; &amp;revObjs, list&lt; <a class="el" href="classDynamicVariable.html">DynamicVariable</a> * &gt; &amp;dynObjs)</td></tr>
@@ -123,7 +127,7 @@ Public Member Functions</h2></td></tr>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>A partial is a building block of all sounds. It is a simple Sin wave that is manipulated by several dynamic and static parameters. </p>
 
-<p class="definition">Definition at line <a class="el" href="Partial_8h_source.html#l00184">184</a> of file <a class="el" href="Partial_8h_source.html">Partial.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Partial_8h_source.html#l00186">186</a> of file <a class="el" href="Partial_8h_source.html">Partial.h</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a5a82d672a1798f7eb78628b3b707c04e" name="a5a82d672a1798f7eb78628b3b707c04e"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a5a82d672a1798f7eb78628b3b707c04e">&#9670;&#160;</a></span>Partial() <span class="overload">[1/2]</span></h2>
@@ -152,7 +156,7 @@ Public Member Functions</h2></td></tr>
 <li>Both TRANS_WIDTH = 1103 </li>
 </ul>
 
-<p class="definition">Definition at line <a class="el" href="Partial_8cpp_source.html#l00038">38</a> of file <a class="el" href="Partial_8cpp_source.html">Partial.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Partial_8cpp_source.html#l00040">40</a> of file <a class="el" href="Partial_8cpp_source.html">Partial.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -194,7 +198,7 @@ Here is the caller graph for this function:</div>
 </div><div class="memdoc">
 <p>Copying a <a class="el" href="classPartial.html">Partial</a> gives the copy its own clone of the <a class="el" href="classSpatializer.html">Spatializer</a> and shares the <a class="el" href="classReverb.html">Reverb</a> (see the members below). Partials are copied while a <a class="el" href="classSound.html">Sound</a> is being built, so the <a class="el" href="classSpatializer.html">Spatializer</a> used to leak on every copy. </p>
 
-<p class="definition">Definition at line <a class="el" href="Partial_8cpp_source.html#l00070">70</a> of file <a class="el" href="Partial_8cpp_source.html">Partial.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Partial_8cpp_source.html#l00072">72</a> of file <a class="el" href="Partial_8cpp_source.html">Partial.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -238,6 +242,34 @@ Here is the call graph for this function:</div>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="ae98783b4ca6f4ff0199c6c1235d1f842" name="ae98783b4ca6f4ff0199c6c1235d1f842"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae98783b4ca6f4ff0199c6c1235d1f842">&#9670;&#160;</a></span>getRenderSeed()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::optional&lt; std::uint64_t &gt; Partial::getRenderSeed </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>The render seed set by setRenderSeed, if any. </p>
+
+<p class="definition">Definition at line <a class="el" href="Partial_8h_source.html#l00240">240</a> of file <a class="el" href="Partial_8h_source.html">Partial.h</a>.</p>
+
+</div>
+</div>
 <a id="aeb594326ab31bc24ce13ae5d878a27c5" name="aeb594326ab31bc24ce13ae5d878a27c5"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aeb594326ab31bc24ce13ae5d878a27c5">&#9670;&#160;</a></span>getTotalDuration()</h2>
 
@@ -262,7 +294,55 @@ Here is the call graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>The total length of time returned includes time for the reverb to die out. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="Partial_8cpp_source.html#l00492">492</a> of file <a class="el" href="Partial_8cpp_source.html">Partial.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Partial_8cpp_source.html#l00516">516</a> of file <a class="el" href="Partial_8cpp_source.html">Partial.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a6f8cb561d4df5abe117a0439c5f16f76" name="a6f8cb561d4df5abe117a0439c5f16f76"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6f8cb561d4df5abe117a0439c5f16f76">&#9670;&#160;</a></span>hasDefaultSpatializer()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool Partial::hasDefaultSpatializer </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>True when this partial's <a class="el" href="classSpatializer.html">Spatializer</a> is the default one, which spreads the partial evenly over all channels (not a Pan/MultiPan). </p>
+
+<p class="definition">Definition at line <a class="el" href="Partial_8cpp_source.html#l00490">490</a> of file <a class="el" href="Partial_8cpp_source.html">Partial.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a180613c6ba161f95a798da2c08f6337f" name="a180613c6ba161f95a798da2c08f6337f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a180613c6ba161f95a798da2c08f6337f">&#9670;&#160;</a></span>hasReverb()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool Partial::hasReverb </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>True when this partial has its own <a class="el" href="classReverb.html">Reverb</a>. </p>
+
+<p class="definition">Definition at line <a class="el" href="Partial_8h_source.html#l00243">243</a> of file <a class="el" href="Partial_8h_source.html">Partial.h</a>.</p>
 
 </div>
 </div>
@@ -281,7 +361,7 @@ Here is the call graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Partial_8cpp_source.html#l00077">77</a> of file <a class="el" href="Partial_8cpp_source.html">Partial.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Partial_8cpp_source.html#l00080">80</a> of file <a class="el" href="Partial_8cpp_source.html">Partial.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -341,7 +421,7 @@ Here is the call graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>A <a class="el" href="classTrack.html">Track</a> </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="Partial_8cpp_source.html#l00094">94</a> of file <a class="el" href="Partial_8cpp_source.html">Partial.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Partial_8cpp_source.html#l00098">98</a> of file <a class="el" href="Partial_8cpp_source.html">Partial.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -360,6 +440,34 @@ Here is the call graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="78,186,117,219,167,249,188,260,183,260,164,254,114,223,77,191"/>
 </map>
 </div>
+
+</div>
+</div>
+<a id="a8b14eb4dc2925b14750538a91db28bd8" name="a8b14eb4dc2925b14750538a91db28bd8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8b14eb4dc2925b14750538a91db28bd8">&#9670;&#160;</a></span>setRenderSeed()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Partial::setRenderSeed </td>
+          <td>(</td>
+          <td class="paramtype">std::optional&lt; std::uint64_t &gt;</td>          <td class="paramname"><span class="paramname"><em>seed</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Give <a class="el" href="#a6ab80d7069346d873d3811de427a53d8">render()</a> a private random stream (see <a class="el" href="RenderRandom_8h.html">RenderRandom.h</a>) for its transients and random wave, instead of reseeding and drawing from the global rand() stream. <a class="el" href="classSound.html#a4f246242d337ab7ef8a646f69f2a04ae">Sound::render</a> sets this when its <a class="el" href="classScore.html">Score</a> has a render seed; std::nullopt (the default) keeps the global stream. </p>
+
+<p class="definition">Definition at line <a class="el" href="Partial_8h_source.html#l00237">237</a> of file <a class="el" href="Partial_8h_source.html">Partial.h</a>.</p>
 
 </div>
 </div>
@@ -384,7 +492,7 @@ Here is the call graph for this function:</div>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="Partial_8cpp_source.html#l00477">477</a> of file <a class="el" href="Partial_8cpp_source.html">Partial.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Partial_8cpp_source.html#l00501">501</a> of file <a class="el" href="Partial_8cpp_source.html">Partial.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -419,7 +527,7 @@ Here is the call graph for this function:</div>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="Partial_8cpp_source.html#l00483">483</a> of file <a class="el" href="Partial_8cpp_source.html">Partial.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Partial_8cpp_source.html#l00507">507</a> of file <a class="el" href="Partial_8cpp_source.html">Partial.cpp</a>.</p>
 
 </div>
 </div>
@@ -448,7 +556,7 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 <dl class="deprecated"><dt><b><a class="el" href="deprecated.html#_deprecated000024">Deprecated</a></b></dt><dd>This outputs an XML representation of the object to STDOUT </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="Partial_8cpp_source.html#l00498">498</a> of file <a class="el" href="Partial_8cpp_source.html">Partial.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Partial_8cpp_source.html#l00522">522</a> of file <a class="el" href="Partial_8cpp_source.html">Partial.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -489,7 +597,7 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 <dl class="deprecated"><dt><b><a class="el" href="deprecated.html#_deprecated000025">Deprecated</a></b></dt><dd></dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="Partial_8cpp_source.html#l00593">593</a> of file <a class="el" href="Partial_8cpp_source.html">Partial.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Partial_8cpp_source.html#l00617">617</a> of file <a class="el" href="Partial_8cpp_source.html">Partial.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">

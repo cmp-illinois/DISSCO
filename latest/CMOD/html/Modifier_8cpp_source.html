@@ -259,7 +259,7 @@ $(function() {
 <div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span> </div>
 <div class="foldopen" id="foldopen00161" data-start="{" data-end="}">
 <div class="line"><a id="l00161" name="l00161"></a><span class="lineno"><a class="line" href="classModifier.html#a73e8a403e2018624def323f29cd3263f">  161</a></span><span class="keywordtype">float</span> <a class="code hl_function" href="classModifier.html#a73e8a403e2018624def323f29cd3263f">Modifier::getProbability</a>(<span class="keywordtype">double</span> checkPoint) {</div>
-<div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span>  <span class="keywordflow">if</span> (checkPoint &lt; 0 || checkPoint &gt; 1) {</div>
+<div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span>  <span class="keywordflow">if</span> (!(checkPoint &gt;= 0 &amp;&amp; checkPoint &lt;= 1)) { <span class="comment">// the negated form also catches NaN</span></div>
 <div class="line"><a id="l00163" name="l00163"></a><span class="lineno">  163</span>    cerr &lt;&lt; <span class="stringliteral">&quot;Modifier::getProbability -- Error: checkPt out of bounds;&quot;</span> &lt;&lt; endl;</div>
 <div class="line"><a id="l00164" name="l00164"></a><span class="lineno">  164</span>    cerr &lt;&lt; <span class="stringliteral">&quot;        checkPoint = &quot;</span> &lt;&lt; checkPoint &lt;&lt; endl;</div>
 <div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span>    <span class="keywordflow">return</span> -1;</div>

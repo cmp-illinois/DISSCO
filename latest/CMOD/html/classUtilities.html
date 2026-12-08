@@ -105,6 +105,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a1bd875713d48bdf04c6abffe12170112" id="r_a1bd875713d48bdf04c6abffe12170112"><td class="memItemLeft" align="right" valign="top">Envelope *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1bd875713d48bdf04c6abffe12170112">getEnvelopeshape</a> (int env_num, double scale)</td></tr>
 <tr class="memitem:a1a4ad5a0a33507ffaa60cb8d52447b09" id="r_a1a4ad5a0a33507ffaa60cb8d52447b09"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1a4ad5a0a33507ffaa60cb8d52447b09">addSound</a> (Sound *_sound)</td></tr>
 <tr class="memitem:abdaf48bb2075a2c263f419b5367a84c9" id="r_abdaf48bb2075a2c263f419b5367a84c9"><td class="memItemLeft" align="right" valign="top">MultiTrack *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abdaf48bb2075a2c263f419b5367a84c9">doneCMOD</a> ()</td></tr>
+<tr class="memitem:a5bc253845272794b926e9e4989edd61e" id="r_a5bc253845272794b926e9e4989edd61e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5bc253845272794b926e9e4989edd61e">setRenderSeed</a> (std::uint64_t seed)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
@@ -210,7 +211,7 @@ Public Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="Utilities_8cpp_source.html#l00108">108</a> of file <a class="el" href="Utilities_8cpp_source.html">Utilities.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Utilities_8cpp_source.html#l00141">141</a> of file <a class="el" href="Utilities_8cpp_source.html">Utilities.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -244,7 +245,7 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 <p>Destructor </p>
 
-<p class="definition">Definition at line <a class="el" href="Utilities_8cpp_source.html#l00376">376</a> of file <a class="el" href="Utilities_8cpp_source.html">Utilities.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Utilities_8cpp_source.html#l00409">409</a> of file <a class="el" href="Utilities_8cpp_source.html">Utilities.cpp</a>.</p>
 
 </div>
 </div>
@@ -272,7 +273,7 @@ Here is the call graph for this function:</div>
 <p>This adds the _sound to the score iff _soundSynthesis == TRUE Otherwise deletes _sound</p>
 <p>\ TODO: Find difference between a Score with and without _soundSynthesis </p>
 
-<p class="definition">Definition at line <a class="el" href="Utilities_8cpp_source.html#l00678">678</a> of file <a class="el" href="Utilities_8cpp_source.html">Utilities.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Utilities_8cpp_source.html#l00711">711</a> of file <a class="el" href="Utilities_8cpp_source.html">Utilities.cpp</a>.</p>
 
 </div>
 </div>
@@ -294,7 +295,7 @@ Here is the call graph for this function:</div>
 <p>No score means _soundSynthesis == FALSE</p>
 <p>\ TODO: Find difference between a Score with and without _soundSynthesis </p>
 
-<p class="definition">Definition at line <a class="el" href="Utilities_8cpp_source.html#l00690">690</a> of file <a class="el" href="Utilities_8cpp_source.html">Utilities.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Utilities_8cpp_source.html#l00730">730</a> of file <a class="el" href="Utilities_8cpp_source.html">Utilities.cpp</a>.</p>
 
 </div>
 </div>
@@ -326,7 +327,7 @@ Here is the call graph for this function:</div>
 <dl class="section return"><dt>Returns</dt><dd>The XML string evaluated as a number</dd></dl>
 <p>\ TODO: Figure out what significance _object has </p>
 
-<p class="definition">Definition at line <a class="el" href="Utilities_8cpp_source.html#l00478">478</a> of file <a class="el" href="Utilities_8cpp_source.html">Utilities.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Utilities_8cpp_source.html#l00511">511</a> of file <a class="el" href="Utilities_8cpp_source.html">Utilities.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -355,7 +356,7 @@ Here is the call graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Utilities_8cpp_source.html#l00593">593</a> of file <a class="el" href="Utilities_8cpp_source.html">Utilities.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Utilities_8cpp_source.html#l00626">626</a> of file <a class="el" href="Utilities_8cpp_source.html">Utilities.cpp</a>.</p>
 
 </div>
 </div>
@@ -393,7 +394,7 @@ Here is the call graph for this function:</div>
 <dl class="section return"><dt>Returns</dt><dd>The CMOD object this function returns</dd></dl>
 <p>\ TODO: Figure out what significance _object has </p>
 
-<p class="definition">Definition at line <a class="el" href="Utilities_8cpp_source.html#l00561">561</a> of file <a class="el" href="Utilities_8cpp_source.html">Utilities.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Utilities_8cpp_source.html#l00594">594</a> of file <a class="el" href="Utilities_8cpp_source.html">Utilities.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -422,7 +423,7 @@ Here is the call graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Utilities_8cpp_source.html#l00589">589</a> of file <a class="el" href="Utilities_8cpp_source.html">Utilities.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Utilities_8cpp_source.html#l00622">622</a> of file <a class="el" href="Utilities_8cpp_source.html">Utilities.cpp</a>.</p>
 
 </div>
 </div>
@@ -445,7 +446,7 @@ Here is the call graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Utilities_8cpp_source.html#l00471">471</a> of file <a class="el" href="Utilities_8cpp_source.html">Utilities.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Utilities_8cpp_source.html#l00504">504</a> of file <a class="el" href="Utilities_8cpp_source.html">Utilities.cpp</a>.</p>
 
 </div>
 </div>
@@ -464,7 +465,7 @@ Here is the call graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Utilities_8cpp_source.html#l00585">585</a> of file <a class="el" href="Utilities_8cpp_source.html">Utilities.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Utilities_8cpp_source.html#l00618">618</a> of file <a class="el" href="Utilities_8cpp_source.html">Utilities.cpp</a>.</p>
 
 </div>
 </div>
@@ -487,7 +488,7 @@ Here is the call graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Utilities_8cpp_source.html#l00597">597</a> of file <a class="el" href="Utilities_8cpp_source.html">Utilities.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Utilities_8cpp_source.html#l00630">630</a> of file <a class="el" href="Utilities_8cpp_source.html">Utilities.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -521,7 +522,7 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 <p>Gets the envelope shape in env_lib corresponding to env_num and scale it </p><dl class="section return"><dt>Returns</dt><dd>envelope pointer </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="Utilities_8cpp_source.html#l02254">2254</a> of file <a class="el" href="Utilities_8cpp_source.html">Utilities.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Utilities_8cpp_source.html#l02294">2294</a> of file <a class="el" href="Utilities_8cpp_source.html">Utilities.cpp</a>.</p>
 
 </div>
 </div>
@@ -552,7 +553,7 @@ Here is the call graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>The DOMElement the string represents </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="Utilities_8cpp_source.html#l00386">386</a> of file <a class="el" href="Utilities_8cpp_source.html">Utilities.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Utilities_8cpp_source.html#l00419">419</a> of file <a class="el" href="Utilities_8cpp_source.html">Utilities.cpp</a>.</p>
 
 </div>
 </div>
@@ -698,7 +699,7 @@ Here is the call graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>whether the element is a sieve function that can be aligned </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="Utilities_8cpp_source.html#l00552">552</a> of file <a class="el" href="Utilities_8cpp_source.html">Utilities.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Utilities_8cpp_source.html#l00585">585</a> of file <a class="el" href="Utilities_8cpp_source.html">Utilities.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -765,7 +766,7 @@ Here is the caller graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>A vector containing the separate elements </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="Utilities_8cpp_source.html#l00604">604</a> of file <a class="el" href="Utilities_8cpp_source.html">Utilities.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Utilities_8cpp_source.html#l00637">637</a> of file <a class="el" href="Utilities_8cpp_source.html">Utilities.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -809,7 +810,7 @@ Here is the call graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>The _originalString without any spaces </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="Utilities_8cpp_source.html#l00700">700</a> of file <a class="el" href="Utilities_8cpp_source.html">Utilities.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Utilities_8cpp_source.html#l00740">740</a> of file <a class="el" href="Utilities_8cpp_source.html">Utilities.cpp</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -835,6 +836,26 @@ Here is the caller graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="346,190,317,193,316,188,351,190"/>
 </map>
 </div>
+
+</div>
+</div>
+<a id="a5bc253845272794b926e9e4989edd61e" name="a5bc253845272794b926e9e4989edd61e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5bc253845272794b926e9e4989edd61e">&#9670;&#160;</a></span>setRenderSeed()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Utilities::setRenderSeed </td>
+          <td>(</td>
+          <td class="paramtype">std::uint64_t</td>          <td class="paramname"><span class="paramname"><em>seed</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Render with private random streams derived from <span class="tt">seed</span> (see LASS RenderRandom.h and Score::setRenderSeed). Call before the first sound is added. Does nothing when sound synthesis is off. </p>
+
+<p class="definition">Definition at line <a class="el" href="Utilities_8cpp_source.html#l00723">723</a> of file <a class="el" href="Utilities_8cpp_source.html">Utilities.cpp</a>.</p>
 
 </div>
 </div>
@@ -868,7 +889,7 @@ Here is the caller graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>A string representing the DOMElement </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="Utilities_8cpp_source.html#l00438">438</a> of file <a class="el" href="Utilities_8cpp_source.html">Utilities.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Utilities_8cpp_source.html#l00471">471</a> of file <a class="el" href="Utilities_8cpp_source.html">Utilities.cpp</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">

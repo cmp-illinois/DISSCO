@@ -1,8 +1,12 @@
 <map id="Score::add" name="Score::add">
-<area shape="rect" id="Node000001" title=" " alt="" coords="5,5,95,33"/>
-<area shape="rect" id="Node000002" href="$classParameterLib.html#ab7c9e5e33bc46baaa3e75514c53cd2b0" title=" " alt="" coords="368,5,545,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="95,17,353,17,352,22,95,22"/>
-<area shape="rect" id="Node000003" href="$classSound.html#a6dea3ab5c56ffabb1a30163c62ecd211" title=" " alt="" coords="143,31,320,58"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="95,23,130,29,125,31,95,28"/>
-<area shape="poly" id="edge3_Node000003_Node000002" title=" " alt="" coords="320,32,350,31,355,31,320,37"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,81,95,109"/>
+<area shape="rect" id="Node000002" href="$classRenderRandom.html#a6a096ff1d565b33e114d4bacc9bb61b2" title="A seed for child index of a stream seeded with parent." alt="" coords="146,5,316,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="78,79,142,49,176,37,171,40,144,54,81,83"/>
+<area shape="rect" id="Node000003" href="$classParameterLib.html#ab7c9e5e33bc46baaa3e75514c53cd2b0" title=" " alt="" coords="368,81,545,109"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="95,93,353,93,352,98,95,98"/>
+<area shape="rect" id="Node000004" href="$classSound.html#a6dea3ab5c56ffabb1a30163c62ecd211" title=" " alt="" coords="143,107,320,134"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="95,99,130,105,125,107,95,104"/>
+<area shape="rect" id="Node000005" href="$classSound.html#a29da68d83f6d1e4ad2702e6d52f3cd75" title=" " alt="" coords="148,159,315,186"/>
+<area shape="poly" id="edge5_Node000001_Node000005" title=" " alt="" coords="75,107,144,143,165,153,159,153,142,148,73,112"/>
+<area shape="poly" id="edge4_Node000004_Node000003" title=" " alt="" coords="320,108,355,106,350,107,320,113"/>
 </map>

@@ -1,19 +1,21 @@
 <map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
-<area shape="rect" id="Node000000" href="$classDynamicVariable.html" title=" " alt="" coords="5,84,138,112"/>
+<area shape="rect" id="Node000000" href="$classDynamicVariable.html" title=" " alt="" coords="5,109,138,137"/>
 <area shape="rect" id="Node000001" href="$classConstant.html" title=" " alt="" coords="244,5,323,33"/>
-<area shape="poly" id="edge7_Node000000_Node000001" title=" " alt="" coords="113,75,185,43,245,27,241,30,187,48,116,79"/>
+<area shape="poly" id="edge8_Node000000_Node000001" title=" " alt="" coords="100,98,139,69,185,43,246,25,241,28,187,48,142,74,103,102"/>
 <area shape="rect" id="Node000002" href="$classDynamicVariableSequence.html" title=" " alt="" coords="186,57,381,85"/>
-<area shape="poly" id="edge8_Node000000_Node000002" title=" " alt="" coords="152,85,187,82,183,85,154,90"/>
+<area shape="poly" id="edge9_Node000000_Node000002" title=" " alt="" coords="145,103,226,84,222,87,147,107"/>
 <area shape="rect" id="Node000003" href="$classEnvelope.html" title=" " alt="" coords="243,109,324,137"/>
-<area shape="poly" id="edge9_Node000000_Node000003" title=" " alt="" coords="153,105,245,117,240,120,154,110"/>
-<area shape="rect" id="Node000005" href="$classInterpolator.html" title=" " alt="" coords="235,175,332,202"/>
-<area shape="poly" id="edge11_Node000000_Node000005" title=" " alt="" coords="118,116,187,146,249,173,244,175,185,151,118,121"/>
-<area shape="rect" id="Node000004" href="$classProbabilityEnvelope.html" title="Envelope subclass with probability&#45;distribution semantics." alt="" coords="440,96,592,124"/>
-<area shape="poly" id="edge10_Node000003_Node000004" title=" " alt="" coords="339,117,443,113,437,115,340,123"/>
-<area shape="rect" id="Node000006" href="$classCubicSplineInterpolator.html" title=" " alt="" coords="430,148,603,176"/>
-<area shape="poly" id="edge12_Node000005_Node000006" title=" " alt="" coords="347,179,432,171,426,172,348,184"/>
-<area shape="rect" id="Node000007" href="$classExponentialInterpolator.html" title=" " alt="" coords="429,200,603,228"/>
-<area shape="poly" id="edge13_Node000005_Node000007" title=" " alt="" coords="347,193,431,204,426,205,347,198"/>
-<area shape="rect" id="Node000008" href="$classLinearInterpolator.html" title=" " alt="" coords="448,252,585,280"/>
-<area shape="poly" id="edge14_Node000005_Node000008" title=" " alt="" coords="339,205,430,237,470,252,465,251,428,242,338,211"/>
+<area shape="poly" id="edge10_Node000000_Node000003" title=" " alt="" coords="153,121,245,122,240,125,154,126"/>
+<area shape="rect" id="Node000005" href="$classInterpolator.html" title=" " alt="" coords="235,161,332,189"/>
+<area shape="poly" id="edge12_Node000000_Node000005" title=" " alt="" coords="146,139,237,162,232,165,146,144"/>
+<area shape="rect" id="Node000009" href="$classSampledVariable.html" title=" " alt="" coords="218,213,349,241"/>
+<area shape="poly" id="edge16_Node000000_Node000009" title=" " alt="" coords="102,144,142,172,187,198,221,213,216,213,185,203,139,177,101,149"/>
+<area shape="rect" id="Node000004" href="$classProbabilityEnvelope.html" title="Envelope subclass with probability&#45;distribution semantics." alt="" coords="440,83,592,110"/>
+<area shape="poly" id="edge11_Node000003_Node000004" title=" " alt="" coords="339,114,443,104,437,106,340,119"/>
+<area shape="rect" id="Node000006" href="$classCubicSplineInterpolator.html" title=" " alt="" coords="430,135,603,162"/>
+<area shape="poly" id="edge13_Node000005_Node000006" title=" " alt="" coords="347,165,432,158,426,159,348,171"/>
+<area shape="rect" id="Node000007" href="$classExponentialInterpolator.html" title=" " alt="" coords="429,187,603,214"/>
+<area shape="poly" id="edge14_Node000005_Node000007" title=" " alt="" coords="347,179,431,191,426,191,347,185"/>
+<area shape="rect" id="Node000008" href="$classLinearInterpolator.html" title=" " alt="" coords="448,239,585,266"/>
+<area shape="poly" id="edge15_Node000005_Node000008" title=" " alt="" coords="347,188,382,199,430,223,466,238,461,238,428,228,380,204,347,193"/>
 </map>

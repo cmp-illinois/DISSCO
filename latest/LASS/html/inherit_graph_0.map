@@ -1,11 +1,13 @@
 <map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
-<area shape="rect" id="Node000000" href="$classAbstractIterator.html" title=" " alt="" coords="5,49,157,94"/>
+<area shape="rect" id="Node000000" href="$classAbstractIterator.html" title=" " alt="" coords="5,76,157,120"/>
 <area shape="rect" id="Node000001" href="$classDynamicVariableSequenceIterator.html" title=" " alt="" coords="205,5,448,33"/>
-<area shape="poly" id="edge1_Node000000_Node000001" title=" " alt="" coords="171,49,260,32,255,35,173,54"/>
+<area shape="poly" id="edge1_Node000000_Node000001" title=" " alt="" coords="143,67,204,43,252,32,248,35,205,48,145,71"/>
 <area shape="rect" id="Node000002" href="$classEnvelopeIterator.html" title=" " alt="" coords="262,57,391,85"/>
-<area shape="poly" id="edge2_Node000000_Node000002" title=" " alt="" coords="172,69,263,70,259,72,173,74"/>
+<area shape="poly" id="edge2_Node000000_Node000002" title=" " alt="" coords="172,85,263,77,259,80,173,91"/>
 <area shape="rect" id="Node000003" href="$classInterpolatorIterator.html" title=" " alt="" coords="254,109,399,137"/>
-<area shape="poly" id="edge3_Node000000_Node000003" title=" " alt="" coords="172,88,260,108,255,110,172,93"/>
+<area shape="poly" id="edge3_Node000000_Node000003" title=" " alt="" coords="172,105,256,115,251,117,172,110"/>
+<area shape="rect" id="Node000007" href="$classSampledVariable_1_1SampledVariableIterator.html" title=" " alt="" coords="228,161,424,206"/>
+<area shape="poly" id="edge7_Node000000_Node000007" title=" " alt="" coords="148,124,206,146,244,160,238,160,204,151,147,129"/>
 <area shape="rect" id="Node000004" href="$classCubicSplineInterpolatorIterator.html" title=" " alt="" coords="496,57,718,85"/>
 <area shape="poly" id="edge4_Node000003_Node000004" title=" " alt="" coords="414,104,531,85,526,86,415,110"/>
 <area shape="rect" id="Node000005" href="$classExponentialInterpolatorIterator.html" title=" " alt="" coords="496,109,718,137"/>
