@@ -243,15 +243,24 @@ MultiTrack* Sound::render(
     //------------------
     // With a render seed, stream 0 is for this sound's detune draws and
     // stream i+1 is partial i's; otherwise everything uses the global stream.
+    // Bug fix: the partials also get a stream they share, for transients and
+    // noise applied by SOUND (see Partial::setSoundRenderSeed); before, each
+    // partial always used its own. -- Tony Chai, 2026
     std::optional<RenderRandom> detuneRandom;
     if (renderSeed_)
       detuneRandom.emplace(RenderRandom::derive(*renderSeed_, 0));
     RenderRandom* detuneRandomPtr = detuneRandom ? &*detuneRandom : nullptr;
-    for (size_t index = 0; index < partials_.size(); ++index)
+    constexpr std::uint64_t sharedStream = ~std::uint64_t(0);
+    for (size_t index = 0; index < partials_.size(); ++index) {
       partials_[index].setRenderSeed(
           renderSeed_ ? std::optional<std::uint64_t>(
                             RenderRandom::derive(*renderSeed_, index + 1))
                       : std::nullopt);
+      partials_[index].setSoundRenderSeed(
+          renderSeed_ ? std::optional<std::uint64_t>(
+                            RenderRandom::derive(*renderSeed_, sharedStream))
+                      : std::nullopt);
+    }
 
     if (size() != 0) {
       cout << "\t Creating Envelopes..." << endl;
