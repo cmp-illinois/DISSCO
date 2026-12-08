@@ -38,6 +38,5 @@ extern string rest_ratios[SIZE2];
 
 extern string pow_of_2[10];
 
-extern string modifiers[40];
 
 #endif

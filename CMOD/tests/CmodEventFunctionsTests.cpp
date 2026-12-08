@@ -5,7 +5,7 @@
 // that a Start Time can't use the child's type. -- Tony Chai, 2026
 //
 // Also checks that a note Bottom ("n...") ignores its unused modifier
-// settings, which LASSIE hides.
+// settings, which LASSIE hides, and which score marks its notes print.
 //
 // Usage (ctest passes this): CmodEventFunctionsTests <cmod>
 //
@@ -15,7 +15,9 @@
 // on it, and checks the numbers cmod reports in the project's .particel file
 // (the start, duration and name of every child, and the frequencies of every
 // sound). Sound synthesis is turned off to keep the runs fast; the particel
-// is written either way.
+// is written either way. Score tests read the LilyPond file cmod writes; a
+// stand-in "lilypond" that only fails is put first on PATH, so the tests
+// don't depend on LilyPond being installed.
 
 #include <cctype>
 #include <chrono>
@@ -182,29 +184,36 @@ std::string spectrumXml(int partials, const std::string& deviation)
            "<Spectrum>" + spectrum + "</Spectrum></Event>";
 }
 
-// A Note object, which a note Bottom ("n...") builds instead of a sound.
-std::string noteXml(const std::string& name)
+// A Note object, which a note Bottom ("n...") builds instead of a sound,
+// with the score marks checked on it.
+std::string noteXml(const std::string& name, const std::vector<std::string>& marks = {})
 {
+    std::string modifiers;
+    for (const std::string& mark : marks)
+        modifiers += "<Modifier>" + mark + "</Modifier>";
     return "<Event orderInPalette=\"0\"><EventType>12</EventType><Name>" + name
-        + "</Name><NoteInfo><Staffs>0</Staffs><Modifiers/></NoteInfo></Event>";
+        + "</Name><NoteInfo><Staffs>0</Staffs><Modifiers>" + modifiers
+        + "</Modifiers></NoteInfo></Event>";
 }
 
 // A 30-second piece (1800 EDU: 60 BPM, 60 EDU per beat) whose top event is
 // named "0", with synthesis off and the particel on. `objects` is added after
 // the spectrum "sp1" (e.g. Note objects).
+// With score, the score is printed too (cmod writes event_functions.ly).
 std::string projectXml(const std::vector<EventSpec>& events, int partials = 1,
                        const std::string& deviation = "0",
-                       const std::string& objects = "")
+                       const std::string& objects = "", bool score = false)
 {
     std::string xml =
         "<?xml version='1.0' encoding='UTF-8'?><ProjectRoot><ProjectConfiguration>"
         "<Title>event_functions</Title><FileFlag>THMLBsnv</FileFlag><TopEvent>0</TopEvent>"
         "<PieceStartTime>0</PieceStartTime><Duration>30</Duration><Synthesis>False</Synthesis>"
-        "<Score>False</Score><GrandStaff>False</GrandStaff><NumberOfStaff>1</NumberOfStaff>"
+        "<Score>" + std::string(score ? "True" : "False") + "</Score>"
+        "<GrandStaff>False</GrandStaff><NumberOfStaff>1</NumberOfStaff>"
         "<NumberOfChannels>2</NumberOfChannels><SampleRate>44100</SampleRate>"
         "<SampleSize>24</SampleSize><NumberOfThreads>1</NumberOfThreads>"
         "<OutputParticel>True</OutputParticel><Seed>event-functions</Seed>"
-        "</ProjectConfiguration><NoteModifiers><DefaultModifiers/><CustomModifiers/></NoteModifiers>"
+        "</ProjectConfiguration>"
         "<EnvelopeLibrary>\n2\nEnvelope 1\n3\n"
         "0.000     0.000     LINEAR              FLEXIBLE    0.500\n"
         "0.500     1.000     LINEAR              FLEXIBLE    0.500\n"
@@ -409,6 +418,7 @@ struct CmodRun {
     int exitCode = -1;
     std::string output;     // everything cmod printed
     std::string particel;   // empty if cmod wrote none
+    std::string score;      // the LilyPond file; empty if cmod wrote none
 };
 
 // Writes the project into a fresh folder, runs cmod on it there (the way
@@ -450,8 +460,60 @@ CmodRun runCmod(const std::string& project)
     const fs::path particel = folder / "event_functions.particel";
     if (fs::exists(particel))
         run.particel = readFile(particel);
+    const fs::path score = folder / "event_functions.ly";
+    if (fs::exists(score))
+        run.score = readFile(score);
     fs::remove_all(folder);
     return run;
+}
+
+// Composes a project with the score on and returns what cmod printed and
+// wrote. The stand-in lilypond always fails, so cmod is expected to stop
+// with that error right after writing the LilyPond file; anything else
+// stops the test.
+CmodRun composeScore(const std::string& project)
+{
+    CmodRun run = runCmod(project);
+    if (run.score.empty() || run.output.find("LilyPond failed") == std::string::npos) {
+        std::string output = run.output;
+        if (output.size() > 1500)
+            output = "..." + output.substr(output.size() - 1500);
+        require(false, "cmod wrote no score (exit code " + std::to_string(run.exitCode)
+                           + "). Its output ended with:\n" + output);
+    }
+    require(!run.particel.empty(), "cmod wrote no particel");
+    return run;
+}
+
+// How many times `text` contains `part`.
+int occurrences(const std::string& text, const std::string& part)
+{
+    int count = 0;
+    for (std::size_t pos = text.find(part); pos != std::string::npos;
+         pos = text.find(part, pos + part.size()))
+        ++count;
+    return count;
+}
+
+// Puts a "lilypond" that only exits with an error first on PATH. Returns
+// its folder, for removing after the tests.
+fs::path useFailingLilyPond()
+{
+    const fs::path folder = freshFolder("fake-lilypond");
+#ifdef _WIN32
+    std::ofstream(folder / "lilypond.cmd") << "@exit /b 1\r\n";
+    const char* previous = std::getenv("PATH");
+    const std::string path = folder.string() + ";" + (previous ? previous : "");
+    _putenv_s("PATH", path.c_str());
+#else
+    const fs::path script = folder / "lilypond";
+    std::ofstream(script) << "#!/bin/sh\nexit 1\n";
+    fs::permissions(script, fs::perms::owner_all);
+    const char* previous = std::getenv("PATH");
+    const std::string path = folder.string() + ":" + (previous ? previous : "");
+    setenv("PATH", path.c_str(), 1);
+#endif
+    return folder;
 }
 
 // Composes the project and returns the parsed particel. Stops the test if
@@ -839,6 +901,50 @@ void testNoteBottomIgnoresModifierSettings()
            "note Bottom with an invalid sampling scope: CMOD must still build its notes");
 }
 
+// A note Bottom whose one note uses the Note object "no0".
+EventSpec noteBottom(const std::string& name)
+{
+    EventSpec bottom = soundEvent(name);
+    bottom.layers = {{{"no0", 12}}};
+    return bottom;
+}
+
+// Each Bottom prints one quarter note (60 EDU per beat, 1 second each).
+EventSpec topOfNoteBottoms(const std::string& bottoms, const std::string& bottomName = "n1")
+{
+    EventSpec top;
+    top.children = bottoms;
+    top.start = childNum;
+    top.layers = {{{bottomName, 4}}};
+    return top;
+}
+
+// The marks checked on a Note object are printed on every note made from
+// it. A name DISSCO can't print (+8va, -8va, a typo) is left out with one
+// warning per name; "null", an old checkbox meaning "no mark", is ignored.
+void testNoteObjectMarks()
+{
+    const CmodRun run = composeScore(projectXml(
+        {topOfNoteBottoms("3"), noteBottom("n1")}, 1, "0",
+        noteXml("no0", {"accent", "+8va", "null", "tenuto", "-8va"}), true));
+    expect(occurrences(run.score, "\\accent") == 3,
+           "accent on 3 notes: expected 3 \\accent in the score, found "
+               + std::to_string(occurrences(run.score, "\\accent")));
+    expect(occurrences(run.score, "\\tenuto") == 3,
+           "tenuto on 3 notes: expected 3 \\tenuto in the score, found "
+               + std::to_string(occurrences(run.score, "\\tenuto")));
+    expect(run.score.find("8va") == std::string::npos && run.score.find("null") == std::string::npos,
+           "+8va, -8va and null must not reach the score");
+    for (const char* mark : {"+8va", "-8va"}) {
+        const std::string warning =
+            std::string("score mark \"") + mark + "\" is not one DISSCO can print";
+        expect(occurrences(run.output, warning) == 1,
+               std::string("expected one warning about ") + mark + " for 3 notes, found "
+                   + std::to_string(occurrences(run.output, warning)));
+    }
+    expect(run.output.find("\"null\"") == std::string::npos, "null must not be warned about");
+}
+
 // Runs one test and reports it by name; a failure stops only that test.
 void runTest(const std::string& name, void (*test)(), std::vector<std::string>& failedTests)
 {
@@ -870,6 +976,7 @@ int main(int argc, char** argv)
         return 2;
     }
     cmodProgram = fs::absolute(argv[1]);
+    const fs::path fakeLilyPond = useFailingLilyPond();
 
     std::vector<std::string> failedTests;
     runTest("CURRENT_CHILD_NUM", testCurrentChildNum, failedTests);
@@ -886,6 +993,9 @@ int main(int argc, char** argv)
     runTest("comparison next to a function", testComparisonNextToFunction, failedTests);
     runTest("note Bottom ignores its modifier settings", testNoteBottomIgnoresModifierSettings,
             failedTests);
+    runTest("Note object marks", testNoteObjectMarks, failedTests);
+
+    fs::remove_all(fakeLilyPond);
 
     if (!failedTests.empty()) {
         std::cerr << '\n' << failedTests.size() << " CMOD event function test(s) failed:\n";

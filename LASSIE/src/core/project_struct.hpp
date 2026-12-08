@@ -109,31 +109,16 @@ class Project : public QObject {
         EnvelopeLibraryEntry *elentry = nullptr;
         QList<MarkovModel<float>> markov_models;
 
-        /* list of custom note modifiers, per user */
-        QList<QString> custom_note_modifiers;
-        /* dict of known default modifiers */
-        QMap<QString, bool> default_note_modifiers{
-            {"+8va", true},          {"-8va", true},
-            {"accent", true},        {"coda", true},
-            {"downbow", true},       {"downmordent", true},
-            {"downprall", true},     {"espressivo", true},
-            {"fermata", true},       {"flageolet", true},
-            {"halfopen", true},      {"lheel", true},
-            {"lineprall", true},     {"longfermata", true},
-            {"ltoe", true},          {"marcato", true},
-            {"mordent", true},       {"null", true},
-            {"open", true},          {"portato", true},
-            {"prall", true},         {"pralldown", true},
-            {"prallmordent", true},  {"prallprall", true},
-            {"prallup", true},       {"reverseturn", true},
-            {"rheel", true},         {"rtoe", true},
-            {"segno", true},         {"shortfermata", true},
-            {"snappizzicato", true}, {"staccatissimo", true},
-            {"staccato", true},      {"stopped", true},
-            {"tenuto", true},        {"trill", true},
-            {"turn", true},          {"upbow", true},
-            {"upmordent", true},     {"upprall", true},
-            {"varcoda", true},       {"verylongfermata", true}};
+        /* Note objects that had +8va or -8va checked when the project was
+           opened. Those marks were never printed, so LASSIE removes them on
+           open and tells the user once. */
+        QStringList notes_with_removed_octave_marks;
+        /* The <NoteModifiers> section of an older project (a default-mark
+           list and custom mark names). Nothing uses it, but it may hold
+           names a user typed, so it is saved back unchanged. New projects
+           don't have one. */
+        bool has_legacy_note_modifiers = false;
+        QString legacy_note_modifiers;
 };
 
 /**
@@ -218,7 +203,9 @@ class ProjectManager : public QObject {
         EnvelopeLibraryEntry*& envlibentries() { return curr_project_->elentry; }
         QList<MarkovModel<float>>& markovmodels() { return curr_project_->markov_models; }
         
-        QList<QString>& customnotemodifiers() { return curr_project_->custom_note_modifiers; }
+        QStringList& noteswithremovedoctavemarks() { return curr_project_->notes_with_removed_octave_marks; }
+        bool haslegacynotemodifiers() const { return curr_project_->has_legacy_note_modifiers; }
+        const QString& legacynotemodifiers() const { return curr_project_->legacy_note_modifiers; }
 
         /**
          * @brief Append a default-constructed event of the given type to the project.

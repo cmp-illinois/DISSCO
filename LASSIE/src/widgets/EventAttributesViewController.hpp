@@ -179,7 +179,6 @@ private:
     // class SoundPartialHBox*      m_soundPartialHboxes;    // head of doubly-linked partials
 
     QList<LayerBox*>                 m_layerBoxes;
-    // QList<class QCheckBox*>          m_noteModifierCheckBoxes;
 
     // // internal helpers
     void showCurrentEventData();

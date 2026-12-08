@@ -98,11 +98,13 @@ target_link_libraries(LASSIE PRIVATE
     Qt6::Network
     LASS
     DISSCO::ModifierUsage
+    DISSCO::NotationMarks
 )
 # Note: LASSIE invokes the CMOD executable as a subprocess (see CMOD_BINARY
 # below and the QProcess::start call in MainWindow::runProject), so the
 # executable itself is intentionally NOT in the link list. Both executables
-# instead share the Qt-free DISSCO::ModifierUsage library defined by CMOD.
+# instead share the Qt-free DISSCO::ModifierUsage library and the
+# DISSCO::NotationMarks list defined by CMOD.
 # LASS, which LASSIE was previously pulling in transitively through CMOD's
 # PUBLIC interface, is now linked directly.
 # LASSIE does its own XML handling with Qt's QtXml (QDomDocument), so it
@@ -283,6 +285,20 @@ if(BUILD_TESTING)
     )
     set_tests_properties(LASSIE.SoundOnlyFields PROPERTIES
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen;DISSCO_TEST_SOUND_ONLY_FIELDS=1;DISSCO_TEST_PROJECT=${CMAKE_SOURCE_DIR}/Documents/examples/tutorial_sound/first_sound.dissco"
+        TIMEOUT 30
+    )
+
+    # The Note page offers exactly the score marks CMOD prints, and keeps
+    # what is checked.
+    target_sources(LASSIE PRIVATE
+        tests/NotationMarksTest.cpp
+        tests/NotationMarksTest.hpp
+    )
+    add_test(NAME LASSIE.NotationMarks
+        COMMAND LASSIE
+    )
+    set_tests_properties(LASSIE.NotationMarks PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;DISSCO_TEST_NOTATION_MARKS=1;DISSCO_TEST_PROJECT=${CMAKE_CURRENT_SOURCE_DIR}/tests/data/roundtrip_all_objects.dissco"
         TIMEOUT 30
     )
 

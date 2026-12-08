@@ -75,6 +75,48 @@ namespace QtParser {
         return hasChildElement ? result : textBuffer;
     }
 
+    /// @brief Like readInner, for a section that is kept and saved back as
+    ///   it is: every piece of text is kept exactly as written, spaces
+    ///   included, and text split by CDATA is joined again. Only the
+    ///   whitespace between tags (indentation) is dropped.
+    inline QString readInnerVerbatim(QXmlStreamReader& r) {
+        QString result;
+        QXmlStreamWriter w(&result);
+        QString text;
+        bool hasChildElement = false;
+        int depth = 0;
+        while (!r.atEnd()) {
+            r.readNext();
+            switch (r.tokenType()) {
+                case QXmlStreamReader::StartElement:
+                    if (!text.trimmed().isEmpty())
+                        w.writeCharacters(text);
+                    text.clear();
+                    hasChildElement = true;
+                    w.writeStartElement(r.name().toString());
+                    for (const auto& a : r.attributes())
+                        w.writeAttribute(a.name().toString(), a.value().toString());
+                    ++depth;
+                    break;
+                case QXmlStreamReader::EndElement:
+                    if (!text.trimmed().isEmpty())
+                        w.writeCharacters(text);
+                    text.clear();
+                    if (depth == 0)
+                        return result;
+                    w.writeEndElement();
+                    --depth;
+                    break;
+                case QXmlStreamReader::Characters:
+                    text += r.text();
+                    break;
+                default:
+                    break;
+            }
+        }
+        return hasChildElement ? result : text;
+    }
+
     /// @brief Advance to the next child StartElement and return its inner content.
     ///   Returns an empty QString if no further child element exists in the
     ///   current scope (and leaves r at the parent EndElement).
@@ -831,18 +873,11 @@ bool ProjectManager::parse(Project* p, const QString& filepath,
             }
         }
         else if (elName == "NoteModifiers") {
-            // First child: default modifiers bitstring (currently ignored — see
-            // pre-Qt code: the loop that consumed it was commented out).
-            if (r.readNextStartElement()) {
-                QtParser::readInner(r);
-                // Second child: custom modifiers list
-                if (r.readNextStartElement()) {
-                    while (r.readNextStartElement())
-                        p->custom_note_modifiers.append(QtParser::readInner(r));
-                }
-                QtParser::consumeRest(r);
-            }
-            qDebug() << "Passed modifiers";
+            // Older projects list default and custom note marks here. Nothing
+            // uses that list (the marks come from DISSCO::NotationMarks), but
+            // it is kept as it is and saved back.
+            p->has_legacy_note_modifiers = true;
+            p->legacy_note_modifiers = QtParser::readInnerVerbatim(r);
         }
         else if (elName == "EnvelopeLibrary") {
             QString envLibText = r.readElementText(QXmlStreamReader::IncludeChildElements);
@@ -942,6 +977,19 @@ bool ProjectManager::parse(Project* p, const QString& filepath,
         return fail(QStringLiteral(
             "Configured top event '%1' does not match parsed top event '%2'.")
                         .arg(configuredTopEventName, p->top_event.name));
+    }
+
+    // +8va and -8va were Note object checkboxes, but CMOD never printed
+    // them; "null" meant no mark. Remove them so the Note page shows only
+    // marks that reach the score. MainWindow tells the user about +8va/-8va.
+    p->notes_with_removed_octave_marks.clear();
+    for (NoteEvent& note : p->note_events) {
+        const qsizetype octaveMarks =
+            note.note_info.modifiers.removeAll(QStringLiteral("+8va"))
+            + note.note_info.modifiers.removeAll(QStringLiteral("-8va"));
+        note.note_info.modifiers.removeAll(QStringLiteral("null"));
+        if (octaveMarks > 0)
+            p->notes_with_removed_octave_marks.append(note.name);
     }
 
     if (errorMessage)
