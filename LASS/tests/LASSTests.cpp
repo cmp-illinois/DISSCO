@@ -457,9 +457,88 @@ void testSoundRendersItsPitchAndLength()
     }
 }
 
-// The Score settings the random-effects tests mix with.
+// The Score settings the Score tests mix with.
 constexpr m_rate_type scoreRate = 44100;
 constexpr int scoreChannels = 2;
+
+// A long piece of many short sounds, like Prof. Tipei's pieces of thousands of
+// tiny sounds: 160 sounds of 0.03 s, one every 1/16 s, so about 10 s long. The
+// Score's buffer has to grow many times while it mixes (it starts at 1 s), and
+// the result must still be exactly the piece: as long as the last sound's end
+// (within one sample), with every sound added in at its start time. Each sound
+// has its own pitch, so one landing in the wrong place shows up. (The
+// buffer used to be remade and the whole piece copied for almost every sound;
+// it now grows in big steps and is cut to the piece's length at the end.)
+// -- Tony Chai, 2026
+void testALongPieceOfShortSoundsMixesExactly()
+{
+    constexpr int count = 160;
+    constexpr double duration = 0.03;
+    const bool amplitudeTrackingBefore = Track::amplitudeTrackingEnabled();
+    auto makeSound = [&](int k) {
+        Sound* sound = new Sound(1, static_cast<m_value_type>(220 + 7 * k));
+        sound->setParam(DURATION, static_cast<m_value_type>(duration));
+        sound->setParam(START_TIME, static_cast<m_value_type>(k / 16.0));
+        return sound;
+    };
+
+    // Where the piece ends, and the reference: each sound rendered on its own
+    // and added up in double precision at its start sample.
+    double pieceEnd = 0.0;
+    std::vector<std::vector<double>> reference(scoreChannels);
+    for (int k = 0; k < count; k++) {
+        std::unique_ptr<Sound> sound(makeSound(k));
+        pieceEnd = std::max(pieceEnd, k / 16.0 + static_cast<double>(sound->getTotalDuration()));
+        std::unique_ptr<MultiTrack> alone(sound->render(scoreChannels, scoreRate));
+        const m_sample_count_type start = static_cast<m_sample_count_type>(k / 16.0 * scoreRate);
+        for (int c = 0; c < scoreChannels; c++) {
+            SoundSample& wave = alone->get(c)->getWave();
+            if (reference[c].size() < static_cast<size_t>(start + wave.getSampleCount()))
+                reference[c].resize(start + wave.getSampleCount(), 0.0);
+            for (m_sample_count_type i = 0; i < wave.getSampleCount(); i++)
+                reference[c][start + i] += wave[i];
+        }
+    }
+    const double pieceSamples = pieceEnd * scoreRate;
+
+    std::unique_ptr<MultiTrack> mix;
+    {
+        Score score(1, scoreChannels, scoreRate);
+        for (int k = 0; k < count; k++)
+            score.add(makeSound(k));  // the Score deletes each sound once rendered
+        mix.reset(score.doneAddingSounds());
+    }
+    Track::setAmplitudeTracking(amplitudeTrackingBefore);
+
+    expect(mix->size() == scoreChannels, "expected " + std::to_string(scoreChannels)
+                                             + " channels, got " + std::to_string(mix->size()));
+    for (int c = 0; c < mix->size() && c < scoreChannels; c++) {
+        SoundSample& wave = mix->get(c)->getWave();
+        const std::string channel = "channel " + std::to_string(c);
+        expect(std::abs(wave.getSampleCount() - pieceSamples) <= 1.0,
+               channel + ": the mix has " + std::to_string(wave.getSampleCount())
+                   + " samples, but the piece is " + std::to_string(pieceSamples)
+                   + " samples long (it should end where the last sound ends)");
+        double peak = 0.0, worst = 0.0;
+        m_sample_count_type worstAt = 0;
+        for (m_sample_count_type i = 0; i < wave.getSampleCount(); i++) {
+            const double expected =
+                i < static_cast<m_sample_count_type>(reference[c].size()) ? reference[c][i] : 0.0;
+            peak = std::max(peak, std::abs(expected));
+            if (std::abs(wave[i] - expected) > worst) {
+                worst = std::abs(wave[i] - expected);
+                worstAt = i;
+            }
+        }
+        expect(peak > 1e-4, channel + ": the reference is silent, so the comparison proves nothing");
+        // Same limit as testScoreMixesTheSameWayEveryTime: far above float
+        // rounding, far below one misplaced or missing sound.
+        expect(worst <= 1e-5 * peak, channel + ": the mix isn't the sounds added at their "
+                                         "start times (off by " + std::to_string(worst)
+                                         + " at sample " + std::to_string(worstAt)
+                                         + ", peak " + std::to_string(peak) + ")");
+    }
+}
 
 // Expects two mixes to be identical down to the last bit, and says how many
 // samples differ (and the first few) if they aren't.
@@ -881,6 +960,7 @@ int main()
     runTest("testPanCenteredAcrossThreeChannels", testPanCenteredAcrossThreeChannels, failedTests);
     runTest("testPanSingleChannelIsUnscaled", testPanSingleChannelIsUnscaled, failedTests);
     runTest("testSoundRendersItsPitchAndLength", testSoundRendersItsPitchAndLength, failedTests);
+    runTest("testALongPieceOfShortSoundsMixesExactly", testALongPieceOfShortSoundsMixesExactly, failedTests);
     runTest("testASoundsPartialsGetTheirTransientsTogether", testASoundsPartialsGetTheirTransientsTogether, failedTests);
     runTest("testPartialsWithTheirOwnTransientsSwellOnTheirOwn", testPartialsWithTheirOwnTransientsSwellOnTheirOwn, failedTests);
     runTest("testNoisePartialsOfASoundKeepTheirLoudness", testNoisePartialsOfASoundKeepTheirLoudness, failedTests);

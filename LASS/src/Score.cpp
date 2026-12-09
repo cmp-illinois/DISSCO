@@ -33,6 +33,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "Types.h"
 #include "StageProfiler.h"
 
+#include <algorithm>
 #include <map>
 #include <memory>
 
@@ -250,7 +251,9 @@ void Score::compositeRenderedSounds(){
   auto mix = [this](const RenderedSound& sound) {
     StageProfiler::Scope mixTime(StageProfiler::SCORE_MIX);
     checkScoreMultiTrackLength();
-    scoreMultiTrack->composite(*sound.track, sound.startTime);
+    // Cut off at the piece's current length, as when the buffer was exactly
+    // that long, so the spare room never changes the result.
+    scoreMultiTrack->composite(*sound.track, sound.startTime, scoreSampleCount());
     delete sound.track;
     semEmptySlotsRendered.post();  // Its place can hold another rendered sound
   };
@@ -307,6 +310,15 @@ MultiTrack* Score::joinThreadsAndMix(){
   compositeThread.join();
   finishTime.stop();
 
+  // Cut the spare room off the end of the buffer (see
+  // checkScoreMultiTrackLength), before the score's reverb and clipping
+  // management read its length.
+  const m_sample_count_type pieceSamples = scoreSampleCount();
+  for (Track* track : *scoreMultiTrack) {
+    track->getWave().truncate(pieceSamples);
+    if (track->hasAmp()) track->getAmp().truncate(pieceSamples);
+  }
+
   // do the reverb
   if(reverbObj != NULL)
   {
@@ -331,23 +343,42 @@ MultiTrack* Score::joinThreadsAndMix(){
 //----------------------------------------------------------------------------//
 
 void Score::checkScoreMultiTrackLength(){
-
+  // Grows the mixed score when a sound ends after its current end.
   const m_time_type endTime = scoreEndTime.load();
+
+  // Bug fix: every time the piece got longer, a new buffer exactly as long
+  // as the piece was made and the whole piece copied into it. A piece of many
+  // short sounds got longer with almost every sound: 1000 sounds over 81 s
+  // made 460 buffers and copied the piece 460 times, and on macOS the freed
+  // buffers piled up (each new one is a little bigger, so none could be
+  // reused): 903 MB for a 29 MB piece. The buffer now grows by at least half
+  // its size, so it is remade a few dozen times at most, and is cut to the
+  // piece's length at the end (joinThreadsAndMix). The mixed audio is the
+  // same. -- Tony Chai, 2026
   if ( endTime > scoreMultiTrackLength ){
       scoreMultiTrackLength = endTime;
-      m_sample_count_type newNumSamples =
-        (m_sample_count_type) (scoreMultiTrackLength * float(samplingRate));
-      MultiTrack* newScoreMultiTrack = new MultiTrack
-        (numChannels,newNumSamples,samplingRate);
+      const m_sample_count_type needed = scoreSampleCount();
+      const m_sample_count_type capacity =
+        scoreMultiTrack->get(0)->getWave().getSampleCount();
+      if (needed > capacity) {
+        const m_sample_count_type newNumSamples =
+          std::max(needed, capacity + capacity / 2);
+        MultiTrack* newScoreMultiTrack = new MultiTrack
+          (numChannels,newNumSamples,samplingRate);
 
-      newScoreMultiTrack->composite(*scoreMultiTrack, 0);
-      delete scoreMultiTrack;
-      scoreMultiTrack = newScoreMultiTrack;
+        newScoreMultiTrack->composite(*scoreMultiTrack, 0);
+        delete scoreMultiTrack;
+        scoreMultiTrack = newScoreMultiTrack;
 
-      //pthread_mutex_unlock( &mutexVectorRenderedSound );
-      cout<<"Get a longer score with length = " << endTime << " seconds."<<endl;
-
+        cout<<"Get a longer score with length = " << endTime << " seconds."<<endl;
+      }
   }
+}
+
+//----------------------------------------------------------------------------//
+m_sample_count_type Score::scoreSampleCount() const
+{
+  return (m_sample_count_type) (scoreMultiTrackLength * float(samplingRate));
 }
 
 

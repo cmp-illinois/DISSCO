@@ -108,7 +108,8 @@ m_sample_type& SoundSample::operator[](m_sample_count_type index)
     return data_[index];
 }
 //----------------------------------------------------------------------------//
-void SoundSample::composite(SoundSample& ss, m_time_type startTime)
+void SoundSample::composite(SoundSample& ss, m_time_type startTime,
+                            m_sample_count_type mixEnd)
 {
     // make sure both sound samples have the same sampling rate.
     if (samplingRate_ != ss.samplingRate_)
@@ -124,18 +125,22 @@ void SoundSample::composite(SoundSample& ss, m_time_type startTime)
     m_sample_count_type samplesToSkip = 
         m_sample_count_type(startTime * float(samplingRate_));
     m_sample_count_type lengthNeeded = samplesToCopy + samplesToSkip;
+    // How much of this object can be mixed into: all of it, or the first
+    // mixEnd samples (Score keeps spare room past the end of the piece).
+    const m_sample_count_type length =
+        (mixEnd >= 0 && mixEnd < m_sample_count_type(data_.size()))
+            ? mixEnd : m_sample_count_type(data_.size());
     
-    if ( m_sample_count_type(data_.size()) < lengthNeeded)
+    if (length < lengthNeeded)
     {
-        if ( m_sample_count_type(data_.size()) + MIN_CLIP_WARNING < lengthNeeded)
+        if (length + MIN_CLIP_WARNING < lengthNeeded)
 	{
             cerr << "WARNING: SoundSample::composite() "
                  << "sample being composited past end: "
                  << "clipping will occur." << endl;
 	}
              
-        samplesToCopy = 
-            m_sample_count_type(data_.size()) - samplesToSkip;
+        samplesToCopy = length - samplesToSkip;
             
         if (samplesToCopy <= 0) return;
     }
@@ -144,6 +149,16 @@ void SoundSample::composite(SoundSample& ss, m_time_type startTime)
     for (m_sample_count_type s=0; s<samplesToCopy; s++)
     {
         data_[s+samplesToSkip] += ss.data_[s];
+    }
+}
+
+//----------------------------------------------------------------------------//
+void SoundSample::truncate(m_sample_count_type sampleCount)
+{
+    if (sampleCount >= 0 && sampleCount < m_sample_count_type(data_.size()))
+    {
+        data_.resize(sampleCount);
+        data_.shrink_to_fit();
     }
 }
 

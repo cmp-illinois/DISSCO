@@ -292,7 +292,16 @@ private:
     **/
     // Written by add() on the composing thread, read by the mixing thread.
     std::atomic<m_time_type> scoreEndTime;
+    /**
+    * How long the mixed piece is so far, in seconds. The buffer in
+    * scoreMultiTrack can be longer (spare room, so it doesn't have to be
+    * remade for every sound); nothing is mixed past this length, and the
+    * buffer is cut to it once every sound is mixed.
+    **/
     m_time_type scoreMultiTrackLength;
+
+    /** scoreMultiTrackLength in samples. **/
+    m_sample_count_type scoreSampleCount() const;
     
     /**
     * Number of threads

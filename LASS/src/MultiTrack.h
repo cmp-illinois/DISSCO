@@ -92,8 +92,10 @@ public:
     *	This composites another MultiTrack object on top of this one.
     *	- Any extra tracks are skipped (with warning).
     *	- startTime will offset the argument MultiTrack before compositing.
+    *	- Only the first mixEnd samples are mixed into (-1: all of them).
     **/
-    void composite(MultiTrack& mt, m_time_type startTime = 0);
+    void composite(MultiTrack& mt, m_time_type startTime = 0,
+                   m_sample_count_type mixEnd = -1);
 
     /**
     *	Appends a track. The MultiTrack takes ownership of the pointer.
