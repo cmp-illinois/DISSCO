@@ -198,63 +198,80 @@ $(function() {
 </div>
 <div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span><span class="comment">//----------------------------------------------------------------------------//</span></div>
 <div class="foldopen" id="foldopen00111" data-start="{" data-end="}">
-<div class="line"><a id="l00111" name="l00111"></a><span class="lineno"><a class="line" href="classSoundSample.html#a53b3afff0865d19546b82beede0a4132">  111</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classSoundSample.html#a53b3afff0865d19546b82beede0a4132">SoundSample::composite</a>(<a class="code hl_function" href="classSoundSample.html#afac3bd89adf1afa5c3d22c873cdf302e">SoundSample</a>&amp; ss, <a class="code hl_typedef" href="Types_8h.html#a1125b6e8b8f52765d5af0d4d33edf473">m_time_type</a> startTime)</div>
-<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>{</div>
-<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>    <span class="comment">// make sure both sound samples have the same sampling rate.</span></div>
-<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>    <span class="keywordflow">if</span> (samplingRate_ != ss.samplingRate_)</div>
-<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span>    {</div>
-<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>        cerr &lt;&lt; <span class="stringliteral">&quot;ERROR: SoundSample::composite() &quot;</span></div>
-<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>             &lt;&lt; <span class="stringliteral">&quot;two SoundSamples have different sampling rates. &quot;</span></div>
-<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span>             &lt;&lt; <span class="stringliteral">&quot;Bailing out.&quot;</span> &lt;&lt; endl;</div>
-<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>        <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>    }</div>
-<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span> </div>
-<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>    <span class="comment">// find the number of samples to composite</span></div>
-<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>    <a class="code hl_typedef" href="Types_8h.html#a49c1579ca4315701997c706bf4da7924">m_sample_count_type</a> samplesToCopy = ss.<a class="code hl_function" href="classSoundSample.html#a8fe1248c64570253ba40d68a75114057">getSampleCount</a>();</div>
-<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>    <a class="code hl_typedef" href="Types_8h.html#a49c1579ca4315701997c706bf4da7924">m_sample_count_type</a> samplesToSkip = </div>
-<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span>        <a class="code hl_typedef" href="Types_8h.html#a49c1579ca4315701997c706bf4da7924">m_sample_count_type</a>(startTime * <span class="keywordtype">float</span>(samplingRate_));</div>
-<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>    <a class="code hl_typedef" href="Types_8h.html#a49c1579ca4315701997c706bf4da7924">m_sample_count_type</a> lengthNeeded = samplesToCopy + samplesToSkip;</div>
-<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>    </div>
-<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span>    <span class="keywordflow">if</span> ( <a class="code hl_typedef" href="Types_8h.html#a49c1579ca4315701997c706bf4da7924">m_sample_count_type</a>(data_.size()) &lt; lengthNeeded)</div>
-<div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span>    {</div>
-<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span>        <span class="keywordflow">if</span> ( <a class="code hl_typedef" href="Types_8h.html#a49c1579ca4315701997c706bf4da7924">m_sample_count_type</a>(data_.size()) + <a class="code hl_define" href="SoundSample_8cpp.html#a2b750f92ed1dfb5deffddf1991fed614">MIN_CLIP_WARNING</a> &lt; lengthNeeded)</div>
-<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>  {</div>
-<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span>            cerr &lt;&lt; <span class="stringliteral">&quot;WARNING: SoundSample::composite() &quot;</span></div>
-<div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span>                 &lt;&lt; <span class="stringliteral">&quot;sample being composited past end: &quot;</span></div>
-<div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span>                 &lt;&lt; <span class="stringliteral">&quot;clipping will occur.&quot;</span> &lt;&lt; endl;</div>
-<div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span>  }</div>
-<div class="line"><a id="l00136" name="l00136"></a><span class="lineno">  136</span>             </div>
-<div class="line"><a id="l00137" name="l00137"></a><span class="lineno">  137</span>        samplesToCopy = </div>
-<div class="line"><a id="l00138" name="l00138"></a><span class="lineno">  138</span>            <a class="code hl_typedef" href="Types_8h.html#a49c1579ca4315701997c706bf4da7924">m_sample_count_type</a>(data_.size()) - samplesToSkip;</div>
-<div class="line"><a id="l00139" name="l00139"></a><span class="lineno">  139</span>            </div>
-<div class="line"><a id="l00140" name="l00140"></a><span class="lineno">  140</span>        <span class="keywordflow">if</span> (samplesToCopy &lt;= 0) <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00141" name="l00141"></a><span class="lineno">  141</span>    }</div>
-<div class="line"><a id="l00142" name="l00142"></a><span class="lineno">  142</span> </div>
-<div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span>    <span class="comment">// copy the data:</span></div>
-<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span>    <span class="keywordflow">for</span> (<a class="code hl_typedef" href="Types_8h.html#a49c1579ca4315701997c706bf4da7924">m_sample_count_type</a> s=0; s&lt;samplesToCopy; s++)</div>
-<div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span>    {</div>
-<div class="line"><a id="l00146" name="l00146"></a><span class="lineno">  146</span>        data_[s+samplesToSkip] += ss.data_[s];</div>
-<div class="line"><a id="l00147" name="l00147"></a><span class="lineno">  147</span>    }</div>
-<div class="line"><a id="l00148" name="l00148"></a><span class="lineno">  148</span>}</div>
+<div class="line"><a id="l00111" name="l00111"></a><span class="lineno"><a class="line" href="classSoundSample.html#a727b2903ab7feee52676dd98a757bef1">  111</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classSoundSample.html#a727b2903ab7feee52676dd98a757bef1">SoundSample::composite</a>(<a class="code hl_function" href="classSoundSample.html#afac3bd89adf1afa5c3d22c873cdf302e">SoundSample</a>&amp; ss, <a class="code hl_typedef" href="Types_8h.html#a1125b6e8b8f52765d5af0d4d33edf473">m_time_type</a> startTime,</div>
+<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>                            <a class="code hl_typedef" href="Types_8h.html#a49c1579ca4315701997c706bf4da7924">m_sample_count_type</a> mixEnd)</div>
+<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>{</div>
+<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>    <span class="comment">// make sure both sound samples have the same sampling rate.</span></div>
+<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span>    <span class="keywordflow">if</span> (samplingRate_ != ss.samplingRate_)</div>
+<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>    {</div>
+<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>        cerr &lt;&lt; <span class="stringliteral">&quot;ERROR: SoundSample::composite() &quot;</span></div>
+<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span>             &lt;&lt; <span class="stringliteral">&quot;two SoundSamples have different sampling rates. &quot;</span></div>
+<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>             &lt;&lt; <span class="stringliteral">&quot;Bailing out.&quot;</span> &lt;&lt; endl;</div>
+<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>        <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span>    }</div>
+<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span> </div>
+<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>    <span class="comment">// find the number of samples to composite</span></div>
+<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>    <a class="code hl_typedef" href="Types_8h.html#a49c1579ca4315701997c706bf4da7924">m_sample_count_type</a> samplesToCopy = ss.<a class="code hl_function" href="classSoundSample.html#a8fe1248c64570253ba40d68a75114057">getSampleCount</a>();</div>
+<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span>    <a class="code hl_typedef" href="Types_8h.html#a49c1579ca4315701997c706bf4da7924">m_sample_count_type</a> samplesToSkip = </div>
+<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>        <a class="code hl_typedef" href="Types_8h.html#a49c1579ca4315701997c706bf4da7924">m_sample_count_type</a>(startTime * <span class="keywordtype">float</span>(samplingRate_));</div>
+<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>    <a class="code hl_typedef" href="Types_8h.html#a49c1579ca4315701997c706bf4da7924">m_sample_count_type</a> lengthNeeded = samplesToCopy + samplesToSkip;</div>
+<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span>    <span class="comment">// How much of this object can be mixed into: all of it, or the first</span></div>
+<div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span>    <span class="comment">// mixEnd samples (Score keeps spare room past the end of the piece).</span></div>
+<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span>    <span class="keyword">const</span> <a class="code hl_typedef" href="Types_8h.html#a49c1579ca4315701997c706bf4da7924">m_sample_count_type</a> length =</div>
+<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>        (mixEnd &gt;= 0 &amp;&amp; mixEnd &lt; <a class="code hl_typedef" href="Types_8h.html#a49c1579ca4315701997c706bf4da7924">m_sample_count_type</a>(data_.size()))</div>
+<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span>            ? mixEnd : <a class="code hl_typedef" href="Types_8h.html#a49c1579ca4315701997c706bf4da7924">m_sample_count_type</a>(data_.size());</div>
+<div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span>    </div>
+<div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span>    <span class="keywordflow">if</span> (length &lt; lengthNeeded)</div>
+<div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span>    {</div>
+<div class="line"><a id="l00136" name="l00136"></a><span class="lineno">  136</span>        <span class="keywordflow">if</span> (length + <a class="code hl_define" href="SoundSample_8cpp.html#a2b750f92ed1dfb5deffddf1991fed614">MIN_CLIP_WARNING</a> &lt; lengthNeeded)</div>
+<div class="line"><a id="l00137" name="l00137"></a><span class="lineno">  137</span>  {</div>
+<div class="line"><a id="l00138" name="l00138"></a><span class="lineno">  138</span>            cerr &lt;&lt; <span class="stringliteral">&quot;WARNING: SoundSample::composite() &quot;</span></div>
+<div class="line"><a id="l00139" name="l00139"></a><span class="lineno">  139</span>                 &lt;&lt; <span class="stringliteral">&quot;sample being composited past end: &quot;</span></div>
+<div class="line"><a id="l00140" name="l00140"></a><span class="lineno">  140</span>                 &lt;&lt; <span class="stringliteral">&quot;clipping will occur.&quot;</span> &lt;&lt; endl;</div>
+<div class="line"><a id="l00141" name="l00141"></a><span class="lineno">  141</span>  }</div>
+<div class="line"><a id="l00142" name="l00142"></a><span class="lineno">  142</span>             </div>
+<div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span>        samplesToCopy = length - samplesToSkip;</div>
+<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span>            </div>
+<div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span>        <span class="keywordflow">if</span> (samplesToCopy &lt;= 0) <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00146" name="l00146"></a><span class="lineno">  146</span>    }</div>
+<div class="line"><a id="l00147" name="l00147"></a><span class="lineno">  147</span> </div>
+<div class="line"><a id="l00148" name="l00148"></a><span class="lineno">  148</span>    <span class="comment">// copy the data:</span></div>
+<div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span>    <span class="keywordflow">for</span> (<a class="code hl_typedef" href="Types_8h.html#a49c1579ca4315701997c706bf4da7924">m_sample_count_type</a> s=0; s&lt;samplesToCopy; s++)</div>
+<div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span>    {</div>
+<div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span>        data_[s+samplesToSkip] += ss.data_[s];</div>
+<div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span>    }</div>
+<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span>}</div>
 </div>
-<div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span> </div>
-<div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span><span class="comment">//----------------------------------------------------------------------------//</span></div>
-<div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span><span class="comment">//Iterator&lt;m_sample_type&gt; SoundSample::sampleIterator()</span></div>
-<div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span><span class="comment">//{</span></div>
-<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span><span class="comment">//}</span></div>
 <div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span> </div>
-<div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span> </div>
-<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span><span class="comment">//----------------------------------------------------------------------------//</span></div>
-<div class="foldopen" id="foldopen00157" data-start="{" data-end="}">
-<div class="line"><a id="l00157" name="l00157"></a><span class="lineno"><a class="line" href="classSoundSample.html#ab3fa484eca68228e0d69c59997c99d56">  157</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classSoundSample.html#ab3fa484eca68228e0d69c59997c99d56">SoundSample::scale</a>(<a class="code hl_typedef" href="Types_8h.html#af51a0a23512330487bbef4e87cec7a7e">m_value_type</a> factor)</div>
-<div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span>{</div>
-<div class="line"><a id="l00159" name="l00159"></a><span class="lineno">  159</span>  <span class="keywordflow">for</span>(<span class="keywordtype">int</span> i = 0; i &lt; (int)data_.size(); i++)</div>
-<div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span>    data_[i] *= factor;</div>
-<div class="line"><a id="l00161" name="l00161"></a><span class="lineno">  161</span>}</div>
+<div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span><span class="comment">//----------------------------------------------------------------------------//</span></div>
+<div class="foldopen" id="foldopen00156" data-start="{" data-end="}">
+<div class="line"><a id="l00156" name="l00156"></a><span class="lineno"><a class="line" href="classSoundSample.html#ac854e79d62d6047c0353ec3fe162d894">  156</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classSoundSample.html#ac854e79d62d6047c0353ec3fe162d894">SoundSample::truncate</a>(<a class="code hl_typedef" href="Types_8h.html#a49c1579ca4315701997c706bf4da7924">m_sample_count_type</a> sampleCount)</div>
+<div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span>{</div>
+<div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span>    <span class="keywordflow">if</span> (sampleCount &gt;= 0 &amp;&amp; sampleCount &lt; <a class="code hl_typedef" href="Types_8h.html#a49c1579ca4315701997c706bf4da7924">m_sample_count_type</a>(data_.size()))</div>
+<div class="line"><a id="l00159" name="l00159"></a><span class="lineno">  159</span>    {</div>
+<div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span>        data_.resize(sampleCount);</div>
+<div class="line"><a id="l00161" name="l00161"></a><span class="lineno">  161</span>        data_.shrink_to_fit();</div>
+<div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span>    }</div>
+<div class="line"><a id="l00163" name="l00163"></a><span class="lineno">  163</span>}</div>
 </div>
-<div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span> </div>
-<div class="line"><a id="l00163" name="l00163"></a><span class="lineno">  163</span><span class="comment">//----------------------------------------------------------------------------//</span></div>
-<div class="line"><a id="l00164" name="l00164"></a><span class="lineno">  164</span><span class="preprocessor">#endif </span><span class="comment">//__SOUND_SAMPLE_CPP</span></div>
+<div class="line"><a id="l00164" name="l00164"></a><span class="lineno">  164</span> </div>
+<div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span><span class="comment">//----------------------------------------------------------------------------//</span></div>
+<div class="line"><a id="l00166" name="l00166"></a><span class="lineno">  166</span><span class="comment">//Iterator&lt;m_sample_type&gt; SoundSample::sampleIterator()</span></div>
+<div class="line"><a id="l00167" name="l00167"></a><span class="lineno">  167</span><span class="comment">//{</span></div>
+<div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span><span class="comment">//}</span></div>
+<div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span> </div>
+<div class="line"><a id="l00170" name="l00170"></a><span class="lineno">  170</span> </div>
+<div class="line"><a id="l00171" name="l00171"></a><span class="lineno">  171</span><span class="comment">//----------------------------------------------------------------------------//</span></div>
+<div class="foldopen" id="foldopen00172" data-start="{" data-end="}">
+<div class="line"><a id="l00172" name="l00172"></a><span class="lineno"><a class="line" href="classSoundSample.html#ab3fa484eca68228e0d69c59997c99d56">  172</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classSoundSample.html#ab3fa484eca68228e0d69c59997c99d56">SoundSample::scale</a>(<a class="code hl_typedef" href="Types_8h.html#af51a0a23512330487bbef4e87cec7a7e">m_value_type</a> factor)</div>
+<div class="line"><a id="l00173" name="l00173"></a><span class="lineno">  173</span>{</div>
+<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span>  <span class="keywordflow">for</span>(<span class="keywordtype">int</span> i = 0; i &lt; (int)data_.size(); i++)</div>
+<div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span>    data_[i] *= factor;</div>
+<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span>}</div>
+</div>
+<div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span> </div>
+<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span><span class="comment">//----------------------------------------------------------------------------//</span></div>
+<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span><span class="preprocessor">#endif </span><span class="comment">//__SOUND_SAMPLE_CPP</span></div>
 <div class="ttc" id="aSoundSample_8cpp_html_a2b750f92ed1dfb5deffddf1991fed614"><div class="ttname"><a href="SoundSample_8cpp.html#a2b750f92ed1dfb5deffddf1991fed614">MIN_CLIP_WARNING</a></div><div class="ttdeci">#define MIN_CLIP_WARNING</div><div class="ttdef"><b>Definition</b> <a href="#l00043">SoundSample.cpp:43</a></div></div>
 <div class="ttc" id="aSoundSample_8h_html"><div class="ttname"><a href="SoundSample_8h.html">SoundSample.h</a></div></div>
 <div class="ttc" id="aTypes_8h_html_a1125b6e8b8f52765d5af0d4d33edf473"><div class="ttname"><a href="Types_8h.html#a1125b6e8b8f52765d5af0d4d33edf473">m_time_type</a></div><div class="ttdeci">float m_time_type</div><div class="ttdoc">Specifies a type for an individual time value.</div><div class="ttdef"><b>Definition</b> <a href="Types_8h_source.html#l00049">Types.h:49</a></div></div>
@@ -263,11 +280,12 @@ $(function() {
 <div class="ttc" id="aTypes_8h_html_addf4c29465709fc65687f1aeb009f210"><div class="ttname"><a href="Types_8h.html#addf4c29465709fc65687f1aeb009f210">m_sample_type</a></div><div class="ttdeci">float m_sample_type</div><div class="ttdoc">Specifies a type for an individual sample value.</div><div class="ttdef"><b>Definition</b> <a href="Types_8h_source.html#l00043">Types.h:43</a></div></div>
 <div class="ttc" id="aTypes_8h_html_af51a0a23512330487bbef4e87cec7a7e"><div class="ttname"><a href="Types_8h.html#af51a0a23512330487bbef4e87cec7a7e">m_value_type</a></div><div class="ttdeci">float m_value_type</div><div class="ttdoc">Specifies a value type (used for frequency and amplitude).</div><div class="ttdef"><b>Definition</b> <a href="Types_8h_source.html#l00052">Types.h:52</a></div></div>
 <div class="ttc" id="aclassSoundSample_html_a08fd608ef3ada608ca32828c427c9741"><div class="ttname"><a href="classSoundSample.html#a08fd608ef3ada608ca32828c427c9741">SoundSample::getSamplingRate</a></div><div class="ttdeci">m_rate_type getSamplingRate()</div><div class="ttdef"><b>Definition</b> <a href="#l00094">SoundSample.cpp:94</a></div></div>
-<div class="ttc" id="aclassSoundSample_html_a53b3afff0865d19546b82beede0a4132"><div class="ttname"><a href="classSoundSample.html#a53b3afff0865d19546b82beede0a4132">SoundSample::composite</a></div><div class="ttdeci">void composite(SoundSample &amp;ss, m_time_type startTime)</div><div class="ttdef"><b>Definition</b> <a href="#l00111">SoundSample.cpp:111</a></div></div>
 <div class="ttc" id="aclassSoundSample_html_a63a585b10cf43ba4ef6d05eb2ef1d0f2"><div class="ttname"><a href="classSoundSample.html#a63a585b10cf43ba4ef6d05eb2ef1d0f2">SoundSample::setSamplingRate</a></div><div class="ttdeci">void setSamplingRate(m_rate_type samplingRate)</div><div class="ttdef"><b>Definition</b> <a href="#l00088">SoundSample.cpp:88</a></div></div>
+<div class="ttc" id="aclassSoundSample_html_a727b2903ab7feee52676dd98a757bef1"><div class="ttname"><a href="classSoundSample.html#a727b2903ab7feee52676dd98a757bef1">SoundSample::composite</a></div><div class="ttdeci">void composite(SoundSample &amp;ss, m_time_type startTime, m_sample_count_type mixEnd=-1)</div><div class="ttdef"><b>Definition</b> <a href="#l00111">SoundSample.cpp:111</a></div></div>
 <div class="ttc" id="aclassSoundSample_html_a8fe1248c64570253ba40d68a75114057"><div class="ttname"><a href="classSoundSample.html#a8fe1248c64570253ba40d68a75114057">SoundSample::getSampleCount</a></div><div class="ttdeci">m_sample_count_type getSampleCount()</div><div class="ttdef"><b>Definition</b> <a href="#l00100">SoundSample.cpp:100</a></div></div>
-<div class="ttc" id="aclassSoundSample_html_ab3fa484eca68228e0d69c59997c99d56"><div class="ttname"><a href="classSoundSample.html#ab3fa484eca68228e0d69c59997c99d56">SoundSample::scale</a></div><div class="ttdeci">void scale(m_value_type factor)</div><div class="ttdef"><b>Definition</b> <a href="#l00157">SoundSample.cpp:157</a></div></div>
+<div class="ttc" id="aclassSoundSample_html_ab3fa484eca68228e0d69c59997c99d56"><div class="ttname"><a href="classSoundSample.html#ab3fa484eca68228e0d69c59997c99d56">SoundSample::scale</a></div><div class="ttdeci">void scale(m_value_type factor)</div><div class="ttdef"><b>Definition</b> <a href="#l00172">SoundSample.cpp:172</a></div></div>
 <div class="ttc" id="aclassSoundSample_html_abbcb085c4fa66a880860799426269384"><div class="ttname"><a href="classSoundSample.html#abbcb085c4fa66a880860799426269384">SoundSample::operator=</a></div><div class="ttdeci">SoundSample &amp; operator=(const SoundSample &amp;ss)</div><div class="ttdef"><b>Definition</b> <a href="#l00068">SoundSample.cpp:68</a></div></div>
+<div class="ttc" id="aclassSoundSample_html_ac854e79d62d6047c0353ec3fe162d894"><div class="ttname"><a href="classSoundSample.html#ac854e79d62d6047c0353ec3fe162d894">SoundSample::truncate</a></div><div class="ttdeci">void truncate(m_sample_count_type sampleCount)</div><div class="ttdef"><b>Definition</b> <a href="#l00156">SoundSample.cpp:156</a></div></div>
 <div class="ttc" id="aclassSoundSample_html_ad382edfd59f3c068c0ec75840aef47ec"><div class="ttname"><a href="classSoundSample.html#ad382edfd59f3c068c0ec75840aef47ec">SoundSample::~SoundSample</a></div><div class="ttdeci">~SoundSample()</div><div class="ttdef"><b>Definition</b> <a href="#l00079">SoundSample.cpp:79</a></div></div>
 <div class="ttc" id="aclassSoundSample_html_aec916f12485568602d11f766c5518f27"><div class="ttname"><a href="classSoundSample.html#aec916f12485568602d11f766c5518f27">SoundSample::operator[]</a></div><div class="ttdeci">m_sample_type &amp; operator[](m_sample_count_type index)</div><div class="ttdef"><b>Definition</b> <a href="#l00106">SoundSample.cpp:106</a></div></div>
 <div class="ttc" id="aclassSoundSample_html_afac3bd89adf1afa5c3d22c873cdf302e"><div class="ttname"><a href="classSoundSample.html#afac3bd89adf1afa5c3d22c873cdf302e">SoundSample::SoundSample</a></div><div class="ttdeci">SoundSample(m_sample_count_type sampleCount, m_rate_type samplingRate=DEFAULT_SAMPLING_RATE, bool zeroData=false)</div><div class="ttdef"><b>Definition</b> <a href="#l00052">SoundSample.cpp:52</a></div></div>

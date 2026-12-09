@@ -184,72 +184,73 @@ $(function() {
 <div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span> </div>
 <div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span><span class="comment">//----------------------------------------------------------------------------//</span></div>
 <div class="foldopen" id="foldopen00095" data-start="{" data-end="}">
-<div class="line"><a id="l00095" name="l00095"></a><span class="lineno"><a class="line" href="classMultiTrack.html#a330f89f6bbf73c2290f9a628ed47333d">   95</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classMultiTrack.html#a330f89f6bbf73c2290f9a628ed47333d">MultiTrack::composite</a>(<a class="code hl_function" href="classMultiTrack.html#a6b7b95de0cb774045f0bae131f3a7ba9">MultiTrack</a>&amp; mt, <a class="code hl_typedef" href="Types_8h.html#a1125b6e8b8f52765d5af0d4d33edf473">m_time_type</a> startTime)</div>
-<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>{</div>
-<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; <a class="code hl_function" href="classMultiTrack.html#a58628666119ee3c39068e41ef9430d1e">size</a>() &amp;&amp; i &lt; mt.<a class="code hl_function" href="classMultiTrack.html#a58628666119ee3c39068e41ef9430d1e">size</a>(); i++)</div>
-<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>        <a class="code hl_function" href="classMultiTrack.html#ac63f602f0d8c705e33cfa71080346283">get</a>(i)-&gt;<a class="code hl_function" href="classTrack.html#a684dc87cb52830a8e9708973b230a9fa">composite</a>(*mt.<a class="code hl_function" href="classMultiTrack.html#ac63f602f0d8c705e33cfa71080346283">get</a>(i), startTime);</div>
-<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span> </div>
-<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>    <span class="comment">// we should do some warning if sizes aren&#39;t equal and such.</span></div>
-<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>}</div>
+<div class="line"><a id="l00095" name="l00095"></a><span class="lineno"><a class="line" href="classMultiTrack.html#a106a036e9155bd3240ec5ecb3eca4c78">   95</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classMultiTrack.html#a106a036e9155bd3240ec5ecb3eca4c78">MultiTrack::composite</a>(<a class="code hl_function" href="classMultiTrack.html#a6b7b95de0cb774045f0bae131f3a7ba9">MultiTrack</a>&amp; mt, <a class="code hl_typedef" href="Types_8h.html#a1125b6e8b8f52765d5af0d4d33edf473">m_time_type</a> startTime,</div>
+<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>                           <a class="code hl_typedef" href="Types_8h.html#a49c1579ca4315701997c706bf4da7924">m_sample_count_type</a> mixEnd)</div>
+<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>{</div>
+<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; <a class="code hl_function" href="classMultiTrack.html#a58628666119ee3c39068e41ef9430d1e">size</a>() &amp;&amp; i &lt; mt.<a class="code hl_function" href="classMultiTrack.html#a58628666119ee3c39068e41ef9430d1e">size</a>(); i++)</div>
+<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span>        <a class="code hl_function" href="classMultiTrack.html#ac63f602f0d8c705e33cfa71080346283">get</a>(i)-&gt;<a class="code hl_function" href="classTrack.html#a4b3552f1d4cff629dd4ce6b2fca1474a">composite</a>(*mt.<a class="code hl_function" href="classMultiTrack.html#ac63f602f0d8c705e33cfa71080346283">get</a>(i), startTime, mixEnd);</div>
+<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span> </div>
+<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>    <span class="comment">// we should do some warning if sizes aren&#39;t equal and such.</span></div>
+<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>}</div>
 </div>
-<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span> </div>
-<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span><span class="comment">//----------------------------------------------------------------------------//</span></div>
-<div class="foldopen" id="foldopen00104" data-start="{" data-end="}">
-<div class="line"><a id="l00104" name="l00104"></a><span class="lineno"><a class="line" href="classMultiTrack.html#a552838b6f90ef378dd8ae9e795e58f13">  104</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classMultiTrack.html#a552838b6f90ef378dd8ae9e795e58f13">MultiTrack::add</a>(<a class="code hl_class" href="classTrack.html">Track</a>* track)</div>
-<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>{</div>
-<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>    tracks_.push_back(track);</div>
-<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>}</div>
+<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span> </div>
+<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span><span class="comment">//----------------------------------------------------------------------------//</span></div>
+<div class="foldopen" id="foldopen00105" data-start="{" data-end="}">
+<div class="line"><a id="l00105" name="l00105"></a><span class="lineno"><a class="line" href="classMultiTrack.html#a552838b6f90ef378dd8ae9e795e58f13">  105</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classMultiTrack.html#a552838b6f90ef378dd8ae9e795e58f13">MultiTrack::add</a>(<a class="code hl_class" href="classTrack.html">Track</a>* track)</div>
+<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>{</div>
+<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>    tracks_.push_back(track);</div>
+<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>}</div>
 </div>
-<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span> </div>
-<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span><span class="comment">//----------------------------------------------------------------------------//</span></div>
-<div class="foldopen" id="foldopen00110" data-start="{" data-end="}">
-<div class="line"><a id="l00110" name="l00110"></a><span class="lineno"><a class="line" href="classMultiTrack.html#ac63f602f0d8c705e33cfa71080346283">  110</a></span><a class="code hl_class" href="classTrack.html">Track</a>* <a class="code hl_function" href="classMultiTrack.html#ac63f602f0d8c705e33cfa71080346283">MultiTrack::get</a>(<span class="keywordtype">int</span> index)<span class="keyword"> const</span></div>
-<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span><span class="keyword"></span>{</div>
-<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>    <span class="keywordflow">return</span> tracks_[index];</div>
-<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>}</div>
+<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span> </div>
+<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span><span class="comment">//----------------------------------------------------------------------------//</span></div>
+<div class="foldopen" id="foldopen00111" data-start="{" data-end="}">
+<div class="line"><a id="l00111" name="l00111"></a><span class="lineno"><a class="line" href="classMultiTrack.html#ac63f602f0d8c705e33cfa71080346283">  111</a></span><a class="code hl_class" href="classTrack.html">Track</a>* <a class="code hl_function" href="classMultiTrack.html#ac63f602f0d8c705e33cfa71080346283">MultiTrack::get</a>(<span class="keywordtype">int</span> index)<span class="keyword"> const</span></div>
+<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span><span class="keyword"></span>{</div>
+<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>    <span class="keywordflow">return</span> tracks_[index];</div>
+<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>}</div>
 </div>
-<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span> </div>
-<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span><span class="comment">//----------------------------------------------------------------------------//</span></div>
-<div class="foldopen" id="foldopen00116" data-start="{" data-end="}">
-<div class="line"><a id="l00116" name="l00116"></a><span class="lineno"><a class="line" href="classMultiTrack.html#a58628666119ee3c39068e41ef9430d1e">  116</a></span><span class="keywordtype">int</span> <a class="code hl_function" href="classMultiTrack.html#a58628666119ee3c39068e41ef9430d1e">MultiTrack::size</a>()<span class="keyword"> const</span></div>
-<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span><span class="keyword"></span>{</div>
-<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span>    <span class="keywordflow">return</span> (<span class="keywordtype">int</span>) tracks_.size();</div>
-<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>}</div>
+<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span> </div>
+<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span><span class="comment">//----------------------------------------------------------------------------//</span></div>
+<div class="foldopen" id="foldopen00117" data-start="{" data-end="}">
+<div class="line"><a id="l00117" name="l00117"></a><span class="lineno"><a class="line" href="classMultiTrack.html#a58628666119ee3c39068e41ef9430d1e">  117</a></span><span class="keywordtype">int</span> <a class="code hl_function" href="classMultiTrack.html#a58628666119ee3c39068e41ef9430d1e">MultiTrack::size</a>()<span class="keyword"> const</span></div>
+<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span><span class="keyword"></span>{</div>
+<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>    <span class="keywordflow">return</span> (<span class="keywordtype">int</span>) tracks_.size();</div>
+<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>}</div>
 </div>
-<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span> </div>
-<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span><span class="comment">//----------------------------------------------------------------------------//</span></div>
-<div class="foldopen" id="foldopen00122" data-start="{" data-end="}">
-<div class="line"><a id="l00122" name="l00122"></a><span class="lineno"><a class="line" href="classMultiTrack.html#a389308b38369dc92a17546511e6dd28b">  122</a></span>vector&lt;Track*&gt;::iterator <a class="code hl_function" href="classMultiTrack.html#a389308b38369dc92a17546511e6dd28b">MultiTrack::begin</a>()</div>
-<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>{</div>
-<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>    <span class="keywordflow">return</span> tracks_.begin();</div>
-<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span>}</div>
+<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span> </div>
+<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span><span class="comment">//----------------------------------------------------------------------------//</span></div>
+<div class="foldopen" id="foldopen00123" data-start="{" data-end="}">
+<div class="line"><a id="l00123" name="l00123"></a><span class="lineno"><a class="line" href="classMultiTrack.html#a389308b38369dc92a17546511e6dd28b">  123</a></span>vector&lt;Track*&gt;::iterator <a class="code hl_function" href="classMultiTrack.html#a389308b38369dc92a17546511e6dd28b">MultiTrack::begin</a>()</div>
+<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>{</div>
+<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span>    <span class="keywordflow">return</span> tracks_.begin();</div>
+<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>}</div>
 </div>
-<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span> </div>
-<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span><span class="comment">//----------------------------------------------------------------------------//</span></div>
-<div class="foldopen" id="foldopen00128" data-start="{" data-end="}">
-<div class="line"><a id="l00128" name="l00128"></a><span class="lineno"><a class="line" href="classMultiTrack.html#af030c356fb79a946b91af71678357e0e">  128</a></span>vector&lt;Track*&gt;::iterator <a class="code hl_function" href="classMultiTrack.html#af030c356fb79a946b91af71678357e0e">MultiTrack::end</a>()</div>
-<div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span>{</div>
-<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span>    <span class="keywordflow">return</span> tracks_.end();</div>
-<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>}</div>
+<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span> </div>
+<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span><span class="comment">//----------------------------------------------------------------------------//</span></div>
+<div class="foldopen" id="foldopen00129" data-start="{" data-end="}">
+<div class="line"><a id="l00129" name="l00129"></a><span class="lineno"><a class="line" href="classMultiTrack.html#af030c356fb79a946b91af71678357e0e">  129</a></span>vector&lt;Track*&gt;::iterator <a class="code hl_function" href="classMultiTrack.html#af030c356fb79a946b91af71678357e0e">MultiTrack::end</a>()</div>
+<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span>{</div>
+<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>    <span class="keywordflow">return</span> tracks_.end();</div>
+<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span>}</div>
 </div>
-<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span> </div>
-<div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span><span class="comment">//----------------------------------------------------------------------------//</span></div>
-<div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span><span class="preprocessor">#endif </span><span class="comment">//__MULTI_TRACK_CPP</span></div>
+<div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span> </div>
+<div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span><span class="comment">//----------------------------------------------------------------------------//</span></div>
+<div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span><span class="preprocessor">#endif </span><span class="comment">//__MULTI_TRACK_CPP</span></div>
 <div class="ttc" id="aMultiTrack_8h_html"><div class="ttname"><a href="MultiTrack_8h.html">MultiTrack.h</a></div></div>
 <div class="ttc" id="aTypes_8h_html_a1125b6e8b8f52765d5af0d4d33edf473"><div class="ttname"><a href="Types_8h.html#a1125b6e8b8f52765d5af0d4d33edf473">m_time_type</a></div><div class="ttdeci">float m_time_type</div><div class="ttdoc">Specifies a type for an individual time value.</div><div class="ttdef"><b>Definition</b> <a href="Types_8h_source.html#l00049">Types.h:49</a></div></div>
 <div class="ttc" id="aTypes_8h_html_a49c1579ca4315701997c706bf4da7924"><div class="ttname"><a href="Types_8h.html#a49c1579ca4315701997c706bf4da7924">m_sample_count_type</a></div><div class="ttdeci">long m_sample_count_type</div><div class="ttdoc">Specifies a sample count.</div><div class="ttdef"><b>Definition</b> <a href="Types_8h_source.html#l00046">Types.h:46</a></div></div>
 <div class="ttc" id="aTypes_8h_html_ab7c593a9f05c6e76fb8e2c140c0bb92d"><div class="ttname"><a href="Types_8h.html#ab7c593a9f05c6e76fb8e2c140c0bb92d">m_rate_type</a></div><div class="ttdeci">unsigned int m_rate_type</div><div class="ttdoc">Specifies a rate for playback.</div><div class="ttdef"><b>Definition</b> <a href="Types_8h_source.html#l00055">Types.h:55</a></div></div>
+<div class="ttc" id="aclassMultiTrack_html_a106a036e9155bd3240ec5ecb3eca4c78"><div class="ttname"><a href="classMultiTrack.html#a106a036e9155bd3240ec5ecb3eca4c78">MultiTrack::composite</a></div><div class="ttdeci">void composite(MultiTrack &amp;mt, m_time_type startTime=0, m_sample_count_type mixEnd=-1)</div><div class="ttdef"><b>Definition</b> <a href="#l00095">MultiTrack.cpp:95</a></div></div>
 <div class="ttc" id="aclassMultiTrack_html_a1d0d10c10c2122ffaabd57475c8136b6"><div class="ttname"><a href="classMultiTrack.html#a1d0d10c10c2122ffaabd57475c8136b6">MultiTrack::~MultiTrack</a></div><div class="ttdeci">~MultiTrack()</div><div class="ttdef"><b>Definition</b> <a href="#l00084">MultiTrack.cpp:84</a></div></div>
-<div class="ttc" id="aclassMultiTrack_html_a330f89f6bbf73c2290f9a628ed47333d"><div class="ttname"><a href="classMultiTrack.html#a330f89f6bbf73c2290f9a628ed47333d">MultiTrack::composite</a></div><div class="ttdeci">void composite(MultiTrack &amp;mt, m_time_type startTime=0)</div><div class="ttdef"><b>Definition</b> <a href="#l00095">MultiTrack.cpp:95</a></div></div>
-<div class="ttc" id="aclassMultiTrack_html_a389308b38369dc92a17546511e6dd28b"><div class="ttname"><a href="classMultiTrack.html#a389308b38369dc92a17546511e6dd28b">MultiTrack::begin</a></div><div class="ttdeci">vector&lt; Track * &gt;::iterator begin()</div><div class="ttdef"><b>Definition</b> <a href="#l00122">MultiTrack.cpp:122</a></div></div>
+<div class="ttc" id="aclassMultiTrack_html_a389308b38369dc92a17546511e6dd28b"><div class="ttname"><a href="classMultiTrack.html#a389308b38369dc92a17546511e6dd28b">MultiTrack::begin</a></div><div class="ttdeci">vector&lt; Track * &gt;::iterator begin()</div><div class="ttdef"><b>Definition</b> <a href="#l00123">MultiTrack.cpp:123</a></div></div>
 <div class="ttc" id="aclassMultiTrack_html_a4627f3f1fb8100f3be281a6069154e81"><div class="ttname"><a href="classMultiTrack.html#a4627f3f1fb8100f3be281a6069154e81">MultiTrack::operator=</a></div><div class="ttdeci">MultiTrack &amp; operator=(const MultiTrack &amp;mt)</div><div class="ttdef"><b>Definition</b> <a href="#l00064">MultiTrack.cpp:64</a></div></div>
-<div class="ttc" id="aclassMultiTrack_html_a552838b6f90ef378dd8ae9e795e58f13"><div class="ttname"><a href="classMultiTrack.html#a552838b6f90ef378dd8ae9e795e58f13">MultiTrack::add</a></div><div class="ttdeci">void add(Track *track)</div><div class="ttdef"><b>Definition</b> <a href="#l00104">MultiTrack.cpp:104</a></div></div>
-<div class="ttc" id="aclassMultiTrack_html_a58628666119ee3c39068e41ef9430d1e"><div class="ttname"><a href="classMultiTrack.html#a58628666119ee3c39068e41ef9430d1e">MultiTrack::size</a></div><div class="ttdeci">int size() const</div><div class="ttdef"><b>Definition</b> <a href="#l00116">MultiTrack.cpp:116</a></div></div>
+<div class="ttc" id="aclassMultiTrack_html_a552838b6f90ef378dd8ae9e795e58f13"><div class="ttname"><a href="classMultiTrack.html#a552838b6f90ef378dd8ae9e795e58f13">MultiTrack::add</a></div><div class="ttdeci">void add(Track *track)</div><div class="ttdef"><b>Definition</b> <a href="#l00105">MultiTrack.cpp:105</a></div></div>
+<div class="ttc" id="aclassMultiTrack_html_a58628666119ee3c39068e41ef9430d1e"><div class="ttname"><a href="classMultiTrack.html#a58628666119ee3c39068e41ef9430d1e">MultiTrack::size</a></div><div class="ttdeci">int size() const</div><div class="ttdef"><b>Definition</b> <a href="#l00117">MultiTrack.cpp:117</a></div></div>
 <div class="ttc" id="aclassMultiTrack_html_a6b7b95de0cb774045f0bae131f3a7ba9"><div class="ttname"><a href="classMultiTrack.html#a6b7b95de0cb774045f0bae131f3a7ba9">MultiTrack::MultiTrack</a></div><div class="ttdeci">MultiTrack()</div><div class="ttdef"><b>Definition</b> <a href="#l00034">MultiTrack.cpp:34</a></div></div>
-<div class="ttc" id="aclassMultiTrack_html_ac63f602f0d8c705e33cfa71080346283"><div class="ttname"><a href="classMultiTrack.html#ac63f602f0d8c705e33cfa71080346283">MultiTrack::get</a></div><div class="ttdeci">Track * get(int index) const</div><div class="ttdef"><b>Definition</b> <a href="#l00110">MultiTrack.cpp:110</a></div></div>
-<div class="ttc" id="aclassMultiTrack_html_af030c356fb79a946b91af71678357e0e"><div class="ttname"><a href="classMultiTrack.html#af030c356fb79a946b91af71678357e0e">MultiTrack::end</a></div><div class="ttdeci">vector&lt; Track * &gt;::iterator end()</div><div class="ttdef"><b>Definition</b> <a href="#l00128">MultiTrack.cpp:128</a></div></div>
+<div class="ttc" id="aclassMultiTrack_html_ac63f602f0d8c705e33cfa71080346283"><div class="ttname"><a href="classMultiTrack.html#ac63f602f0d8c705e33cfa71080346283">MultiTrack::get</a></div><div class="ttdeci">Track * get(int index) const</div><div class="ttdef"><b>Definition</b> <a href="#l00111">MultiTrack.cpp:111</a></div></div>
+<div class="ttc" id="aclassMultiTrack_html_af030c356fb79a946b91af71678357e0e"><div class="ttname"><a href="classMultiTrack.html#af030c356fb79a946b91af71678357e0e">MultiTrack::end</a></div><div class="ttdeci">vector&lt; Track * &gt;::iterator end()</div><div class="ttdef"><b>Definition</b> <a href="#l00129">MultiTrack.cpp:129</a></div></div>
 <div class="ttc" id="aclassTrack_html"><div class="ttname"><a href="classTrack.html">Track</a></div><div class="ttdef"><b>Definition</b> <a href="Track_8h_source.html#l00042">Track.h:43</a></div></div>
-<div class="ttc" id="aclassTrack_html_a684dc87cb52830a8e9708973b230a9fa"><div class="ttname"><a href="classTrack.html#a684dc87cb52830a8e9708973b230a9fa">Track::composite</a></div><div class="ttdeci">void composite(Track &amp;t, m_time_type startTime=0.0)</div><div class="ttdef"><b>Definition</b> <a href="Track_8cpp_source.html#l00128">Track.cpp:128</a></div></div>
+<div class="ttc" id="aclassTrack_html_a4b3552f1d4cff629dd4ce6b2fca1474a"><div class="ttname"><a href="classTrack.html#a4b3552f1d4cff629dd4ce6b2fca1474a">Track::composite</a></div><div class="ttdeci">void composite(Track &amp;t, m_time_type startTime=0.0, m_sample_count_type mixEnd=-1)</div><div class="ttdef"><b>Definition</b> <a href="Track_8cpp_source.html#l00128">Track.cpp:128</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>

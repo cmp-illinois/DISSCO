@@ -1,8 +1,8 @@
 <map id="Score::checkScoreMultiTrackLength" name="Score::checkScoreMultiTrackLength">
 <area shape="rect" id="Node000001" title=" " alt="" coords="5,153,212,198"/>
-<area shape="rect" id="Node000002" href="$classMultiTrack.html#a330f89f6bbf73c2290f9a628ed47333d" title=" " alt="" coords="260,161,424,189"/>
+<area shape="rect" id="Node000002" href="$classMultiTrack.html#a106a036e9155bd3240ec5ecb3eca4c78" title=" " alt="" coords="260,161,424,189"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="212,173,247,175,241,176,212,178"/>
-<area shape="rect" id="Node000003" href="$classTrack.html#a684dc87cb52830a8e9708973b230a9fa" title=" " alt="" coords="488,83,619,110"/>
+<area shape="rect" id="Node000003" href="$classTrack.html#a4b3552f1d4cff629dd4ce6b2fca1474a" title=" " alt="" coords="488,83,619,110"/>
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="376,158,471,121,490,117,495,115,473,126,378,163"/>
 <area shape="rect" id="Node000009" href="$classMultiTrack.html#ac63f602f0d8c705e33cfa71080346283" title=" " alt="" coords="495,135,612,162"/>
 <area shape="poly" id="edge8_Node000002_Node000009" title=" " alt="" coords="424,162,482,157,477,158,425,167"/>
@@ -10,7 +10,7 @@
 <area shape="poly" id="edge9_Node000002_Node000010" title=" " alt="" coords="425,182,459,189,454,189,425,188"/>
 <area shape="rect" id="Node000011" href="$classMultiTrack.html#a58628666119ee3c39068e41ef9430d1e" title=" " alt="" coords="492,239,615,266"/>
 <area shape="poly" id="edge10_Node000002_Node000011" title=" " alt="" coords="379,187,473,223,496,234,490,233,471,228,378,192"/>
-<area shape="rect" id="Node000004" href="$classSoundSample.html#a53b3afff0865d19546b82beede0a4132" title=" " alt="" coords="683,31,870,58"/>
+<area shape="rect" id="Node000004" href="$classSoundSample.html#a727b2903ab7feee52676dd98a757bef1" title=" " alt="" coords="683,31,870,58"/>
 <area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="616,79,702,62,697,63,617,85"/>
 <area shape="rect" id="Node000007" href="$classTrack.html#a3e7092c64e99d7c15280243167cacb06" title=" " alt="" coords="718,83,835,110"/>
 <area shape="poly" id="edge6_Node000003_Node000007" title=" " alt="" coords="620,94,705,96,700,97,620,99"/>

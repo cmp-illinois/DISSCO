@@ -238,46 +238,48 @@ $(function() {
 <div class="line"><a id="l00289" name="l00289"></a><span class="lineno">  289</span>    </div>
 <div class="line"><a id="l00293" name="l00293"></a><span class="lineno">  293</span>    <span class="comment">// Written by add() on the composing thread, read by the mixing thread.</span></div>
 <div class="line"><a id="l00294" name="l00294"></a><span class="lineno">  294</span>    std::atomic&lt;m_time_type&gt; scoreEndTime;</div>
-<div class="line"><a id="l00295" name="l00295"></a><span class="lineno">  295</span>    <a class="code hl_typedef" href="Types_8h.html#a1125b6e8b8f52765d5af0d4d33edf473">m_time_type</a> scoreMultiTrackLength;</div>
-<div class="line"><a id="l00296" name="l00296"></a><span class="lineno">  296</span>    </div>
-<div class="line"><a id="l00300" name="l00300"></a><span class="lineno">  300</span>    <span class="keywordtype">int</span> numThreads;</div>
-<div class="line"><a id="l00301" name="l00301"></a><span class="lineno">  301</span>    </div>
-<div class="line"><a id="l00305" name="l00305"></a><span class="lineno">  305</span>    std::thread* threads;</div>
-<div class="line"><a id="l00306" name="l00306"></a><span class="lineno">  306</span>    std::thread compositeThread;</div>
-<div class="line"><a id="l00307" name="l00307"></a><span class="lineno">  307</span>    </div>
-<div class="line"><a id="l00311" name="l00311"></a><span class="lineno">  311</span>    <span class="keywordtype">int</span> soundsRendered;</div>
-<div class="line"><a id="l00312" name="l00312"></a><span class="lineno">  312</span>    </div>
-<div class="line"><a id="l00316" name="l00316"></a><span class="lineno">  316</span>    <span class="keywordtype">int</span> soundObjectsCreated;</div>
-<div class="line"><a id="l00317" name="l00317"></a><span class="lineno">  317</span>    </div>
-<div class="line"><a id="l00322" name="l00322"></a><span class="lineno">  322</span>    <span class="comment">// Read by other threads without a lock, so atomic (as in DISSCO 2.1</span></div>
-<div class="line"><a id="l00323" name="l00323"></a><span class="lineno">  323</span>    <span class="comment">// viskores-restructure c9f6c85).</span></div>
-<div class="line"><a id="l00324" name="l00324"></a><span class="lineno">  324</span>    std::atomic&lt;bool&gt; doneGettingSoundObjects;</div>
-<div class="line"><a id="l00325" name="l00325"></a><span class="lineno">  325</span>    std::atomic&lt;bool&gt; workerThreadsAllJoined;</div>
-<div class="line"><a id="l00326" name="l00326"></a><span class="lineno">  326</span></div>
-<div class="line"><a id="l00328" name="l00328"></a><span class="lineno">  328</span>    std::optional&lt;std::uint64_t&gt; renderSeed_;</div>
-<div class="line"><a id="l00329" name="l00329"></a><span class="lineno">  329</span>  </div>
-<div class="line"><a id="l00333" name="l00333"></a><span class="lineno">  333</span>    std::mutex mutexSoundVector;</div>
-<div class="line"><a id="l00334" name="l00334"></a><span class="lineno">  334</span></div>
-<div class="line"><a id="l00338" name="l00338"></a><span class="lineno">  338</span>    std::mutex mutexVectorRenderedSound;</div>
-<div class="line"><a id="l00339" name="l00339"></a><span class="lineno">  339</span> </div>
-<div class="line"><a id="l00340" name="l00340"></a><span class="lineno">  340</span>    <span class="comment">// Rubin Du July 2024: restructured and replaced conditions with semaphores for better resources management and synchronization</span></div>
-<div class="line"><a id="l00344" name="l00344"></a><span class="lineno">  344</span>    <a class="code hl_class" href="classSemaphore.html">Semaphore</a> semEmptySlotsSounds;</div>
-<div class="line"><a id="l00345" name="l00345"></a><span class="lineno">  345</span>    <a class="code hl_class" href="classSemaphore.html">Semaphore</a> semFullSlotsSounds;</div>
-<div class="line"><a id="l00346" name="l00346"></a><span class="lineno">  346</span>    <a class="code hl_class" href="classSemaphore.html">Semaphore</a> semEmptySlotsRendered;</div>
-<div class="line"><a id="l00347" name="l00347"></a><span class="lineno">  347</span>    <a class="code hl_class" href="classSemaphore.html">Semaphore</a> semFullSlotsRendered;</div>
-<div class="line"><a id="l00348" name="l00348"></a><span class="lineno">  348</span>    </div>
-<div class="line"><a id="l00352" name="l00352"></a><span class="lineno">  352</span>    <span class="keywordtype">int</span> numChannels;</div>
-<div class="line"><a id="l00353" name="l00353"></a><span class="lineno">  353</span>    </div>
-<div class="line"><a id="l00357" name="l00357"></a><span class="lineno">  357</span>    <span class="keywordtype">int</span> samplingRate;</div>
-<div class="line"><a id="l00358" name="l00358"></a><span class="lineno">  358</span>    </div>
-<div class="line"><a id="l00359" name="l00359"></a><span class="lineno">  359</span>};</div>
+<div class="line"><a id="l00301" name="l00301"></a><span class="lineno">  301</span>    <a class="code hl_typedef" href="Types_8h.html#a1125b6e8b8f52765d5af0d4d33edf473">m_time_type</a> scoreMultiTrackLength;</div>
+<div class="line"><a id="l00302" name="l00302"></a><span class="lineno">  302</span></div>
+<div class="line"><a id="l00304" name="l00304"></a><span class="lineno">  304</span>    <a class="code hl_typedef" href="Types_8h.html#a49c1579ca4315701997c706bf4da7924">m_sample_count_type</a> scoreSampleCount() <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00305" name="l00305"></a><span class="lineno">  305</span>    </div>
+<div class="line"><a id="l00309" name="l00309"></a><span class="lineno">  309</span>    <span class="keywordtype">int</span> numThreads;</div>
+<div class="line"><a id="l00310" name="l00310"></a><span class="lineno">  310</span>    </div>
+<div class="line"><a id="l00314" name="l00314"></a><span class="lineno">  314</span>    std::thread* threads;</div>
+<div class="line"><a id="l00315" name="l00315"></a><span class="lineno">  315</span>    std::thread compositeThread;</div>
+<div class="line"><a id="l00316" name="l00316"></a><span class="lineno">  316</span>    </div>
+<div class="line"><a id="l00320" name="l00320"></a><span class="lineno">  320</span>    <span class="keywordtype">int</span> soundsRendered;</div>
+<div class="line"><a id="l00321" name="l00321"></a><span class="lineno">  321</span>    </div>
+<div class="line"><a id="l00325" name="l00325"></a><span class="lineno">  325</span>    <span class="keywordtype">int</span> soundObjectsCreated;</div>
+<div class="line"><a id="l00326" name="l00326"></a><span class="lineno">  326</span>    </div>
+<div class="line"><a id="l00331" name="l00331"></a><span class="lineno">  331</span>    <span class="comment">// Read by other threads without a lock, so atomic (as in DISSCO 2.1</span></div>
+<div class="line"><a id="l00332" name="l00332"></a><span class="lineno">  332</span>    <span class="comment">// viskores-restructure c9f6c85).</span></div>
+<div class="line"><a id="l00333" name="l00333"></a><span class="lineno">  333</span>    std::atomic&lt;bool&gt; doneGettingSoundObjects;</div>
+<div class="line"><a id="l00334" name="l00334"></a><span class="lineno">  334</span>    std::atomic&lt;bool&gt; workerThreadsAllJoined;</div>
+<div class="line"><a id="l00335" name="l00335"></a><span class="lineno">  335</span></div>
+<div class="line"><a id="l00337" name="l00337"></a><span class="lineno">  337</span>    std::optional&lt;std::uint64_t&gt; renderSeed_;</div>
+<div class="line"><a id="l00338" name="l00338"></a><span class="lineno">  338</span>  </div>
+<div class="line"><a id="l00342" name="l00342"></a><span class="lineno">  342</span>    std::mutex mutexSoundVector;</div>
+<div class="line"><a id="l00343" name="l00343"></a><span class="lineno">  343</span></div>
+<div class="line"><a id="l00347" name="l00347"></a><span class="lineno">  347</span>    std::mutex mutexVectorRenderedSound;</div>
+<div class="line"><a id="l00348" name="l00348"></a><span class="lineno">  348</span> </div>
+<div class="line"><a id="l00349" name="l00349"></a><span class="lineno">  349</span>    <span class="comment">// Rubin Du July 2024: restructured and replaced conditions with semaphores for better resources management and synchronization</span></div>
+<div class="line"><a id="l00353" name="l00353"></a><span class="lineno">  353</span>    <a class="code hl_class" href="classSemaphore.html">Semaphore</a> semEmptySlotsSounds;</div>
+<div class="line"><a id="l00354" name="l00354"></a><span class="lineno">  354</span>    <a class="code hl_class" href="classSemaphore.html">Semaphore</a> semFullSlotsSounds;</div>
+<div class="line"><a id="l00355" name="l00355"></a><span class="lineno">  355</span>    <a class="code hl_class" href="classSemaphore.html">Semaphore</a> semEmptySlotsRendered;</div>
+<div class="line"><a id="l00356" name="l00356"></a><span class="lineno">  356</span>    <a class="code hl_class" href="classSemaphore.html">Semaphore</a> semFullSlotsRendered;</div>
+<div class="line"><a id="l00357" name="l00357"></a><span class="lineno">  357</span>    </div>
+<div class="line"><a id="l00361" name="l00361"></a><span class="lineno">  361</span>    <span class="keywordtype">int</span> numChannels;</div>
+<div class="line"><a id="l00362" name="l00362"></a><span class="lineno">  362</span>    </div>
+<div class="line"><a id="l00366" name="l00366"></a><span class="lineno">  366</span>    <span class="keywordtype">int</span> samplingRate;</div>
+<div class="line"><a id="l00367" name="l00367"></a><span class="lineno">  367</span>    </div>
+<div class="line"><a id="l00368" name="l00368"></a><span class="lineno">  368</span>};</div>
 </div>
-<div class="line"><a id="l00360" name="l00360"></a><span class="lineno">  360</span> </div>
-<div class="line"><a id="l00361" name="l00361"></a><span class="lineno">  361</span> </div>
-<div class="line"><a id="l00362" name="l00362"></a><span class="lineno">  362</span><span class="comment">//----------------------------------------------------------------------------//</span></div>
-<div class="line"><a id="l00363" name="l00363"></a><span class="lineno">  363</span><span class="preprocessor">#endif </span><span class="comment">//__SCORE_H</span></div>
-<div class="line"><a id="l00364" name="l00364"></a><span class="lineno">  364</span> </div>
-<div class="line"><a id="l00365" name="l00365"></a><span class="lineno">  365</span> </div>
+<div class="line"><a id="l00369" name="l00369"></a><span class="lineno">  369</span> </div>
+<div class="line"><a id="l00370" name="l00370"></a><span class="lineno">  370</span> </div>
+<div class="line"><a id="l00371" name="l00371"></a><span class="lineno">  371</span><span class="comment">//----------------------------------------------------------------------------//</span></div>
+<div class="line"><a id="l00372" name="l00372"></a><span class="lineno">  372</span><span class="preprocessor">#endif </span><span class="comment">//__SCORE_H</span></div>
+<div class="line"><a id="l00373" name="l00373"></a><span class="lineno">  373</span> </div>
+<div class="line"><a id="l00374" name="l00374"></a><span class="lineno">  374</span> </div>
 <div class="ttc" id="aMultiTrack_8h_html"><div class="ttname"><a href="MultiTrack_8h.html">MultiTrack.h</a></div></div>
 <div class="ttc" id="aReverb_8h_html"><div class="ttname"><a href="Reverb_8h.html">Reverb.h</a></div></div>
 <div class="ttc" id="aSemaphore_8h_html"><div class="ttname"><a href="Semaphore_8h.html">Semaphore.h</a></div><div class="ttdoc">Counting semaphore shim over std::mutex / std::condition_variable.</div></div>
@@ -286,17 +288,18 @@ $(function() {
 <div class="ttc" id="aStandardHeaders_8h_html_a2df73213157e2a7a5a5e0bc536e1a1c6"><div class="ttname"><a href="StandardHeaders_8h.html#a2df73213157e2a7a5a5e0bc536e1a1c6">DISSCO_HASHMAP</a></div><div class="ttdeci">#define DISSCO_HASHMAP</div><div class="ttdef"><b>Definition</b> <a href="StandardHeaders_8h_source.html#l00135">StandardHeaders.h:135</a></div></div>
 <div class="ttc" id="aTypes_8h_html"><div class="ttname"><a href="Types_8h.html">Types.h</a></div></div>
 <div class="ttc" id="aTypes_8h_html_a1125b6e8b8f52765d5af0d4d33edf473"><div class="ttname"><a href="Types_8h.html#a1125b6e8b8f52765d5af0d4d33edf473">m_time_type</a></div><div class="ttdeci">float m_time_type</div><div class="ttdoc">Specifies a type for an individual time value.</div><div class="ttdef"><b>Definition</b> <a href="Types_8h_source.html#l00049">Types.h:49</a></div></div>
+<div class="ttc" id="aTypes_8h_html_a49c1579ca4315701997c706bf4da7924"><div class="ttname"><a href="Types_8h.html#a49c1579ca4315701997c706bf4da7924">m_sample_count_type</a></div><div class="ttdeci">long m_sample_count_type</div><div class="ttdoc">Specifies a sample count.</div><div class="ttdef"><b>Definition</b> <a href="Types_8h_source.html#l00046">Types.h:46</a></div></div>
 <div class="ttc" id="aXmlReader_8h_html"><div class="ttname"><a href="XmlReader_8h.html">XmlReader.h</a></div></div>
 <div class="ttc" id="aclassMultiTrack_html"><div class="ttname"><a href="classMultiTrack.html">MultiTrack</a></div><div class="ttdef"><b>Definition</b> <a href="MultiTrack_8h_source.html#l00049">MultiTrack.h:50</a></div></div>
 <div class="ttc" id="aclassReverb_html"><div class="ttname"><a href="classReverb.html">Reverb</a></div><div class="ttdef"><b>Definition</b> <a href="Reverb_8h_source.html#l00056">Reverb.h:57</a></div></div>
 <div class="ttc" id="aclassScore_html_a0214937cf3bfc7b72834ba7eec9982dd"><div class="ttname"><a href="classScore.html#a0214937cf3bfc7b72834ba7eec9982dd">Score::getScoreEndTime</a></div><div class="ttdeci">m_time_type getScoreEndTime()</div><div class="ttdef"><b>Definition</b> <a href="#l00105">Score.h:105</a></div></div>
 <div class="ttc" id="aclassScore_html_a113dd5aa3b93b28ec3a7c54e7b2fbc16"><div class="ttname"><a href="classScore.html#a113dd5aa3b93b28ec3a7c54e7b2fbc16">Score::isDoneGettingSoundObjects</a></div><div class="ttdeci">bool isDoneGettingSoundObjects()</div><div class="ttdef"><b>Definition</b> <a href="#l00089">Score.h:89</a></div></div>
-<div class="ttc" id="aclassScore_html_a21eb4c3d1a905b6a64f4121805a271a7"><div class="ttname"><a href="classScore.html#a21eb4c3d1a905b6a64f4121805a271a7">Score::add</a></div><div class="ttdeci">void add(Sound *_sound)</div><div class="ttdef"><b>Definition</b> <a href="Score_8cpp_source.html#l00068">Score.cpp:68</a></div></div>
-<div class="ttc" id="aclassScore_html_a3a4fd110381c2d6dea6d7d84edf094c7"><div class="ttname"><a href="classScore.html#a3a4fd110381c2d6dea6d7d84edf094c7">Score::checkScoreMultiTrackLength</a></div><div class="ttdeci">void checkScoreMultiTrackLength()</div><div class="ttdef"><b>Definition</b> <a href="Score_8cpp_source.html#l00333">Score.cpp:333</a></div></div>
-<div class="ttc" id="aclassScore_html_a3ff72970d4db2ac8c71a48ad77e980d5"><div class="ttname"><a href="classScore.html#a3ff72970d4db2ac8c71a48ad77e980d5">Score::manageClipping</a></div><div class="ttdeci">static void manageClipping(MultiTrack *mt, ClippingManagementMode mode)</div><div class="ttdef"><b>Definition</b> <a href="Score_8cpp_source.html#l00385">Score.cpp:385</a></div></div>
-<div class="ttc" id="aclassScore_html_a53661ea3bace5f97fc2c0b0533e046d0"><div class="ttname"><a href="classScore.html#a53661ea3bace5f97fc2c0b0533e046d0">Score::setClippingManagementMode</a></div><div class="ttdeci">void setClippingManagementMode(ClippingManagementMode mode)</div><div class="ttdef"><b>Definition</b> <a href="Score_8cpp_source.html#l00367">Score.cpp:367</a></div></div>
+<div class="ttc" id="aclassScore_html_a21eb4c3d1a905b6a64f4121805a271a7"><div class="ttname"><a href="classScore.html#a21eb4c3d1a905b6a64f4121805a271a7">Score::add</a></div><div class="ttdeci">void add(Sound *_sound)</div><div class="ttdef"><b>Definition</b> <a href="Score_8cpp_source.html#l00069">Score.cpp:69</a></div></div>
+<div class="ttc" id="aclassScore_html_a3a4fd110381c2d6dea6d7d84edf094c7"><div class="ttname"><a href="classScore.html#a3a4fd110381c2d6dea6d7d84edf094c7">Score::checkScoreMultiTrackLength</a></div><div class="ttdeci">void checkScoreMultiTrackLength()</div><div class="ttdef"><b>Definition</b> <a href="Score_8cpp_source.html#l00345">Score.cpp:345</a></div></div>
+<div class="ttc" id="aclassScore_html_a3ff72970d4db2ac8c71a48ad77e980d5"><div class="ttname"><a href="classScore.html#a3ff72970d4db2ac8c71a48ad77e980d5">Score::manageClipping</a></div><div class="ttdeci">static void manageClipping(MultiTrack *mt, ClippingManagementMode mode)</div><div class="ttdef"><b>Definition</b> <a href="Score_8cpp_source.html#l00416">Score.cpp:416</a></div></div>
+<div class="ttc" id="aclassScore_html_a53661ea3bace5f97fc2c0b0533e046d0"><div class="ttname"><a href="classScore.html#a53661ea3bace5f97fc2c0b0533e046d0">Score::setClippingManagementMode</a></div><div class="ttdeci">void setClippingManagementMode(ClippingManagementMode mode)</div><div class="ttdef"><b>Definition</b> <a href="Score_8cpp_source.html#l00398">Score.cpp:398</a></div></div>
 <div class="ttc" id="aclassScore_html_a543a3c9015a4b96b0108ff7cf5e5757c"><div class="ttname"><a href="classScore.html#a543a3c9015a4b96b0108ff7cf5e5757c">Score::dvHash</a></div><div class="ttdeci">DISSCO_HASHMAP&lt; m_xml_id_type, DynamicVariable * &gt; * dvHash</div><div class="ttdef"><b>Definition</b> <a href="#l00230">Score.h:230</a></div></div>
-<div class="ttc" id="aclassScore_html_a5454303993d1efa3db744d9d6e39bf58"><div class="ttname"><a href="classScore.html#a5454303993d1efa3db744d9d6e39bf58">Score::compositeRenderedSounds</a></div><div class="ttdeci">void compositeRenderedSounds()</div><div class="ttdef"><b>Definition</b> <a href="Score_8cpp_source.html#l00241">Score.cpp:241</a></div></div>
+<div class="ttc" id="aclassScore_html_a5454303993d1efa3db744d9d6e39bf58"><div class="ttname"><a href="classScore.html#a5454303993d1efa3db744d9d6e39bf58">Score::compositeRenderedSounds</a></div><div class="ttdeci">void compositeRenderedSounds()</div><div class="ttdef"><b>Definition</b> <a href="Score_8cpp_source.html#l00242">Score.cpp:242</a></div></div>
 <div class="ttc" id="aclassScore_html_a6daea7ead2f1a0f0e1d9c031449f8bd3"><div class="ttname"><a href="classScore.html#a6daea7ead2f1a0f0e1d9c031449f8bd3">Score::ClippingManagementMode</a></div><div class="ttdeci">ClippingManagementMode</div><div class="ttdef"><b>Definition</b> <a href="#l00151">Score.h:152</a></div></div>
 <div class="ttc" id="aclassScore_html_a6daea7ead2f1a0f0e1d9c031449f8bd3a02c70c4e71ea2b9d38dd2c347aeeeb9d"><div class="ttname"><a href="classScore.html#a6daea7ead2f1a0f0e1d9c031449f8bd3a02c70c4e71ea2b9d38dd2c347aeeeb9d">Score::SCALE</a></div><div class="ttdeci">@ SCALE</div><div class="ttdef"><b>Definition</b> <a href="#l00155">Score.h:155</a></div></div>
 <div class="ttc" id="aclassScore_html_a6daea7ead2f1a0f0e1d9c031449f8bd3a2a77b1ffdebf2f572743c8130252931e"><div class="ttname"><a href="classScore.html#a6daea7ead2f1a0f0e1d9c031449f8bd3a2a77b1ffdebf2f572743c8130252931e">Score::CLIP</a></div><div class="ttdeci">@ CLIP</div><div class="ttdef"><b>Definition</b> <a href="#l00154">Score.h:154</a></div></div>
@@ -304,14 +307,14 @@ $(function() {
 <div class="ttc" id="aclassScore_html_a6daea7ead2f1a0f0e1d9c031449f8bd3a86a301d30a41fc9e358fcde88b3efafd"><div class="ttname"><a href="classScore.html#a6daea7ead2f1a0f0e1d9c031449f8bd3a86a301d30a41fc9e358fcde88b3efafd">Score::NONE</a></div><div class="ttdeci">@ NONE</div><div class="ttdef"><b>Definition</b> <a href="#l00153">Score.h:153</a></div></div>
 <div class="ttc" id="aclassScore_html_a6daea7ead2f1a0f0e1d9c031449f8bd3a8ddd5c8ef8d33a955c039aad57fe388c"><div class="ttname"><a href="classScore.html#a6daea7ead2f1a0f0e1d9c031449f8bd3a8ddd5c8ef8d33a955c039aad57fe388c">Score::CHANNEL_ANTICLIP</a></div><div class="ttdeci">@ CHANNEL_ANTICLIP</div><div class="ttdef"><b>Definition</b> <a href="#l00158">Score.h:158</a></div></div>
 <div class="ttc" id="aclassScore_html_a6daea7ead2f1a0f0e1d9c031449f8bd3aa100b521d52ecb226fb9ffdc50100c20"><div class="ttname"><a href="classScore.html#a6daea7ead2f1a0f0e1d9c031449f8bd3aa100b521d52ecb226fb9ffdc50100c20">Score::CHANNEL_SCALE</a></div><div class="ttdeci">@ CHANNEL_SCALE</div><div class="ttdef"><b>Definition</b> <a href="#l00156">Score.h:156</a></div></div>
-<div class="ttc" id="aclassScore_html_a70de1da2f362a695b56f6738d8a33ac1"><div class="ttname"><a href="classScore.html#a70de1da2f362a695b56f6738d8a33ac1">Score::doneAddingSounds</a></div><div class="ttdeci">MultiTrack * doneAddingSounds()</div><div class="ttdef"><b>Definition</b> <a href="Score_8cpp_source.html#l00678">Score.cpp:678</a></div></div>
+<div class="ttc" id="aclassScore_html_a70de1da2f362a695b56f6738d8a33ac1"><div class="ttname"><a href="classScore.html#a70de1da2f362a695b56f6738d8a33ac1">Score::doneAddingSounds</a></div><div class="ttdeci">MultiTrack * doneAddingSounds()</div><div class="ttdef"><b>Definition</b> <a href="Score_8cpp_source.html#l00709">Score.cpp:709</a></div></div>
 <div class="ttc" id="aclassScore_html_a8417662acbea071c5e68f1fef4b6348a"><div class="ttname"><a href="classScore.html#a8417662acbea071c5e68f1fef4b6348a">Score::reverbHash</a></div><div class="ttdeci">DISSCO_HASHMAP&lt; m_xml_id_type, Reverb * &gt; * reverbHash</div><div class="ttdef"><b>Definition</b> <a href="#l00229">Score.h:229</a></div></div>
-<div class="ttc" id="aclassScore_html_ab2121cea6a72743e5a220c3eed4faec8"><div class="ttname"><a href="classScore.html#ab2121cea6a72743e5a220c3eed4faec8">Score::use_reverb</a></div><div class="ttdeci">void use_reverb(Reverb *newReverbObj)</div><div class="ttdef"><b>Definition</b> <a href="Score_8cpp_source.html#l00401">Score.cpp:401</a></div></div>
-<div class="ttc" id="aclassScore_html_ab7708ecd0626ba74b42243212bfc8be9"><div class="ttname"><a href="classScore.html#ab7708ecd0626ba74b42243212bfc8be9">Score::getClippingManagementMode</a></div><div class="ttdeci">ClippingManagementMode getClippingManagementMode()</div><div class="ttdef"><b>Definition</b> <a href="Score_8cpp_source.html#l00376">Score.cpp:376</a></div></div>
-<div class="ttc" id="aclassScore_html_ac480924baa909e86012b9672e1be2ec7"><div class="ttname"><a href="classScore.html#ac480924baa909e86012b9672e1be2ec7">Score::joinThreadsAndMix</a></div><div class="ttdeci">MultiTrack * joinThreadsAndMix()</div><div class="ttdef"><b>Definition</b> <a href="Score_8cpp_source.html#l00294">Score.cpp:294</a></div></div>
-<div class="ttc" id="aclassScore_html_acb0a205511c777b06c258f673f7e0d4d"><div class="ttname"><a href="classScore.html#acb0a205511c777b06c258f673f7e0d4d">Score::Score</a></div><div class="ttdeci">Score(int _numThreads, int _numChannels, int _samplingRate)</div><div class="ttdef"><b>Definition</b> <a href="Score_8cpp_source.html#l00170">Score.cpp:170</a></div></div>
+<div class="ttc" id="aclassScore_html_ab2121cea6a72743e5a220c3eed4faec8"><div class="ttname"><a href="classScore.html#ab2121cea6a72743e5a220c3eed4faec8">Score::use_reverb</a></div><div class="ttdeci">void use_reverb(Reverb *newReverbObj)</div><div class="ttdef"><b>Definition</b> <a href="Score_8cpp_source.html#l00432">Score.cpp:432</a></div></div>
+<div class="ttc" id="aclassScore_html_ab7708ecd0626ba74b42243212bfc8be9"><div class="ttname"><a href="classScore.html#ab7708ecd0626ba74b42243212bfc8be9">Score::getClippingManagementMode</a></div><div class="ttdeci">ClippingManagementMode getClippingManagementMode()</div><div class="ttdef"><b>Definition</b> <a href="Score_8cpp_source.html#l00407">Score.cpp:407</a></div></div>
+<div class="ttc" id="aclassScore_html_ac480924baa909e86012b9672e1be2ec7"><div class="ttname"><a href="classScore.html#ac480924baa909e86012b9672e1be2ec7">Score::joinThreadsAndMix</a></div><div class="ttdeci">MultiTrack * joinThreadsAndMix()</div><div class="ttdef"><b>Definition</b> <a href="Score_8cpp_source.html#l00297">Score.cpp:297</a></div></div>
+<div class="ttc" id="aclassScore_html_acb0a205511c777b06c258f673f7e0d4d"><div class="ttname"><a href="classScore.html#acb0a205511c777b06c258f673f7e0d4d">Score::Score</a></div><div class="ttdeci">Score(int _numThreads, int _numChannels, int _samplingRate)</div><div class="ttdef"><b>Definition</b> <a href="Score_8cpp_source.html#l00171">Score.cpp:171</a></div></div>
 <div class="ttc" id="aclassScore_html_ad69683f5547aceda23c7871263fa2cc0"><div class="ttname"><a href="classScore.html#ad69683f5547aceda23c7871263fa2cc0">Score::setRenderSeed</a></div><div class="ttdeci">void setRenderSeed(std::uint64_t seed)</div><div class="ttdef"><b>Definition</b> <a href="#l00196">Score.h:196</a></div></div>
-<div class="ttc" id="aclassScore_html_ae1562b3836f23823e3c1ba5441d54089"><div class="ttname"><a href="classScore.html#ae1562b3836f23823e3c1ba5441d54089">Score::addRenderedSound</a></div><div class="ttdeci">void addRenderedSound(int _soundNumber, m_time_type _startTime, MultiTrack *_renderedSound)</div><div class="ttdef"><b>Definition</b> <a href="Score_8cpp_source.html#l00226">Score.cpp:226</a></div></div>
+<div class="ttc" id="aclassScore_html_ae1562b3836f23823e3c1ba5441d54089"><div class="ttname"><a href="classScore.html#ae1562b3836f23823e3c1ba5441d54089">Score::addRenderedSound</a></div><div class="ttdeci">void addRenderedSound(int _soundNumber, m_time_type _startTime, MultiTrack *_renderedSound)</div><div class="ttdef"><b>Definition</b> <a href="Score_8cpp_source.html#l00227">Score.cpp:227</a></div></div>
 <div class="ttc" id="aclassSemaphore_html"><div class="ttname"><a href="classSemaphore.html">Semaphore</a></div><div class="ttdoc">Minimal counting semaphore with POSIX-style wait/post.</div><div class="ttdef"><b>Definition</b> <a href="Semaphore_8h_source.html#l00041">Semaphore.h:41</a></div></div>
 <div class="ttc" id="aclassSound_html"><div class="ttname"><a href="classSound.html">Sound</a></div><div class="ttdef"><b>Definition</b> <a href="Sound_8h_source.html#l00139">Sound.h:141</a></div></div>
 </div><!-- fragment --></div><!-- contents -->

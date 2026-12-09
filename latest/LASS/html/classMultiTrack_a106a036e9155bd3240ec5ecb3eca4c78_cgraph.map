@@ -1,6 +1,6 @@
 <map id="MultiTrack::composite" name="MultiTrack::composite">
 <area shape="rect" id="Node000001" title=" " alt="" coords="5,161,170,189"/>
-<area shape="rect" id="Node000002" href="$classTrack.html#a684dc87cb52830a8e9708973b230a9fa" title=" " alt="" coords="234,83,365,110"/>
+<area shape="rect" id="Node000002" href="$classTrack.html#a4b3552f1d4cff629dd4ce6b2fca1474a" title=" " alt="" coords="234,83,365,110"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="122,158,217,121,241,115,236,117,219,126,124,163"/>
 <area shape="rect" id="Node000008" href="$classMultiTrack.html#ac63f602f0d8c705e33cfa71080346283" title=" " alt="" coords="241,135,358,162"/>
 <area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="170,162,228,157,223,159,171,167"/>
@@ -8,7 +8,7 @@
 <area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="170,182,205,188,200,189,171,188"/>
 <area shape="rect" id="Node000010" href="$classMultiTrack.html#a58628666119ee3c39068e41ef9430d1e" title=" " alt="" coords="238,239,360,266"/>
 <area shape="poly" id="edge9_Node000001_Node000010" title=" " alt="" coords="125,187,219,223,241,233,236,233,217,228,124,192"/>
-<area shape="rect" id="Node000003" href="$classSoundSample.html#a53b3afff0865d19546b82beede0a4132" title=" " alt="" coords="429,31,615,58"/>
+<area shape="rect" id="Node000003" href="$classSoundSample.html#a727b2903ab7feee52676dd98a757bef1" title=" " alt="" coords="429,31,615,58"/>
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="361,79,447,61,442,63,363,85"/>
 <area shape="rect" id="Node000006" href="$classTrack.html#a3e7092c64e99d7c15280243167cacb06" title=" " alt="" coords="464,83,580,110"/>
 <area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="365,94,451,96,446,97,366,99"/>

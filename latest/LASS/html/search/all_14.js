@@ -19,7 +19,8 @@ var searchData=
   ['track_2eh_16',['Track.h',['../Track_8h.html',1,'']]],
   ['tremolo_5famp_17',['TREMOLO_AMP',['../Partial_8h.html#ad32e52ba876fe18e207dfcf53b0e9372a95cddafe0f38264b09dff0613ffc8b21',1,'Partial.h']]],
   ['tremolo_5frate_18',['TREMOLO_RATE',['../Partial_8h.html#ad32e52ba876fe18e207dfcf53b0e9372a30c63043ec27016f09b702b570393c87',1,'Partial.h']]],
-  ['tto_19',['tTo',['../structEnvelope_1_1IteratorSegment.html#a148bce052aa950d4957e254d7efd1186',1,'Envelope::IteratorSegment']]],
-  ['type_20',['type',['../structEnvelope_1_1IteratorSegment.html#aae20c8a61832b02d4212f0739ff89b2c',1,'Envelope::IteratorSegment']]],
-  ['types_2eh_21',['Types.h',['../Types_8h.html',1,'']]]
+  ['truncate_19',['truncate',['../classSoundSample.html#ac854e79d62d6047c0353ec3fe162d894',1,'SoundSample']]],
+  ['tto_20',['tTo',['../structEnvelope_1_1IteratorSegment.html#a148bce052aa950d4957e254d7efd1186',1,'Envelope::IteratorSegment']]],
+  ['type_21',['type',['../structEnvelope_1_1IteratorSegment.html#aae20c8a61832b02d4212f0739ff89b2c',1,'Envelope::IteratorSegment']]],
+  ['types_2eh_22',['Types.h',['../Types_8h.html',1,'']]]
 ];
