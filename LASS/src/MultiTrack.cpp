@@ -92,10 +92,11 @@ MultiTrack::~MultiTrack()
 }
 
 //----------------------------------------------------------------------------//
-void MultiTrack::composite(MultiTrack& mt, m_time_type startTime)
+void MultiTrack::composite(MultiTrack& mt, m_time_type startTime,
+                           m_sample_count_type mixEnd)
 {
     for (int i = 0; i < size() && i < mt.size(); i++)
-        get(i)->composite(*mt.get(i), startTime);
+        get(i)->composite(*mt.get(i), startTime, mixEnd);
 
     // we should do some warning if sizes aren't equal and such.
 }

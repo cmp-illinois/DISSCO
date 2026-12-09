@@ -125,12 +125,13 @@ SoundSample& Track::getAmp()
 }
 
 //----------------------------------------------------------------------------//
-void Track::composite(Track& t, m_time_type startTime)
+void Track::composite(Track& t, m_time_type startTime,
+                      m_sample_count_type mixEnd)
 {
-    wave_->composite(*t.wave_, startTime);
+    wave_->composite(*t.wave_, startTime, mixEnd);
     if ( hasAmp() && t.hasAmp() )
     {
-        amp_->composite(*t.amp_, startTime);
+        amp_->composite(*t.amp_, startTime, mixEnd);
     }
 }
 

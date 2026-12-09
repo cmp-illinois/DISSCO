@@ -118,8 +118,10 @@ public:
     *	before composition.
     *	\param t The Track to composite
     *	\param startTime the time offset to start compositing (default is 0.0)
+    *	\param mixEnd only mix into the first mixEnd samples (-1: all of them)
     **/
-    void composite(Track& t, m_time_type startTime = 0.0);
+    void composite(Track& t, m_time_type startTime = 0.0,
+                   m_sample_count_type mixEnd = -1);
 
     /**
     *	This function scales an entire track by a factor.
