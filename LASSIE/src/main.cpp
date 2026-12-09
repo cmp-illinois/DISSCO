@@ -23,6 +23,7 @@
 #include "../tests/FunctionPickerTest.hpp"
 #include "../tests/SoundOnlyFieldsTest.hpp"
 #include "../tests/ResultStringWrapTest.hpp"
+#include "../tests/DetuneSoundOnlyTest.hpp"
 #include "../tests/NotationMarksTest.hpp"
 #endif
 #include "widgets/ComboBoxWheelGuard.hpp"
@@ -211,6 +212,9 @@ int main(int argc, char *argv[])
     // registry).
     if (qEnvironmentVariableIsSet("DISSCO_TEST_RESULT_STRING_WRAP"))
         return runResultStringWrapTest();
+    // DETUNE only applies to whole sounds. -- Tony Chai, 2026
+    if (qEnvironmentVariableIsSet("DISSCO_TEST_DETUNE_SOUND_ONLY"))
+        return runDetuneSoundOnlyTest();
     // The Note page offers the marks CMOD prints (needs the registry).
     if (qEnvironmentVariableIsSet("DISSCO_TEST_NOTATION_MARKS"))
         return runNotationMarksTest();

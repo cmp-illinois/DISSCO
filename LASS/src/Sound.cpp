@@ -188,35 +188,6 @@ void Sound::setDetune(double direction, double spread, double velocity){
 }
 
 //----------------------------------------------------------------------------//
-void Sound::setPartialDetune(int partialIndex, double direction, double spread,
-                             double velocity){
-  if (partialIndex < 0){
-    cerr << "ERROR: Sound: partial detune needs a non-negative partial index."
-         << endl;
-    return;
-  }
-
-  if (!std::isfinite(direction) || direction == 0.0){
-    cerr << "ERROR: Sound: partial DETUNE_DIRECTION must be a finite, non-zero value."
-         << endl;
-    return;
-  }
-
-  if (!std::isfinite(spread) || spread < 0.0 || spread > 1.0){
-    cerr << "ERROR: Sound: partial DETUNE_SPREAD must be between 0 and 1." << endl;
-    return;
-  }
-
-  if (!std::isfinite(velocity) || velocity < -1.0 || velocity > 1.0){
-    cerr << "ERROR: Sound: partial DETUNE_VELOCITY must be between -1 and 1." << endl;
-    return;
-  }
-
-  partialDetune_[partialIndex] =
-      DetuneSettings{direction < 0.0 ? -1.0 : 1.0, spread, velocity};
-}
-
-//----------------------------------------------------------------------------//
 void Sound::showDetune(){
 
   cout << "\t detune direction is " << getParam(DETUNE_DIRECTION) << endl;
@@ -272,15 +243,24 @@ MultiTrack* Sound::render(
     //------------------
     // With a render seed, stream 0 is for this sound's detune draws and
     // stream i+1 is partial i's; otherwise everything uses the global stream.
+    // Bug fix: the partials also get a stream they share, for transients and
+    // noise applied by SOUND (see Partial::setSoundRenderSeed); before, each
+    // partial always used its own. -- Tony Chai, 2026
     std::optional<RenderRandom> detuneRandom;
     if (renderSeed_)
       detuneRandom.emplace(RenderRandom::derive(*renderSeed_, 0));
     RenderRandom* detuneRandomPtr = detuneRandom ? &*detuneRandom : nullptr;
-    for (size_t index = 0; index < partials_.size(); ++index)
+    constexpr std::uint64_t sharedStream = ~std::uint64_t(0);
+    for (size_t index = 0; index < partials_.size(); ++index) {
       partials_[index].setRenderSeed(
           renderSeed_ ? std::optional<std::uint64_t>(
                             RenderRandom::derive(*renderSeed_, index + 1))
                       : std::nullopt);
+      partials_[index].setSoundRenderSeed(
+          renderSeed_ ? std::optional<std::uint64_t>(
+                            RenderRandom::derive(*renderSeed_, sharedStream))
+                      : std::nullopt);
+    }
 
     if (size() != 0) {
       cout << "\t Creating Envelopes..." << endl;
@@ -293,29 +273,23 @@ MultiTrack* Sound::render(
             getParam(DETUNE_DIRECTION), getParam(DETUNE_SPREAD),
             getParam(DETUNE_VELOCITY)};
 
-        for (int index = 0; index < static_cast<int>(partials_.size()); ++index){
-          Partial& partial = partials_[index];
-          // A partial with its own settings (DETUNE applied by PARTIAL) uses
-          // them; every other partial uses the Sound-level settings.
-          const auto own = partialDetune_.find(index);
-          const bool hasOwnDetune = own != partialDetune_.end();
-          const DetuneSettings& settings =
-              hasOwnDetune ? own->second : soundDetune;
-
-          // Each partial always draws its envelope (and its random number),
-          // so adding per-partial settings does not shift the random
-          // sequence for the rest of the piece.
-          if (settings.velocity == 0.5){
+        // DETUNE only applies to whole sounds (Prof. Tipei, 2026-12-01): the
+        // per-partial settings added in v2.2.2 (setPartialDetune) are gone,
+        // and every partial uses the Sound's settings again, each with its
+        // own random detune amount. -- Tony Chai, 2026
+        for (Partial& partial : partials_){
+          // Each partial always draws its envelope (and its random number).
+          if (soundDetune.velocity == 0.5){
 	    LinearInterpolator dv;
-            setup_detuning_env(&dv, settings, detuneRandomPtr);
+            setup_detuning_env(&dv, soundDetune, detuneRandomPtr);
             // With no spread the envelope is a flat 1.0 (no detune). Skip it
             // so an envelope set directly on the partial is not overwritten.
-            if (hasOwnDetune || settings.spread != 0.0)
+            if (soundDetune.spread != 0.0)
               partial.setParam(DETUNING_ENV,dv);
   	  } else{
             ExponentialInterpolator detuning_env;
-            setup_detuning_env(&detuning_env, settings, detuneRandomPtr);
-            if (hasOwnDetune || settings.spread != 0.0)
+            setup_detuning_env(&detuning_env, soundDetune, detuneRandomPtr);
+            if (soundDetune.spread != 0.0)
               partial.setParam(DETUNING_ENV,detuning_env);
 	  }
         }

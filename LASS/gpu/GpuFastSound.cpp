@@ -333,8 +333,8 @@ PartialInfo hostRecurrences(SoundJob& job, int p, Partial& part, long n,
 	if (!(refs[STREAM_PHASE_MOD_AMP].dense < 0 && refs[STREAM_PHASE_MOD_AMP].constant == 0))
 		info.phaseModPhase = exclusivePhase(STREAM_PHASE_MOD_RATE);
 
-	// Transients and random-wave draws, from the partial's private stream in
-	// the CPU's order. Skipped when no transient can change the sound and the
+	// Transients and random-wave draws, from the same streams as the CPU's,
+	// in the CPU's order. Skipped when no transient can change the sound and the
 	// wave is a sine (the draws then affect nothing else).
 	const bool randomWave = (int) part.getParam(WAVE_TYPE) == 1;
 	std::vector<float> freqTransient;
@@ -346,16 +346,20 @@ PartialInfo hostRecurrences(SoundJob& job, int p, Partial& part, long n,
 		if (randomWave)
 			info.randomDraw = append(n);
 		freqTransient.resize(n);
-		RenderRandom random(*part.getRenderSeed());
+		// Each effect has its own stream, shared by the sound's partials or
+		// this partial's own, as in Partial::render. -- Tony Chai, 2026
+		RenderRandom ampRandom(*part.randomSeedFor(Partial::RandomEffect::AmplitudeTransients));
+		RenderRandom freqRandom(*part.randomSeedFor(Partial::RandomEffect::FrequencyTransients));
+		RenderRandom noiseRandom(*part.randomSeedFor(Partial::RandomEffect::Noise));
 		const float randMax = (float) RAND_MAX;
 		TransientGenerator amp, freq;
 		for (long s = 0; s < n; s++) {
 			job.hostValues[info.ampTransient + s] =
-			    amp.step(s, n, ampWidth.at(s), ampAmp.at(s), ampRate.at(s), random, randMax);
+			    amp.step(s, n, ampWidth.at(s), ampAmp.at(s), ampRate.at(s), ampRandom, randMax);
 			freqTransient[s] =
-			    freq.step(s, n, freqWidth.at(s), freqAmp.at(s), freqRate.at(s), random, randMax);
+			    freq.step(s, n, freqWidth.at(s), freqAmp.at(s), freqRate.at(s), freqRandom, randMax);
 			if (randomWave)
-				job.hostValues[info.randomDraw + s] = std::bit_cast<float>(random.next());
+				job.hostValues[info.randomDraw + s] = std::bit_cast<float>(noiseRandom.next());
 		}
 	}
 

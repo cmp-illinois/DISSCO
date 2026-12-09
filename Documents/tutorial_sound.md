@@ -724,8 +724,6 @@ In PARTIAL mode, SOUND fields are disabled. Row 1 addresses spectrum partial 1, 
 
 Each row's **Probability** uses 0–1: `1` always, `0` never, `0.5` a 50% chance. N/A also leaves the partial unaffected. The modifier's overall Default ON chance must select the effect before these partial probabilities apply.
 
-For **DETUNE in PARTIAL mode**, the row's detuning envelope is a frequency multiplier: `1` preserves tuning and `1.01` raises that partial by about 1%. This is a different control from SOUND mode's Spread, Direction, and Velocity.
-
 **Listen checkpoint — select the affected partial.** Run the configured PARTIAL tremolo, then change only Partial 1's Probability envelope scale from `1` to `0` and run again. The first version modulates the fundamental while the upper components remain steady; the second leaves all three steady. If no difference is apparent, check the overall Default ON chance `100%`, the first row's Probability, and the spectrum's three actual partials. Restore Probability scale `1` after comparing.
 
 ## 20. Control modifier probabilities and exceptions

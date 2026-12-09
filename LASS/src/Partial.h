@@ -239,6 +239,35 @@ public:
 	/** The render seed set by setRenderSeed, if any. **/
 	std::optional<std::uint64_t> getRenderSeed() const { return renderSeed_; }
 
+	/** LASS's random effects. Each has its own stream of numbers, so one
+	 *  doesn't shift another. **/
+	enum class RandomEffect { AmplitudeTransients = 0, FrequencyTransients = 1, Noise = 2 };
+
+	/**
+	 * Bug fix: #244 gave every partial its own transients and noise, but
+	 * Prof. Tipei decided (2026-12-01) that this follows the modifier's
+	 * Apply setting: applied by SOUND, a sound's partials share them (as a
+	 * one-thread render did through v2.2.2); applied by PARTIAL, that partial
+	 * gets its own. -- Tony Chai, 2026
+	 *
+	 * The seed of the stream the sound's partials share. Sound::render sets
+	 * it next to setRenderSeed (which is this partial's own).
+	 **/
+	void setSoundRenderSeed(std::optional<std::uint64_t> seed) { soundRenderSeed_ = seed; }
+
+	/**
+	 * Whether this partial has its own numbers for `effect` (the modifier
+	 * was applied by PARTIAL) or shares the sound's (by SOUND, the default).
+	 **/
+	void setOwnRandomNumbers(RandomEffect effect, bool own);
+
+	/**
+	 * The seed `effect` draws from in render() (and in the CUDA renderer):
+	 * from this partial's own seed or the sound's shared one, as set above.
+	 * std::nullopt without a render seed (the global rand() stream is used).
+	 **/
+	std::optional<std::uint64_t> randomSeedFor(RandomEffect effect) const;
+
 	/** True when this partial has its own Reverb. **/
 	bool hasReverb() const { return reverbObj != nullptr; }
 
@@ -305,6 +334,12 @@ private:
 
 	/** Seed of the private random stream for render(), if any. **/
 	std::optional<std::uint64_t> renderSeed_;
+
+	/** Seed of the stream shared by the sound's partials, if any, and
+	 *  which effects use this partial's own seed instead (see
+	 *  setSoundRenderSeed and setOwnRandomNumbers). **/
+	std::optional<std::uint64_t> soundRenderSeed_;
+	bool ownRandomNumbers_[3] = {false, false, false};
 
 };
 

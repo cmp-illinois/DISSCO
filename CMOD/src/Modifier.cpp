@@ -211,6 +211,23 @@ void Modifier::setCheckPoint(double checkPoint) {
 
 //----------------------------------------------------------------------------//
 
+namespace {
+
+// Bug fix: transients and noise follow the modifier's Apply setting (Prof.
+// Tipei, 2026-12-01). Applied by SOUND, the sound's partials share their
+// random numbers, so they get their transients together and the same noise
+// (as a one-thread render did through v2.2.2); applied by PARTIAL, that
+// partial gets numbers of its own. Since #244 every partial always had its
+// own. -- Tony Chai, 2026
+void shareRandomNumbers(Sound* snd, Partial::RandomEffect effect) {
+  for (int i = 0; i < snd->size(); i++)
+    snd->get(i).setOwnRandomNumbers(effect, false);
+}
+
+} // namespace
+
+//----------------------------------------------------------------------------//
+
 void Modifier::applyModifier(Sound* snd) {
   if (applyHow == "SOUND") {
     applyModSound(snd);
@@ -257,12 +274,15 @@ void Modifier::applyModSound(Sound* snd) {
     snd->setPartialParam(AMPTRANS_AMP_ENV, *(env_values[0]));
     snd->setPartialParam(AMPTRANS_RATE_ENV, *(env_values[1]));
     snd->setPartialParam(AMPTRANS_WIDTH, *(env_values[2]));
+    shareRandomNumbers(snd, Partial::RandomEffect::AmplitudeTransients);
   } else if (type == "FREQTRANS") {
     snd->setPartialParam(FREQTRANS_AMP_ENV, *(env_values[0]));
     snd->setPartialParam(FREQTRANS_RATE_ENV, *(env_values[1]));
     snd->setPartialParam(FREQTRANS_WIDTH, *(env_values[2]));
+    shareRandomNumbers(snd, Partial::RandomEffect::FrequencyTransients);
   } else if (type == "WAVE_TYPE") {
     snd->setPartialParam(WAVE_TYPE, env_values[0]->getValue(static_cast<m_value_type>(checkPt), 1));
+    shareRandomNumbers(snd, Partial::RandomEffect::Noise);
   } else if (type == "DETUNE"){
     snd->setDetune(direction, spread, velocity);
   }else {
@@ -280,8 +300,10 @@ void Modifier::applyModPartial(Sound* snd) {
     delete env_values.front();
     env_values.pop_front();
   } else if (type == "DETUNE") {
-    // Same spread/direction/velocity as SOUND, applied to this partial only.
-    snd->setPartialDetune(partialNum, direction, spread, velocity);
+    // DETUNE only applies to whole sounds (Prof. Tipei, 2026-12-01). Bottom
+    // skips a DETUNE set to PARTIAL with a warning, so nothing is applied
+    // here. -- Tony Chai, 2026
+    return;
   } else if (type == "TREMOLO") {
     snd->get(partialNum).setParam(TREMOLO_AMP, *(env_values.front()));
     delete env_values.front();
@@ -337,6 +359,8 @@ void Modifier::applyModPartial(Sound* snd) {
     snd->get(partialNum).setParam(AMPTRANS_WIDTH, *(env_values.front()));
     delete env_values.front();
     env_values.pop_front();
+    // Its own transients (see shareRandomNumbers). -- Tony Chai, 2026
+    snd->get(partialNum).setOwnRandomNumbers(Partial::RandomEffect::AmplitudeTransients, true);
   } else if (type == "FREQTRANS") {
     snd->get(partialNum).setParam(FREQTRANS_AMP_ENV, *(env_values.front()));
     delete env_values.front();
@@ -347,10 +371,14 @@ void Modifier::applyModPartial(Sound* snd) {
     snd->get(partialNum).setParam(FREQTRANS_WIDTH, *(env_values.front()));
     delete env_values.front();
     env_values.pop_front();
+    // Its own transients (see shareRandomNumbers). -- Tony Chai, 2026
+    snd->get(partialNum).setOwnRandomNumbers(Partial::RandomEffect::FrequencyTransients, true);
   } else if (type == "WAVE_TYPE") {
     snd->get(partialNum).setParam(WAVE_TYPE, env_values.front()->getValue(static_cast<m_value_type>(checkPt), 1));
     delete env_values.front();
     env_values.pop_front();
+    // Its own noise (see shareRandomNumbers). -- Tony Chai, 2026
+    snd->get(partialNum).setOwnRandomNumbers(Partial::RandomEffect::Noise, true);
   } else  {
     cerr << "ERROR: Modifier given an invalid type: " << type << endl;
     exit(1);
