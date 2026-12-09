@@ -104,6 +104,64 @@ void LPCombFilter::do_filter_buffer(const float* in, float* out, long n)
 #endif
 
 //----------------------------------------------------------------------------//
+void LPCombFilter::do_filter_sum(LPCombFilter* const* filters, int count,
+                                 const float* in, float* sum, long n)
+{
+	constexpr int kMaxFilters = 8;
+	if (count < 1 || count > kMaxFilters) {
+		// Not used by Reverb; the plain per-sample form.
+		for (long i = 0; i < n; i++) {
+			float y = 0;
+			for (int f = 0; f < count; f++)
+				y = (f == 0) ? filters[f]->do_filter(in[i]) : y + filters[f]->do_filter(in[i]);
+			sum[i] = y / (m_sample_type) count;
+		}
+		return;
+	}
+
+	// The ring buffers' raw state, as do_filter_buffer uses it.
+	float* arr[kMaxFilters];
+	long len[kMaxFilters], back[kMaxFilters], front[kMaxFilters];
+	float lp[kMaxFilters], gain[kMaxFilters], lpGain[kMaxFilters];
+	for (int f = 0; f < count; f++) {
+		LPCombFilter* filter = filters[f];
+		arr[f] = filter->x_hist->raw_array();
+		len[f] = filter->x_hist->raw_length();
+		back[f] = filter->x_hist->raw_back();
+		front[f] = filter->x_hist->raw_front();
+		lp[f] = filter->lpf->get_state();
+		gain[f] = filter->g;
+		lpGain[f] = filter->lpf_g;
+	}
+
+	const m_sample_type divisor = (m_sample_type) count;
+	for (long i = 0; i < n; i++) {
+		const float x = in[i];
+		float y = 0;
+		for (int f = 0; f < count; f++) {
+			// do_filter: y_t = x_hist->dequeue();
+			//            x_hist->enqueue(x_t + (g * lpf->do_filter(y_t)));
+			// with LowPassFilter::do_filter: out = in + (g * last out).
+			const float delayed = arr[f][back[f]];
+			if (++back[f] == len[f]) back[f] = 0;
+			lp[f] = delayed + (lpGain[f] * lp[f]);
+			arr[f][front[f]] = x + (gain[f] * lp[f]);
+			if (++front[f] == len[f]) front[f] = 0;
+			// Reverb::do_reverb: y = c0; y += c1; ...
+			y = (f == 0) ? delayed : y + delayed;
+		}
+		sum[i] = y / divisor;
+	}
+
+	for (int f = 0; f < count; f++) {
+		LPCombFilter* filter = filters[f];
+		filter->x_hist->raw_back() = back[f];
+		filter->x_hist->raw_front() = front[f];
+		filter->lpf->set_state(lp[f]);
+	}
+}
+
+//----------------------------------------------------------------------------//
 void LPCombFilter::reset()
 {
 	// recreate the low-pass-feedback unit and the x-history queue

@@ -107,6 +107,22 @@ public:
 #endif
 
 	/**
+	 * Runs `count` comb filters over the same n input samples and writes
+	 * sum[i] = (c_0 + c_1 + ... + c_{count-1}) / count, where c_f is filter
+	 * f's do_filter output. Each filter performs the same float operations
+	 * in the same order as do_filter (so the result is bit-identical to
+	 * calling do_filter sample by sample and summing in filter order), but
+	 * the filters are interleaved so their low-pass recurrences overlap.
+	 * \param filters The filters, in summing order
+	 * \param count The number of filters
+	 * \param in n input samples
+	 * \param sum n output samples
+	 * \param n The number of samples
+	 **/
+	static void do_filter_sum(LPCombFilter* const* filters, int count,
+	                          const float* in, float* sum, long n);
+
+	/**
 	 * This method should be redefined by each class derived from Filter to
 	 * reset the filter to an initial state.  It should have the same effect
 	 * as deleting the filter and creating a new one.

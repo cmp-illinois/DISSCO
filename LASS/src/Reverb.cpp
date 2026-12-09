@@ -455,8 +455,36 @@ SoundSample *Reverb::do_reverb_SoundSample(SoundSample *inWave, Envelope *percen
     const float* inData = &(*inWave)[0];
     float* outData = &(*outWave)[0];
     const float fN = (float)N;
-    for (m_sample_count_type s = 0; s < N; s++)
-      outData[s] = do_reverb(inData[s], (float)s / fN, percentReverb);
+    // do_reverb copies percentReverb again on every sample unless it has
+    // the copy constructor's duration and rate; only then is it the same
+    // envelope throughout, as the block path below assumes.
+    if (percentReverb->getDuration() != 1.0f ||
+        percentReverb->getSamplingRate() != DEFAULT_SAMPLING_RATE) {
+      for (m_sample_count_type s = 0; s < N; s++)
+        outData[s] = do_reverb(inData[s], (float)s / fN, percentReverb);
+    } else {
+      // The same operations as do_reverb, filter by filter over the whole
+      // block instead of sample by sample (so bit-identical): the six comb
+      // filters, summed in order and divided by six; the all-pass filter;
+      // then the wet/dry mix.
+      vector<float> sum((size_t)N);
+      LPCombFilter::do_filter_sum(lpcfilter, REVERB_NUM_COMB_FILTERS, inData, sum.data(), (long)N);
+      apfilter->do_filter_block(sum.data(), outData, (long)N);
+      // Mix: y = (E * y) + ((1 - E) * x), with E = getValue((float)s / N).
+      // When the envelope gives one value for every such x, look it up once.
+      const float durationofEnv = percentReverb->getDuration();
+      float wet;
+      if (percentReverb->constantLookup(durationofEnv, (float)(N - 1) / fN, wet)) {
+        const float dry = 1 - wet;
+        for (m_sample_count_type s = 0; s < N; s++)
+          outData[s] = (wet * outData[s]) + (dry * inData[s]);
+      } else {
+        for (m_sample_count_type s = 0; s < N; s++) {
+          const float e = percentReverb->getValue((float)s / fN, durationofEnv);
+          outData[s] = (e * outData[s]) + ((1 - e) * inData[s]);
+        }
+      }
+    }
   }
 #endif
 
