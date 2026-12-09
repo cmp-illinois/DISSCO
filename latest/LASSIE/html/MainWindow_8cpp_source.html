@@ -725,273 +725,307 @@ $(function() {
 <div class="line"><a id="l00634" name="l00634"></a><span class="lineno">  634</span>    <span class="comment">//nhi: envelope library action moved to view menu instead of project toolbar</span></div>
 <div class="line"><a id="l00635" name="l00635"></a><span class="lineno">  635</span>    projectToolBar-&gt;setToolButtonStyle(Qt::ToolButtonTextUnderIcon);</div>
 <div class="line"><a id="l00636" name="l00636"></a><span class="lineno">  636</span> </div>
-<div class="line"><a id="l00637" name="l00637"></a><span class="lineno">  637</span>    <span class="comment">/* TODO: implement edit, undo/redo functionality */</span></div>
-<div class="line"><a id="l00638" name="l00638"></a><span class="lineno">  638</span>    <span class="comment">// editToolBar = addToolBar(tr(&quot;Edit&quot;));</span></div>
-<div class="line"><a id="l00639" name="l00639"></a><span class="lineno">  639</span>    <span class="comment">// editToolBar-&gt;addAction(undoAct);</span></div>
-<div class="line"><a id="l00640" name="l00640"></a><span class="lineno">  640</span>    <span class="comment">// editToolBar-&gt;addAction(redoAct);</span></div>
-<div class="line"><a id="l00641" name="l00641"></a><span class="lineno">  641</span>    <span class="comment">// //editToolBar-&gt;addSeparator();</span></div>
-<div class="line"><a id="l00642" name="l00642"></a><span class="lineno">  642</span>    <span class="comment">// editToolBar-&gt;addAction(cutAct);</span></div>
-<div class="line"><a id="l00643" name="l00643"></a><span class="lineno">  643</span>    <span class="comment">// editToolBar-&gt;addAction(copyAct);</span></div>
-<div class="line"><a id="l00644" name="l00644"></a><span class="lineno">  644</span>    <span class="comment">// editToolBar-&gt;addAction(pasteAct);</span></div>
-<div class="line"><a id="l00645" name="l00645"></a><span class="lineno">  645</span>    <span class="comment">// fileToolBar-&gt;setToolButtonStyle(Qt::ToolButtonTextUnderIcon);</span></div>
-<div class="line"><a id="l00646" name="l00646"></a><span class="lineno">  646</span>}</div>
-<div class="line"><a id="l00647" name="l00647"></a><span class="lineno">  647</span> </div>
-<div class="line"><a id="l00648" name="l00648"></a><span class="lineno">  648</span><span class="keywordtype">void</span> MainWindow::showFile()</div>
-<div class="line"><a id="l00649" name="l00649"></a><span class="lineno">  649</span>{</div>
-<div class="line"><a id="l00650" name="l00650"></a><span class="lineno">  650</span>    <span class="keywordflow">if</span>(currentFile != <span class="keyword">nullptr</span>){</div>
-<div class="line"><a id="l00651" name="l00651"></a><span class="lineno">  651</span>        <span class="keywordflow">if</span>(projectView == <span class="keyword">nullptr</span>){</div>
-<div class="line"><a id="l00652" name="l00652"></a><span class="lineno">  652</span>            projectView = <span class="keyword">new</span> ProjectView(<span class="keyword">this</span>, currentFile);</div>
-<div class="line"><a id="l00653" name="l00653"></a><span class="lineno">  653</span> </div>
-<div class="line"><a id="l00654" name="l00654"></a><span class="lineno">  654</span>            <a class="code hl_function" href="classMainWindow.html#a7312b74283c2459187cfc7b9ab5167a7">setCurrentFile</a>(currentFile, <span class="keyword">false</span>);</div>
-<div class="line"><a id="l00655" name="l00655"></a><span class="lineno">  655</span>            statusBar()-&gt;showMessage(tr(<span class="stringliteral">&quot;Project loaded&quot;</span>), 2000);</div>
-<div class="line"><a id="l00656" name="l00656"></a><span class="lineno">  656</span>            projectView-&gt;setProperties();</div>
-<div class="line"><a id="l00657" name="l00657"></a><span class="lineno">  657</span> </div>
-<div class="line"><a id="l00658" name="l00658"></a><span class="lineno">  658</span>            <span class="comment">//nhi: connect envelope library to loaded project</span></div>
-<div class="line"><a id="l00659" name="l00659"></a><span class="lineno">  659</span>            <a class="code hl_variable" href="classMainWindow.html#a7814951055ddbaea769b75c2fe23822f">envelopeLibraryWindow</a>-&gt;setActiveProject(projectView);</div>
-<div class="line"><a id="l00660" name="l00660"></a><span class="lineno">  660</span> </div>
-<div class="line"><a id="l00661" name="l00661"></a><span class="lineno">  661</span>            showProjectPage();</div>
-<div class="line"><a id="l00662" name="l00662"></a><span class="lineno">  662</span>            enableProjectActions(<span class="keyword">true</span>);</div>
-<div class="line"><a id="l00663" name="l00663"></a><span class="lineno">  663</span>        }<span class="keywordflow">else</span>{</div>
-<div class="line"><a id="l00664" name="l00664"></a><span class="lineno">  664</span>            qDebug() &lt;&lt; <span class="stringliteral">&quot;WARNING: file attempted to display while ProjectView is already allocated for an existing project.&quot;</span>;</div>
-<div class="line"><a id="l00665" name="l00665"></a><span class="lineno">  665</span>        }</div>
-<div class="line"><a id="l00666" name="l00666"></a><span class="lineno">  666</span>    }<span class="keywordflow">else</span>{</div>
-<div class="line"><a id="l00667" name="l00667"></a><span class="lineno">  667</span>        qDebug() &lt;&lt; <span class="stringliteral">&quot;WARNING: file attempted to display when there is no file to display!&quot;</span>;</div>
-<div class="line"><a id="l00668" name="l00668"></a><span class="lineno">  668</span>    }</div>
-<div class="line"><a id="l00669" name="l00669"></a><span class="lineno">  669</span>}</div>
+<div class="line"><a id="l00637" name="l00637"></a><span class="lineno">  637</span>    <span class="comment">// Briefly grey the button on press without disabling its action or</span></div>
+<div class="line"><a id="l00638" name="l00638"></a><span class="lineno">  638</span>    <span class="comment">// changing keyboard shortcuts. Each button owns a restartable timer.</span></div>
+<div class="line"><a id="l00639" name="l00639"></a><span class="lineno">  639</span>    <span class="keywordflow">for</span> (QToolBar *toolbar : {fileToolBar, projectToolBar}) {</div>
+<div class="line"><a id="l00640" name="l00640"></a><span class="lineno">  640</span>        <span class="keywordflow">for</span> (QAction *action : toolbar-&gt;actions()) {</div>
+<div class="line"><a id="l00641" name="l00641"></a><span class="lineno">  641</span>            <span class="keyword">auto</span> *button = qobject_cast&lt;QToolButton *&gt;(toolbar-&gt;widgetForAction(action));</div>
+<div class="line"><a id="l00642" name="l00642"></a><span class="lineno">  642</span>            <span class="keywordflow">if</span> (!button)</div>
+<div class="line"><a id="l00643" name="l00643"></a><span class="lineno">  643</span>                <span class="keywordflow">continue</span>;</div>
+<div class="line"><a id="l00644" name="l00644"></a><span class="lineno">  644</span>            <span class="keyword">auto</span> *feedbackTimer = <span class="keyword">new</span> QTimer(button);</div>
+<div class="line"><a id="l00645" name="l00645"></a><span class="lineno">  645</span>            feedbackTimer-&gt;setSingleShot(<span class="keyword">true</span>);</div>
+<div class="line"><a id="l00646" name="l00646"></a><span class="lineno">  646</span>            feedbackTimer-&gt;setInterval(100);</div>
+<div class="line"><a id="l00647" name="l00647"></a><span class="lineno">  647</span>            <span class="comment">// Keep the same border and padding in both states. Switching</span></div>
+<div class="line"><a id="l00648" name="l00648"></a><span class="lineno">  648</span>            <span class="comment">// between native styling and a custom border changes sizeHint().</span></div>
+<div class="line"><a id="l00649" name="l00649"></a><span class="lineno">  649</span>            button-&gt;setStyleSheet(QStringLiteral(</div>
+<div class="line"><a id="l00650" name="l00650"></a><span class="lineno">  650</span>                <span class="stringliteral">&quot;QToolButton { border: 1px solid transparent; border-radius: 4px; padding: 4px; }&quot;</span></div>
+<div class="line"><a id="l00651" name="l00651"></a><span class="lineno">  651</span>                <span class="stringliteral">&quot;QToolButton:hover { border-color: palette(mid); }&quot;</span></div>
+<div class="line"><a id="l00652" name="l00652"></a><span class="lineno">  652</span>                <span class="stringliteral">&quot;QToolButton:focus { border-color: palette(highlight); }&quot;</span></div>
+<div class="line"><a id="l00653" name="l00653"></a><span class="lineno">  653</span>                <span class="stringliteral">&quot;QToolButton[clickFeedback=\&quot;true\&quot;] { background-color: palette(midlight);&quot;</span></div>
+<div class="line"><a id="l00654" name="l00654"></a><span class="lineno">  654</span>                <span class="stringliteral">&quot; color: palette(mid); border-color: palette(mid); }&quot;</span>));</div>
+<div class="line"><a id="l00655" name="l00655"></a><span class="lineno">  655</span>            <span class="keyword">const</span> <span class="keyword">auto</span> setFeedback = [button](<span class="keywordtype">bool</span> active) {</div>
+<div class="line"><a id="l00656" name="l00656"></a><span class="lineno">  656</span>                button-&gt;setProperty(<span class="stringliteral">&quot;clickFeedback&quot;</span>, active);</div>
+<div class="line"><a id="l00657" name="l00657"></a><span class="lineno">  657</span>                button-&gt;style()-&gt;unpolish(button);</div>
+<div class="line"><a id="l00658" name="l00658"></a><span class="lineno">  658</span>                button-&gt;style()-&gt;polish(button);</div>
+<div class="line"><a id="l00659" name="l00659"></a><span class="lineno">  659</span>                button-&gt;update();</div>
+<div class="line"><a id="l00660" name="l00660"></a><span class="lineno">  660</span>            };</div>
+<div class="line"><a id="l00661" name="l00661"></a><span class="lineno">  661</span>            connect(button, &amp;QToolButton::pressed, button, [setFeedback, feedbackTimer] {</div>
+<div class="line"><a id="l00662" name="l00662"></a><span class="lineno">  662</span>                setFeedback(<span class="keyword">true</span>);</div>
+<div class="line"><a id="l00663" name="l00663"></a><span class="lineno">  663</span>                feedbackTimer-&gt;start();</div>
+<div class="line"><a id="l00664" name="l00664"></a><span class="lineno">  664</span>            });</div>
+<div class="line"><a id="l00665" name="l00665"></a><span class="lineno">  665</span>            connect(feedbackTimer, &amp;QTimer::timeout, button, [setFeedback] {</div>
+<div class="line"><a id="l00666" name="l00666"></a><span class="lineno">  666</span>                setFeedback(<span class="keyword">false</span>);</div>
+<div class="line"><a id="l00667" name="l00667"></a><span class="lineno">  667</span>            });</div>
+<div class="line"><a id="l00668" name="l00668"></a><span class="lineno">  668</span>        }</div>
+<div class="line"><a id="l00669" name="l00669"></a><span class="lineno">  669</span>    }</div>
 <div class="line"><a id="l00670" name="l00670"></a><span class="lineno">  670</span> </div>
-<div class="foldopen" id="foldopen00671" data-start="{" data-end="}">
-<div class="line"><a id="l00671" name="l00671"></a><span class="lineno"><a class="line" href="classMainWindow.html#a7312b74283c2459187cfc7b9ab5167a7">  671</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classMainWindow.html#a7312b74283c2459187cfc7b9ab5167a7">MainWindow::setCurrentFile</a>(<span class="keyword">const</span> QString &amp;file, <span class="keywordtype">bool</span> modified){</div>
-<div class="line"><a id="l00672" name="l00672"></a><span class="lineno">  672</span>    currentFile = file;</div>
-<div class="line"><a id="l00673" name="l00673"></a><span class="lineno">  673</span>    <span class="keywordflow">if</span> (currentFile.isEmpty())</div>
-<div class="line"><a id="l00674" name="l00674"></a><span class="lineno">  674</span>        setWindowTitle(tr(<span class="stringliteral">&quot;LASSIE&quot;</span>));</div>
-<div class="line"><a id="l00675" name="l00675"></a><span class="lineno">  675</span>    <span class="keywordflow">else</span></div>
-<div class="line"><a id="l00676" name="l00676"></a><span class="lineno">  676</span>        setWindowTitle(tr(<span class="stringliteral">&quot;%1[*] - %2&quot;</span>).arg(currentFile, tr(<span class="stringliteral">&quot;LASSIE&quot;</span>)));</div>
-<div class="line"><a id="l00677" name="l00677"></a><span class="lineno">  677</span>    setWindowModified(modified);</div>
-<div class="line"><a id="l00678" name="l00678"></a><span class="lineno">  678</span>}</div>
-</div>
-<div class="line"><a id="l00679" name="l00679"></a><span class="lineno">  679</span> </div>
-<div class="line"><a id="l00680" name="l00680"></a><span class="lineno">  680</span><span class="keywordtype">void</span> MainWindow::showWelcomePage()</div>
-<div class="line"><a id="l00681" name="l00681"></a><span class="lineno">  681</span>{</div>
-<div class="line"><a id="l00682" name="l00682"></a><span class="lineno">  682</span>    <a class="code hl_variable" href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">ui</a>-&gt;mainStack-&gt;setCurrentWidget(<a class="code hl_variable" href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">ui</a>-&gt;welcomePage);</div>
-<div class="line"><a id="l00683" name="l00683"></a><span class="lineno">  683</span>}</div>
-<div class="line"><a id="l00684" name="l00684"></a><span class="lineno">  684</span> </div>
-<div class="line"><a id="l00685" name="l00685"></a><span class="lineno">  685</span><span class="keywordtype">void</span> MainWindow::showProjectPage()<span class="keyword"> const</span></div>
-<div class="line"><a id="l00686" name="l00686"></a><span class="lineno">  686</span><span class="keyword"></span>{</div>
-<div class="line"><a id="l00687" name="l00687"></a><span class="lineno">  687</span>    <a class="code hl_variable" href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">ui</a>-&gt;mainStack-&gt;setCurrentWidget(<a class="code hl_variable" href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">ui</a>-&gt;projectPage);</div>
-<div class="line"><a id="l00688" name="l00688"></a><span class="lineno">  688</span>}</div>
-<div class="line"><a id="l00689" name="l00689"></a><span class="lineno">  689</span> </div>
-<div class="line"><a id="l00690" name="l00690"></a><span class="lineno">  690</span><span class="keywordtype">void</span> MainWindow::refreshRecentProjects()<span class="keyword"> const</span></div>
-<div class="line"><a id="l00691" name="l00691"></a><span class="lineno">  691</span><span class="keyword"></span>{</div>
-<div class="line"><a id="l00692" name="l00692"></a><span class="lineno">  692</span>    <span class="keyword">const</span> QSettings settings;</div>
-<div class="line"><a id="l00693" name="l00693"></a><span class="lineno">  693</span>    <span class="keyword">const</span> QStringList recents = settings.value(kRecentProjectsKey).toStringList();</div>
+<div class="line"><a id="l00671" name="l00671"></a><span class="lineno">  671</span>    <span class="comment">/* TODO: implement edit, undo/redo functionality */</span></div>
+<div class="line"><a id="l00672" name="l00672"></a><span class="lineno">  672</span>    <span class="comment">// editToolBar = addToolBar(tr(&quot;Edit&quot;));</span></div>
+<div class="line"><a id="l00673" name="l00673"></a><span class="lineno">  673</span>    <span class="comment">// editToolBar-&gt;addAction(undoAct);</span></div>
+<div class="line"><a id="l00674" name="l00674"></a><span class="lineno">  674</span>    <span class="comment">// editToolBar-&gt;addAction(redoAct);</span></div>
+<div class="line"><a id="l00675" name="l00675"></a><span class="lineno">  675</span>    <span class="comment">// //editToolBar-&gt;addSeparator();</span></div>
+<div class="line"><a id="l00676" name="l00676"></a><span class="lineno">  676</span>    <span class="comment">// editToolBar-&gt;addAction(cutAct);</span></div>
+<div class="line"><a id="l00677" name="l00677"></a><span class="lineno">  677</span>    <span class="comment">// editToolBar-&gt;addAction(copyAct);</span></div>
+<div class="line"><a id="l00678" name="l00678"></a><span class="lineno">  678</span>    <span class="comment">// editToolBar-&gt;addAction(pasteAct);</span></div>
+<div class="line"><a id="l00679" name="l00679"></a><span class="lineno">  679</span>    <span class="comment">// fileToolBar-&gt;setToolButtonStyle(Qt::ToolButtonTextUnderIcon);</span></div>
+<div class="line"><a id="l00680" name="l00680"></a><span class="lineno">  680</span>}</div>
+<div class="line"><a id="l00681" name="l00681"></a><span class="lineno">  681</span> </div>
+<div class="line"><a id="l00682" name="l00682"></a><span class="lineno">  682</span><span class="keywordtype">void</span> MainWindow::showFile()</div>
+<div class="line"><a id="l00683" name="l00683"></a><span class="lineno">  683</span>{</div>
+<div class="line"><a id="l00684" name="l00684"></a><span class="lineno">  684</span>    <span class="keywordflow">if</span>(currentFile != <span class="keyword">nullptr</span>){</div>
+<div class="line"><a id="l00685" name="l00685"></a><span class="lineno">  685</span>        <span class="keywordflow">if</span>(projectView == <span class="keyword">nullptr</span>){</div>
+<div class="line"><a id="l00686" name="l00686"></a><span class="lineno">  686</span>            projectView = <span class="keyword">new</span> ProjectView(<span class="keyword">this</span>, currentFile);</div>
+<div class="line"><a id="l00687" name="l00687"></a><span class="lineno">  687</span> </div>
+<div class="line"><a id="l00688" name="l00688"></a><span class="lineno">  688</span>            <a class="code hl_function" href="classMainWindow.html#a7312b74283c2459187cfc7b9ab5167a7">setCurrentFile</a>(currentFile, <span class="keyword">false</span>);</div>
+<div class="line"><a id="l00689" name="l00689"></a><span class="lineno">  689</span>            statusBar()-&gt;showMessage(tr(<span class="stringliteral">&quot;Project loaded&quot;</span>), 2000);</div>
+<div class="line"><a id="l00690" name="l00690"></a><span class="lineno">  690</span>            projectView-&gt;setProperties();</div>
+<div class="line"><a id="l00691" name="l00691"></a><span class="lineno">  691</span> </div>
+<div class="line"><a id="l00692" name="l00692"></a><span class="lineno">  692</span>            <span class="comment">//nhi: connect envelope library to loaded project</span></div>
+<div class="line"><a id="l00693" name="l00693"></a><span class="lineno">  693</span>            <a class="code hl_variable" href="classMainWindow.html#a7814951055ddbaea769b75c2fe23822f">envelopeLibraryWindow</a>-&gt;setActiveProject(projectView);</div>
 <div class="line"><a id="l00694" name="l00694"></a><span class="lineno">  694</span> </div>
-<div class="line"><a id="l00695" name="l00695"></a><span class="lineno">  695</span>    <a class="code hl_variable" href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">ui</a>-&gt;recentProjectsList-&gt;clear();</div>
-<div class="line"><a id="l00696" name="l00696"></a><span class="lineno">  696</span>    <a class="code hl_variable" href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">ui</a>-&gt;recentProjectsTree-&gt;clear();</div>
-<div class="line"><a id="l00697" name="l00697"></a><span class="lineno">  697</span> </div>
-<div class="line"><a id="l00698" name="l00698"></a><span class="lineno">  698</span>    <span class="keyword">const</span> QFileIconProvider iconProvider;</div>
-<div class="line"><a id="l00699" name="l00699"></a><span class="lineno">  699</span>    <span class="keyword">const</span> QIcon fallbackIcon = iconProvider.icon(QFileIconProvider::File);</div>
-<div class="line"><a id="l00700" name="l00700"></a><span class="lineno">  700</span>    <span class="keyword">const</span> QLocale locale;</div>
-<div class="line"><a id="l00701" name="l00701"></a><span class="lineno">  701</span> </div>
-<div class="line"><a id="l00702" name="l00702"></a><span class="lineno">  702</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> QString &amp;path : recents) {</div>
-<div class="line"><a id="l00703" name="l00703"></a><span class="lineno">  703</span>        <span class="keyword">const</span> QFileInfo info(path);</div>
+<div class="line"><a id="l00695" name="l00695"></a><span class="lineno">  695</span>            showProjectPage();</div>
+<div class="line"><a id="l00696" name="l00696"></a><span class="lineno">  696</span>            enableProjectActions(<span class="keyword">true</span>);</div>
+<div class="line"><a id="l00697" name="l00697"></a><span class="lineno">  697</span>        }<span class="keywordflow">else</span>{</div>
+<div class="line"><a id="l00698" name="l00698"></a><span class="lineno">  698</span>            qDebug() &lt;&lt; <span class="stringliteral">&quot;WARNING: file attempted to display while ProjectView is already allocated for an existing project.&quot;</span>;</div>
+<div class="line"><a id="l00699" name="l00699"></a><span class="lineno">  699</span>        }</div>
+<div class="line"><a id="l00700" name="l00700"></a><span class="lineno">  700</span>    }<span class="keywordflow">else</span>{</div>
+<div class="line"><a id="l00701" name="l00701"></a><span class="lineno">  701</span>        qDebug() &lt;&lt; <span class="stringliteral">&quot;WARNING: file attempted to display when there is no file to display!&quot;</span>;</div>
+<div class="line"><a id="l00702" name="l00702"></a><span class="lineno">  702</span>    }</div>
+<div class="line"><a id="l00703" name="l00703"></a><span class="lineno">  703</span>}</div>
 <div class="line"><a id="l00704" name="l00704"></a><span class="lineno">  704</span> </div>
-<div class="line"><a id="l00705" name="l00705"></a><span class="lineno">  705</span>        QIcon icon = iconProvider.icon(info);</div>
-<div class="line"><a id="l00706" name="l00706"></a><span class="lineno">  706</span>        <span class="keywordflow">if</span> (icon.isNull())</div>
-<div class="line"><a id="l00707" name="l00707"></a><span class="lineno">  707</span>            icon = fallbackIcon;</div>
-<div class="line"><a id="l00708" name="l00708"></a><span class="lineno">  708</span> </div>
-<div class="line"><a id="l00709" name="l00709"></a><span class="lineno">  709</span>        <span class="comment">// Icon-mode list</span></div>
-<div class="line"><a id="l00710" name="l00710"></a><span class="lineno">  710</span>        <span class="keyword">auto</span> *listItem = <span class="keyword">new</span> QListWidgetItem(<a class="code hl_variable" href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">ui</a>-&gt;recentProjectsList);</div>
-<div class="line"><a id="l00711" name="l00711"></a><span class="lineno">  711</span>        listItem-&gt;setText(info.completeBaseName());</div>
-<div class="line"><a id="l00712" name="l00712"></a><span class="lineno">  712</span>        listItem-&gt;setToolTip(QDir::toNativeSeparators(path));</div>
-<div class="line"><a id="l00713" name="l00713"></a><span class="lineno">  713</span>        listItem-&gt;setData(Qt::UserRole, path);</div>
-<div class="line"><a id="l00714" name="l00714"></a><span class="lineno">  714</span>        listItem-&gt;setIcon(icon);</div>
-<div class="line"><a id="l00715" name="l00715"></a><span class="lineno">  715</span>        listItem-&gt;setTextAlignment(Qt::AlignHCenter | Qt::AlignTop);</div>
-<div class="line"><a id="l00716" name="l00716"></a><span class="lineno">  716</span> </div>
-<div class="line"><a id="l00717" name="l00717"></a><span class="lineno">  717</span>        <span class="comment">// Details tree (list mode)</span></div>
-<div class="line"><a id="l00718" name="l00718"></a><span class="lineno">  718</span>        <span class="keyword">auto</span> *treeItem = <span class="keyword">new</span> QTreeWidgetItem(<a class="code hl_variable" href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">ui</a>-&gt;recentProjectsTree);</div>
-<div class="line"><a id="l00719" name="l00719"></a><span class="lineno">  719</span>        treeItem-&gt;setText(0, info.completeBaseName());</div>
-<div class="line"><a id="l00720" name="l00720"></a><span class="lineno">  720</span>        treeItem-&gt;setIcon(0, icon);</div>
-<div class="line"><a id="l00721" name="l00721"></a><span class="lineno">  721</span>        treeItem-&gt;setToolTip(0, QDir::toNativeSeparators(path));</div>
-<div class="line"><a id="l00722" name="l00722"></a><span class="lineno">  722</span>        treeItem-&gt;setData(0, Qt::UserRole, path);</div>
+<div class="foldopen" id="foldopen00705" data-start="{" data-end="}">
+<div class="line"><a id="l00705" name="l00705"></a><span class="lineno"><a class="line" href="classMainWindow.html#a7312b74283c2459187cfc7b9ab5167a7">  705</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classMainWindow.html#a7312b74283c2459187cfc7b9ab5167a7">MainWindow::setCurrentFile</a>(<span class="keyword">const</span> QString &amp;file, <span class="keywordtype">bool</span> modified){</div>
+<div class="line"><a id="l00706" name="l00706"></a><span class="lineno">  706</span>    currentFile = file;</div>
+<div class="line"><a id="l00707" name="l00707"></a><span class="lineno">  707</span>    <span class="keywordflow">if</span> (currentFile.isEmpty())</div>
+<div class="line"><a id="l00708" name="l00708"></a><span class="lineno">  708</span>        setWindowTitle(tr(<span class="stringliteral">&quot;LASSIE&quot;</span>));</div>
+<div class="line"><a id="l00709" name="l00709"></a><span class="lineno">  709</span>    <span class="keywordflow">else</span></div>
+<div class="line"><a id="l00710" name="l00710"></a><span class="lineno">  710</span>        setWindowTitle(tr(<span class="stringliteral">&quot;%1[*] - %2&quot;</span>).arg(currentFile, tr(<span class="stringliteral">&quot;LASSIE&quot;</span>)));</div>
+<div class="line"><a id="l00711" name="l00711"></a><span class="lineno">  711</span>    setWindowModified(modified);</div>
+<div class="line"><a id="l00712" name="l00712"></a><span class="lineno">  712</span>}</div>
+</div>
+<div class="line"><a id="l00713" name="l00713"></a><span class="lineno">  713</span> </div>
+<div class="line"><a id="l00714" name="l00714"></a><span class="lineno">  714</span><span class="keywordtype">void</span> MainWindow::showWelcomePage()</div>
+<div class="line"><a id="l00715" name="l00715"></a><span class="lineno">  715</span>{</div>
+<div class="line"><a id="l00716" name="l00716"></a><span class="lineno">  716</span>    <a class="code hl_variable" href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">ui</a>-&gt;mainStack-&gt;setCurrentWidget(<a class="code hl_variable" href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">ui</a>-&gt;welcomePage);</div>
+<div class="line"><a id="l00717" name="l00717"></a><span class="lineno">  717</span>}</div>
+<div class="line"><a id="l00718" name="l00718"></a><span class="lineno">  718</span> </div>
+<div class="line"><a id="l00719" name="l00719"></a><span class="lineno">  719</span><span class="keywordtype">void</span> MainWindow::showProjectPage()<span class="keyword"> const</span></div>
+<div class="line"><a id="l00720" name="l00720"></a><span class="lineno">  720</span><span class="keyword"></span>{</div>
+<div class="line"><a id="l00721" name="l00721"></a><span class="lineno">  721</span>    <a class="code hl_variable" href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">ui</a>-&gt;mainStack-&gt;setCurrentWidget(<a class="code hl_variable" href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">ui</a>-&gt;projectPage);</div>
+<div class="line"><a id="l00722" name="l00722"></a><span class="lineno">  722</span>}</div>
 <div class="line"><a id="l00723" name="l00723"></a><span class="lineno">  723</span> </div>
-<div class="line"><a id="l00724" name="l00724"></a><span class="lineno">  724</span>        <span class="keywordflow">if</span> (info.exists()) {</div>
-<div class="line"><a id="l00725" name="l00725"></a><span class="lineno">  725</span>            treeItem-&gt;setText(1, locale.toString(info.lastModified(), QLocale::ShortFormat));</div>
-<div class="line"><a id="l00726" name="l00726"></a><span class="lineno">  726</span>            treeItem-&gt;setText(2, locale.formattedDataSize(info.size()));</div>
-<div class="line"><a id="l00727" name="l00727"></a><span class="lineno">  727</span>        } <span class="keywordflow">else</span> {</div>
-<div class="line"><a id="l00728" name="l00728"></a><span class="lineno">  728</span>            treeItem-&gt;setText(1, tr(<span class="stringliteral">&quot;(missing)&quot;</span>));</div>
-<div class="line"><a id="l00729" name="l00729"></a><span class="lineno">  729</span>            treeItem-&gt;setText(2, QString());</div>
-<div class="line"><a id="l00730" name="l00730"></a><span class="lineno">  730</span>        }</div>
-<div class="line"><a id="l00731" name="l00731"></a><span class="lineno">  731</span>    }</div>
-<div class="line"><a id="l00732" name="l00732"></a><span class="lineno">  732</span>}</div>
-<div class="line"><a id="l00733" name="l00733"></a><span class="lineno">  733</span> </div>
-<div class="line"><a id="l00734" name="l00734"></a><span class="lineno">  734</span><span class="keywordtype">void</span> MainWindow::addToRecentProjects(<span class="keyword">const</span> QString &amp;path)<span class="keyword"> const</span></div>
-<div class="line"><a id="l00735" name="l00735"></a><span class="lineno">  735</span><span class="keyword"></span>{</div>
-<div class="line"><a id="l00736" name="l00736"></a><span class="lineno">  736</span>    <span class="keywordflow">if</span> (path.isEmpty())</div>
-<div class="line"><a id="l00737" name="l00737"></a><span class="lineno">  737</span>        <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00724" name="l00724"></a><span class="lineno">  724</span><span class="keywordtype">void</span> MainWindow::refreshRecentProjects()<span class="keyword"> const</span></div>
+<div class="line"><a id="l00725" name="l00725"></a><span class="lineno">  725</span><span class="keyword"></span>{</div>
+<div class="line"><a id="l00726" name="l00726"></a><span class="lineno">  726</span>    <span class="keyword">const</span> QSettings settings;</div>
+<div class="line"><a id="l00727" name="l00727"></a><span class="lineno">  727</span>    <span class="keyword">const</span> QStringList recents = settings.value(kRecentProjectsKey).toStringList();</div>
+<div class="line"><a id="l00728" name="l00728"></a><span class="lineno">  728</span> </div>
+<div class="line"><a id="l00729" name="l00729"></a><span class="lineno">  729</span>    <a class="code hl_variable" href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">ui</a>-&gt;recentProjectsList-&gt;clear();</div>
+<div class="line"><a id="l00730" name="l00730"></a><span class="lineno">  730</span>    <a class="code hl_variable" href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">ui</a>-&gt;recentProjectsTree-&gt;clear();</div>
+<div class="line"><a id="l00731" name="l00731"></a><span class="lineno">  731</span> </div>
+<div class="line"><a id="l00732" name="l00732"></a><span class="lineno">  732</span>    <span class="keyword">const</span> QFileIconProvider iconProvider;</div>
+<div class="line"><a id="l00733" name="l00733"></a><span class="lineno">  733</span>    <span class="keyword">const</span> QIcon fallbackIcon = iconProvider.icon(QFileIconProvider::File);</div>
+<div class="line"><a id="l00734" name="l00734"></a><span class="lineno">  734</span>    <span class="keyword">const</span> QLocale locale;</div>
+<div class="line"><a id="l00735" name="l00735"></a><span class="lineno">  735</span> </div>
+<div class="line"><a id="l00736" name="l00736"></a><span class="lineno">  736</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> QString &amp;path : recents) {</div>
+<div class="line"><a id="l00737" name="l00737"></a><span class="lineno">  737</span>        <span class="keyword">const</span> QFileInfo info(path);</div>
 <div class="line"><a id="l00738" name="l00738"></a><span class="lineno">  738</span> </div>
-<div class="line"><a id="l00739" name="l00739"></a><span class="lineno">  739</span>    <span class="keyword">const</span> QString canonical = QFileInfo(path).absoluteFilePath();</div>
-<div class="line"><a id="l00740" name="l00740"></a><span class="lineno">  740</span> </div>
-<div class="line"><a id="l00741" name="l00741"></a><span class="lineno">  741</span>    QSettings settings;</div>
-<div class="line"><a id="l00742" name="l00742"></a><span class="lineno">  742</span>    QStringList recents = settings.value(kRecentProjectsKey).toStringList();</div>
-<div class="line"><a id="l00743" name="l00743"></a><span class="lineno">  743</span> </div>
-<div class="line"><a id="l00744" name="l00744"></a><span class="lineno">  744</span>    <span class="comment">// Remove any existing entry that refers to the same file, then prepend.</span></div>
-<div class="line"><a id="l00745" name="l00745"></a><span class="lineno">  745</span>    recents.removeAll(canonical);</div>
-<div class="line"><a id="l00746" name="l00746"></a><span class="lineno">  746</span>    recents.removeAll(path);</div>
-<div class="line"><a id="l00747" name="l00747"></a><span class="lineno">  747</span>    recents.prepend(canonical);</div>
-<div class="line"><a id="l00748" name="l00748"></a><span class="lineno">  748</span>    <span class="keywordflow">while</span> (recents.size() &gt; kMaxRecentProjects)</div>
-<div class="line"><a id="l00749" name="l00749"></a><span class="lineno">  749</span>        recents.removeLast();</div>
+<div class="line"><a id="l00739" name="l00739"></a><span class="lineno">  739</span>        QIcon icon = iconProvider.icon(info);</div>
+<div class="line"><a id="l00740" name="l00740"></a><span class="lineno">  740</span>        <span class="keywordflow">if</span> (icon.isNull())</div>
+<div class="line"><a id="l00741" name="l00741"></a><span class="lineno">  741</span>            icon = fallbackIcon;</div>
+<div class="line"><a id="l00742" name="l00742"></a><span class="lineno">  742</span> </div>
+<div class="line"><a id="l00743" name="l00743"></a><span class="lineno">  743</span>        <span class="comment">// Icon-mode list</span></div>
+<div class="line"><a id="l00744" name="l00744"></a><span class="lineno">  744</span>        <span class="keyword">auto</span> *listItem = <span class="keyword">new</span> QListWidgetItem(<a class="code hl_variable" href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">ui</a>-&gt;recentProjectsList);</div>
+<div class="line"><a id="l00745" name="l00745"></a><span class="lineno">  745</span>        listItem-&gt;setText(info.completeBaseName());</div>
+<div class="line"><a id="l00746" name="l00746"></a><span class="lineno">  746</span>        listItem-&gt;setToolTip(QDir::toNativeSeparators(path));</div>
+<div class="line"><a id="l00747" name="l00747"></a><span class="lineno">  747</span>        listItem-&gt;setData(Qt::UserRole, path);</div>
+<div class="line"><a id="l00748" name="l00748"></a><span class="lineno">  748</span>        listItem-&gt;setIcon(icon);</div>
+<div class="line"><a id="l00749" name="l00749"></a><span class="lineno">  749</span>        listItem-&gt;setTextAlignment(Qt::AlignHCenter | Qt::AlignTop);</div>
 <div class="line"><a id="l00750" name="l00750"></a><span class="lineno">  750</span> </div>
-<div class="line"><a id="l00751" name="l00751"></a><span class="lineno">  751</span>    settings.setValue(kRecentProjectsKey, recents);</div>
-<div class="line"><a id="l00752" name="l00752"></a><span class="lineno">  752</span>    refreshRecentProjects();</div>
-<div class="line"><a id="l00753" name="l00753"></a><span class="lineno">  753</span>}</div>
-<div class="line"><a id="l00754" name="l00754"></a><span class="lineno">  754</span> </div>
-<div class="line"><a id="l00755" name="l00755"></a><span class="lineno">  755</span><span class="keywordtype">void</span> MainWindow::applyRecentViewMode()<span class="keyword"> const</span></div>
-<div class="line"><a id="l00756" name="l00756"></a><span class="lineno">  756</span><span class="keyword"></span>{</div>
-<div class="line"><a id="l00757" name="l00757"></a><span class="lineno">  757</span>    <span class="keywordflow">if</span> (recentIconMode) {</div>
-<div class="line"><a id="l00758" name="l00758"></a><span class="lineno">  758</span>        <a class="code hl_variable" href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">ui</a>-&gt;recentProjectsStack-&gt;setCurrentWidget(<a class="code hl_variable" href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">ui</a>-&gt;recentProjectsList);</div>
-<div class="line"><a id="l00759" name="l00759"></a><span class="lineno">  759</span>        <a class="code hl_variable" href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">ui</a>-&gt;viewModeButton-&gt;setText(tr(<span class="stringliteral">&quot;List View&quot;</span>));</div>
-<div class="line"><a id="l00760" name="l00760"></a><span class="lineno">  760</span>    } <span class="keywordflow">else</span> {</div>
-<div class="line"><a id="l00761" name="l00761"></a><span class="lineno">  761</span>        <a class="code hl_variable" href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">ui</a>-&gt;recentProjectsStack-&gt;setCurrentWidget(<a class="code hl_variable" href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">ui</a>-&gt;recentProjectsTree);</div>
-<div class="line"><a id="l00762" name="l00762"></a><span class="lineno">  762</span>        <a class="code hl_variable" href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">ui</a>-&gt;viewModeButton-&gt;setText(tr(<span class="stringliteral">&quot;Icon View&quot;</span>));</div>
-<div class="line"><a id="l00763" name="l00763"></a><span class="lineno">  763</span>    }</div>
-<div class="line"><a id="l00764" name="l00764"></a><span class="lineno">  764</span>}</div>
-<div class="line"><a id="l00765" name="l00765"></a><span class="lineno">  765</span> </div>
-<div class="line"><a id="l00766" name="l00766"></a><span class="lineno">  766</span><span class="keywordtype">void</span> MainWindow::toggleRecentViewMode()</div>
-<div class="line"><a id="l00767" name="l00767"></a><span class="lineno">  767</span>{</div>
-<div class="line"><a id="l00768" name="l00768"></a><span class="lineno">  768</span>    recentIconMode = !recentIconMode;</div>
-<div class="line"><a id="l00769" name="l00769"></a><span class="lineno">  769</span>    QSettings settings;</div>
-<div class="line"><a id="l00770" name="l00770"></a><span class="lineno">  770</span>    settings.setValue(kRecentViewModeIconKey, recentIconMode);</div>
-<div class="line"><a id="l00771" name="l00771"></a><span class="lineno">  771</span>    applyRecentViewMode();</div>
-<div class="line"><a id="l00772" name="l00772"></a><span class="lineno">  772</span>}</div>
-<div class="line"><a id="l00773" name="l00773"></a><span class="lineno">  773</span> </div>
-<div class="line"><a id="l00774" name="l00774"></a><span class="lineno">  774</span><span class="keywordtype">void</span> MainWindow::openRecentProject(QListWidgetItem *item)</div>
-<div class="line"><a id="l00775" name="l00775"></a><span class="lineno">  775</span>{</div>
-<div class="line"><a id="l00776" name="l00776"></a><span class="lineno">  776</span>    <span class="keywordflow">if</span> (!item)</div>
-<div class="line"><a id="l00777" name="l00777"></a><span class="lineno">  777</span>        <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00778" name="l00778"></a><span class="lineno">  778</span>    <span class="keyword">const</span> QString path = item-&gt;data(Qt::UserRole).toString();</div>
-<div class="line"><a id="l00779" name="l00779"></a><span class="lineno">  779</span>    <span class="keywordflow">if</span> (path.isEmpty())</div>
-<div class="line"><a id="l00780" name="l00780"></a><span class="lineno">  780</span>        <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00781" name="l00781"></a><span class="lineno">  781</span>    openProjectPath(path);</div>
-<div class="line"><a id="l00782" name="l00782"></a><span class="lineno">  782</span>}</div>
-<div class="line"><a id="l00783" name="l00783"></a><span class="lineno">  783</span> </div>
-<div class="line"><a id="l00784" name="l00784"></a><span class="lineno">  784</span><span class="keywordtype">void</span> MainWindow::openRecentProjectTree(QTreeWidgetItem *item, <span class="keywordtype">int</span> <span class="comment">/*column*/</span>)</div>
-<div class="line"><a id="l00785" name="l00785"></a><span class="lineno">  785</span>{</div>
-<div class="line"><a id="l00786" name="l00786"></a><span class="lineno">  786</span>    <span class="keywordflow">if</span> (!item)</div>
-<div class="line"><a id="l00787" name="l00787"></a><span class="lineno">  787</span>        <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00788" name="l00788"></a><span class="lineno">  788</span>    <span class="keyword">const</span> QString path = item-&gt;data(0, Qt::UserRole).toString();</div>
-<div class="line"><a id="l00789" name="l00789"></a><span class="lineno">  789</span>    <span class="keywordflow">if</span> (path.isEmpty())</div>
-<div class="line"><a id="l00790" name="l00790"></a><span class="lineno">  790</span>        <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00791" name="l00791"></a><span class="lineno">  791</span>    openProjectPath(path);</div>
-<div class="line"><a id="l00792" name="l00792"></a><span class="lineno">  792</span>}</div>
-<div class="line"><a id="l00793" name="l00793"></a><span class="lineno">  793</span> </div>
-<div class="line"><a id="l00794" name="l00794"></a><span class="lineno">  794</span>QStringList MainWindow::selectedRecentPaths()<span class="keyword"> const</span></div>
-<div class="line"><a id="l00795" name="l00795"></a><span class="lineno">  795</span><span class="keyword"></span>{</div>
-<div class="line"><a id="l00796" name="l00796"></a><span class="lineno">  796</span>    QStringList paths;</div>
-<div class="line"><a id="l00797" name="l00797"></a><span class="lineno">  797</span>    <span class="keywordflow">if</span> (recentIconMode) {</div>
-<div class="line"><a id="l00798" name="l00798"></a><span class="lineno">  798</span>        <span class="keyword">const</span> QList&lt;QListWidgetItem *&gt; items = <a class="code hl_variable" href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">ui</a>-&gt;recentProjectsList-&gt;selectedItems();</div>
-<div class="line"><a id="l00799" name="l00799"></a><span class="lineno">  799</span>        paths.reserve(items.size());</div>
-<div class="line"><a id="l00800" name="l00800"></a><span class="lineno">  800</span>        <span class="keywordflow">for</span> (<span class="keyword">const</span> QListWidgetItem *item : items) {</div>
-<div class="line"><a id="l00801" name="l00801"></a><span class="lineno">  801</span>            <span class="keyword">const</span> QString path = item-&gt;data(Qt::UserRole).toString();</div>
-<div class="line"><a id="l00802" name="l00802"></a><span class="lineno">  802</span>            <span class="keywordflow">if</span> (!path.isEmpty())</div>
-<div class="line"><a id="l00803" name="l00803"></a><span class="lineno">  803</span>                paths.append(path);</div>
-<div class="line"><a id="l00804" name="l00804"></a><span class="lineno">  804</span>        }</div>
-<div class="line"><a id="l00805" name="l00805"></a><span class="lineno">  805</span>    } <span class="keywordflow">else</span> {</div>
-<div class="line"><a id="l00806" name="l00806"></a><span class="lineno">  806</span>        <span class="keyword">const</span> QList&lt;QTreeWidgetItem *&gt; items = <a class="code hl_variable" href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">ui</a>-&gt;recentProjectsTree-&gt;selectedItems();</div>
-<div class="line"><a id="l00807" name="l00807"></a><span class="lineno">  807</span>        paths.reserve(items.size());</div>
-<div class="line"><a id="l00808" name="l00808"></a><span class="lineno">  808</span>        <span class="keywordflow">for</span> (<span class="keyword">const</span> QTreeWidgetItem *item : items) {</div>
-<div class="line"><a id="l00809" name="l00809"></a><span class="lineno">  809</span>            <span class="keyword">const</span> QString path = item-&gt;data(0, Qt::UserRole).toString();</div>
-<div class="line"><a id="l00810" name="l00810"></a><span class="lineno">  810</span>            <span class="keywordflow">if</span> (!path.isEmpty())</div>
-<div class="line"><a id="l00811" name="l00811"></a><span class="lineno">  811</span>                paths.append(path);</div>
-<div class="line"><a id="l00812" name="l00812"></a><span class="lineno">  812</span>        }</div>
-<div class="line"><a id="l00813" name="l00813"></a><span class="lineno">  813</span>    }</div>
-<div class="line"><a id="l00814" name="l00814"></a><span class="lineno">  814</span>    <span class="keywordflow">return</span> paths;</div>
-<div class="line"><a id="l00815" name="l00815"></a><span class="lineno">  815</span>}</div>
-<div class="line"><a id="l00816" name="l00816"></a><span class="lineno">  816</span> </div>
-<div class="line"><a id="l00817" name="l00817"></a><span class="lineno">  817</span><span class="keywordtype">void</span> MainWindow::removeRecents(<span class="keyword">const</span> QStringList &amp;paths)<span class="keyword"> const</span></div>
-<div class="line"><a id="l00818" name="l00818"></a><span class="lineno">  818</span><span class="keyword"></span>{</div>
-<div class="line"><a id="l00819" name="l00819"></a><span class="lineno">  819</span>    <span class="keywordflow">if</span> (paths.isEmpty())</div>
-<div class="line"><a id="l00820" name="l00820"></a><span class="lineno">  820</span>        <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00821" name="l00821"></a><span class="lineno">  821</span> </div>
-<div class="line"><a id="l00822" name="l00822"></a><span class="lineno">  822</span>    QSettings settings;</div>
-<div class="line"><a id="l00823" name="l00823"></a><span class="lineno">  823</span>    QStringList recents = settings.value(kRecentProjectsKey).toStringList();</div>
-<div class="line"><a id="l00824" name="l00824"></a><span class="lineno">  824</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> QString &amp;path : paths)</div>
-<div class="line"><a id="l00825" name="l00825"></a><span class="lineno">  825</span>        recents.removeAll(path);</div>
-<div class="line"><a id="l00826" name="l00826"></a><span class="lineno">  826</span> </div>
-<div class="line"><a id="l00827" name="l00827"></a><span class="lineno">  827</span>    settings.setValue(kRecentProjectsKey, recents);</div>
-<div class="line"><a id="l00828" name="l00828"></a><span class="lineno">  828</span>    refreshRecentProjects();</div>
-<div class="line"><a id="l00829" name="l00829"></a><span class="lineno">  829</span>}</div>
-<div class="line"><a id="l00830" name="l00830"></a><span class="lineno">  830</span> </div>
-<div class="line"><a id="l00831" name="l00831"></a><span class="lineno">  831</span><span class="keywordtype">void</span> MainWindow::promptAndRemoveSelectedRecents()</div>
-<div class="line"><a id="l00832" name="l00832"></a><span class="lineno">  832</span>{</div>
-<div class="line"><a id="l00833" name="l00833"></a><span class="lineno">  833</span>    <span class="keyword">const</span> QStringList paths = selectedRecentPaths();</div>
-<div class="line"><a id="l00834" name="l00834"></a><span class="lineno">  834</span>    <span class="keywordflow">if</span> (paths.isEmpty())</div>
-<div class="line"><a id="l00835" name="l00835"></a><span class="lineno">  835</span>        <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00836" name="l00836"></a><span class="lineno">  836</span> </div>
-<div class="line"><a id="l00837" name="l00837"></a><span class="lineno">  837</span>    <span class="keyword">const</span> QString message = paths.size() == 1</div>
-<div class="line"><a id="l00838" name="l00838"></a><span class="lineno">  838</span>        ? tr(<span class="stringliteral">&quot;Remove \&quot;%1\&quot; from recent projects?\n\nThe project files on disk will not be affected.&quot;</span>)</div>
-<div class="line"><a id="l00839" name="l00839"></a><span class="lineno">  839</span>              .arg(QFileInfo(paths.first()).completeBaseName())</div>
-<div class="line"><a id="l00840" name="l00840"></a><span class="lineno">  840</span>        : tr(<span class="stringliteral">&quot;Remove %1 entries from recent projects?\n\nThe project files on disk will not be affected.&quot;</span>)</div>
-<div class="line"><a id="l00841" name="l00841"></a><span class="lineno">  841</span>              .arg(paths.size());</div>
-<div class="line"><a id="l00842" name="l00842"></a><span class="lineno">  842</span> </div>
-<div class="line"><a id="l00843" name="l00843"></a><span class="lineno">  843</span>    <span class="keyword">const</span> QMessageBox::StandardButton reply = QMessageBox::question(</div>
-<div class="line"><a id="l00844" name="l00844"></a><span class="lineno">  844</span>        <span class="keyword">this</span>,</div>
-<div class="line"><a id="l00845" name="l00845"></a><span class="lineno">  845</span>        tr(<span class="stringliteral">&quot;Remove from Recents&quot;</span>),</div>
-<div class="line"><a id="l00846" name="l00846"></a><span class="lineno">  846</span>        message,</div>
-<div class="line"><a id="l00847" name="l00847"></a><span class="lineno">  847</span>        QMessageBox::Yes | QMessageBox::No,</div>
-<div class="line"><a id="l00848" name="l00848"></a><span class="lineno">  848</span>        QMessageBox::No</div>
-<div class="line"><a id="l00849" name="l00849"></a><span class="lineno">  849</span>    );</div>
+<div class="line"><a id="l00751" name="l00751"></a><span class="lineno">  751</span>        <span class="comment">// Details tree (list mode)</span></div>
+<div class="line"><a id="l00752" name="l00752"></a><span class="lineno">  752</span>        <span class="keyword">auto</span> *treeItem = <span class="keyword">new</span> QTreeWidgetItem(<a class="code hl_variable" href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">ui</a>-&gt;recentProjectsTree);</div>
+<div class="line"><a id="l00753" name="l00753"></a><span class="lineno">  753</span>        treeItem-&gt;setText(0, info.completeBaseName());</div>
+<div class="line"><a id="l00754" name="l00754"></a><span class="lineno">  754</span>        treeItem-&gt;setIcon(0, icon);</div>
+<div class="line"><a id="l00755" name="l00755"></a><span class="lineno">  755</span>        treeItem-&gt;setToolTip(0, QDir::toNativeSeparators(path));</div>
+<div class="line"><a id="l00756" name="l00756"></a><span class="lineno">  756</span>        treeItem-&gt;setData(0, Qt::UserRole, path);</div>
+<div class="line"><a id="l00757" name="l00757"></a><span class="lineno">  757</span> </div>
+<div class="line"><a id="l00758" name="l00758"></a><span class="lineno">  758</span>        <span class="keywordflow">if</span> (info.exists()) {</div>
+<div class="line"><a id="l00759" name="l00759"></a><span class="lineno">  759</span>            treeItem-&gt;setText(1, locale.toString(info.lastModified(), QLocale::ShortFormat));</div>
+<div class="line"><a id="l00760" name="l00760"></a><span class="lineno">  760</span>            treeItem-&gt;setText(2, locale.formattedDataSize(info.size()));</div>
+<div class="line"><a id="l00761" name="l00761"></a><span class="lineno">  761</span>        } <span class="keywordflow">else</span> {</div>
+<div class="line"><a id="l00762" name="l00762"></a><span class="lineno">  762</span>            treeItem-&gt;setText(1, tr(<span class="stringliteral">&quot;(missing)&quot;</span>));</div>
+<div class="line"><a id="l00763" name="l00763"></a><span class="lineno">  763</span>            treeItem-&gt;setText(2, QString());</div>
+<div class="line"><a id="l00764" name="l00764"></a><span class="lineno">  764</span>        }</div>
+<div class="line"><a id="l00765" name="l00765"></a><span class="lineno">  765</span>    }</div>
+<div class="line"><a id="l00766" name="l00766"></a><span class="lineno">  766</span>}</div>
+<div class="line"><a id="l00767" name="l00767"></a><span class="lineno">  767</span> </div>
+<div class="line"><a id="l00768" name="l00768"></a><span class="lineno">  768</span><span class="keywordtype">void</span> MainWindow::addToRecentProjects(<span class="keyword">const</span> QString &amp;path)<span class="keyword"> const</span></div>
+<div class="line"><a id="l00769" name="l00769"></a><span class="lineno">  769</span><span class="keyword"></span>{</div>
+<div class="line"><a id="l00770" name="l00770"></a><span class="lineno">  770</span>    <span class="keywordflow">if</span> (path.isEmpty())</div>
+<div class="line"><a id="l00771" name="l00771"></a><span class="lineno">  771</span>        <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00772" name="l00772"></a><span class="lineno">  772</span> </div>
+<div class="line"><a id="l00773" name="l00773"></a><span class="lineno">  773</span>    <span class="keyword">const</span> QString canonical = QFileInfo(path).absoluteFilePath();</div>
+<div class="line"><a id="l00774" name="l00774"></a><span class="lineno">  774</span> </div>
+<div class="line"><a id="l00775" name="l00775"></a><span class="lineno">  775</span>    QSettings settings;</div>
+<div class="line"><a id="l00776" name="l00776"></a><span class="lineno">  776</span>    QStringList recents = settings.value(kRecentProjectsKey).toStringList();</div>
+<div class="line"><a id="l00777" name="l00777"></a><span class="lineno">  777</span> </div>
+<div class="line"><a id="l00778" name="l00778"></a><span class="lineno">  778</span>    <span class="comment">// Remove any existing entry that refers to the same file, then prepend.</span></div>
+<div class="line"><a id="l00779" name="l00779"></a><span class="lineno">  779</span>    recents.removeAll(canonical);</div>
+<div class="line"><a id="l00780" name="l00780"></a><span class="lineno">  780</span>    recents.removeAll(path);</div>
+<div class="line"><a id="l00781" name="l00781"></a><span class="lineno">  781</span>    recents.prepend(canonical);</div>
+<div class="line"><a id="l00782" name="l00782"></a><span class="lineno">  782</span>    <span class="keywordflow">while</span> (recents.size() &gt; kMaxRecentProjects)</div>
+<div class="line"><a id="l00783" name="l00783"></a><span class="lineno">  783</span>        recents.removeLast();</div>
+<div class="line"><a id="l00784" name="l00784"></a><span class="lineno">  784</span> </div>
+<div class="line"><a id="l00785" name="l00785"></a><span class="lineno">  785</span>    settings.setValue(kRecentProjectsKey, recents);</div>
+<div class="line"><a id="l00786" name="l00786"></a><span class="lineno">  786</span>    refreshRecentProjects();</div>
+<div class="line"><a id="l00787" name="l00787"></a><span class="lineno">  787</span>}</div>
+<div class="line"><a id="l00788" name="l00788"></a><span class="lineno">  788</span> </div>
+<div class="line"><a id="l00789" name="l00789"></a><span class="lineno">  789</span><span class="keywordtype">void</span> MainWindow::applyRecentViewMode()<span class="keyword"> const</span></div>
+<div class="line"><a id="l00790" name="l00790"></a><span class="lineno">  790</span><span class="keyword"></span>{</div>
+<div class="line"><a id="l00791" name="l00791"></a><span class="lineno">  791</span>    <span class="keywordflow">if</span> (recentIconMode) {</div>
+<div class="line"><a id="l00792" name="l00792"></a><span class="lineno">  792</span>        <a class="code hl_variable" href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">ui</a>-&gt;recentProjectsStack-&gt;setCurrentWidget(<a class="code hl_variable" href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">ui</a>-&gt;recentProjectsList);</div>
+<div class="line"><a id="l00793" name="l00793"></a><span class="lineno">  793</span>        <a class="code hl_variable" href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">ui</a>-&gt;viewModeButton-&gt;setText(tr(<span class="stringliteral">&quot;List View&quot;</span>));</div>
+<div class="line"><a id="l00794" name="l00794"></a><span class="lineno">  794</span>    } <span class="keywordflow">else</span> {</div>
+<div class="line"><a id="l00795" name="l00795"></a><span class="lineno">  795</span>        <a class="code hl_variable" href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">ui</a>-&gt;recentProjectsStack-&gt;setCurrentWidget(<a class="code hl_variable" href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">ui</a>-&gt;recentProjectsTree);</div>
+<div class="line"><a id="l00796" name="l00796"></a><span class="lineno">  796</span>        <a class="code hl_variable" href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">ui</a>-&gt;viewModeButton-&gt;setText(tr(<span class="stringliteral">&quot;Icon View&quot;</span>));</div>
+<div class="line"><a id="l00797" name="l00797"></a><span class="lineno">  797</span>    }</div>
+<div class="line"><a id="l00798" name="l00798"></a><span class="lineno">  798</span>}</div>
+<div class="line"><a id="l00799" name="l00799"></a><span class="lineno">  799</span> </div>
+<div class="line"><a id="l00800" name="l00800"></a><span class="lineno">  800</span><span class="keywordtype">void</span> MainWindow::toggleRecentViewMode()</div>
+<div class="line"><a id="l00801" name="l00801"></a><span class="lineno">  801</span>{</div>
+<div class="line"><a id="l00802" name="l00802"></a><span class="lineno">  802</span>    recentIconMode = !recentIconMode;</div>
+<div class="line"><a id="l00803" name="l00803"></a><span class="lineno">  803</span>    QSettings settings;</div>
+<div class="line"><a id="l00804" name="l00804"></a><span class="lineno">  804</span>    settings.setValue(kRecentViewModeIconKey, recentIconMode);</div>
+<div class="line"><a id="l00805" name="l00805"></a><span class="lineno">  805</span>    applyRecentViewMode();</div>
+<div class="line"><a id="l00806" name="l00806"></a><span class="lineno">  806</span>}</div>
+<div class="line"><a id="l00807" name="l00807"></a><span class="lineno">  807</span> </div>
+<div class="line"><a id="l00808" name="l00808"></a><span class="lineno">  808</span><span class="keywordtype">void</span> MainWindow::openRecentProject(QListWidgetItem *item)</div>
+<div class="line"><a id="l00809" name="l00809"></a><span class="lineno">  809</span>{</div>
+<div class="line"><a id="l00810" name="l00810"></a><span class="lineno">  810</span>    <span class="keywordflow">if</span> (!item)</div>
+<div class="line"><a id="l00811" name="l00811"></a><span class="lineno">  811</span>        <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00812" name="l00812"></a><span class="lineno">  812</span>    <span class="keyword">const</span> QString path = item-&gt;data(Qt::UserRole).toString();</div>
+<div class="line"><a id="l00813" name="l00813"></a><span class="lineno">  813</span>    <span class="keywordflow">if</span> (path.isEmpty())</div>
+<div class="line"><a id="l00814" name="l00814"></a><span class="lineno">  814</span>        <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00815" name="l00815"></a><span class="lineno">  815</span>    openProjectPath(path);</div>
+<div class="line"><a id="l00816" name="l00816"></a><span class="lineno">  816</span>}</div>
+<div class="line"><a id="l00817" name="l00817"></a><span class="lineno">  817</span> </div>
+<div class="line"><a id="l00818" name="l00818"></a><span class="lineno">  818</span><span class="keywordtype">void</span> MainWindow::openRecentProjectTree(QTreeWidgetItem *item, <span class="keywordtype">int</span> <span class="comment">/*column*/</span>)</div>
+<div class="line"><a id="l00819" name="l00819"></a><span class="lineno">  819</span>{</div>
+<div class="line"><a id="l00820" name="l00820"></a><span class="lineno">  820</span>    <span class="keywordflow">if</span> (!item)</div>
+<div class="line"><a id="l00821" name="l00821"></a><span class="lineno">  821</span>        <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00822" name="l00822"></a><span class="lineno">  822</span>    <span class="keyword">const</span> QString path = item-&gt;data(0, Qt::UserRole).toString();</div>
+<div class="line"><a id="l00823" name="l00823"></a><span class="lineno">  823</span>    <span class="keywordflow">if</span> (path.isEmpty())</div>
+<div class="line"><a id="l00824" name="l00824"></a><span class="lineno">  824</span>        <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00825" name="l00825"></a><span class="lineno">  825</span>    openProjectPath(path);</div>
+<div class="line"><a id="l00826" name="l00826"></a><span class="lineno">  826</span>}</div>
+<div class="line"><a id="l00827" name="l00827"></a><span class="lineno">  827</span> </div>
+<div class="line"><a id="l00828" name="l00828"></a><span class="lineno">  828</span>QStringList MainWindow::selectedRecentPaths()<span class="keyword"> const</span></div>
+<div class="line"><a id="l00829" name="l00829"></a><span class="lineno">  829</span><span class="keyword"></span>{</div>
+<div class="line"><a id="l00830" name="l00830"></a><span class="lineno">  830</span>    QStringList paths;</div>
+<div class="line"><a id="l00831" name="l00831"></a><span class="lineno">  831</span>    <span class="keywordflow">if</span> (recentIconMode) {</div>
+<div class="line"><a id="l00832" name="l00832"></a><span class="lineno">  832</span>        <span class="keyword">const</span> QList&lt;QListWidgetItem *&gt; items = <a class="code hl_variable" href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">ui</a>-&gt;recentProjectsList-&gt;selectedItems();</div>
+<div class="line"><a id="l00833" name="l00833"></a><span class="lineno">  833</span>        paths.reserve(items.size());</div>
+<div class="line"><a id="l00834" name="l00834"></a><span class="lineno">  834</span>        <span class="keywordflow">for</span> (<span class="keyword">const</span> QListWidgetItem *item : items) {</div>
+<div class="line"><a id="l00835" name="l00835"></a><span class="lineno">  835</span>            <span class="keyword">const</span> QString path = item-&gt;data(Qt::UserRole).toString();</div>
+<div class="line"><a id="l00836" name="l00836"></a><span class="lineno">  836</span>            <span class="keywordflow">if</span> (!path.isEmpty())</div>
+<div class="line"><a id="l00837" name="l00837"></a><span class="lineno">  837</span>                paths.append(path);</div>
+<div class="line"><a id="l00838" name="l00838"></a><span class="lineno">  838</span>        }</div>
+<div class="line"><a id="l00839" name="l00839"></a><span class="lineno">  839</span>    } <span class="keywordflow">else</span> {</div>
+<div class="line"><a id="l00840" name="l00840"></a><span class="lineno">  840</span>        <span class="keyword">const</span> QList&lt;QTreeWidgetItem *&gt; items = <a class="code hl_variable" href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">ui</a>-&gt;recentProjectsTree-&gt;selectedItems();</div>
+<div class="line"><a id="l00841" name="l00841"></a><span class="lineno">  841</span>        paths.reserve(items.size());</div>
+<div class="line"><a id="l00842" name="l00842"></a><span class="lineno">  842</span>        <span class="keywordflow">for</span> (<span class="keyword">const</span> QTreeWidgetItem *item : items) {</div>
+<div class="line"><a id="l00843" name="l00843"></a><span class="lineno">  843</span>            <span class="keyword">const</span> QString path = item-&gt;data(0, Qt::UserRole).toString();</div>
+<div class="line"><a id="l00844" name="l00844"></a><span class="lineno">  844</span>            <span class="keywordflow">if</span> (!path.isEmpty())</div>
+<div class="line"><a id="l00845" name="l00845"></a><span class="lineno">  845</span>                paths.append(path);</div>
+<div class="line"><a id="l00846" name="l00846"></a><span class="lineno">  846</span>        }</div>
+<div class="line"><a id="l00847" name="l00847"></a><span class="lineno">  847</span>    }</div>
+<div class="line"><a id="l00848" name="l00848"></a><span class="lineno">  848</span>    <span class="keywordflow">return</span> paths;</div>
+<div class="line"><a id="l00849" name="l00849"></a><span class="lineno">  849</span>}</div>
 <div class="line"><a id="l00850" name="l00850"></a><span class="lineno">  850</span> </div>
-<div class="line"><a id="l00851" name="l00851"></a><span class="lineno">  851</span>    <span class="keywordflow">if</span> (reply == QMessageBox::Yes)</div>
-<div class="line"><a id="l00852" name="l00852"></a><span class="lineno">  852</span>        removeRecents(paths);</div>
-<div class="line"><a id="l00853" name="l00853"></a><span class="lineno">  853</span>}</div>
-<div class="line"><a id="l00854" name="l00854"></a><span class="lineno">  854</span> </div>
-<div class="line"><a id="l00855" name="l00855"></a><span class="lineno">  855</span><span class="keywordtype">void</span> MainWindow::showRecentListContextMenu(<span class="keyword">const</span> QPoint &amp;pos)</div>
-<div class="line"><a id="l00856" name="l00856"></a><span class="lineno">  856</span>{</div>
-<div class="line"><a id="l00857" name="l00857"></a><span class="lineno">  857</span>    <span class="keyword">const</span> QListWidgetItem *item = <a class="code hl_variable" href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">ui</a>-&gt;recentProjectsList-&gt;itemAt(pos);</div>
-<div class="line"><a id="l00858" name="l00858"></a><span class="lineno">  858</span>    <span class="keywordflow">if</span> (!item)</div>
-<div class="line"><a id="l00859" name="l00859"></a><span class="lineno">  859</span>        <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00860" name="l00860"></a><span class="lineno">  860</span>    <span class="keywordflow">if</span> (!item-&gt;isSelected())</div>
-<div class="line"><a id="l00861" name="l00861"></a><span class="lineno">  861</span>        <a class="code hl_variable" href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">ui</a>-&gt;recentProjectsList-&gt;setCurrentItem(<span class="keyword">const_cast&lt;</span>QListWidgetItem *<span class="keyword">&gt;</span>(item));</div>
-<div class="line"><a id="l00862" name="l00862"></a><span class="lineno">  862</span> </div>
-<div class="line"><a id="l00863" name="l00863"></a><span class="lineno">  863</span>    <span class="keyword">const</span> <span class="keywordtype">int</span> count = <a class="code hl_variable" href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">ui</a>-&gt;recentProjectsList-&gt;selectedItems().size();</div>
-<div class="line"><a id="l00864" name="l00864"></a><span class="lineno">  864</span>    QMenu menu(<span class="keyword">this</span>);</div>
-<div class="line"><a id="l00865" name="l00865"></a><span class="lineno">  865</span>    QAction *removeAct = menu.addAction(count &gt; 1</div>
-<div class="line"><a id="l00866" name="l00866"></a><span class="lineno">  866</span>        ? tr(<span class="stringliteral">&quot;Remove %1 entries from Recents&quot;</span>).arg(count)</div>
-<div class="line"><a id="l00867" name="l00867"></a><span class="lineno">  867</span>        : tr(<span class="stringliteral">&quot;Remove from Recents&quot;</span>));</div>
-<div class="line"><a id="l00868" name="l00868"></a><span class="lineno">  868</span>    <span class="keywordflow">if</span> (menu.exec(<a class="code hl_variable" href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">ui</a>-&gt;recentProjectsList-&gt;viewport()-&gt;mapToGlobal(pos)) == removeAct)</div>
-<div class="line"><a id="l00869" name="l00869"></a><span class="lineno">  869</span>        removeRecents(selectedRecentPaths());</div>
-<div class="line"><a id="l00870" name="l00870"></a><span class="lineno">  870</span>}</div>
-<div class="line"><a id="l00871" name="l00871"></a><span class="lineno">  871</span> </div>
-<div class="line"><a id="l00872" name="l00872"></a><span class="lineno">  872</span><span class="keywordtype">void</span> MainWindow::showRecentTreeContextMenu(<span class="keyword">const</span> QPoint &amp;pos)</div>
-<div class="line"><a id="l00873" name="l00873"></a><span class="lineno">  873</span>{</div>
-<div class="line"><a id="l00874" name="l00874"></a><span class="lineno">  874</span>    <span class="keyword">const</span> QTreeWidgetItem *item = <a class="code hl_variable" href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">ui</a>-&gt;recentProjectsTree-&gt;itemAt(pos);</div>
-<div class="line"><a id="l00875" name="l00875"></a><span class="lineno">  875</span>    <span class="keywordflow">if</span> (!item)</div>
-<div class="line"><a id="l00876" name="l00876"></a><span class="lineno">  876</span>        <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00877" name="l00877"></a><span class="lineno">  877</span>    <span class="keywordflow">if</span> (!item-&gt;isSelected())</div>
-<div class="line"><a id="l00878" name="l00878"></a><span class="lineno">  878</span>        <a class="code hl_variable" href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">ui</a>-&gt;recentProjectsTree-&gt;setCurrentItem(<span class="keyword">const_cast&lt;</span>QTreeWidgetItem *<span class="keyword">&gt;</span>(item));</div>
-<div class="line"><a id="l00879" name="l00879"></a><span class="lineno">  879</span> </div>
-<div class="line"><a id="l00880" name="l00880"></a><span class="lineno">  880</span>    <span class="keyword">const</span> <span class="keywordtype">int</span> count = <a class="code hl_variable" href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">ui</a>-&gt;recentProjectsTree-&gt;selectedItems().size();</div>
-<div class="line"><a id="l00881" name="l00881"></a><span class="lineno">  881</span>    QMenu menu(<span class="keyword">this</span>);</div>
-<div class="line"><a id="l00882" name="l00882"></a><span class="lineno">  882</span>    QAction *removeAct = menu.addAction(count &gt; 1</div>
-<div class="line"><a id="l00883" name="l00883"></a><span class="lineno">  883</span>        ? tr(<span class="stringliteral">&quot;Remove %1 entries from Recents&quot;</span>).arg(count)</div>
-<div class="line"><a id="l00884" name="l00884"></a><span class="lineno">  884</span>        : tr(<span class="stringliteral">&quot;Remove from Recents&quot;</span>));</div>
-<div class="line"><a id="l00885" name="l00885"></a><span class="lineno">  885</span>    <span class="keywordflow">if</span> (menu.exec(<a class="code hl_variable" href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">ui</a>-&gt;recentProjectsTree-&gt;viewport()-&gt;mapToGlobal(pos)) == removeAct)</div>
-<div class="line"><a id="l00886" name="l00886"></a><span class="lineno">  886</span>        removeRecents(selectedRecentPaths());</div>
+<div class="line"><a id="l00851" name="l00851"></a><span class="lineno">  851</span><span class="keywordtype">void</span> MainWindow::removeRecents(<span class="keyword">const</span> QStringList &amp;paths)<span class="keyword"> const</span></div>
+<div class="line"><a id="l00852" name="l00852"></a><span class="lineno">  852</span><span class="keyword"></span>{</div>
+<div class="line"><a id="l00853" name="l00853"></a><span class="lineno">  853</span>    <span class="keywordflow">if</span> (paths.isEmpty())</div>
+<div class="line"><a id="l00854" name="l00854"></a><span class="lineno">  854</span>        <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00855" name="l00855"></a><span class="lineno">  855</span> </div>
+<div class="line"><a id="l00856" name="l00856"></a><span class="lineno">  856</span>    QSettings settings;</div>
+<div class="line"><a id="l00857" name="l00857"></a><span class="lineno">  857</span>    QStringList recents = settings.value(kRecentProjectsKey).toStringList();</div>
+<div class="line"><a id="l00858" name="l00858"></a><span class="lineno">  858</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> QString &amp;path : paths)</div>
+<div class="line"><a id="l00859" name="l00859"></a><span class="lineno">  859</span>        recents.removeAll(path);</div>
+<div class="line"><a id="l00860" name="l00860"></a><span class="lineno">  860</span> </div>
+<div class="line"><a id="l00861" name="l00861"></a><span class="lineno">  861</span>    settings.setValue(kRecentProjectsKey, recents);</div>
+<div class="line"><a id="l00862" name="l00862"></a><span class="lineno">  862</span>    refreshRecentProjects();</div>
+<div class="line"><a id="l00863" name="l00863"></a><span class="lineno">  863</span>}</div>
+<div class="line"><a id="l00864" name="l00864"></a><span class="lineno">  864</span> </div>
+<div class="line"><a id="l00865" name="l00865"></a><span class="lineno">  865</span><span class="keywordtype">void</span> MainWindow::promptAndRemoveSelectedRecents()</div>
+<div class="line"><a id="l00866" name="l00866"></a><span class="lineno">  866</span>{</div>
+<div class="line"><a id="l00867" name="l00867"></a><span class="lineno">  867</span>    <span class="keyword">const</span> QStringList paths = selectedRecentPaths();</div>
+<div class="line"><a id="l00868" name="l00868"></a><span class="lineno">  868</span>    <span class="keywordflow">if</span> (paths.isEmpty())</div>
+<div class="line"><a id="l00869" name="l00869"></a><span class="lineno">  869</span>        <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00870" name="l00870"></a><span class="lineno">  870</span> </div>
+<div class="line"><a id="l00871" name="l00871"></a><span class="lineno">  871</span>    <span class="keyword">const</span> QString message = paths.size() == 1</div>
+<div class="line"><a id="l00872" name="l00872"></a><span class="lineno">  872</span>        ? tr(<span class="stringliteral">&quot;Remove \&quot;%1\&quot; from recent projects?\n\nThe project files on disk will not be affected.&quot;</span>)</div>
+<div class="line"><a id="l00873" name="l00873"></a><span class="lineno">  873</span>              .arg(QFileInfo(paths.first()).completeBaseName())</div>
+<div class="line"><a id="l00874" name="l00874"></a><span class="lineno">  874</span>        : tr(<span class="stringliteral">&quot;Remove %1 entries from recent projects?\n\nThe project files on disk will not be affected.&quot;</span>)</div>
+<div class="line"><a id="l00875" name="l00875"></a><span class="lineno">  875</span>              .arg(paths.size());</div>
+<div class="line"><a id="l00876" name="l00876"></a><span class="lineno">  876</span> </div>
+<div class="line"><a id="l00877" name="l00877"></a><span class="lineno">  877</span>    <span class="keyword">const</span> QMessageBox::StandardButton reply = QMessageBox::question(</div>
+<div class="line"><a id="l00878" name="l00878"></a><span class="lineno">  878</span>        <span class="keyword">this</span>,</div>
+<div class="line"><a id="l00879" name="l00879"></a><span class="lineno">  879</span>        tr(<span class="stringliteral">&quot;Remove from Recents&quot;</span>),</div>
+<div class="line"><a id="l00880" name="l00880"></a><span class="lineno">  880</span>        message,</div>
+<div class="line"><a id="l00881" name="l00881"></a><span class="lineno">  881</span>        QMessageBox::Yes | QMessageBox::No,</div>
+<div class="line"><a id="l00882" name="l00882"></a><span class="lineno">  882</span>        QMessageBox::No</div>
+<div class="line"><a id="l00883" name="l00883"></a><span class="lineno">  883</span>    );</div>
+<div class="line"><a id="l00884" name="l00884"></a><span class="lineno">  884</span> </div>
+<div class="line"><a id="l00885" name="l00885"></a><span class="lineno">  885</span>    <span class="keywordflow">if</span> (reply == QMessageBox::Yes)</div>
+<div class="line"><a id="l00886" name="l00886"></a><span class="lineno">  886</span>        removeRecents(paths);</div>
 <div class="line"><a id="l00887" name="l00887"></a><span class="lineno">  887</span>}</div>
 <div class="line"><a id="l00888" name="l00888"></a><span class="lineno">  888</span> </div>
-<div class="foldopen" id="foldopen00889" data-start="{" data-end="}">
-<div class="line"><a id="l00889" name="l00889"></a><span class="lineno"><a class="line" href="classMainWindow.html#ade305265b2120df2489a5ebeb07ebbe1">  889</a></span><span class="keywordtype">bool</span> <a class="code hl_function" href="classMainWindow.html#ade305265b2120df2489a5ebeb07ebbe1">MainWindow::eventFilter</a>(QObject *watched, QEvent *event)</div>
+<div class="line"><a id="l00889" name="l00889"></a><span class="lineno">  889</span><span class="keywordtype">void</span> MainWindow::showRecentListContextMenu(<span class="keyword">const</span> QPoint &amp;pos)</div>
 <div class="line"><a id="l00890" name="l00890"></a><span class="lineno">  890</span>{</div>
-<div class="line"><a id="l00891" name="l00891"></a><span class="lineno">  891</span>    <span class="keywordflow">if</span> ((watched == <a class="code hl_variable" href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">ui</a>-&gt;recentProjectsList || watched == <a class="code hl_variable" href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">ui</a>-&gt;recentProjectsTree)</div>
-<div class="line"><a id="l00892" name="l00892"></a><span class="lineno">  892</span>            &amp;&amp; event-&gt;type() == QEvent::KeyPress) {</div>
-<div class="line"><a id="l00893" name="l00893"></a><span class="lineno">  893</span>        <span class="keyword">const</span> <span class="keyword">auto</span> *keyEvent = <span class="keyword">static_cast&lt;</span>QKeyEvent *<span class="keyword">&gt;</span>(event);</div>
-<div class="line"><a id="l00894" name="l00894"></a><span class="lineno">  894</span>        <span class="keywordflow">if</span> (keyEvent-&gt;key() == Qt::Key_Delete || keyEvent-&gt;key() == Qt::Key_Backspace) {</div>
-<div class="line"><a id="l00895" name="l00895"></a><span class="lineno">  895</span>            promptAndRemoveSelectedRecents();</div>
-<div class="line"><a id="l00896" name="l00896"></a><span class="lineno">  896</span>            <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
-<div class="line"><a id="l00897" name="l00897"></a><span class="lineno">  897</span>        }</div>
-<div class="line"><a id="l00898" name="l00898"></a><span class="lineno">  898</span>    }</div>
-<div class="line"><a id="l00899" name="l00899"></a><span class="lineno">  899</span>    <span class="keywordflow">return</span> QMainWindow::eventFilter(watched, event);</div>
-<div class="line"><a id="l00900" name="l00900"></a><span class="lineno">  900</span>}</div>
+<div class="line"><a id="l00891" name="l00891"></a><span class="lineno">  891</span>    <span class="keyword">const</span> QListWidgetItem *item = <a class="code hl_variable" href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">ui</a>-&gt;recentProjectsList-&gt;itemAt(pos);</div>
+<div class="line"><a id="l00892" name="l00892"></a><span class="lineno">  892</span>    <span class="keywordflow">if</span> (!item)</div>
+<div class="line"><a id="l00893" name="l00893"></a><span class="lineno">  893</span>        <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00894" name="l00894"></a><span class="lineno">  894</span>    <span class="keywordflow">if</span> (!item-&gt;isSelected())</div>
+<div class="line"><a id="l00895" name="l00895"></a><span class="lineno">  895</span>        <a class="code hl_variable" href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">ui</a>-&gt;recentProjectsList-&gt;setCurrentItem(<span class="keyword">const_cast&lt;</span>QListWidgetItem *<span class="keyword">&gt;</span>(item));</div>
+<div class="line"><a id="l00896" name="l00896"></a><span class="lineno">  896</span> </div>
+<div class="line"><a id="l00897" name="l00897"></a><span class="lineno">  897</span>    <span class="keyword">const</span> <span class="keywordtype">int</span> count = <a class="code hl_variable" href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">ui</a>-&gt;recentProjectsList-&gt;selectedItems().size();</div>
+<div class="line"><a id="l00898" name="l00898"></a><span class="lineno">  898</span>    QMenu menu(<span class="keyword">this</span>);</div>
+<div class="line"><a id="l00899" name="l00899"></a><span class="lineno">  899</span>    QAction *removeAct = menu.addAction(count &gt; 1</div>
+<div class="line"><a id="l00900" name="l00900"></a><span class="lineno">  900</span>        ? tr(<span class="stringliteral">&quot;Remove %1 entries from Recents&quot;</span>).arg(count)</div>
+<div class="line"><a id="l00901" name="l00901"></a><span class="lineno">  901</span>        : tr(<span class="stringliteral">&quot;Remove from Recents&quot;</span>));</div>
+<div class="line"><a id="l00902" name="l00902"></a><span class="lineno">  902</span>    <span class="keywordflow">if</span> (menu.exec(<a class="code hl_variable" href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">ui</a>-&gt;recentProjectsList-&gt;viewport()-&gt;mapToGlobal(pos)) == removeAct)</div>
+<div class="line"><a id="l00903" name="l00903"></a><span class="lineno">  903</span>        removeRecents(selectedRecentPaths());</div>
+<div class="line"><a id="l00904" name="l00904"></a><span class="lineno">  904</span>}</div>
+<div class="line"><a id="l00905" name="l00905"></a><span class="lineno">  905</span> </div>
+<div class="line"><a id="l00906" name="l00906"></a><span class="lineno">  906</span><span class="keywordtype">void</span> MainWindow::showRecentTreeContextMenu(<span class="keyword">const</span> QPoint &amp;pos)</div>
+<div class="line"><a id="l00907" name="l00907"></a><span class="lineno">  907</span>{</div>
+<div class="line"><a id="l00908" name="l00908"></a><span class="lineno">  908</span>    <span class="keyword">const</span> QTreeWidgetItem *item = <a class="code hl_variable" href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">ui</a>-&gt;recentProjectsTree-&gt;itemAt(pos);</div>
+<div class="line"><a id="l00909" name="l00909"></a><span class="lineno">  909</span>    <span class="keywordflow">if</span> (!item)</div>
+<div class="line"><a id="l00910" name="l00910"></a><span class="lineno">  910</span>        <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00911" name="l00911"></a><span class="lineno">  911</span>    <span class="keywordflow">if</span> (!item-&gt;isSelected())</div>
+<div class="line"><a id="l00912" name="l00912"></a><span class="lineno">  912</span>        <a class="code hl_variable" href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">ui</a>-&gt;recentProjectsTree-&gt;setCurrentItem(<span class="keyword">const_cast&lt;</span>QTreeWidgetItem *<span class="keyword">&gt;</span>(item));</div>
+<div class="line"><a id="l00913" name="l00913"></a><span class="lineno">  913</span> </div>
+<div class="line"><a id="l00914" name="l00914"></a><span class="lineno">  914</span>    <span class="keyword">const</span> <span class="keywordtype">int</span> count = <a class="code hl_variable" href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">ui</a>-&gt;recentProjectsTree-&gt;selectedItems().size();</div>
+<div class="line"><a id="l00915" name="l00915"></a><span class="lineno">  915</span>    QMenu menu(<span class="keyword">this</span>);</div>
+<div class="line"><a id="l00916" name="l00916"></a><span class="lineno">  916</span>    QAction *removeAct = menu.addAction(count &gt; 1</div>
+<div class="line"><a id="l00917" name="l00917"></a><span class="lineno">  917</span>        ? tr(<span class="stringliteral">&quot;Remove %1 entries from Recents&quot;</span>).arg(count)</div>
+<div class="line"><a id="l00918" name="l00918"></a><span class="lineno">  918</span>        : tr(<span class="stringliteral">&quot;Remove from Recents&quot;</span>));</div>
+<div class="line"><a id="l00919" name="l00919"></a><span class="lineno">  919</span>    <span class="keywordflow">if</span> (menu.exec(<a class="code hl_variable" href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">ui</a>-&gt;recentProjectsTree-&gt;viewport()-&gt;mapToGlobal(pos)) == removeAct)</div>
+<div class="line"><a id="l00920" name="l00920"></a><span class="lineno">  920</span>        removeRecents(selectedRecentPaths());</div>
+<div class="line"><a id="l00921" name="l00921"></a><span class="lineno">  921</span>}</div>
+<div class="line"><a id="l00922" name="l00922"></a><span class="lineno">  922</span> </div>
+<div class="foldopen" id="foldopen00923" data-start="{" data-end="}">
+<div class="line"><a id="l00923" name="l00923"></a><span class="lineno"><a class="line" href="classMainWindow.html#ade305265b2120df2489a5ebeb07ebbe1">  923</a></span><span class="keywordtype">bool</span> <a class="code hl_function" href="classMainWindow.html#ade305265b2120df2489a5ebeb07ebbe1">MainWindow::eventFilter</a>(QObject *watched, QEvent *event)</div>
+<div class="line"><a id="l00924" name="l00924"></a><span class="lineno">  924</span>{</div>
+<div class="line"><a id="l00925" name="l00925"></a><span class="lineno">  925</span>    <span class="keywordflow">if</span> ((watched == <a class="code hl_variable" href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">ui</a>-&gt;recentProjectsList || watched == <a class="code hl_variable" href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">ui</a>-&gt;recentProjectsTree)</div>
+<div class="line"><a id="l00926" name="l00926"></a><span class="lineno">  926</span>            &amp;&amp; event-&gt;type() == QEvent::KeyPress) {</div>
+<div class="line"><a id="l00927" name="l00927"></a><span class="lineno">  927</span>        <span class="keyword">const</span> <span class="keyword">auto</span> *keyEvent = <span class="keyword">static_cast&lt;</span>QKeyEvent *<span class="keyword">&gt;</span>(event);</div>
+<div class="line"><a id="l00928" name="l00928"></a><span class="lineno">  928</span>        <span class="keywordflow">if</span> (keyEvent-&gt;key() == Qt::Key_Delete || keyEvent-&gt;key() == Qt::Key_Backspace) {</div>
+<div class="line"><a id="l00929" name="l00929"></a><span class="lineno">  929</span>            promptAndRemoveSelectedRecents();</div>
+<div class="line"><a id="l00930" name="l00930"></a><span class="lineno">  930</span>            <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00931" name="l00931"></a><span class="lineno">  931</span>        }</div>
+<div class="line"><a id="l00932" name="l00932"></a><span class="lineno">  932</span>    }</div>
+<div class="line"><a id="l00933" name="l00933"></a><span class="lineno">  933</span>    <span class="keywordflow">return</span> QMainWindow::eventFilter(watched, event);</div>
+<div class="line"><a id="l00934" name="l00934"></a><span class="lineno">  934</span>}</div>
 </div>
 <div class="ttc" id="aCmodEnvironment_8hpp_html"><div class="ttname"><a href="CmodEnvironment_8hpp.html">CmodEnvironment.hpp</a></div></div>
 <div class="ttc" id="aEnvelopeLibraryWindow_8hpp_html"><div class="ttname"><a href="EnvelopeLibraryWindow_8hpp.html">EnvelopeLibraryWindow.hpp</a></div></div>
@@ -1008,12 +1042,12 @@ $(function() {
 <div class="ttc" id="aclassMainWindow_html_a06476208b8466211f3bb0fcae787052b"><div class="ttname"><a href="classMainWindow.html#a06476208b8466211f3bb0fcae787052b">MainWindow::readSettings</a></div><div class="ttdeci">void readSettings()</div><div class="ttdef"><b>Definition</b> <a href="#l00434">MainWindow.cpp:434</a></div></div>
 <div class="ttc" id="aclassMainWindow_html_a1f7d2c56410fc1bfa135bb907d43313f"><div class="ttname"><a href="classMainWindow.html#a1f7d2c56410fc1bfa135bb907d43313f">MainWindow::~MainWindow</a></div><div class="ttdeci">~MainWindow() override</div><div class="ttdef"><b>Definition</b> <a href="#l00131">MainWindow.cpp:131</a></div></div>
 <div class="ttc" id="aclassMainWindow_html_a3c01f12b25b07bb6c146b8ca1cc89b77"><div class="ttname"><a href="classMainWindow.html#a3c01f12b25b07bb6c146b8ca1cc89b77">MainWindow::MainWindow</a></div><div class="ttdeci">MainWindow(Inst *)</div><div class="ttdoc">Build the main window and bind it to the application singleton.</div><div class="ttdef"><b>Definition</b> <a href="#l00072">MainWindow.cpp:72</a></div></div>
-<div class="ttc" id="aclassMainWindow_html_a7312b74283c2459187cfc7b9ab5167a7"><div class="ttname"><a href="classMainWindow.html#a7312b74283c2459187cfc7b9ab5167a7">MainWindow::setCurrentFile</a></div><div class="ttdeci">void setCurrentFile(const QString &amp;file, bool modified=false)</div><div class="ttdoc">Update the window title to reflect file (with a [modified] tag if requested).</div><div class="ttdef"><b>Definition</b> <a href="#l00671">MainWindow.cpp:671</a></div></div>
+<div class="ttc" id="aclassMainWindow_html_a7312b74283c2459187cfc7b9ab5167a7"><div class="ttname"><a href="classMainWindow.html#a7312b74283c2459187cfc7b9ab5167a7">MainWindow::setCurrentFile</a></div><div class="ttdeci">void setCurrentFile(const QString &amp;file, bool modified=false)</div><div class="ttdoc">Update the window title to reflect file (with a [modified] tag if requested).</div><div class="ttdef"><b>Definition</b> <a href="#l00705">MainWindow.cpp:705</a></div></div>
 <div class="ttc" id="aclassMainWindow_html_a7814951055ddbaea769b75c2fe23822f"><div class="ttname"><a href="classMainWindow.html#a7814951055ddbaea769b75c2fe23822f">MainWindow::envelopeLibraryWindow</a></div><div class="ttdeci">std::unique_ptr&lt; EnvelopeLibraryWindow &gt; envelopeLibraryWindow</div><div class="ttdef"><b>Definition</b> <a href="MainWindow_8hpp_source.html#l00053">MainWindow.hpp:53</a></div></div>
 <div class="ttc" id="aclassMainWindow_html_a811d8ad0071d1f7b0767276a9c649c04"><div class="ttname"><a href="classMainWindow.html#a811d8ad0071d1f7b0767276a9c649c04">MainWindow::writeSettings</a></div><div class="ttdeci">void writeSettings() const</div><div class="ttdef"><b>Definition</b> <a href="#l00448">MainWindow.cpp:448</a></div></div>
 <div class="ttc" id="aclassMainWindow_html_a92aa06571289e2f1781de9cd2177ca33"><div class="ttname"><a href="classMainWindow.html#a92aa06571289e2f1781de9cd2177ca33">MainWindow::markovWindow</a></div><div class="ttdeci">std::unique_ptr&lt; MarkovModelLibraryWindow &gt; markovWindow</div><div class="ttdef"><b>Definition</b> <a href="MainWindow_8hpp_source.html#l00054">MainWindow.hpp:54</a></div></div>
 <div class="ttc" id="aclassMainWindow_html_ab6d2c843b799160e95ffc9075f6cb3b4"><div class="ttname"><a href="classMainWindow.html#ab6d2c843b799160e95ffc9075f6cb3b4">MainWindow::ui</a></div><div class="ttdeci">std::unique_ptr&lt; Ui::MainWindow &gt; ui</div><div class="ttdef"><b>Definition</b> <a href="MainWindow_8hpp_source.html#l00052">MainWindow.hpp:52</a></div></div>
-<div class="ttc" id="aclassMainWindow_html_ade305265b2120df2489a5ebeb07ebbe1"><div class="ttname"><a href="classMainWindow.html#ade305265b2120df2489a5ebeb07ebbe1">MainWindow::eventFilter</a></div><div class="ttdeci">bool eventFilter(QObject *watched, QEvent *event) override</div><div class="ttdef"><b>Definition</b> <a href="#l00889">MainWindow.cpp:889</a></div></div>
+<div class="ttc" id="aclassMainWindow_html_ade305265b2120df2489a5ebeb07ebbe1"><div class="ttname"><a href="classMainWindow.html#ade305265b2120df2489a5ebeb07ebbe1">MainWindow::eventFilter</a></div><div class="ttdeci">bool eventFilter(QObject *watched, QEvent *event) override</div><div class="ttdef"><b>Definition</b> <a href="#l00923">MainWindow.cpp:923</a></div></div>
 <div class="ttc" id="aclassMarkovModelLibraryWindow_html"><div class="ttname"><a href="classMarkovModelLibraryWindow.html">MarkovModelLibraryWindow</a></div><div class="ttdef"><b>Definition</b> <a href="MarkovModelLibraryWindow_8hpp_source.html#l00023">MarkovModelLibraryWindow.hpp:23</a></div></div>
 <div class="ttc" id="aclassProjectManager_html_a02c96a91da7bebdb54dfcd2ea6688d4b"><div class="ttname"><a href="classProjectManager.html#a02c96a91da7bebdb54dfcd2ea6688d4b">ProjectManager::markModified</a></div><div class="ttdeci">void markModified()</div><div class="ttdoc">Mark the current project as having unsaved changes and emit dataModified().</div><div class="ttdef"><b>Definition</b> <a href="project__struct_8cpp_source.html#l01230">project_struct.cpp:1230</a></div></div>
 <div class="ttc" id="aclassProjectManager_html_a1014c842e39ed515518afe24b27c394c"><div class="ttname"><a href="classProjectManager.html#a1014c842e39ed515518afe24b27c394c">ProjectManager::modified</a></div><div class="ttdeci">bool &amp; modified()</div><div class="ttdef"><b>Definition</b> <a href="project__struct_8hpp_source.html#l00182">project_struct.hpp:182</a></div></div>
