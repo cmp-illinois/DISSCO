@@ -16,6 +16,7 @@ var searchData=
   ['freqtrans_5frate_5fenv_13',['FREQTRANS_RATE_ENV',['../Partial_8h.html#ad32e52ba876fe18e207dfcf53b0e9372a1c7ad465ef369f390f6ca34ec12a2167',1,'Partial.h']]],
   ['freqtrans_5fwidth_14',['FREQTRANS_WIDTH',['../Partial_8h.html#ad32e52ba876fe18e207dfcf53b0e9372a257dacfb0aa66a99f95d63a384a1d989',1,'Partial.h']]],
   ['frequency_15',['FREQUENCY',['../Partial_8h.html#ad32e52ba876fe18e207dfcf53b0e9372a0ef2c92b2317b95f9ef1ae102029d676',1,'Partial.h']]],
-  ['from_5fstr_16',['from_str',['../classMarkovModel.html#a7cf247cb0aa99cbcb8ee2a33dff638d3',1,'MarkovModel']]],
-  ['fromdb_17',['fromdB',['../Score_8cpp.html#a117ad999673d27e6e691e199f3050b6e',1,'Score.cpp']]]
+  ['frequencytransients_16',['FrequencyTransients',['../classPartial.html#a151d95ecbb7c759ce48752e47fe406a8a4680b3a0af9b04bfad10fe1e68b5eee4',1,'Partial']]],
+  ['from_5fstr_17',['from_str',['../classMarkovModel.html#a7cf247cb0aa99cbcb8ee2a33dff638d3',1,'MarkovModel']]],
+  ['fromdb_18',['fromdB',['../Score_8cpp.html#a117ad999673d27e6e691e199f3050b6e',1,'Score.cpp']]]
 ];

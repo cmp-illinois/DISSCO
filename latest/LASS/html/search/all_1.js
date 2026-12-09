@@ -16,13 +16,14 @@ var searchData=
   ['allpassfilter_2ecpp_13',['AllPassFilter.cpp',['../AllPassFilter_8cpp.html',1,'']]],
   ['allpassfilter_2eh_14',['AllPassFilter.h',['../AllPassFilter_8h.html',1,'']]],
   ['amplitudetrackingenabled_15',['amplitudeTrackingEnabled',['../classTrack.html#a236fff68869b1f2b464faeea7a3cb6dc',1,'Track']]],
-  ['amptrans_5famp_5fenv_16',['AMPTRANS_AMP_ENV',['../Partial_8h.html#ad32e52ba876fe18e207dfcf53b0e9372a879d711457847ed045f8554de1687081',1,'Partial.h']]],
-  ['amptrans_5frate_5fenv_17',['AMPTRANS_RATE_ENV',['../Partial_8h.html#ad32e52ba876fe18e207dfcf53b0e9372acddf69883791e4ba64bd9f5d90b29c00',1,'Partial.h']]],
-  ['amptrans_5fwidth_18',['AMPTRANS_WIDTH',['../Partial_8h.html#ad32e52ba876fe18e207dfcf53b0e9372aa5f7b37fb2c04b3fb516a30eebec057e',1,'Partial.h']]],
-  ['anticlip_19',['ANTICLIP',['../classScore.html#a6daea7ead2f1a0f0e1d9c031449f8bd3a45556329da677bd8c21773b7f02a3955',1,'Score']]],
-  ['append_20',['append',['../classInterpolatorIterator.html#a8d213e1d9fa707ef532fe17b8b16caa8',1,'InterpolatorIterator::append()'],['../classSampledVariable.html#a688170e4f510139e2355f06fa2c3eb96',1,'SampledVariable::append()']]],
-  ['auwriter_21',['AuWriter',['../classAuWriter.html',1,'']]],
-  ['auwriter_2ecpp_22',['AuWriter.cpp',['../AuWriter_8cpp.html',1,'']]],
-  ['auwriter_2eh_23',['AuWriter.h',['../AuWriter_8h.html',1,'']]],
-  ['auxfind_24',['auxfind',['../classXmlReader_1_1xmltagset.html#a8d9c775e373d51793507238993db7fdb',1,'XmlReader::xmltagset']]]
+  ['amplitudetransients_16',['AmplitudeTransients',['../classPartial.html#a151d95ecbb7c759ce48752e47fe406a8a1d07a4896767ee422f14787498c032cc',1,'Partial']]],
+  ['amptrans_5famp_5fenv_17',['AMPTRANS_AMP_ENV',['../Partial_8h.html#ad32e52ba876fe18e207dfcf53b0e9372a879d711457847ed045f8554de1687081',1,'Partial.h']]],
+  ['amptrans_5frate_5fenv_18',['AMPTRANS_RATE_ENV',['../Partial_8h.html#ad32e52ba876fe18e207dfcf53b0e9372acddf69883791e4ba64bd9f5d90b29c00',1,'Partial.h']]],
+  ['amptrans_5fwidth_19',['AMPTRANS_WIDTH',['../Partial_8h.html#ad32e52ba876fe18e207dfcf53b0e9372aa5f7b37fb2c04b3fb516a30eebec057e',1,'Partial.h']]],
+  ['anticlip_20',['ANTICLIP',['../classScore.html#a6daea7ead2f1a0f0e1d9c031449f8bd3a45556329da677bd8c21773b7f02a3955',1,'Score']]],
+  ['append_21',['append',['../classInterpolatorIterator.html#a8d213e1d9fa707ef532fe17b8b16caa8',1,'InterpolatorIterator::append()'],['../classSampledVariable.html#a688170e4f510139e2355f06fa2c3eb96',1,'SampledVariable::append()']]],
+  ['auwriter_22',['AuWriter',['../classAuWriter.html',1,'']]],
+  ['auwriter_2ecpp_23',['AuWriter.cpp',['../AuWriter_8cpp.html',1,'']]],
+  ['auwriter_2eh_24',['AuWriter.h',['../AuWriter_8h.html',1,'']]],
+  ['auxfind_25',['auxfind',['../classXmlReader_1_1xmltagset.html#a8d9c775e373d51793507238993db7fdb',1,'XmlReader::xmltagset']]]
 ];

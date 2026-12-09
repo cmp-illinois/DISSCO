@@ -7,5 +7,6 @@ var searchData=
   ['freqtrans_5famp_5fenv_4',['FREQTRANS_AMP_ENV',['../Partial_8h.html#ad32e52ba876fe18e207dfcf53b0e9372a08f089392979e5b9ea8e2b658aa603d3',1,'Partial.h']]],
   ['freqtrans_5frate_5fenv_5',['FREQTRANS_RATE_ENV',['../Partial_8h.html#ad32e52ba876fe18e207dfcf53b0e9372a1c7ad465ef369f390f6ca34ec12a2167',1,'Partial.h']]],
   ['freqtrans_5fwidth_6',['FREQTRANS_WIDTH',['../Partial_8h.html#ad32e52ba876fe18e207dfcf53b0e9372a257dacfb0aa66a99f95d63a384a1d989',1,'Partial.h']]],
-  ['frequency_7',['FREQUENCY',['../Partial_8h.html#ad32e52ba876fe18e207dfcf53b0e9372a0ef2c92b2317b95f9ef1ae102029d676',1,'Partial.h']]]
+  ['frequency_7',['FREQUENCY',['../Partial_8h.html#ad32e52ba876fe18e207dfcf53b0e9372a0ef2c92b2317b95f9ef1ae102029d676',1,'Partial.h']]],
+  ['frequencytransients_8',['FrequencyTransients',['../classPartial.html#a151d95ecbb7c759ce48752e47fe406a8a4680b3a0af9b04bfad10fe1e68b5eee4',1,'Partial']]]
 ];
