@@ -26,6 +26,14 @@ target_include_directories(ModifierUsage PUBLIC
 )
 target_compile_features(ModifierUsage PUBLIC cxx_std_20)
 
+# The list of score marks, shared with LASSIE so both use the same names.
+add_library(NotationMarks INTERFACE)
+add_library(DISSCO::NotationMarks ALIAS NotationMarks)
+target_include_directories(NotationMarks INTERFACE
+    "${PROJECT_SOURCE_DIR}/src"
+)
+target_compile_features(NotationMarks INTERFACE cxx_std_20)
+
 if(BUILD_TESTING)
     # Checks the modifier usage rules Bottom uses for every sound. Written by
     # Diyun (DiyunZ); restored after the code moved into CMOD. -- Tony Chai, 2026

@@ -326,32 +326,11 @@ bool ProjectView::save(){
 
         xmlWriter.writeEndElement();
 
-        xmlWriter.writeStartElement("NoteModifiers");
-            xmlWriter.writeStartElement("DefaultModifiers");	
-                auto iter = default_note_modifiers.begin();
-                while (iter != default_note_modifiers.end()){
-                    if ((*iter)) { xmlWriter.writeCharacters("1"); }
-                    else { xmlWriter.writeCharacters("0"); }
-                    iter++;
-                    if (iter!= default_note_modifiers.end()){
-                        xmlWriter.writeCharacters(", ");
-                    }
-                }
-            xmlWriter.writeEndElement();	
-            /* STILL IN PROGRESS  */
-            xmlWriter.writeStartElement("CustomModifiers");	
-                xmlWriter.writeCharacters("");
-                if (pm->customnotemodifiers().size() != 0){
-                    auto iter2 = pm->customnotemodifiers().begin();
-                    while (iter2 != pm->customnotemodifiers().end()){
-                        xmlWriter.writeStartElement("Modifier");	
-                        xmlWriter.writeCharacters(*iter2);
-                        xmlWriter.writeEndElement();   
-                        iter2 ++;  
-                    }
-                }
-            xmlWriter.writeEndElement();       
-        xmlWriter.writeEndElement(); 
+        if (pm->haslegacynotemodifiers()) {
+            xmlWriter.writeStartElement("NoteModifiers");
+                writeInlineXml(xmlWriter, pm->legacynotemodifiers());
+            xmlWriter.writeEndElement();
+        }
 
         xmlWriter.writeStartElement("EnvelopeLibrary");
             QString stringBuffer;

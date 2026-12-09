@@ -79,29 +79,6 @@ class ProjectView : public QObject {
 
         /* set properties insert function button */
         void propertiesInsertFunction();
-
-        QMap<QString, bool> default_note_modifiers{
-            {"+8va", true},          {"-8va", true},
-            {"accent", true},        {"coda", true},
-            {"downbow", true},       {"downmordent", true},
-            {"downprall", true},     {"espressivo", true},
-            {"fermata", true},       {"flageolet", true},
-            {"halfopen", true},      {"lheel", true},
-            {"lineprall", true},     {"longfermata", true},
-            {"ltoe", true},          {"marcato", true},
-            {"mordent", true},       {"null", true},
-            {"open", true},          {"portato", true},
-            {"prall", true},         {"pralldown", true},
-            {"prallmordent", true},  {"prallprall", true},
-            {"prallup", true},       {"reverseturn", true},
-            {"rheel", true},         {"rtoe", true},
-            {"segno", true},         {"shortfermata", true},
-            {"snappizzicato", true}, {"staccatissimo", true},
-            {"staccato", true},      {"stopped", true},
-            {"tenuto", true},        {"trill", true},
-            {"turn", true},          {"upbow", true},
-            {"upmordent", true},     {"upprall", true},
-            {"varcoda", true},       {"verylongfermata", true}};
 };
 
 #endif

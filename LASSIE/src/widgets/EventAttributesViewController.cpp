@@ -160,7 +160,8 @@ EventAttributesViewController::EventAttributesViewController(ProjectView* projec
     ui->layersLayout->setSpacing(8);
     ui->layersLayout->setContentsMargins(0, 0, 0, 0);
 
-    for (QCheckBox* checkBox : ui->notePage->findChildren<QCheckBox*>()) {
+    for (QCheckBox* checkBox :
+         NoteModifierSelection::build(ui->noteMarksLayout, ui->notePage)) {
         connect(checkBox, &QCheckBox::toggled, this, [](bool) {
             MUtilities::modified();
         });
@@ -1858,32 +1859,6 @@ bool EventAttributesViewController::checkDurationSieve() const {
     QString text = ui->durationSieveEntry->text();
     return m_sharedPointers->projectView
         ->getEventByTypeAndName(eventSiv, text.toStdString()) != nullptr;
-}
-
-void EventAttributesViewController::buildNoteModifiersList() {
-    // clear old
-    qDeleteAll(m_noteModifierCheckBoxes);
-    m_noteModifierCheckBoxes.clear();
-    // default
-    auto defaults = m_sharedPointers->projectView->getDefaultNoteModifiers();
-    int row = 0, col = 0;
-    for (auto& kv : defaults) {
-        if (!kv.second) continue;
-        auto* cb = new QCheckBox(QString::fromStdString(kv.first));
-        connect(cb, &QCheckBox::toggled, this, [=]{ m_sharedPointers->projectView->modified(); });
-        ui->noteModifiersLayout->addWidget(cb, row, col++);
-        if (col == 3) { col = 0; ++row; }
-        m_noteModifierCheckBoxes.push_back(cb);
-    }
-    // custom
-    auto customs = m_sharedPointers->projectView->getCustomNoteModifiers();
-    for (auto& name : customs) {
-        auto* cb = new QCheckBox(QString::fromStdString(name));
-        connect(cb, &QCheckBox::toggled, this, [=]{ m_sharedPointers->projectView->modified(); });
-        ui->noteModifiersLayout->addWidget(cb, row, col++);
-        if (col == 3) { col = 0; ++row; }
-        m_noteModifierCheckBoxes.push_back(cb);
-    }
 }
 
 QString EventAttributesViewController::generateTempoStringByNoteValue() const {

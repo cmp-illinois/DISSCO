@@ -39,6 +39,7 @@
 #include <QSettings>
 #include <QStringList>
 #include <QTemporaryDir>
+#include <QThread>
 #include <QTimer>
 
 #include <iostream>
@@ -50,6 +51,12 @@ std::string currentTest;
 int currentTestFailures = 0;
 // Set by a test that couldn't run here, so it isn't reported as OK.
 bool currentTestSkipped = false;
+
+// A test that expects a message box sets part of its text here (macOS shows
+// no title on message boxes); the watchdog then records the box's text and
+// closes it instead of failing the test.
+QString expectedDialogText;
+QStringList expectedDialogTexts;
 
 void fail(const QString& message)
 {
@@ -88,6 +95,13 @@ public:
                     dialog->accept();
                     return;
                 }
+            }
+            if (auto* box = qobject_cast<QMessageBox*>(modal);
+                box && !expectedDialogText.isEmpty()
+                && box->text().contains(expectedDialogText)) {
+                expectedDialogTexts << box->text();
+                box->accept();
+                return;
             }
             QString text = modal->windowTitle();
             if (auto* box = qobject_cast<QMessageBox*>(modal))
@@ -402,6 +416,106 @@ void openFromReadOnlyFolder(MainWindow& window, const QString& originalPath)
                  .arg(loaded).arg(expected));
 }
 
+// +8va and -8va were Note object checkboxes that never reached the score,
+// and "null" meant no mark. Opening an older project that has them removes
+// them, says so once, and leaves the project marked as changed so that
+// saving keeps the cleanup.
+void octaveMarksRemovedOnOpen(MainWindow& window, const QString& originalPath)
+{
+    QTemporaryDir workDir;
+    require(workDir.isValid(), QStringLiteral("could not create a temporary folder"));
+    const QString copyPath = workDir.filePath(QStringLiteral("octave_marks.dissco"));
+    QFile in(originalPath);
+    require(in.open(QIODevice::ReadOnly), QStringLiteral("could not read the test project"));
+    QByteArray text = in.readAll();
+    const QByteArray accent = "<Modifier>accent</Modifier>";
+    require(text.count(accent) == 1,
+            QStringLiteral("the test project should have one Note object with accent"));
+    text.replace(accent, accent + "<Modifier>+8va</Modifier><Modifier>null</Modifier>"
+                                  "<Modifier>-8va</Modifier>");
+    QFile out(copyPath);
+    require(out.open(QIODevice::WriteOnly) && out.write(text) == text.size(),
+            QStringLiteral("could not write the test project"));
+    out.close();
+
+    expectedDialogText = QStringLiteral("+8va or -8va");
+    expectedDialogTexts.clear();
+    const bool opened = openInWindow(window, copyPath);
+    // The notice opens after the Project Properties dialog; let it appear.
+    for (int i = 0; i < 40 && expectedDialogTexts.isEmpty(); ++i) {
+        QApplication::processEvents(QEventLoop::AllEvents, 50);
+        QThread::msleep(10);
+    }
+    expectedDialogText.clear();
+    require(opened, QStringLiteral("LASSIE could not open the project"));
+
+    if (expectedDialogTexts.size() != 1)
+        fail(QStringLiteral("expected one notice about removed octave marks, got %1")
+                 .arg(expectedDialogTexts.size()));
+    else if (!expectedDialogTexts.first().contains(QStringLiteral("notes")))
+        fail(QStringLiteral("the notice should name the Note object: %1")
+                 .arg(expectedDialogTexts.first()));
+
+    ProjectManager* pm = Inst::get_project_manager();
+    if (!pm->modified())
+        fail(QStringLiteral("the project should be marked as changed after the cleanup"));
+    for (const NoteEvent& note : pm->noteevents()) {
+        for (const QString& mark : {QStringLiteral("+8va"), QStringLiteral("-8va"),
+                                    QStringLiteral("null")}) {
+            if (note.note_info.modifiers.contains(mark))
+                fail(QStringLiteral("%1 still has %2").arg(note.name, mark));
+        }
+    }
+
+    require(saveInWindow(window), QStringLiteral("save reported failure"));
+    const QByteArray saved = readAll(copyPath);
+    for (const QByteArray& mark : {QByteArray(">+8va<"), QByteArray(">-8va<"),
+                                  QByteArray(">null<")}) {
+        if (saved.contains(mark))
+            fail(QStringLiteral("the saved project still contains %1")
+                     .arg(QString::fromLatin1(mark)));
+    }
+    if (!saved.contains(accent))
+        fail(QStringLiteral("the other marks of the Note object were lost"));
+
+    // Reopening the cleaned project shows no notice (the watchdog would fail).
+    require(openInWindow(window, copyPath),
+            QStringLiteral("LASSIE could not reopen the cleaned project"));
+}
+
+// Older projects keep a list of custom note marks that LASSIE no longer
+// uses. Saving must write each name back exactly, spaces included, even when
+// part of it was written as CDATA.
+void customMarkNamesKeptOnSave(MainWindow& window, const QString& originalPath)
+{
+    QTemporaryDir workDir;
+    require(workDir.isValid(), QStringLiteral("could not create a temporary folder"));
+    const QString copyPath = workDir.filePath(QStringLiteral("custom_marks.dissco"));
+    QFile in(originalPath);
+    require(in.open(QIODevice::ReadOnly), QStringLiteral("could not read the test project"));
+    QByteArray text = in.readAll();
+    const QByteArray custom = "<Modifier>my_custom_mod</Modifier>";
+    require(text.count(custom) == 1,
+            QStringLiteral("the test project should have one custom note mark"));
+    text.replace(custom, custom + "<Modifier>col <![CDATA[legno]]></Modifier>"
+                                  "<Modifier> sul pont. </Modifier>");
+    QFile out(copyPath);
+    require(out.open(QIODevice::WriteOnly) && out.write(text) == text.size(),
+            QStringLiteral("could not write the test project"));
+    out.close();
+
+    require(openInWindow(window, copyPath), QStringLiteral("LASSIE could not open the project"));
+    Inst::get_project_manager()->markModified();
+    require(saveInWindow(window), QStringLiteral("save reported failure"));
+    const QByteArray saved = readAll(copyPath);
+    for (const QByteArray& expected : {custom, QByteArray("<Modifier>col legno</Modifier>"),
+                                      QByteArray("<Modifier> sul pont. </Modifier>")}) {
+        if (!saved.contains(expected))
+            fail(QStringLiteral("the saved project should contain %1")
+                     .arg(QString::fromUtf8(expected)));
+    }
+}
+
 void runTest(const std::string& name, void (*test)(MainWindow&, const QString&),
              MainWindow& window, const QString& path, std::vector<std::string>& failedTests)
 {
@@ -458,6 +572,12 @@ int runProjectRoundTripTest()
                     window, project, failedTests);
             runTest("roundTripWindowsLineEndings(" + fileName + ")",
                     roundTripWindowsLineEndings, window, project, failedTests);
+            if (fileName == "roundtrip_all_objects.dissco") {
+                runTest("octaveMarksRemovedOnOpen", octaveMarksRemovedOnOpen,
+                        window, project, failedTests);
+                runTest("customMarkNamesKeptOnSave", customMarkNamesKeptOnSave,
+                        window, project, failedTests);
+            }
         }
     }
     QSettings().clear();
