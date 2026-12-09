@@ -634,6 +634,40 @@ void MainWindow::createToolBars()
     //nhi: envelope library action moved to view menu instead of project toolbar
     projectToolBar->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
 
+    // Briefly grey the button on press without disabling its action or
+    // changing keyboard shortcuts. Each button owns a restartable timer.
+    for (QToolBar *toolbar : {fileToolBar, projectToolBar}) {
+        for (QAction *action : toolbar->actions()) {
+            auto *button = qobject_cast<QToolButton *>(toolbar->widgetForAction(action));
+            if (!button)
+                continue;
+            auto *feedbackTimer = new QTimer(button);
+            feedbackTimer->setSingleShot(true);
+            feedbackTimer->setInterval(100);
+            // Keep the same border and padding in both states. Switching
+            // between native styling and a custom border changes sizeHint().
+            button->setStyleSheet(QStringLiteral(
+                "QToolButton { border: 1px solid transparent; border-radius: 4px; padding: 4px; }"
+                "QToolButton:hover { border-color: palette(mid); }"
+                "QToolButton:focus { border-color: palette(highlight); }"
+                "QToolButton[clickFeedback=\"true\"] { background-color: palette(midlight);"
+                " color: palette(mid); border-color: palette(mid); }"));
+            const auto setFeedback = [button](bool active) {
+                button->setProperty("clickFeedback", active);
+                button->style()->unpolish(button);
+                button->style()->polish(button);
+                button->update();
+            };
+            connect(button, &QToolButton::pressed, button, [setFeedback, feedbackTimer] {
+                setFeedback(true);
+                feedbackTimer->start();
+            });
+            connect(feedbackTimer, &QTimer::timeout, button, [setFeedback] {
+                setFeedback(false);
+            });
+        }
+    }
+
     /* TODO: implement edit, undo/redo functionality */
     // editToolBar = addToolBar(tr("Edit"));
     // editToolBar->addAction(undoAct);
