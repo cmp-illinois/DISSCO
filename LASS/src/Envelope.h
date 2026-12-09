@@ -104,6 +104,18 @@ public:
   m_value_type getValue (m_value_type x, m_value_type totalLength);
 
   /**
+   * Whether getValue(x, totalLength) returns one value, bit for bit, for
+   * every x in [0, maxX]: every value it can return is that value, and every
+   * such x is valid and found by its segment search. Updates the same lookup
+   * caches the first such getValue call would.
+   * \param totalLength The totalLength getValue will be called with
+   * \param maxX The largest x getValue will be called with
+   * \param value Set to the value when true is returned
+   * \return true if getValue is constant over [0, maxX]
+   **/
+  bool constantLookup(m_value_type totalLength, m_value_type maxX, m_value_type& value);
+
+  /**
    *	This is a debugging function that gives a text output of
    *	what is stored in the Envelope.
    **/

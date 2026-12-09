@@ -135,6 +135,38 @@ void AllPassFilter::do_filter_buffer(const float* in, float* out, long n)
 #endif
 
 //----------------------------------------------------------------------------//
+void AllPassFilter::do_filter_block(const float* in, float* out, long n)
+{
+	// do_filter: y = -g*x + (1-g_sqrd)*(x_hist->dequeue() + g*y_hist->dequeue());
+	//            x_hist->enqueue(x); y_hist->enqueue(y);
+	float* xa = x_hist->raw_array();
+	float* ya = y_hist->raw_array();
+	const long xLen = x_hist->raw_length();
+	const long yLen = y_hist->raw_length();
+	long xBack = x_hist->raw_back(), xFront = x_hist->raw_front();
+	long yBack = y_hist->raw_back(), yFront = y_hist->raw_front();
+	const float gain = g;
+	const float oneMinusGsq = 1 - g_sqrd;
+	for (long i = 0; i < n; i++) {
+		const float xOld = xa[xBack];
+		if (++xBack == xLen) xBack = 0;
+		const float yOld = ya[yBack];
+		if (++yBack == yLen) yBack = 0;
+		const float x = in[i];
+		const float y = -gain * x + oneMinusGsq * (xOld + gain * yOld);
+		xa[xFront] = x;
+		if (++xFront == xLen) xFront = 0;
+		ya[yFront] = y;
+		if (++yFront == yLen) yFront = 0;
+		out[i] = y;
+	}
+	x_hist->raw_back() = xBack;
+	x_hist->raw_front() = xFront;
+	y_hist->raw_back() = yBack;
+	y_hist->raw_front() = yFront;
+}
+
+//----------------------------------------------------------------------------//
 
 void AllPassFilter::reset()
 {

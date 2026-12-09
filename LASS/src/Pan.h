@@ -82,6 +82,21 @@ public:
     **/
     MultiTrack* spatialize_Track(Track& t, int numTracks);
 
+    /**
+    *	Spatializes every track of a MultiTrack and composites the results,
+    *	as Spatializer::spatialize_MultiTrack does with spatialize_Track, but
+    *	in one pass over the pan variable. The output is bit-identical; cases
+    *	the single pass does not cover use Spatializer's version.
+    *	\param t The tracks to spatialize
+    *	\param numTracks The number of output channels
+    *	\param sampleCount The output length in samples
+    *	\param samplingRate The output sampling rate
+    *	\return A new MultiTrack (the caller owns it)
+    **/
+    MultiTrack* spatialize_MultiTrack(MultiTrack& t, int numTracks,
+                                      m_sample_count_type sampleCount,
+                                      m_rate_type samplingRate);
+
 	/** 
 	* \deprecated
 	**/

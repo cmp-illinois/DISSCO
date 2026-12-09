@@ -28,6 +28,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "EnvelopeIterator.h"
 #include "InterpolatorTypes.h"
 #include "EnvelopeLibrary.h"
+#include <bit>
+#include <cstdint>
 #include <memory>
 
 EnvelopeLibrary envlib;
@@ -236,6 +238,39 @@ m_value_type Envelope::getValue(m_value_type x, m_value_type totalLength)
     int sample = (int) (round(((x - current) / generatedSegmentLengths_.at(x_Index)) * 100.0));
 
     return valueTables_.at(x_Index).at(sample);
+}
+
+bool Envelope::constantLookup(m_value_type totalLength, m_value_type maxX, m_value_type& value)
+{
+    // getValue answers x == totalLength (and invalid x) from segments_, so
+    // only accept ranges where every x is a valid query.
+    if (!(maxX >= 0 && maxX <= totalLength) || segments_.size() < 2)
+        return false;
+    if (getValueCachedLength_ != totalLength)
+        generateLengths(totalLength);
+    if (!valueTablesBuilt_)
+        buildValueTables();
+    // getValue's search walks the float prefix sum of the segment lengths
+    // until it reaches x; it must reach maxX before running out of segments,
+    // and every length must be positive (a zero length would divide 0 by 0).
+    m_value_type reach = 0;
+    for (m_value_type length : generatedSegmentLengths_) {
+        if (!(length > 0))
+            return false;
+        reach += length;
+    }
+    if (!(reach >= maxX))
+        return false;
+    // Every value getValue can return: the last point (x == totalLength)
+    // and every entry of the value tables.
+    const m_value_type last = segments_.back().y;
+    const std::uint32_t bits = std::bit_cast<std::uint32_t>(last);
+    for (const auto& table : valueTables_)
+        for (m_value_type entry : table)
+            if (std::bit_cast<std::uint32_t>(entry) != bits)
+                return false;
+    value = last;
+    return true;
 }
 
 void Envelope::buildValueTables()

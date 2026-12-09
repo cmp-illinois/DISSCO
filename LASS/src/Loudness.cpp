@@ -31,11 +31,13 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 //----------------------------------------------------------------------------//
 
 #include "Loudness.h"
+#include "Constant.h"
 #include "InterpolatorTypes.h"
 #include "Partial.h"
 #include "SampledVariable.h"
 
 #include <bit>
+#include <cmath>
 #include <cstdint>
 
 //----------------------------------------------------------------------------//
@@ -106,6 +108,18 @@ void Loudness::calculate(Sound& snd, m_rate_type rate)
     std::uint32_t factorsMaxAmpBits = 0;
     bool haveFactors = false;
     vector<m_value_type> factors(numPartials);
+
+    // When every partial's frequency is a finite Constant, every sample
+    // puts each partial in the same band with the same maxAmp, so every
+    // sample would compute the first sample's factors again (the
+    // sameAsLastSample case below). The first sample is computed as usual
+    // and its factors are appended for all the others at once.
+    bool constantFrequencies = compact;
+    for (int i=0; constantFrequencies && i<numPartials; i++)
+    {
+        Constant* c = dynamic_cast<Constant*>(&snd.get(i).getParam(FREQUENCY));
+        constantFrequencies = c && std::isfinite(c->getValue());
+    }
 
     // iterate over time:
     for (int s=0; s<numSamples; s++)
@@ -201,6 +215,12 @@ void Loudness::calculate(Sound& snd, m_rate_type rate)
         //add the scaling factors for this moment in time.
         // (every partial is in exactly one band, so each partial gets
         // exactly one entry per sample, in order)
+        if (constantFrequencies)
+        {
+            for (int p=0; p<numPartials; p++)
+                compactFactors[p].appendRepeated(factors[p], numSamples - s);
+            break;
+        }
         for (int p=0; p<numPartials; p++)
         {
             if (compact)

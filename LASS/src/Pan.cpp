@@ -31,6 +31,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "Pan.h"
 
 #include "Iterator.h"
+#include "Constant.h"
+#include "Envelope.h"
+
+#include <vector>
 
 //----------------------------------------------------------------------------//
 
@@ -110,6 +114,62 @@ MultiTrack* Pan::spatialize_Track(Track& t, int numTracks)
     }
      
     // Return the multitrack object
+    return mt;
+}
+
+MultiTrack* Pan::spatialize_MultiTrack(MultiTrack& t, int numTracks,
+                                       m_sample_count_type sampleCount,
+                                       m_rate_type samplingRate)
+{
+    // The single pass covers the common case: two or more channels, no
+    // amplitude tracks, every input track exactly sampleCount samples at
+    // samplingRate (so spatialize_Track would give each the same pan
+    // duration and rate), and a pan variable whose iterators then all yield
+    // the same values (an Envelope or a Constant).
+    bool single = numTracks >= 2 && t.size() > 0 && !Track::amplitudeTrackingEnabled() &&
+                  (dynamic_cast<Envelope*>(panVar_) || dynamic_cast<Constant*>(panVar_));
+    for (Track* track : t)
+        if (track->hasAmp() || track->getWave().getSampleCount() != sampleCount ||
+            track->getWave().getSamplingRate() != samplingRate)
+            single = false;
+    if (!single)
+        return Spatializer::spatialize_MultiTrack(t, numTracks, sampleCount, samplingRate);
+
+    MultiTrack* mt = new MultiTrack(numTracks, sampleCount, samplingRate);
+
+    // As spatialize_Track.
+    panVar_->setSamplingRate(samplingRate);
+    panVar_->setDuration( float(sampleCount) / float(samplingRate));
+    Iterator<m_value_type> panIter = panVar_->valueIterator();
+
+    std::vector<float*> out((size_t) numTracks);
+    std::vector<m_value_type> pos((size_t) numTracks);
+    for (int c = 0; c < numTracks; c++)
+    {
+        out[(size_t) c] = &mt->get(c)->getWave()[0];
+        pos[(size_t) c] = float(c) / float(numTracks-1);
+    }
+    std::vector<const float*> in;
+    for (Track* track : t)
+        in.push_back(&track->getWave()[0]);
+
+    for (m_sample_count_type i = 0; i < sampleCount; i++)
+    {
+        const m_value_type v = panIter.next();
+        for (int c = 0; c < numTracks; c++)
+        {
+            // spatialize_Track's scale for this channel and sample.
+            m_value_type scale = static_cast<m_value_type>(1.0 - fabs(pos[(size_t) c] - v));
+            if (scale > 1.0) scale = 1.0;
+            if (scale < 0.0) scale = 0.0;
+            // MultiTrack::composite adds each spatialized track, in track
+            // order, onto the zeroed output.
+            float sample = out[(size_t) c][i];
+            for (const float* input : in)
+                sample += scale * input[i];
+            out[(size_t) c][i] = sample;
+        }
+    }
     return mt;
 }
 

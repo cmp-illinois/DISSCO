@@ -169,6 +169,18 @@ void SampledVariable::append(m_value_type value)
 }
 
 //----------------------------------------------------------------------------//
+void SampledVariable::appendRepeated(m_value_type value, m_sample_count_type count)
+{
+	if (count <= 0)
+		return;
+	append(value);
+	// The rest extend the run append() just ended with. Callers stay within
+	// canRepresent (fewer than 2^24 entries), so the length cannot overflow.
+	mutableRuns().back().length += (std::uint32_t) (count - 1);
+	count_ += count - 1;
+}
+
+//----------------------------------------------------------------------------//
 m_value_type SampledVariable::entryValue(m_sample_count_type s) const
 {
 	for (const Run& run : runs())

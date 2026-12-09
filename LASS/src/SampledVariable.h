@@ -75,6 +75,9 @@ public:
 	/// Append the entry for the next relative time float(s) / float(N).
 	void append(m_value_type value);
 
+	/// The same as calling append(value) count times.
+	void appendRepeated(m_value_type value, m_sample_count_type count);
+
 	/// Number of entries appended so far (N).
 	m_sample_count_type entryCount() const { return count_; }
 

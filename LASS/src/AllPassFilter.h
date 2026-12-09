@@ -82,6 +82,15 @@ public:
 #endif
 
 	/**
+	 * Runs do_filter over n samples with the same float operations in the
+	 * same order (so bit-identical), without a call per sample.
+	 * \param in n input samples
+	 * \param out n output samples (may not alias in)
+	 * \param n The number of samples
+	 **/
+	void do_filter_block(const float* in, float* out, long n);
+
+	/**
 	 * This method should be redefined by each class derived from Filter
 	 * to reset the filter to an initial state.  It should have the 
 	 * same effect as deleting the filter and creating a new one.
