@@ -106,6 +106,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:abaf8df071c2a36a28c0d3368f0d81a5b" id="r_abaf8df071c2a36a28c0d3368f0d81a5b"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abaf8df071c2a36a28c0d3368f0d81a5b">AllPassFilter</a> (float gain, long delay)</td></tr>
 <tr class="memitem:af939772d0a931e1de990b742428b2472" id="r_af939772d0a931e1de990b742428b2472"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af939772d0a931e1de990b742428b2472">~AllPassFilter</a> ()</td></tr>
 <tr class="memitem:a35478d1e13350c818aa6ee30885701ec" id="r_a35478d1e13350c818aa6ee30885701ec"><td class="memItemLeft" align="right" valign="top"><a class="el" href="Types_8h.html#addf4c29465709fc65687f1aeb009f210">m_sample_type</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a35478d1e13350c818aa6ee30885701ec">do_filter</a> (<a class="el" href="Types_8h.html#addf4c29465709fc65687f1aeb009f210">m_sample_type</a> x_t)</td></tr>
+<tr class="memitem:a090678b8fb4f428a82c461a79bd65bc9" id="r_a090678b8fb4f428a82c461a79bd65bc9"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a090678b8fb4f428a82c461a79bd65bc9">do_filter_block</a> (const float *in, float *out, long n)</td></tr>
 <tr class="memitem:a7d2526a71f27ef869724259ee834efc9" id="r_a7d2526a71f27ef869724259ee834efc9"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7d2526a71f27ef869724259ee834efc9">reset</a> (void)</td></tr>
 <tr class="memitem:ac4eaf5caf57dc7f302dc943c6a0b1593" id="r_ac4eaf5caf57dc7f302dc943c6a0b1593"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac4eaf5caf57dc7f302dc943c6a0b1593">xml_print</a> (ofstream &amp;xmlOutput)</td></tr>
 <tr class="memitem:a3b1ede560e39873b86d30745b0967bab" id="r_a3b1ede560e39873b86d30745b0967bab"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3b1ede560e39873b86d30745b0967bab">AllPassFilter</a> ()</td></tr>
@@ -194,7 +195,7 @@ Jim Lindstrom </dd></dl>
 </div><div class="memdoc">
 <p>This is a constructor. </p>
 
-<p class="definition">Definition at line <a class="el" href="AllPassFilter_8cpp_source.html#l00169">169</a> of file <a class="el" href="AllPassFilter_8cpp_source.html">AllPassFilter.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="AllPassFilter_8cpp_source.html#l00201">201</a> of file <a class="el" href="AllPassFilter_8cpp_source.html">AllPassFilter.cpp</a>.</p>
 
 </div>
 </div>
@@ -235,6 +236,42 @@ Jim Lindstrom </dd></dl>
 
 </div>
 </div>
+<a id="a090678b8fb4f428a82c461a79bd65bc9" name="a090678b8fb4f428a82c461a79bd65bc9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a090678b8fb4f428a82c461a79bd65bc9">&#9670;&#160;</a></span>do_filter_block()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void AllPassFilter::do_filter_block </td>
+          <td>(</td>
+          <td class="paramtype">const float *</td>          <td class="paramname"><span class="paramname"><em>in</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float *</td>          <td class="paramname"><span class="paramname"><em>out</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">long</td>          <td class="paramname"><span class="paramname"><em>n</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Runs do_filter over n samples with the same float operations in the same order (so bit-identical), without a call per sample. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">in</td><td>n input samples </td></tr>
+    <tr><td class="paramname">out</td><td>n output samples (may not alias in) </td></tr>
+    <tr><td class="paramname">n</td><td>The number of samples </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p class="definition">Definition at line <a class="el" href="AllPassFilter_8cpp_source.html#l00138">138</a> of file <a class="el" href="AllPassFilter_8cpp_source.html">AllPassFilter.cpp</a>.</p>
+
+</div>
+</div>
 <a id="a7d2526a71f27ef869724259ee834efc9" name="a7d2526a71f27ef869724259ee834efc9"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a7d2526a71f27ef869724259ee834efc9">&#9670;&#160;</a></span>reset()</h2>
 
@@ -261,7 +298,7 @@ Jim Lindstrom </dd></dl>
 
 <p>Implements <a class="el" href="classFilter.html#a257e4310e9c1dd4279d14fa5c341cbfc">Filter</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="AllPassFilter_8cpp_source.html#l00139">139</a> of file <a class="el" href="AllPassFilter_8cpp_source.html">AllPassFilter.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="AllPassFilter_8cpp_source.html#l00171">171</a> of file <a class="el" href="AllPassFilter_8cpp_source.html">AllPassFilter.cpp</a>.</p>
 
 </div>
 </div>
@@ -286,7 +323,7 @@ Jim Lindstrom </dd></dl>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="AllPassFilter_8cpp_source.html#l00178">178</a> of file <a class="el" href="AllPassFilter_8cpp_source.html">AllPassFilter.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="AllPassFilter_8cpp_source.html#l00210">210</a> of file <a class="el" href="AllPassFilter_8cpp_source.html">AllPassFilter.cpp</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -323,7 +360,7 @@ Here is the caller graph for this function:</div>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="AllPassFilter_8cpp_source.html#l00173">173</a> of file <a class="el" href="AllPassFilter_8cpp_source.html">AllPassFilter.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="AllPassFilter_8cpp_source.html#l00205">205</a> of file <a class="el" href="AllPassFilter_8cpp_source.html">AllPassFilter.cpp</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -361,7 +398,7 @@ Here is the caller graph for this function:</div>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="AllPassFilter_8cpp_source.html#l00157">157</a> of file <a class="el" href="AllPassFilter_8cpp_source.html">AllPassFilter.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="AllPassFilter_8cpp_source.html#l00189">189</a> of file <a class="el" href="AllPassFilter_8cpp_source.html">AllPassFilter.cpp</a>.</p>
 
 </div>
 </div>
@@ -387,7 +424,7 @@ Here is the caller graph for this function:</div>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="AllPassFilter_8cpp_source.html#l00193">193</a> of file <a class="el" href="AllPassFilter_8cpp_source.html">AllPassFilter.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="AllPassFilter_8cpp_source.html#l00225">225</a> of file <a class="el" href="AllPassFilter_8cpp_source.html">AllPassFilter.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">

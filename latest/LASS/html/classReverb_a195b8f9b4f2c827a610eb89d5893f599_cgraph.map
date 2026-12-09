@@ -1,13 +1,31 @@
 <map id="Reverb::do_reverb_SoundSample" name="Reverb::do_reverb_SoundSample">
-<area shape="rect" id="Node000001" title=" " alt="" coords="5,83,242,110"/>
-<area shape="rect" id="Node000002" href="$classReverb.html#a1cff433c04ff5cf8b010761fbdc9de96" title=" " alt="" coords="335,31,475,58"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="202,79,322,59,317,61,203,85"/>
-<area shape="rect" id="Node000005" href="$classSoundSample.html#a8fe1248c64570253ba40d68a75114057" title=" " alt="" coords="292,83,518,110"/>
-<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="242,94,279,96,273,97,242,99"/>
-<area shape="rect" id="Node000006" href="$classSoundSample.html#a08fd608ef3ada608ca32828c427c9741" title=" " alt="" coords="290,135,520,162"/>
-<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="203,108,314,131,308,132,202,114"/>
-<area shape="rect" id="Node000003" href="$classDynamicVariable.html#ad535d26db2fb71e8e9fd05f142d9d844" title=" " alt="" coords="586,5,803,33"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="475,36,572,30,567,31,476,41"/>
-<area shape="rect" id="Node000004" href="$classDynamicVariable.html#ae748c97f7a5831e8138bcc5a6f1cdd76" title=" " alt="" coords="568,57,820,85"/>
-<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="475,48,555,58,550,58,476,54"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,549,242,577"/>
+<area shape="rect" id="Node000002" href="$classLPCombFilter.html#a63ca8d211c63fe3e8d3aef6ae1ff910d" title=" " alt="" coords="303,255,506,282"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="136,547,377,292,381,296,140,551"/>
+<area shape="rect" id="Node000011" href="$classReverb.html#a1cff433c04ff5cf8b010761fbdc9de96" title=" " alt="" coords="335,523,475,550"/>
+<area shape="poly" id="edge10_Node000001_Node000011" title=" " alt="" coords="242,549,322,544,317,545,243,555"/>
+<area shape="rect" id="Node000014" href="$classSoundSample.html#a8fe1248c64570253ba40d68a75114057" title=" " alt="" coords="292,575,518,602"/>
+<area shape="poly" id="edge13_Node000001_Node000014" title=" " alt="" coords="242,571,279,577,273,577,242,576"/>
+<area shape="rect" id="Node000015" href="$classSoundSample.html#a08fd608ef3ada608ca32828c427c9741" title=" " alt="" coords="290,627,520,654"/>
+<area shape="poly" id="edge14_Node000001_Node000015" title=" " alt="" coords="169,575,290,611,326,623,321,622,289,616,169,580"/>
+<area shape="rect" id="Node000003" href="$classLPCombFilter.html#a6ecc8e020af892b8a6f42f5cba2be227" title=" " alt="" coords="610,5,778,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="410,253,429,211,463,153,508,93,536,65,567,42,597,30,593,33,569,47,540,69,512,96,467,156,434,213,414,256"/>
+<area shape="rect" id="Node000004" href="$classLowPassFilter.html#a931251f60d29d9155868efbefeb98e54" title=" " alt="" coords="625,57,763,102"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="415,252,474,185,518,145,567,111,612,94,608,97,569,116,521,150,478,189,419,256"/>
+<area shape="rect" id="Node000005" href="$classLPCombFilter.html#a30a8377596502c84f8ba7c7ebc48a998" title=" " alt="" coords="594,125,795,153"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="422,252,483,207,524,183,567,162,589,156,585,159,569,167,527,188,486,212,425,256"/>
+<area shape="rect" id="Node000006" href="$classFilter_1_1hist__queue.html#a207ac3e8cf1427208be745fb8593bc1b" title=" " alt="" coords="628,177,761,222"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="465,252,615,217,610,220,467,257"/>
+<area shape="rect" id="Node000007" href="$classFilter_1_1hist__queue.html#a10d6dddcc3ee4cdce7f2ec92bbcdb9b4" title=" " alt="" coords="628,246,761,291"/>
+<area shape="poly" id="edge6_Node000002_Node000007" title=" " alt="" coords="506,266,614,267,609,270,507,271"/>
+<area shape="rect" id="Node000008" href="$classFilter_1_1hist__queue.html#a5132210d4055da38a909d0fd58022eea" title=" " alt="" coords="628,316,761,360"/>
+<area shape="poly" id="edge7_Node000002_Node000008" title=" " alt="" coords="466,280,615,318,610,319,466,286"/>
+<area shape="rect" id="Node000009" href="$classFilter_1_1hist__queue.html#a9028e764ad5dad7c7ed77e502ff827d5" title=" " alt="" coords="628,385,761,430"/>
+<area shape="poly" id="edge8_Node000002_Node000009" title=" " alt="" coords="425,280,488,324,527,349,569,370,616,389,610,389,567,375,525,353,485,329,424,286"/>
+<area shape="rect" id="Node000010" href="$classLowPassFilter.html#a576a0e32da6e3e4965c9439dbb8f2461" title=" " alt="" coords="626,454,763,499"/>
+<area shape="poly" id="edge9_Node000002_Node000010" title=" " alt="" coords="416,280,441,314,475,357,519,401,569,440,613,461,608,461,567,444,515,405,471,360,436,317,415,285"/>
+<area shape="rect" id="Node000012" href="$classDynamicVariable.html#ad535d26db2fb71e8e9fd05f142d9d844" title=" " alt="" coords="586,523,803,550"/>
+<area shape="poly" id="edge11_Node000011_Node000012" title=" " alt="" coords="475,534,572,536,567,537,476,539"/>
+<area shape="rect" id="Node000013" href="$classDynamicVariable.html#ae748c97f7a5831e8138bcc5a6f1cdd76" title=" " alt="" coords="568,575,820,602"/>
+<area shape="poly" id="edge12_Node000011_Node000013" title=" " alt="" coords="476,546,601,571,595,572,475,552"/>
 </map>

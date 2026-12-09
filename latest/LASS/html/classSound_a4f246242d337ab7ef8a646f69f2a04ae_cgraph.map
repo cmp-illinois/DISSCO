@@ -1,67 +1,69 @@
 <map id="Sound::render" name="Sound::render">
-<area shape="rect" id="Node000001" title=" " alt="" coords="5,421,117,449"/>
-<area shape="rect" id="Node000002" href="$classMultiTrack.html#a552838b6f90ef378dd8ae9e795e58f13" title=" " alt="" coords="193,112,314,140"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="61,420,68,371,84,301,97,262,114,224,136,188,163,156,181,144,178,149,167,160,140,191,119,226,102,264,89,302,73,372,66,421"/>
-<area shape="rect" id="Node000003" href="$classLoudness.html#a5cd0fbde3dfe3cbefe82970f946186a5" title=" " alt="" coords="179,265,328,293"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="78,419,223,301,222,306,82,423"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,473,117,501"/>
+<area shape="rect" id="Node000002" href="$classMultiTrack.html#a552838b6f90ef378dd8ae9e795e58f13" title=" " alt="" coords="193,139,314,166"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="60,473,66,419,81,342,94,300,112,258,134,218,163,183,181,171,178,175,167,186,139,221,116,260,99,302,86,344,71,420,66,473"/>
+<area shape="rect" id="Node000003" href="$classLoudness.html#a5cd0fbde3dfe3cbefe82970f946186a5" title=" " alt="" coords="179,292,328,320"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="75,471,227,328,226,333,79,475"/>
 <area shape="rect" id="Node000007" href="$classParameterLib.html#ab7c9e5e33bc46baaa3e75514c53cd2b0" title=" " alt="" coords="427,5,604,33"/>
-<area shape="poly" id="edge29_Node000001_Node000007" title=" " alt="" coords="62,421,70,378,88,318,118,255,138,225,163,200,186,184,209,176,253,174,296,171,318,164,340,149,351,137,358,124,363,97,369,70,376,57,388,44,415,30,411,34,392,48,380,60,374,72,368,99,363,126,356,140,344,153,320,169,297,177,253,179,210,181,189,189,166,204,143,229,123,258,93,320,75,379,67,422"/>
-<area shape="rect" id="Node000013" href="$classSound.html#a5133c350f1072948cac2b726b06b21fc" title=" " alt="" coords="468,421,563,449"/>
-<area shape="poly" id="edge32_Node000001_Node000013" title=" " alt="" coords="117,433,454,433,452,438,118,438"/>
-<area shape="rect" id="Node000015" href="$Score_8cpp.html#a2e1065ce25c966cc4228e217e80ce1e7" title=" " alt="" coords="209,476,298,504"/>
-<area shape="poly" id="edge14_Node000001_Node000015" title=" " alt="" coords="112,447,196,472,192,475,113,452"/>
-<area shape="rect" id="Node000025" href="$classMultiTrack.html#ac63f602f0d8c705e33cfa71080346283" title=" " alt="" coords="1213,541,1330,569"/>
-<area shape="poly" id="edge28_Node000001_Node000025" title=" " alt="" coords="75,447,115,482,139,499,166,513,259,544,335,555,414,555,514,553,794,552,1200,555,1195,556,794,558,514,558,414,560,335,560,258,549,164,518,136,503,111,486,75,452"/>
-<area shape="rect" id="Node000028" href="$classRenderRandom.html#a6a096ff1d565b33e114d4bacc9bb61b2" title="A seed for child index of a stream seeded with parent." alt="" coords="168,592,338,620"/>
-<area shape="poly" id="edge27_Node000001_Node000028" title=" " alt="" coords="70,447,107,508,134,542,166,572,186,585,181,585,163,576,130,545,103,511,69,452"/>
-<area shape="rect" id="Node000029" href="$classSound.html#a6dea3ab5c56ffabb1a30163c62ecd211" title=" " alt="" coords="165,213,342,241"/>
-<area shape="poly" id="edge30_Node000001_Node000029" title=" " alt="" coords="64,420,76,386,96,341,124,293,163,252,174,247,170,251,166,256,129,296,100,343,80,388,69,422"/>
-<area shape="rect" id="Node000030" href="$classStageProfiler_1_1Scope.html#a6548acd1d7389e810d246e7ba74acfbb" title="Ends the interval early (later calls and the destructor do nothing)." alt="" coords="178,644,329,688"/>
-<area shape="poly" id="edge33_Node000001_Node000030" title=" " alt="" coords="66,447,80,485,100,533,128,584,167,629,171,635,166,634,163,633,124,587,95,535,75,487,66,452"/>
+<area shape="poly" id="edge30_Node000001_Node000007" title=" " alt="" coords="61,472,68,426,85,359,98,324,115,288,137,255,163,226,186,210,209,203,254,201,297,199,318,191,340,176,353,160,360,144,363,111,366,77,374,60,388,44,414,30,411,34,392,48,379,63,372,78,368,112,365,146,358,163,344,180,321,196,298,204,254,206,210,208,188,215,166,231,141,259,120,291,103,326,90,361,73,427,66,473"/>
+<area shape="rect" id="Node000014" href="$classSound.html#a5133c350f1072948cac2b726b06b21fc" title=" " alt="" coords="468,473,563,501"/>
+<area shape="poly" id="edge33_Node000001_Node000014" title=" " alt="" coords="117,485,454,485,452,490,118,490"/>
+<area shape="rect" id="Node000016" href="$Score_8cpp.html#a2e1065ce25c966cc4228e217e80ce1e7" title=" " alt="" coords="209,528,298,556"/>
+<area shape="poly" id="edge15_Node000001_Node000016" title=" " alt="" coords="112,499,196,524,192,527,113,504"/>
+<area shape="rect" id="Node000026" href="$classMultiTrack.html#ac63f602f0d8c705e33cfa71080346283" title=" " alt="" coords="1213,593,1330,621"/>
+<area shape="poly" id="edge29_Node000001_Node000026" title=" " alt="" coords="75,499,115,534,139,551,166,565,259,596,335,607,414,607,514,605,794,604,1200,607,1195,608,794,610,514,610,414,612,335,612,258,601,164,570,136,555,111,538,75,504"/>
+<area shape="rect" id="Node000029" href="$classRenderRandom.html#a6a096ff1d565b33e114d4bacc9bb61b2" title="A seed for child index of a stream seeded with parent." alt="" coords="168,644,338,672"/>
+<area shape="poly" id="edge28_Node000001_Node000029" title=" " alt="" coords="70,499,107,560,134,594,166,624,186,637,181,637,163,628,130,597,103,563,69,504"/>
+<area shape="rect" id="Node000030" href="$classSound.html#a6dea3ab5c56ffabb1a30163c62ecd211" title=" " alt="" coords="165,240,342,268"/>
+<area shape="poly" id="edge31_Node000001_Node000030" title=" " alt="" coords="63,472,73,434,92,381,122,326,141,301,163,278,173,274,169,278,166,283,145,304,126,329,97,384,78,435,68,473"/>
+<area shape="rect" id="Node000031" href="$classStageProfiler_1_1Scope.html#a6548acd1d7389e810d246e7ba74acfbb" title="Ends the interval early (later calls and the destructor do nothing)." alt="" coords="178,696,329,740"/>
+<area shape="poly" id="edge34_Node000001_Node000031" title=" " alt="" coords="66,499,80,537,100,585,128,636,167,681,171,687,166,686,163,685,124,639,95,587,75,539,66,504"/>
 <area shape="rect" id="Node000004" href="$classSampledVariable.html#a96b6b60eaa4b00c259352cb119cb0688" title="True when N entries can be represented exactly." alt="" coords="402,57,630,85"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="323,263,340,251,354,232,361,213,363,174,365,135,372,115,388,96,397,91,393,95,392,100,377,118,370,136,368,174,366,214,359,235,344,254,327,267"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="324,289,340,277,356,255,363,233,362,188,361,165,363,141,371,118,388,96,396,92,393,96,392,100,375,121,368,143,366,165,368,187,368,234,361,258,344,281,327,293"/>
 <area shape="rect" id="Node000005" href="$classSound.html#a7870199ea1f109270168b209fcd71f76" title=" " alt="" coords="470,109,561,137"/>
-<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="321,263,340,250,351,238,357,226,363,200,369,174,376,160,388,148,420,131,457,123,453,126,422,136,392,152,380,163,374,175,368,201,363,228,356,241,344,255,324,267"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="322,290,340,277,353,262,359,246,363,213,367,180,374,164,388,148,420,130,457,123,453,126,422,135,392,152,379,167,372,182,368,214,364,248,357,265,344,281,326,293"/>
 <area shape="rect" id="Node000006" href="$classDynamicVariable.html#ae331d2533b7df75d08cc932f67ee2f95" title=" " alt="" coords="403,161,628,189"/>
-<area shape="poly" id="edge5_Node000003_Node000006" title=" " alt="" coords="315,263,341,250,355,238,364,225,373,212,389,200,406,193,402,197,391,204,377,216,368,228,359,242,343,255,318,267"/>
-<area shape="poly" id="edge6_Node000003_Node000007" title=" " alt="" coords="324,263,340,251,357,225,365,200,365,174,362,148,360,122,361,96,369,70,388,44,414,29,410,33,392,48,374,72,366,97,365,122,368,148,370,174,370,201,362,228,344,254,328,267"/>
-<area shape="rect" id="Node000008" href="$classDynamicVariable.html#aaf0614f6eb3be97b493cff2f7946dc67" title=" " alt="" coords="408,213,624,241"/>
-<area shape="poly" id="edge7_Node000003_Node000008" title=" " alt="" coords="326,262,429,243,425,246,328,267"/>
-<area shape="rect" id="Node000009" href="$classParameterLib.html#a0f210f2092675bfccd5694cccf3aa372" title=" " alt="" coords="428,265,604,293"/>
-<area shape="poly" id="edge8_Node000003_Node000009" title=" " alt="" coords="327,277,414,278,410,280,329,282"/>
-<area shape="rect" id="Node000012" href="$classDynamicVariable.html#a8c7752a0b37aa3d2b37bfbf22a65e104" title=" " alt="" coords="390,317,641,345"/>
-<area shape="poly" id="edge11_Node000003_Node000012" title=" " alt="" coords="326,291,430,313,425,315,328,296"/>
-<area shape="poly" id="edge12_Node000003_Node000013" title=" " alt="" coords="265,291,316,348,352,380,391,406,422,418,455,428,450,429,420,424,389,411,348,384,313,352,265,296"/>
-<area shape="rect" id="Node000014" href="$classDynamicVariable.html#a9b18059d44ec3050c1fc7723193dd9cd" title=" " alt="" coords="404,369,628,397"/>
-<area shape="poly" id="edge13_Node000003_Node000014" title=" " alt="" coords="275,291,327,323,391,354,418,364,413,365,389,359,325,328,275,296"/>
-<area shape="rect" id="Node000010" href="$classDynamicVariable.html#af52f45039b48b60f730fda41174b9cd8" title=" " alt="" coords="705,265,880,293"/>
-<area shape="poly" id="edge9_Node000009_Node000010" title=" " alt="" coords="603,277,692,278,686,280,605,282"/>
-<area shape="rect" id="Node000011" href="$classDynamicVariable.html#a9adada96b46fbf15b7cecc60b266f4e5" title=" " alt="" coords="944,257,1142,302"/>
-<area shape="poly" id="edge10_Node000010_Node000011" title=" " alt="" coords="880,277,931,279,926,280,881,282"/>
-<area shape="rect" id="Node000016" href="$classScore.html#a5454303993d1efa3db744d9d6e39bf58" title=" " alt="" coords="418,473,613,518"/>
-<area shape="poly" id="edge15_Node000015_Node000016" title=" " alt="" coords="298,488,405,492,400,494,299,493"/>
-<area shape="rect" id="Node000017" href="$classScore.html#a3a4fd110381c2d6dea6d7d84edf094c7" title=" " alt="" coords="689,473,896,518"/>
-<area shape="poly" id="edge16_Node000016_Node000017" title=" " alt="" coords="613,493,676,495,671,496,614,498"/>
-<area shape="rect" id="Node000018" href="$classMultiTrack.html#a330f89f6bbf73c2290f9a628ed47333d" title=" " alt="" coords="961,481,1125,509"/>
-<area shape="poly" id="edge17_Node000017_Node000018" title=" " alt="" coords="896,493,948,495,942,495,896,498"/>
-<area shape="rect" id="Node000019" href="$classTrack.html#a684dc87cb52830a8e9708973b230a9fa" title=" " alt="" coords="1206,385,1337,413"/>
-<area shape="poly" id="edge18_Node000018_Node000019" title=" " alt="" coords="1071,478,1189,423,1207,419,1212,418,1191,428,1073,483"/>
-<area shape="poly" id="edge24_Node000018_Node000025" title=" " alt="" coords="1099,507,1204,537,1198,537,1098,512"/>
-<area shape="rect" id="Node000026" href="$classMultiTrack.html#a6b7b95de0cb774045f0bae131f3a7ba9" title=" " alt="" coords="1190,437,1353,465"/>
-<area shape="poly" id="edge25_Node000018_Node000026" title=" " alt="" coords="1118,478,1179,469,1184,468,1119,483"/>
-<area shape="rect" id="Node000027" href="$classMultiTrack.html#a58628666119ee3c39068e41ef9430d1e" title=" " alt="" coords="1210,489,1333,517"/>
-<area shape="poly" id="edge26_Node000018_Node000027" title=" " alt="" coords="1125,495,1198,500,1192,501,1125,501"/>
-<area shape="rect" id="Node000020" href="$classSoundSample.html#a53b3afff0865d19546b82beede0a4132" title=" " alt="" coords="1401,333,1588,361"/>
-<area shape="poly" id="edge19_Node000019_Node000020" title=" " alt="" coords="1334,382,1415,366,1420,365,1335,387"/>
-<area shape="rect" id="Node000023" href="$classTrack.html#a3e7092c64e99d7c15280243167cacb06" title=" " alt="" coords="1436,385,1553,413"/>
-<area shape="poly" id="edge22_Node000019_Node000023" title=" " alt="" coords="1338,397,1423,399,1418,399,1338,402"/>
-<area shape="rect" id="Node000024" href="$classTrack.html#a2922a37082e0f31c2872cf81c8b69e06" title=" " alt="" coords="1446,437,1543,465"/>
-<area shape="poly" id="edge23_Node000019_Node000024" title=" " alt="" coords="1334,411,1433,436,1428,436,1334,416"/>
-<area shape="rect" id="Node000021" href="$classSoundSample.html#a8fe1248c64570253ba40d68a75114057" title=" " alt="" coords="1636,308,1862,336"/>
-<area shape="poly" id="edge20_Node000020_Node000021" title=" " alt="" coords="1588,335,1623,334,1617,335,1589,341"/>
-<area shape="rect" id="Node000022" href="$classSoundSample.html#afac3bd89adf1afa5c3d22c873cdf302e" title=" " alt="" coords="1645,360,1852,388"/>
-<area shape="poly" id="edge21_Node000020_Node000022" title=" " alt="" coords="1588,354,1632,361,1627,361,1588,360"/>
-<area shape="poly" id="edge31_Node000029_Node000007" title=" " alt="" coords="314,211,340,193,353,175,360,157,362,119,365,81,373,62,388,44,414,29,411,33,392,48,377,65,370,82,367,119,365,158,358,177,344,197,318,215"/>
-<area shape="rect" id="Node000031" href="$namespaceStageProfiler.html#a40d2d479d0c02217ec1b41a427980ab5" title="Adds one timed interval to a stage. Thread&#45;safe." alt="" coords="448,652,584,680"/>
-<area shape="poly" id="edge34_Node000030_Node000031" title=" " alt="" coords="329,663,435,666,429,666,329,668"/>
+<area shape="poly" id="edge5_Node000003_Node000006" title=" " alt="" coords="319,289,340,277,356,259,363,239,371,219,388,200,401,194,397,198,392,204,375,222,368,241,361,261,344,281,322,293"/>
+<area shape="poly" id="edge6_Node000003_Node000007" title=" " alt="" coords="324,290,340,277,359,249,366,220,366,191,362,162,358,132,358,103,367,73,388,44,415,28,411,32,392,48,372,75,364,103,364,132,367,161,372,191,372,221,364,251,344,281,328,293"/>
+<area shape="rect" id="Node000008" href="$classConstant.html#a1fbc772fd556aee137d181c7ecf95498" title=" " alt="" coords="444,213,588,241"/>
+<area shape="poly" id="edge7_Node000003_Node000008" title=" " alt="" coords="306,289,341,277,365,264,389,251,431,241,426,244,391,256,367,268,343,282,309,294"/>
+<area shape="rect" id="Node000009" href="$classDynamicVariable.html#aaf0614f6eb3be97b493cff2f7946dc67" title=" " alt="" coords="408,265,624,293"/>
+<area shape="poly" id="edge8_Node000003_Node000009" title=" " alt="" coords="327,296,394,290,390,293,330,301"/>
+<area shape="rect" id="Node000010" href="$classParameterLib.html#a0f210f2092675bfccd5694cccf3aa372" title=" " alt="" coords="428,317,604,345"/>
+<area shape="poly" id="edge9_Node000003_Node000010" title=" " alt="" coords="328,310,414,320,409,322,329,316"/>
+<area shape="rect" id="Node000013" href="$classDynamicVariable.html#a8c7752a0b37aa3d2b37bfbf22a65e104" title=" " alt="" coords="390,369,641,397"/>
+<area shape="poly" id="edge12_Node000003_Node000013" title=" " alt="" coords="288,318,391,354,426,365,421,366,389,359,289,323"/>
+<area shape="poly" id="edge13_Node000003_Node000014" title=" " alt="" coords="263,317,284,348,312,387,349,426,391,458,421,471,455,481,450,482,420,476,389,463,345,430,308,390,279,352,263,323"/>
+<area shape="rect" id="Node000015" href="$classDynamicVariable.html#a9b18059d44ec3050c1fc7723193dd9cd" title=" " alt="" coords="404,421,628,449"/>
+<area shape="poly" id="edge14_Node000003_Node000015" title=" " alt="" coords="269,318,321,362,355,386,391,406,413,416,408,417,389,411,352,391,318,366,269,323"/>
+<area shape="rect" id="Node000011" href="$classDynamicVariable.html#af52f45039b48b60f730fda41174b9cd8" title=" " alt="" coords="705,317,880,345"/>
+<area shape="poly" id="edge10_Node000010_Node000011" title=" " alt="" coords="603,329,692,330,686,332,605,334"/>
+<area shape="rect" id="Node000012" href="$classDynamicVariable.html#a9adada96b46fbf15b7cecc60b266f4e5" title=" " alt="" coords="944,309,1142,354"/>
+<area shape="poly" id="edge11_Node000011_Node000012" title=" " alt="" coords="880,329,931,331,926,332,881,334"/>
+<area shape="rect" id="Node000017" href="$classScore.html#a5454303993d1efa3db744d9d6e39bf58" title=" " alt="" coords="418,525,613,570"/>
+<area shape="poly" id="edge16_Node000016_Node000017" title=" " alt="" coords="298,540,405,544,400,546,299,545"/>
+<area shape="rect" id="Node000018" href="$classScore.html#a3a4fd110381c2d6dea6d7d84edf094c7" title=" " alt="" coords="689,525,896,570"/>
+<area shape="poly" id="edge17_Node000017_Node000018" title=" " alt="" coords="613,545,676,547,671,548,614,550"/>
+<area shape="rect" id="Node000019" href="$classMultiTrack.html#a330f89f6bbf73c2290f9a628ed47333d" title=" " alt="" coords="961,533,1125,561"/>
+<area shape="poly" id="edge18_Node000018_Node000019" title=" " alt="" coords="896,545,948,547,942,547,896,550"/>
+<area shape="rect" id="Node000020" href="$classTrack.html#a684dc87cb52830a8e9708973b230a9fa" title=" " alt="" coords="1206,437,1337,465"/>
+<area shape="poly" id="edge19_Node000019_Node000020" title=" " alt="" coords="1071,530,1189,475,1207,471,1212,470,1191,480,1073,535"/>
+<area shape="poly" id="edge25_Node000019_Node000026" title=" " alt="" coords="1099,559,1204,589,1198,589,1098,564"/>
+<area shape="rect" id="Node000027" href="$classMultiTrack.html#a6b7b95de0cb774045f0bae131f3a7ba9" title=" " alt="" coords="1190,489,1353,517"/>
+<area shape="poly" id="edge26_Node000019_Node000027" title=" " alt="" coords="1118,530,1179,521,1184,520,1119,535"/>
+<area shape="rect" id="Node000028" href="$classMultiTrack.html#a58628666119ee3c39068e41ef9430d1e" title=" " alt="" coords="1210,541,1333,569"/>
+<area shape="poly" id="edge27_Node000019_Node000028" title=" " alt="" coords="1125,547,1198,552,1192,553,1125,553"/>
+<area shape="rect" id="Node000021" href="$classSoundSample.html#a53b3afff0865d19546b82beede0a4132" title=" " alt="" coords="1401,385,1588,413"/>
+<area shape="poly" id="edge20_Node000020_Node000021" title=" " alt="" coords="1334,434,1415,418,1420,417,1335,439"/>
+<area shape="rect" id="Node000024" href="$classTrack.html#a3e7092c64e99d7c15280243167cacb06" title=" " alt="" coords="1436,437,1553,465"/>
+<area shape="poly" id="edge23_Node000020_Node000024" title=" " alt="" coords="1338,449,1423,451,1418,451,1338,454"/>
+<area shape="rect" id="Node000025" href="$classTrack.html#a2922a37082e0f31c2872cf81c8b69e06" title=" " alt="" coords="1446,489,1543,517"/>
+<area shape="poly" id="edge24_Node000020_Node000025" title=" " alt="" coords="1334,463,1433,488,1428,488,1334,468"/>
+<area shape="rect" id="Node000022" href="$classSoundSample.html#a8fe1248c64570253ba40d68a75114057" title=" " alt="" coords="1636,360,1862,388"/>
+<area shape="poly" id="edge21_Node000021_Node000022" title=" " alt="" coords="1588,387,1623,386,1617,387,1589,393"/>
+<area shape="rect" id="Node000023" href="$classSoundSample.html#afac3bd89adf1afa5c3d22c873cdf302e" title=" " alt="" coords="1645,412,1852,440"/>
+<area shape="poly" id="edge22_Node000021_Node000023" title=" " alt="" coords="1588,406,1632,413,1627,413,1588,412"/>
+<area shape="poly" id="edge32_Node000030_Node000007" title=" " alt="" coords="315,238,340,220,355,198,362,177,362,132,361,110,363,88,371,66,388,44,414,29,411,33,392,48,376,68,368,89,366,110,367,132,367,177,360,201,344,224,319,241"/>
+<area shape="rect" id="Node000032" href="$namespaceStageProfiler.html#a40d2d479d0c02217ec1b41a427980ab5" title="Adds one timed interval to a stage. Thread&#45;safe." alt="" coords="448,704,584,732"/>
+<area shape="poly" id="edge35_Node000031_Node000032" title=" " alt="" coords="329,715,435,718,429,718,329,720"/>
 </map>

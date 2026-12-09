@@ -9,8 +9,9 @@ var searchData=
   ['compositerenderedsounds_6',['compositeRenderedSounds',['../classScore.html#a5454303993d1efa3db744d9d6e39bf58',1,'Score']]],
   ['compresssound_7',['compressSound',['../Score_8cpp.html#af18d11eac566c60edb5fa812aebdb2be',1,'Score.cpp']]],
   ['constant_8',['Constant',['../classConstant.html#a2b802f7c3bc33113fb7bbe4a1208f7a7',1,'Constant']]],
-  ['constructorcommon_9',['ConstructorCommon',['../classReverb.html#a1b9f4baa454ce4524a88aa2f79f6584f',1,'Reverb']]],
-  ['create_5fdv_5ffrom_5fxml_10',['create_dv_from_xml',['../classDynamicVariable.html#afcd9e37f0d36f06d24293476606ca6ce',1,'DynamicVariable']]],
-  ['cubicsplineinterpolator_11',['CubicSplineInterpolator',['../classCubicSplineInterpolator.html#a9aa93399ff2e216137282712e256735c',1,'CubicSplineInterpolator']]],
-  ['cubicsplineinterpolatoriterator_12',['CubicSplineInterpolatorIterator',['../classCubicSplineInterpolatorIterator.html#a0f2350396fff79c33907b7a745ade26a',1,'CubicSplineInterpolatorIterator']]]
+  ['constantlookup_9',['constantLookup',['../classEnvelope.html#a709d460360d75975ef16db5067604e79',1,'Envelope']]],
+  ['constructorcommon_10',['ConstructorCommon',['../classReverb.html#a1b9f4baa454ce4524a88aa2f79f6584f',1,'Reverb']]],
+  ['create_5fdv_5ffrom_5fxml_11',['create_dv_from_xml',['../classDynamicVariable.html#afcd9e37f0d36f06d24293476606ca6ce',1,'DynamicVariable']]],
+  ['cubicsplineinterpolator_12',['CubicSplineInterpolator',['../classCubicSplineInterpolator.html#a9aa93399ff2e216137282712e256735c',1,'CubicSplineInterpolator']]],
+  ['cubicsplineinterpolatoriterator_13',['CubicSplineInterpolatorIterator',['../classCubicSplineInterpolatorIterator.html#a0f2350396fff79c33907b7a745ade26a',1,'CubicSplineInterpolatorIterator']]]
 ];

@@ -21,9 +21,10 @@ var searchData=
   ['amptrans_5frate_5fenv_18',['AMPTRANS_RATE_ENV',['../Partial_8h.html#ad32e52ba876fe18e207dfcf53b0e9372acddf69883791e4ba64bd9f5d90b29c00',1,'Partial.h']]],
   ['amptrans_5fwidth_19',['AMPTRANS_WIDTH',['../Partial_8h.html#ad32e52ba876fe18e207dfcf53b0e9372aa5f7b37fb2c04b3fb516a30eebec057e',1,'Partial.h']]],
   ['anticlip_20',['ANTICLIP',['../classScore.html#a6daea7ead2f1a0f0e1d9c031449f8bd3a45556329da677bd8c21773b7f02a3955',1,'Score']]],
-  ['append_21',['append',['../classInterpolatorIterator.html#a8d213e1d9fa707ef532fe17b8b16caa8',1,'InterpolatorIterator::append()'],['../classSampledVariable.html#a688170e4f510139e2355f06fa2c3eb96',1,'SampledVariable::append()']]],
-  ['auwriter_22',['AuWriter',['../classAuWriter.html',1,'']]],
-  ['auwriter_2ecpp_23',['AuWriter.cpp',['../AuWriter_8cpp.html',1,'']]],
-  ['auwriter_2eh_24',['AuWriter.h',['../AuWriter_8h.html',1,'']]],
-  ['auxfind_25',['auxfind',['../classXmlReader_1_1xmltagset.html#a8d9c775e373d51793507238993db7fdb',1,'XmlReader::xmltagset']]]
+  ['append_21',['append',['../classInterpolatorIterator.html#a8d213e1d9fa707ef532fe17b8b16caa8',1,'InterpolatorIterator::append()'],['../classSampledVariable.html#a688170e4f510139e2355f06fa2c3eb96',1,'SampledVariable::append(m_value_type value)']]],
+  ['appendrepeated_22',['appendRepeated',['../classSampledVariable.html#a014969d3976241c53ffa3626900c4c83',1,'SampledVariable']]],
+  ['auwriter_23',['AuWriter',['../classAuWriter.html',1,'']]],
+  ['auwriter_2ecpp_24',['AuWriter.cpp',['../AuWriter_8cpp.html',1,'']]],
+  ['auwriter_2eh_25',['AuWriter.h',['../AuWriter_8h.html',1,'']]],
+  ['auxfind_26',['auxfind',['../classXmlReader_1_1xmltagset.html#a8d9c775e373d51793507238993db7fdb',1,'XmlReader::xmltagset']]]
 ];

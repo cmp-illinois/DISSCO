@@ -1,7 +1,9 @@
 <map id="Track::scale" name="Track::scale">
-<area shape="rect" id="Node000001" title=" " alt="" coords="424,14,521,42"/>
-<area shape="rect" id="Node000002" href="$classSpatializer.html#a85146a717cd374a807f13899328b6403" title=" " alt="" coords="215,5,376,50"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="406,28,377,30,377,25,411,28"/>
-<area shape="rect" id="Node000003" href="$classSpatializer.html#a66c634b61bd59f6afaeeb8fd46350525" title=" " alt="" coords="5,5,167,50"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="196,28,167,30,167,25,202,27"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="661,14,759,42"/>
+<area shape="rect" id="Node000002" href="$classSpatializer.html#a85146a717cd374a807f13899328b6403" title=" " alt="" coords="452,5,613,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="643,28,614,30,614,25,648,28"/>
+<area shape="rect" id="Node000003" href="$classSpatializer.html#a66c634b61bd59f6afaeeb8fd46350525" title=" " alt="" coords="243,5,404,50"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="434,28,404,30,404,25,439,28"/>
+<area shape="rect" id="Node000004" href="$classPan.html#a22bbd250d7bab9bd9c7931e1f553d274" title=" " alt="" coords="5,14,195,42"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="224,28,195,30,195,25,230,27"/>
 </map>

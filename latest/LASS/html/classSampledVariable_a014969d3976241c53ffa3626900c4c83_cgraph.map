@@ -1,0 +1,7 @@
+<map id="SampledVariable::appendRepeated" name="SampledVariable::appendRepeated">
+<area shape="rect" id="Node000001" title="The same as calling append(value) count times." alt="" coords="5,5,255,33"/>
+<area shape="rect" id="Node000002" href="$classSampledVariable.html#a688170e4f510139e2355f06fa2c3eb96" title="Append the entry for the next relative time float(s) / float(N)." alt="" coords="303,5,490,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="255,17,290,19,284,19,255,22"/>
+<area shape="rect" id="Node000003" href="$classSampledVariable.html#a477a22e7a869de986006e492eca832e5" title="The runs, in entry order (read&#45;only; shared between copies)." alt="" coords="538,5,705,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="490,17,525,19,520,19,490,22"/>
+</map>

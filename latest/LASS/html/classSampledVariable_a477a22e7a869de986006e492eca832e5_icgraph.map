@@ -1,15 +1,17 @@
 <map id="SampledVariable::runs" name="SampledVariable::runs">
-<area shape="rect" id="Node000001" title="The runs, in entry order (read&#45;only; shared between copies)." alt="" coords="538,109,705,137"/>
-<area shape="rect" id="Node000002" href="$classSampledVariable.html#a688170e4f510139e2355f06fa2c3eb96" title="Append the entry for the next relative time float(s) / float(N)." alt="" coords="276,5,464,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="585,100,541,74,489,48,452,36,451,31,491,43,544,69,591,100"/>
-<area shape="rect" id="Node000003" href="$classSampledVariable.html#a80b1a136c4055b4046914c6532896394" title="Value of entry s, by walking the runs (for tests and export)." alt="" coords="265,57,474,85"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="533,106,441,88,441,83,539,105"/>
-<area shape="rect" id="Node000004" href="$classSampledVariable.html#a4a894ac45212a7af94624a66ea9ae049" title=" " alt="" coords="258,109,482,137"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="520,124,483,126,482,121,525,123"/>
-<area shape="rect" id="Node000005" href="$classSampledVariable_1_1SampledVariableIterator.html#a488820be1db13de8dc676fc602ce5f1e" title=" " alt="" coords="250,162,490,223"/>
-<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="557,141,485,164,484,158,552,142"/>
-<area shape="rect" id="Node000007" href="$classSampledVariable.html#a73f3cb47a3064108fd0bb0eef0ef100f" title=" " alt="" coords="288,248,452,292"/>
-<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="600,147,552,195,523,218,491,238,453,254,452,249,489,233,520,213,549,191,595,149"/>
-<area shape="rect" id="Node000006" href="$classSampledVariable_1_1SampledVariableIterator.html#acf30910ca095bfb6210a00c2c47ffd1f" title=" " alt="" coords="5,170,202,215"/>
-<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="231,193,203,195,202,190,236,192"/>
+<area shape="rect" id="Node000001" title="The runs, in entry order (read&#45;only; shared between copies)." alt="" coords="591,109,758,137"/>
+<area shape="rect" id="Node000002" href="$classSampledVariable.html#a688170e4f510139e2355f06fa2c3eb96" title="Append the entry for the next relative time float(s) / float(N)." alt="" coords="329,5,516,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="638,100,594,74,542,48,505,36,504,31,544,43,597,69,644,100"/>
+<area shape="rect" id="Node000004" href="$classSampledVariable.html#a80b1a136c4055b4046914c6532896394" title="Value of entry s, by walking the runs (for tests and export)." alt="" coords="318,57,528,85"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="586,106,494,88,494,83,592,105"/>
+<area shape="rect" id="Node000005" href="$classSampledVariable.html#a4a894ac45212a7af94624a66ea9ae049" title=" " alt="" coords="311,109,535,137"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="573,124,536,126,535,121,578,123"/>
+<area shape="rect" id="Node000006" href="$classSampledVariable_1_1SampledVariableIterator.html#a488820be1db13de8dc676fc602ce5f1e" title=" " alt="" coords="303,162,543,223"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="610,141,538,164,537,158,605,142"/>
+<area shape="rect" id="Node000008" href="$classSampledVariable.html#a73f3cb47a3064108fd0bb0eef0ef100f" title=" " alt="" coords="341,248,505,292"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="653,147,605,195,576,218,544,238,506,254,505,249,542,233,573,213,602,191,648,149"/>
+<area shape="rect" id="Node000003" href="$classSampledVariable.html#a014969d3976241c53ffa3626900c4c83" title="The same as calling append(value) count times." alt="" coords="5,5,255,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="311,20,256,22,254,17,316,18"/>
+<area shape="rect" id="Node000007" href="$classSampledVariable_1_1SampledVariableIterator.html#acf30910ca095bfb6210a00c2c47ffd1f" title=" " alt="" coords="32,170,228,215"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="285,193,229,195,228,190,290,192"/>
 </map>

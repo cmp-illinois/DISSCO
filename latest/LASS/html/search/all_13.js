@@ -72,7 +72,7 @@ var searchData=
   ['soundsample_2eh_69',['SoundSample.h',['../SoundSample_8h.html',1,'']]],
   ['soundsrendered_70',['soundsRendered',['../structThreadEntry.html#a6bb7916d533bd23b995d73950106bf2f',1,'ThreadEntry']]],
   ['soundstaticparam_71',['SoundStaticParam',['../Sound_8h.html#a53659c963f5fce879f7cdfa711096e4b',1,'Sound.h']]],
-  ['spatialize_5fmultitrack_72',['spatialize_MultiTrack',['../classSpatializer.html#a66c634b61bd59f6afaeeb8fd46350525',1,'Spatializer']]],
+  ['spatialize_5fmultitrack_72',['spatialize_MultiTrack',['../classPan.html#a22bbd250d7bab9bd9c7931e1f553d274',1,'Pan::spatialize_MultiTrack()'],['../classSpatializer.html#a66c634b61bd59f6afaeeb8fd46350525',1,'Spatializer::spatialize_MultiTrack()']]],
   ['spatialize_5ftrack_73',['spatialize_Track',['../classMultiPan.html#ae814ca649cb2909bc482c9e138e049c9',1,'MultiPan::spatialize_Track()'],['../classPan.html#a69e820c09fd00c0c38ee415d0a5ed4e6',1,'Pan::spatialize_Track()'],['../classSpatializer.html#a85146a717cd374a807f13899328b6403',1,'Spatializer::spatialize_Track()']]],
   ['spatializer_74',['Spatializer',['../classSpatializer.html',1,'']]],
   ['spatializer_2ecpp_75',['Spatializer.cpp',['../Spatializer_8cpp.html',1,'']]],

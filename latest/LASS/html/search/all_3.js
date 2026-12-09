@@ -19,10 +19,11 @@ var searchData=
   ['constant_16',['Constant',['../classConstant.html',1,'Constant'],['../classConstant.html#a2b802f7c3bc33113fb7bbe4a1208f7a7',1,'Constant::Constant()']]],
   ['constant_2ecpp_17',['Constant.cpp',['../Constant_8cpp.html',1,'']]],
   ['constant_2eh_18',['Constant.h',['../Constant_8h.html',1,'']]],
-  ['constructorcommon_19',['ConstructorCommon',['../classReverb.html#a1b9f4baa454ce4524a88aa2f79f6584f',1,'Reverb']]],
-  ['create_5fdv_5ffrom_5fxml_20',['create_dv_from_xml',['../classDynamicVariable.html#afcd9e37f0d36f06d24293476606ca6ce',1,'DynamicVariable']]],
-  ['cubic_5fspline_21',['CUBIC_SPLINE',['../Types_8h.html#afe289733af5a151e49b7dadc43a70a8ca13480ea7779c90806a9fa4ef70322ebc',1,'Types.h']]],
-  ['cubicsplineinterpolator_22',['CubicSplineInterpolator',['../classCubicSplineInterpolator.html',1,'CubicSplineInterpolator'],['../classCubicSplineInterpolator.html#a9aa93399ff2e216137282712e256735c',1,'CubicSplineInterpolator::CubicSplineInterpolator()']]],
-  ['cubicsplineinterpolatoriterator_23',['CubicSplineInterpolatorIterator',['../classCubicSplineInterpolatorIterator.html',1,'CubicSplineInterpolatorIterator'],['../classCubicSplineInterpolatorIterator.html#a0f2350396fff79c33907b7a745ade26a',1,'CubicSplineInterpolatorIterator::CubicSplineInterpolatorIterator()']]],
-  ['cursearch_24',['curSearch',['../classXmlReader_1_1xmltagset.html#adee887925057a67155d6febc5e8683e2',1,'XmlReader::xmltagset']]]
+  ['constantlookup_19',['constantLookup',['../classEnvelope.html#a709d460360d75975ef16db5067604e79',1,'Envelope']]],
+  ['constructorcommon_20',['ConstructorCommon',['../classReverb.html#a1b9f4baa454ce4524a88aa2f79f6584f',1,'Reverb']]],
+  ['create_5fdv_5ffrom_5fxml_21',['create_dv_from_xml',['../classDynamicVariable.html#afcd9e37f0d36f06d24293476606ca6ce',1,'DynamicVariable']]],
+  ['cubic_5fspline_22',['CUBIC_SPLINE',['../Types_8h.html#afe289733af5a151e49b7dadc43a70a8ca13480ea7779c90806a9fa4ef70322ebc',1,'Types.h']]],
+  ['cubicsplineinterpolator_23',['CubicSplineInterpolator',['../classCubicSplineInterpolator.html',1,'CubicSplineInterpolator'],['../classCubicSplineInterpolator.html#a9aa93399ff2e216137282712e256735c',1,'CubicSplineInterpolator::CubicSplineInterpolator()']]],
+  ['cubicsplineinterpolatoriterator_24',['CubicSplineInterpolatorIterator',['../classCubicSplineInterpolatorIterator.html',1,'CubicSplineInterpolatorIterator'],['../classCubicSplineInterpolatorIterator.html#a0f2350396fff79c33907b7a745ade26a',1,'CubicSplineInterpolatorIterator::CubicSplineInterpolatorIterator()']]],
+  ['cursearch_25',['curSearch',['../classXmlReader_1_1xmltagset.html#adee887925057a67155d6febc5e8683e2',1,'XmlReader::xmltagset']]]
 ];

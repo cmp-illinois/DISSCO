@@ -11,6 +11,7 @@ var searchData=
   ['addtoshape_8',['addToShape',['../classEnvelope.html#a4050bd9aee0956dc8cebb2c313535cea',1,'Envelope::addToShape(vector&lt; envelope_segment &gt; segs)'],['../classEnvelope.html#a511340c489e608bd6fc97f6003b0bb31',1,'Envelope::addToShape(Envelope *shape)']]],
   ['allpassfilter_9',['AllPassFilter',['../classAllPassFilter.html#abaf8df071c2a36a28c0d3368f0d81a5b',1,'AllPassFilter::AllPassFilter(float gain, long delay)'],['../classAllPassFilter.html#a3b1ede560e39873b86d30745b0967bab',1,'AllPassFilter::AllPassFilter()']]],
   ['amplitudetrackingenabled_10',['amplitudeTrackingEnabled',['../classTrack.html#a236fff68869b1f2b464faeea7a3cb6dc',1,'Track']]],
-  ['append_11',['append',['../classInterpolatorIterator.html#a8d213e1d9fa707ef532fe17b8b16caa8',1,'InterpolatorIterator::append()'],['../classSampledVariable.html#a688170e4f510139e2355f06fa2c3eb96',1,'SampledVariable::append()']]],
-  ['auxfind_12',['auxfind',['../classXmlReader_1_1xmltagset.html#a8d9c775e373d51793507238993db7fdb',1,'XmlReader::xmltagset']]]
+  ['append_11',['append',['../classInterpolatorIterator.html#a8d213e1d9fa707ef532fe17b8b16caa8',1,'InterpolatorIterator::append()'],['../classSampledVariable.html#a688170e4f510139e2355f06fa2c3eb96',1,'SampledVariable::append(m_value_type value)']]],
+  ['appendrepeated_12',['appendRepeated',['../classSampledVariable.html#a014969d3976241c53ffa3626900c4c83',1,'SampledVariable']]],
+  ['auxfind_13',['auxfind',['../classXmlReader_1_1xmltagset.html#a8d9c775e373d51793507238993db7fdb',1,'XmlReader::xmltagset']]]
 ];

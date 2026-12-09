@@ -114,6 +114,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a4746c9c29a6a944a7430a313c8010ab9" id="r_a4746c9c29a6a944a7430a313c8010ab9"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4746c9c29a6a944a7430a313c8010ab9">SampledVariable</a> ()</td></tr>
 <tr class="memitem:a688170e4f510139e2355f06fa2c3eb96" id="r_a688170e4f510139e2355f06fa2c3eb96"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a688170e4f510139e2355f06fa2c3eb96">append</a> (<a class="el" href="Types_8h.html#af51a0a23512330487bbef4e87cec7a7e">m_value_type</a> value)</td></tr>
 <tr class="memdesc:a688170e4f510139e2355f06fa2c3eb96"><td class="mdescLeft">&#160;</td><td class="mdescRight">Append the entry for the next relative time float(s) / float(N).  <br /></td></tr>
+<tr class="memitem:a014969d3976241c53ffa3626900c4c83" id="r_a014969d3976241c53ffa3626900c4c83"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a014969d3976241c53ffa3626900c4c83">appendRepeated</a> (<a class="el" href="Types_8h.html#af51a0a23512330487bbef4e87cec7a7e">m_value_type</a> value, <a class="el" href="Types_8h.html#a49c1579ca4315701997c706bf4da7924">m_sample_count_type</a> count)</td></tr>
+<tr class="memdesc:a014969d3976241c53ffa3626900c4c83"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same as calling append(value) count times.  <br /></td></tr>
 <tr class="memitem:a40f4924c396e581e735c24d051998ba1" id="r_a40f4924c396e581e735c24d051998ba1"><td class="memItemLeft" align="right" valign="top"><a class="el" href="Types_8h.html#a49c1579ca4315701997c706bf4da7924">m_sample_count_type</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a40f4924c396e581e735c24d051998ba1">entryCount</a> () const</td></tr>
 <tr class="memdesc:a40f4924c396e581e735c24d051998ba1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Number of entries appended so far (N).  <br /></td></tr>
 <tr class="memitem:aceb8820d47cbae3e9bce902ce9050679" id="r_aceb8820d47cbae3e9bce902ce9050679"><td class="memItemLeft" align="right" valign="top">std::size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aceb8820d47cbae3e9bce902ce9050679">runCount</a> () const</td></tr>
@@ -215,6 +217,53 @@ Here is the call graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="193,17,228,19,222,19,193,22"/>
 </map>
 </div>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classSampledVariable_a688170e4f510139e2355f06fa2c3eb96_icgraph.png" border="0" usemap="#aclassSampledVariable_a688170e4f510139e2355f06fa2c3eb96_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassSampledVariable_a688170e4f510139e2355f06fa2c3eb96_icgraph" id="aclassSampledVariable_a688170e4f510139e2355f06fa2c3eb96_icgraph">
+<area shape="rect" title="Append the entry for the next relative time float(s) / float(N)." alt="" coords="303,5,490,33"/>
+<area shape="rect" href="classSampledVariable.html#a014969d3976241c53ffa3626900c4c83" title="The same as calling append(value) count times." alt="" coords="5,5,255,33"/>
+<area shape="poly" title=" " alt="" coords="284,19,255,22,255,17,290,19"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="a014969d3976241c53ffa3626900c4c83" name="a014969d3976241c53ffa3626900c4c83"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a014969d3976241c53ffa3626900c4c83">&#9670;&#160;</a></span>appendRepeated()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void SampledVariable::appendRepeated </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="Types_8h.html#af51a0a23512330487bbef4e87cec7a7e">m_value_type</a></td>          <td class="paramname"><span class="paramname"><em>value</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="Types_8h.html#a49c1579ca4315701997c706bf4da7924">m_sample_count_type</a></td>          <td class="paramname"><span class="paramname"><em>count</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The same as calling append(value) count times. </p>
+
+<p class="definition">Definition at line <a class="el" href="SampledVariable_8cpp_source.html#l00172">172</a> of file <a class="el" href="SampledVariable_8cpp_source.html">SampledVariable.cpp</a>.</p>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classSampledVariable_a014969d3976241c53ffa3626900c4c83_cgraph.png" border="0" usemap="#aclassSampledVariable_a014969d3976241c53ffa3626900c4c83_cgraph" loading="lazy" alt=""/></div>
+<map name="aclassSampledVariable_a014969d3976241c53ffa3626900c4c83_cgraph" id="aclassSampledVariable_a014969d3976241c53ffa3626900c4c83_cgraph">
+<area shape="rect" title="The same as calling append(value) count times." alt="" coords="5,5,255,33"/>
+<area shape="rect" href="classSampledVariable.html#a688170e4f510139e2355f06fa2c3eb96" title="Append the entry for the next relative time float(s) / float(N)." alt="" coords="303,5,490,33"/>
+<area shape="poly" title=" " alt="" coords="255,17,290,19,284,19,255,22"/>
+<area shape="rect" href="classSampledVariable.html#a477a22e7a869de986006e492eca832e5" title="The runs, in entry order (read&#45;only; shared between copies)." alt="" coords="538,5,705,33"/>
+<area shape="poly" title=" " alt="" coords="490,17,525,19,520,19,490,22"/>
+</map>
+</div>
 
 </div>
 </div>
@@ -285,7 +334,7 @@ Here is the caller graph for this function:</div>
 
 <p>Implements <a class="el" href="classDynamicVariable.html#af52f45039b48b60f730fda41174b9cd8">DynamicVariable</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="SampledVariable_8cpp_source.html#l00184">184</a> of file <a class="el" href="SampledVariable_8cpp_source.html">SampledVariable.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="SampledVariable_8cpp_source.html#l00196">196</a> of file <a class="el" href="SampledVariable_8cpp_source.html">SampledVariable.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -326,7 +375,7 @@ Here is the call graph for this function:</div>
 
 <p>Number of entries appended so far (N). </p>
 
-<p class="definition">Definition at line <a class="el" href="SampledVariable_8h_source.html#l00079">79</a> of file <a class="el" href="SampledVariable_8h_source.html">SampledVariable.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="SampledVariable_8h_source.html#l00082">82</a> of file <a class="el" href="SampledVariable_8h_source.html">SampledVariable.h</a>.</p>
 
 </div>
 </div>
@@ -347,7 +396,7 @@ Here is the call graph for this function:</div>
 
 <p>Value of entry s, by walking the runs (for tests and export). </p>
 
-<p class="definition">Definition at line <a class="el" href="SampledVariable_8cpp_source.html#l00172">172</a> of file <a class="el" href="SampledVariable_8cpp_source.html">SampledVariable.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="SampledVariable_8cpp_source.html#l00184">184</a> of file <a class="el" href="SampledVariable_8cpp_source.html">SampledVariable.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -387,7 +436,7 @@ Here is the call graph for this function:</div>
 
 <p>Implements <a class="el" href="classDynamicVariable.html#ae331d2533b7df75d08cc932f67ee2f95">DynamicVariable</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="SampledVariable_8cpp_source.html#l00208">208</a> of file <a class="el" href="SampledVariable_8cpp_source.html">SampledVariable.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="SampledVariable_8cpp_source.html#l00220">220</a> of file <a class="el" href="SampledVariable_8cpp_source.html">SampledVariable.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -426,7 +475,7 @@ Here is the call graph for this function:</div>
 
 <p>Number of stored runs (for tests and memory accounting). </p>
 
-<p class="definition">Definition at line <a class="el" href="SampledVariable_8h_source.html#l00082">82</a> of file <a class="el" href="SampledVariable_8h_source.html">SampledVariable.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="SampledVariable_8h_source.html#l00085">85</a> of file <a class="el" href="SampledVariable_8h_source.html">SampledVariable.h</a>.</p>
 
 </div>
 </div>
@@ -453,19 +502,21 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classSampledVariable_a477a22e7a869de986006e492eca832e5_icgraph.png" border="0" usemap="#aclassSampledVariable_a477a22e7a869de986006e492eca832e5_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassSampledVariable_a477a22e7a869de986006e492eca832e5_icgraph" id="aclassSampledVariable_a477a22e7a869de986006e492eca832e5_icgraph">
-<area shape="rect" title="The runs, in entry order (read&#45;only; shared between copies)." alt="" coords="538,109,705,137"/>
-<area shape="rect" href="classSampledVariable.html#a688170e4f510139e2355f06fa2c3eb96" title="Append the entry for the next relative time float(s) / float(N)." alt="" coords="276,5,464,33"/>
-<area shape="poly" title=" " alt="" coords="585,100,541,74,489,48,452,36,451,31,491,43,544,69,591,100"/>
-<area shape="rect" href="classSampledVariable.html#a80b1a136c4055b4046914c6532896394" title="Value of entry s, by walking the runs (for tests and export)." alt="" coords="265,57,474,85"/>
-<area shape="poly" title=" " alt="" coords="533,106,441,88,441,83,539,105"/>
-<area shape="rect" href="classSampledVariable.html#a4a894ac45212a7af94624a66ea9ae049" title=" " alt="" coords="258,109,482,137"/>
-<area shape="poly" title=" " alt="" coords="520,124,483,126,482,121,525,123"/>
-<area shape="rect" href="classSampledVariable_1_1SampledVariableIterator.html#a488820be1db13de8dc676fc602ce5f1e" title=" " alt="" coords="250,162,490,223"/>
-<area shape="poly" title=" " alt="" coords="557,141,485,164,484,158,552,142"/>
-<area shape="rect" href="classSampledVariable.html#a73f3cb47a3064108fd0bb0eef0ef100f" title=" " alt="" coords="288,248,452,292"/>
-<area shape="poly" title=" " alt="" coords="600,147,552,195,523,218,491,238,453,254,452,249,489,233,520,213,549,191,595,149"/>
-<area shape="rect" href="classSampledVariable_1_1SampledVariableIterator.html#acf30910ca095bfb6210a00c2c47ffd1f" title=" " alt="" coords="5,170,202,215"/>
-<area shape="poly" title=" " alt="" coords="231,193,203,195,202,190,236,192"/>
+<area shape="rect" title="The runs, in entry order (read&#45;only; shared between copies)." alt="" coords="591,109,758,137"/>
+<area shape="rect" href="classSampledVariable.html#a688170e4f510139e2355f06fa2c3eb96" title="Append the entry for the next relative time float(s) / float(N)." alt="" coords="329,5,516,33"/>
+<area shape="poly" title=" " alt="" coords="638,100,594,74,542,48,505,36,504,31,544,43,597,69,644,100"/>
+<area shape="rect" href="classSampledVariable.html#a80b1a136c4055b4046914c6532896394" title="Value of entry s, by walking the runs (for tests and export)." alt="" coords="318,57,528,85"/>
+<area shape="poly" title=" " alt="" coords="586,106,494,88,494,83,592,105"/>
+<area shape="rect" href="classSampledVariable.html#a4a894ac45212a7af94624a66ea9ae049" title=" " alt="" coords="311,109,535,137"/>
+<area shape="poly" title=" " alt="" coords="573,124,536,126,535,121,578,123"/>
+<area shape="rect" href="classSampledVariable_1_1SampledVariableIterator.html#a488820be1db13de8dc676fc602ce5f1e" title=" " alt="" coords="303,162,543,223"/>
+<area shape="poly" title=" " alt="" coords="610,141,538,164,537,158,605,142"/>
+<area shape="rect" href="classSampledVariable.html#a73f3cb47a3064108fd0bb0eef0ef100f" title=" " alt="" coords="341,248,505,292"/>
+<area shape="poly" title=" " alt="" coords="653,147,605,195,576,218,544,238,506,254,505,249,542,233,573,213,602,191,648,149"/>
+<area shape="rect" href="classSampledVariable.html#a014969d3976241c53ffa3626900c4c83" title="The same as calling append(value) count times." alt="" coords="5,5,255,33"/>
+<area shape="poly" title=" " alt="" coords="311,20,256,22,254,17,316,18"/>
+<area shape="rect" href="classSampledVariable_1_1SampledVariableIterator.html#acf30910ca095bfb6210a00c2c47ffd1f" title=" " alt="" coords="32,170,228,215"/>
+<area shape="poly" title=" " alt="" coords="285,193,229,195,228,190,290,192"/>
 </map>
 </div>
 
@@ -502,7 +553,7 @@ Here is the caller graph for this function:</div>
 
 <p>Implements <a class="el" href="classDynamicVariable.html#ad1362f75dae67ae7feb29bbcde96e8a1">DynamicVariable</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="SampledVariable_8cpp_source.html#l00200">200</a> of file <a class="el" href="SampledVariable_8cpp_source.html">SampledVariable.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="SampledVariable_8cpp_source.html#l00212">212</a> of file <a class="el" href="SampledVariable_8cpp_source.html">SampledVariable.cpp</a>.</p>
 
 </div>
 </div>
@@ -532,7 +583,7 @@ Here is the caller graph for this function:</div>
 
 <p>Implements <a class="el" href="classDynamicVariable.html#a9b18059d44ec3050c1fc7723193dd9cd">DynamicVariable</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="SampledVariable_8cpp_source.html#l00190">190</a> of file <a class="el" href="SampledVariable_8cpp_source.html">SampledVariable.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="SampledVariable_8cpp_source.html#l00202">202</a> of file <a class="el" href="SampledVariable_8cpp_source.html">SampledVariable.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -574,7 +625,7 @@ Here is the call graph for this function:</div>
 
 <p>Implements <a class="el" href="classDynamicVariable.html#ad10b4fb4cf70352913efdd7ad8f2ae05">DynamicVariable</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="SampledVariable_8cpp_source.html#l00224">224</a> of file <a class="el" href="SampledVariable_8cpp_source.html">SampledVariable.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="SampledVariable_8cpp_source.html#l00236">236</a> of file <a class="el" href="SampledVariable_8cpp_source.html">SampledVariable.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -624,7 +675,7 @@ Here is the call graph for this function:</div>
 
 <p>Implements <a class="el" href="classDynamicVariable.html#a7ad63e518153d03875fa9209d927b029">DynamicVariable</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="SampledVariable_8cpp_source.html#l00249">249</a> of file <a class="el" href="SampledVariable_8cpp_source.html">SampledVariable.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="SampledVariable_8cpp_source.html#l00261">261</a> of file <a class="el" href="SampledVariable_8cpp_source.html">SampledVariable.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
