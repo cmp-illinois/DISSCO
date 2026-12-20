@@ -1005,6 +1005,7 @@
                         </item>
                         <item>
                         <layout class="QHBoxLayout" name="soundNameLayout">
+                            <property name="spacing"><number>8</number></property>
                             <item>
                                 <widget class="QLabel" name="soundNameLabel">
                                 <property name="text"><string>Event Name:</string></property>
@@ -1017,6 +1018,7 @@
                         </item>
                         <item>
                         <layout class="QHBoxLayout" name="spectrumNumPartialLayout">
+                            <property name="spacing"><number>8</number></property>
                             <item>
                                 <widget class="QLabel" name="spectrumNumPartialLabel">
                                 <property name="text"><string>Number of partials:</string></property>
@@ -1029,6 +1031,7 @@
                         </item>
                         <item>
                         <layout class="QHBoxLayout" name="spectrumDeviationLayout">
+                            <property name="spacing"><number>8</number></property>
                             <item>
                                 <widget class="QLabel" name="spectrumDeviationLabel">
                                 <property name="text"><string>Deviation:</string></property>
@@ -1041,6 +1044,7 @@
                         </item>
                         <item>
                         <layout class="QHBoxLayout" name="spectrumGenLayout">
+                            <property name="spacing"><number>8</number></property>
                             <item>
                                 <widget class="QLabel" name="spectrumGenLabel">
                                 <property name="text"><string>Generate Spectrum:</string></property>

@@ -190,7 +190,11 @@ void EnvLibDrawingArea::paintEvent(QPaintEvent* event)
 {
     Q_UNUSED(event);
     QPainter painter(this);
-    painter.fillRect(rect(), Theme::color(Theme::Color::Page));
+    painter.setRenderHint(QPainter::Antialiasing);
+    painter.setPen(Theme::color(Theme::Color::Rule));
+    painter.setBrush(Theme::color(Theme::Color::Page));
+    painter.drawRoundedRect(QRectF(rect()).adjusted(0.5, 0.5, -0.5, -0.5), 6, 6);
+    painter.setBrush(Qt::NoBrush);
 
     EnvelopeLibraryEntry* env = envelopeLibraryWindow->getActiveEnvelope();
     if (!env) return;
