@@ -170,6 +170,10 @@ m_value_type& ExponentialInterpolatorIterator::next()
         queue_.pop_front();
         stepsLeft_ = current_.steps_;
         step_ = 0;
+        // Bug fix: a segment shorter than one sample has 0 steps, and as the
+        // last entry it gave value_ before anything had set it. It gives its
+        // start value. -- Tony Chai, 2026
+        value_ = current_.v_from_;
     }
 
     const m_value_type y1 = current_.v_from_;

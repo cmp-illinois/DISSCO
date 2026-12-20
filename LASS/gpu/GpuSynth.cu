@@ -38,6 +38,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #include <cuda_runtime.h>
 
+#include <algorithm>
 #include <condition_variable>
 #include <cstdio>
 #include <cstdlib>
@@ -54,16 +55,16 @@ struct DeviceRef
 {
 	const float* dense;
 	float constant;
-	__device__ float at(long s) const { return dense ? dense[s] : constant; }
+	__device__ float at(std::int64_t s) const { return dense ? dense[s] : constant; }
 };
 
-inline unsigned blocks(long n) { return (unsigned) ((n + kThreads - 1) / kThreads); }
+inline unsigned blocks(std::int64_t n) { return (unsigned) ((n + kThreads - 1) / kThreads); }
 
 //----------------------------------------------------------------------------//
 // Streams
 
 // Last segment in [begin, end) whose start <= s.
-__device__ int findSegment(const StreamSegment* segments, int begin, int end, long s)
+__device__ int findSegment(const StreamSegment* segments, int begin, int end, std::int64_t s)
 {
 	int lo = begin, hi = end - 1;
 	while (lo < hi) {
@@ -77,12 +78,12 @@ __device__ int findSegment(const StreamSegment* segments, int begin, int end, lo
 // are numbered 0 .. numStreams-1 here, in `values` order).
 __global__ void evalFillSegments(const DenseStream* streams, int numStreams,
                                   const StreamSegment* segments,
-                                  const float* hostValues, float* values, long n)
+                                  const float* hostValues, float* values, std::int64_t n)
 {
-	long i = (long) blockIdx.x * blockDim.x + threadIdx.x;
-	if (i >= (long) numStreams * n) return;
+	std::int64_t i = (std::int64_t) blockIdx.x * blockDim.x + threadIdx.x;
+	if (i >= (std::int64_t) numStreams * n) return;
 	int d = (int) (i / n);
-	long s = i - (long) d * n;
+	std::int64_t s = i - (std::int64_t) d * n;
 	const DenseStream& stream = streams[d];
 	if (s >= stream.total) return;
 	const StreamSegment& seg = segments[findSegment(segments, stream.segmentBegin,
@@ -98,33 +99,33 @@ __global__ void evalFillSegments(const DenseStream* streams, int numStreams,
 // LinearInterpolatorIterator::next() (value_ += delta_ each sample).
 __global__ void evalLinearSegments(const StreamSegment* segments,
                                    const int* segmentStream, int numSegments,
-                                   float* values, long n)
+                                   float* values, std::int64_t n)
 {
 	int k = blockIdx.x * blockDim.x + threadIdx.x;
 	if (k >= numSegments) return;
 	const StreamSegment& seg = segments[k];
 	if (seg.kind != SEG_LINEAR) return;
-	float* out = values + (long) segmentStream[k] * n;
+	float* out = values + (std::int64_t) segmentStream[k] * n;
 	float value = seg.vFrom;
 	float delta = (seg.vTo - seg.vFrom) / ((float) seg.steps);
-	long end = seg.start + seg.count;
+	std::int64_t end = seg.start + seg.count;
 	if (end > n) end = n;
-	for (long s = seg.start; s < end; s++) {
+	for (std::int64_t s = seg.start; s < end; s++) {
 		out[s] = value;
 		value += delta;
 	}
 }
 
 // Past its last emitted sample an iterator keeps returning that value.
-__global__ void holdTails(const DenseStream* streams, int numStreams, float* values, long n)
+__global__ void holdTails(const DenseStream* streams, int numStreams, float* values, std::int64_t n)
 {
-	long i = (long) blockIdx.x * blockDim.x + threadIdx.x;
-	if (i >= (long) numStreams * n) return;
+	std::int64_t i = (std::int64_t) blockIdx.x * blockDim.x + threadIdx.x;
+	if (i >= (std::int64_t) numStreams * n) return;
 	int d = (int) (i / n);
-	long s = i - (long) d * n;
+	std::int64_t s = i - (std::int64_t) d * n;
 	const DenseStream& stream = streams[d];
 	if (s < stream.total) return;
-	values[i] = values[(long) d * n + stream.total - 1];
+	values[i] = values[(std::int64_t) d * n + stream.total - 1];
 }
 
 //----------------------------------------------------------------------------//
@@ -133,15 +134,15 @@ __global__ void holdTails(const DenseStream* streams, int numStreams, float* val
 // Each partial's sample and amplitude, from the parameter streams and the
 // host-computed phases, transients and draws.
 __global__ void synthesize(const DeviceRef* refs, const PartialInfo* info, int partials,
-                           long n, const float* hostValues, float* samples, float* amps)
+                           std::int64_t n, const float* hostValues, float* samples, float* amps)
 {
-	long i = (long) blockIdx.x * blockDim.x + threadIdx.x;
-	if (i >= (long) partials * n) return;
+	std::int64_t i = (std::int64_t) blockIdx.x * blockDim.x + threadIdx.x;
+	if (i >= (std::int64_t) partials * n) return;
 	int p = (int) (i / n);
-	long s = i - (long) p * n;
+	std::int64_t s = i - (std::int64_t) p * n;
 	const DeviceRef* r = refs + p * STREAM_COUNT;
 	const PartialInfo& pi = info[p];
-	auto host = [&](long offset) { return offset >= 0 ? hostValues[offset + s] : 0.0f; };
+	auto host = [&](std::int64_t offset) { return offset >= 0 ? hostValues[offset + s] : 0.0f; };
 
 	SampleInputs in;
 	in.loudness = r[STREAM_LOUDNESS].at(s);
@@ -167,11 +168,11 @@ __global__ void synthesize(const DeviceRef* refs, const PartialInfo* info, int p
 
 // Spatializer::spatialize_Track scales each partial; Sound::render then
 // composites the partials in order onto the first one.
-__global__ void mixPartials(const float* samplesIn, const float* ampsIn, int partials, long n,
-                            long sampleCount, float scale, bool trackAmplitude,
+__global__ void mixPartials(const float* samplesIn, const float* ampsIn, int partials, std::int64_t n,
+                            std::int64_t sampleCount, float scale, bool trackAmplitude,
                             float* wave, float* amp)
 {
-	long s = (long) blockIdx.x * blockDim.x + threadIdx.x;
+	std::int64_t s = (std::int64_t) blockIdx.x * blockDim.x + threadIdx.x;
 	if (s >= sampleCount) return;
 	if (s >= n) {
 		wave[s] = 0;
@@ -180,12 +181,12 @@ __global__ void mixPartials(const float* samplesIn, const float* ampsIn, int par
 	}
 	float w = samplesIn[s] * scale;
 	for (int p = 1; p < partials; p++)
-		w += samplesIn[(long) p * n + s] * scale;
+		w += samplesIn[(std::int64_t) p * n + s] * scale;
 	wave[s] = w;
 	if (trackAmplitude) {
 		float a = ampsIn[s] * scale;
 		for (int p = 1; p < partials; p++)
-			a += ampsIn[(long) p * n + s] * scale;
+			a += ampsIn[(std::int64_t) p * n + s] * scale;
 		amp[s] = a;
 	}
 }
@@ -356,7 +357,7 @@ bool renderJob(const SoundJob& job, std::vector<float>& wave, std::vector<float>
 {
 	if (!deviceAvailable()) return false;
 
-	const long n = job.samplesToRender;
+	const std::int64_t n = job.samplesToRender;
 	const int partials = job.partials;
 	const int numDense = (int) job.dense.size();
 	const int numSegments = (int) job.segments.size();
@@ -431,7 +432,7 @@ bool renderJob(const SoundJob& job, std::vector<float>& wave, std::vector<float>
 			const DenseStream& stream = job.dense[ref.dense];
 			refs[i].dense = stream.hostOffset >= 0
 			                    ? a.hostValues.data + stream.hostOffset
-			                    : a.values.data + (long) slot[ref.dense] * n;
+			                    : a.values.data + (std::int64_t) slot[ref.dense] * n;
 		}
 	}
 
@@ -456,18 +457,18 @@ bool renderJob(const SoundJob& job, std::vector<float>& wave, std::vector<float>
 		                           numUsedSegments * sizeof(int),
 		                           cudaMemcpyHostToDevice, st), "upload segments"))
 			return false;
-		evalFillSegments<<<blocks((long) numBuilt * n), kThreads, 0, st>>>(
+		evalFillSegments<<<blocks((std::int64_t) numBuilt * n), kThreads, 0, st>>>(
 		    a.dense.data, numBuilt, a.segments.data, a.hostValues.data, a.values.data, n);
 		evalLinearSegments<<<blocks(numUsedSegments), kThreads, 0, st>>>(
 		    a.segments.data, a.segmentStream.data, numUsedSegments, a.values.data, n);
-		holdTails<<<blocks((long) numBuilt * n), kThreads, 0, st>>>(
+		holdTails<<<blocks((std::int64_t) numBuilt * n), kThreads, 0, st>>>(
 		    a.dense.data, numBuilt, a.values.data, n);
 	}
 
 	mark(); // 1: streams
 	float* samples = a.perPartial.data;
-	float* amps = a.perPartial.data + (long) partials * n;
-	synthesize<<<blocks((long) partials * n), kThreads, 0, st>>>(
+	float* amps = a.perPartial.data + (std::int64_t) partials * n;
+	synthesize<<<blocks((std::int64_t) partials * n), kThreads, 0, st>>>(
 	    a.refs.data, a.info.data, partials, n, a.hostValues.data, samples, amps);
 	mark(); // 2: synthesis
 	float* dWave = a.output.data;
@@ -491,8 +492,8 @@ bool renderJob(const SoundJob& job, std::vector<float>& wave, std::vector<float>
 	bool ok = check(cudaStreamSynchronize(st), "synchronize");
 	if (profile && numMarks == 4) {
 		const char* names[3] = {"upload+streams", "synth", "mix+copy"};
-		std::fprintf(stderr, "gpu-fast profile: P=%d n=%ld dense=%d segs=%d |", partials, n,
-		             numDense, numSegments);
+		std::fprintf(stderr, "gpu-fast profile: P=%d n=%lld dense=%d segs=%d |", partials,
+		             (long long) n, numDense, numSegments);
 		for (int i = 0; i < 3; i++) {
 			float ms = 0;
 			cudaEventElapsedTime(&ms, marks[i], marks[i + 1]);

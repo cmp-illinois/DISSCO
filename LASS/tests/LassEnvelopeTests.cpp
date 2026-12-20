@@ -6,13 +6,18 @@
 #include "StandardHeaders.h"
 #include "Envelope.h"
 #include "EnvelopeLibrary.h"
+#include "InterpolatorIterator.h"
+#include "StreamModel.h"
 #include "Types.h"
 
+#include <algorithm>
 #include <cmath>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <iterator>
 #include <memory>
+#include <new>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -226,6 +231,46 @@ void testExponentialSegmentsPlayFromTheirStart()
     for (int k : {60, 75, 90})
         expectNear(samples[k], exponentialCurve(1, 0.2, (k - 50) / 50.0),
                    "fall sample " + std::to_string(k) + " is on the curve");
+}
+
+// A segment shorter than one sample still gives one value: its start. It used
+// to give a value that nothing had set.
+void testExponentialSegmentShorterThanASampleGivesItsStart()
+{
+    // Memory that isn't zero, so an unset value shows.
+    alignas(ExponentialInterpolatorIterator)
+        unsigned char memory[sizeof(ExponentialInterpolatorIterator)];
+    std::fill(std::begin(memory), std::end(memory), 0x42);
+    auto* iterator = new (memory) ExponentialInterpolatorIterator();
+    iterator->append(0, 0.001f, 0.75f, 0.25f, 0);
+    expectNear(iterator->next(), 0.75, "a 0-step segment from 0.75 to 0.25", 0.0);
+    iterator->~ExponentialInterpolatorIterator();
+}
+
+// The CUDA renderer has its own copy of the exponential curve (gpu/StreamModel.h)
+// that must follow the one the CPU plays. Most machines can't run the renderer,
+// so this compares the two formulas, step by step, without a GPU.
+void testGpuExponentialCurveMatchesPlayback()
+{
+    const struct { float from, to; int steps; } segments[] = {
+        {0, 1, 100}, {1, 0, 100}, {0.25f, 4, 7}, {-2, 3, 50}, {5, 5, 10}, {1, 0.5f, 1}};
+    for (const auto& segment : segments) {
+        ExponentialInterpolatorIterator iterator;
+        iterator.append(0, 1, segment.from, segment.to, segment.steps);
+        const float alpha = lass_gpu::exponentialAlpha(segment.from, segment.to);
+        const float powAlpha = lass_gpu::exponentialPower(1, 1, alpha);
+        double largest = 0;
+        for (int step = 0; step < segment.steps; ++step) {
+            const float gpu = lass_gpu::exponentialValue(
+                segment.from, segment.to,
+                lass_gpu::exponentialPower(step, segment.steps, alpha), powAlpha);
+            largest = std::max(largest, std::abs(double(gpu) - double(iterator.next())));
+        }
+        std::ostringstream what;
+        what << "largest difference between the GPU's and the CPU's curve from "
+             << segment.from << " to " << segment.to << " in " << segment.steps << " steps";
+        expectNear(largest, 0, what.str(), 1.0e-6);
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -540,6 +585,9 @@ int main()
     runTest("testAllFixedSegmentsScaleToFit", testAllFixedSegmentsScaleToFit, failedTests);
     runTest("testExponentialCurvesBendTheRightWay", testExponentialCurvesBendTheRightWay, failedTests);
     runTest("testExponentialSegmentsPlayFromTheirStart", testExponentialSegmentsPlayFromTheirStart, failedTests);
+    runTest("testExponentialSegmentShorterThanASampleGivesItsStart",
+            testExponentialSegmentShorterThanASampleGivesItsStart, failedTests);
+    runTest("testGpuExponentialCurveMatchesPlayback", testGpuExponentialCurveMatchesPlayback, failedTests);
     runTest("testValueIteratorPlaysTheShapeSampleBySample", testValueIteratorPlaysTheShapeSampleBySample, failedTests);
     runTest("testValueIteratorMatchesGetValue", testValueIteratorMatchesGetValue, failedTests);
     runTest("testCopiedIteratorContinuesIndependently", testCopiedIteratorContinuesIndependently, failedTests);
