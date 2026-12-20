@@ -202,9 +202,10 @@ public:
 	  MultiTrack* doneAddingSounds();
 	  
 	  /**
-	  * Increase the length of MultiTrack* score to fit sounds
+	  * Increase the length of MultiTrack* score to fit every sound so far,
+	  * and one whose last sample is just before soundEnd
 	  **/
-	  void checkScoreMultiTrackLength(); 
+	  void checkScoreMultiTrackLength(m_sample_count_type soundEnd);
   
     
 //    /** 
@@ -295,8 +296,8 @@ private:
     /**
     * How long the mixed piece is so far, in seconds. The buffer in
     * scoreMultiTrack can be longer (spare room, so it doesn't have to be
-    * remade for every sound); nothing is mixed past this length, and the
-    * buffer is cut to it once every sound is mixed.
+    * remade for every sound); it is cut to this length once every sound is
+    * mixed.
     **/
     m_time_type scoreMultiTrackLength;
 
