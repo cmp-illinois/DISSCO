@@ -1,3 +1,4 @@
+// Updated for the current LASS API (the examples had stopped compiling). -- Tony Chai, 2026
 #include "LASS.h"
 
 /**
@@ -9,32 +10,32 @@
 
 int main()
 {
-    Collection<xy_point> xyPointCollection;
-    Collection<envelope_segment> segmentCollection;
+    std::vector<xy_point> xyPointCollection;
+    std::vector<envelope_segment> segmentCollection;
     xy_point xy;
     envelope_segment seg;
 
 
     // create an amplitude envelope:
 	xy.x = 0.0; xy.y = 0.0;
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
     xy.x = 0.02; xy.y = 1.0;
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
     xy.x = 0.95; xy.y = 1.0;
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
     xy.x = 1.0; xy.y = 0.0;
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
 
 	seg.interType = LINEAR; seg.lengthType = FLEXIBLE; seg.timeValue = 1;
-    segmentCollection.add(seg);
+    segmentCollection.push_back(seg);
     seg.interType = LINEAR; seg.lengthType = FLEXIBLE; seg.timeValue = 1;
-    segmentCollection.add(seg);
+    segmentCollection.push_back(seg);
 	seg.interType = LINEAR; seg.lengthType = FLEXIBLE; seg.timeValue = 3;
-    segmentCollection.add(seg);
+    segmentCollection.push_back(seg);
 	Envelope shape (xyPointCollection, segmentCollection);
 
 	// score to use
-	Score scor;
+	Score scor(1, 2, 44100);
 
 	double start_time = 0.0;
 	int freq = -1;
@@ -158,7 +159,7 @@ int main()
 				sound->get(i).setParam(RELATIVE_AMPLITUDE, part_val[i]);
 			}
 
-			scor.add(*sound);
+			scor.add(sound); // the score deletes it after rendering
 			cout << "Added sound." << endl << endl;
 			
 			break;
@@ -170,10 +171,14 @@ int main()
 			cout << "Enter name of file (.au): ";
 			cin >> filename;
 
-			MultiTrack *renderedScore = scor.render(2, 44100);
+			MultiTrack *renderedScore = scor.doneAddingSounds();
 			AuWriter::write(*renderedScore, filename);
 			delete renderedScore;
 
+			// A score can now be rendered only once (its rendering
+			// threads finish), so the program ends here.
+			cout << "The score is done; run the program again for a new one." << endl;
+			choice = 0;
 			break;
 		}
 	  } // switch

@@ -1,3 +1,4 @@
+// Updated for the current LASS API (the examples had stopped compiling). -- Tony Chai, 2026
 #include "LASS.h"
 
 /**
@@ -7,15 +8,18 @@
  *    to a single partial
  **/
 
-int main (int argc, const char * argv[]) {
-
-  Collection<xy_point> xyPointCollection;
-  Collection<envelope_segment> segmentCollection;
+// Builds the sound. Score::add now takes the sound and deletes it after
+// rendering (it used to copy it), so every add needs a sound of its own.
+// If panEnvelope is given, it gets a copy of the sound's pan envelope.
+static Sound* makeSound(Envelope** panEnvelope = NULL)
+{
+  std::vector<xy_point> xyPointCollection;
+  std::vector<envelope_segment> segmentCollection;
   xy_point xy;
   envelope_segment seg;
 
   // create a sound:
-  Sound s(4,440);
+  Sound& s = *new Sound(4,440);
     
   // adjust the partial balance:
   s.get(0).setParam(RELATIVE_AMPLITUDE, 1.00); 
@@ -25,20 +29,20 @@ int main (int argc, const char * argv[]) {
 
   // create an amplitude wave shape (using DVS):
   xy.x = 0.0; xy.y = 0.0;
-  xyPointCollection.add(xy);
+  xyPointCollection.push_back(xy);
   xy.x = 0.2; xy.y = 0.8;
-  xyPointCollection.add(xy);
+  xyPointCollection.push_back(xy);
   xy.x = 0.4; xy.y = 0.5;
-  xyPointCollection.add(xy);
+  xyPointCollection.push_back(xy);
   xy.x = 1.0; xy.y = 0.0;
-  xyPointCollection.add(xy);
+  xyPointCollection.push_back(xy);
 
   seg.interType = LINEAR; seg.lengthType = FIXED; seg.timeValue = 1;
-  segmentCollection.add(seg);
+  segmentCollection.push_back(seg);
   seg.interType = LINEAR; seg.lengthType = FIXED; seg.timeValue = 1;
-  segmentCollection.add(seg);
+  segmentCollection.push_back(seg);
   seg.interType = LINEAR; seg.lengthType = FIXED; seg.timeValue = 3;
-  segmentCollection.add(seg);
+  segmentCollection.push_back(seg);
 
   Envelope shape (xyPointCollection, segmentCollection);
 
@@ -56,16 +60,16 @@ int main (int argc, const char * argv[]) {
 
   // create a pan envelope:
   xy.x = 0.0; xy.y = 0.0;
-  xyPointCollection.add(xy);
+  xyPointCollection.push_back(xy);
   xy.x = 0.5; xy.y = 1.0;
-  xyPointCollection.add(xy);
+  xyPointCollection.push_back(xy);
   xy.x = 1.0; xy.y = 0.0;
-  xyPointCollection.add(xy);
+  xyPointCollection.push_back(xy);
 
   seg.interType = LINEAR; seg.lengthType = FLEXIBLE; seg.timeValue = 1;
-  segmentCollection.add(seg);
+  segmentCollection.push_back(seg);
   seg.interType = EXPONENTIAL; seg.lengthType = FLEXIBLE; seg.timeValue = 1;
-  segmentCollection.add(seg);
+  segmentCollection.push_back(seg);
 
   Envelope pan_left_to_right (xyPointCollection, segmentCollection);
   Pan panL2R (pan_left_to_right);
@@ -76,8 +80,23 @@ int main (int argc, const char * argv[]) {
   // set the loudness of the sound:
   s.setParam(LOUDNESS, 200);
 
+  // the pan envelope is also used below as the reverb's percent envelope
+  if (panEnvelope != NULL)
+    *panEnvelope = new Envelope(pan_left_to_right);
+
+  return &s;
+}
+
+int main (int argc, const char * argv[]) {
+
+  Envelope* percentReverb = NULL;
+  Sound* s = makeSound(&percentReverb);
+
   //score:
-  Score scor;
+  Score scor(1, 2, 44100);
+
+  // use channel anticlipping (now chosen right after the score is made)
+  scor.setClippingManagementMode(Score::CHANNEL_ANTICLIP);
 
   /*
    * Add reverb to the sound using the simple constructor that
@@ -87,31 +106,25 @@ int main (int argc, const char * argv[]) {
    * as in a giant stadium with terrible many echos and little 
    * direct sound.  0.3 is a moderate amount of reverb.
    */
-  Envelope* percentReverb = new Envelope(pan_left_to_right);
   float hilow_spread   = 0.85;
   float all_pass_gain  = 0.70;
   float reverb_delay   = 0.10;
   Reverb *reverbObj = new Reverb(percentReverb, hilow_spread, all_pass_gain, reverb_delay, 44100);
 
-  s.setParam(START_TIME, 0.0);
+  s->setParam(START_TIME, 0.0);
   scor.add(s);
 
-  s.setParam(START_TIME, 3.0);
+  s = makeSound();
+  s->setParam(START_TIME, 3.0);
   scor.add(s);
     
-  // use channel anticlipping
-  scor.setClippingManagementMode(Score::CHANNEL_ANTICLIP);
-
-  //output the xml!
-  scor.xml_print();
-
   // render in one channel, 44100 Hz
-  MultiTrack* renderedScore = scor.render(2,44100);
+  MultiTrack* renderedScore = scor.doneAddingSounds();
     
   // write to file
   AuWriter::write(*renderedScore, "samplereverb3.au");
     
   delete renderedScore;
-  delete reverbObj;
+  delete reverbObj; // it also deletes percentReverb
 }
 

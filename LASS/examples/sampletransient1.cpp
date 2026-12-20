@@ -1,3 +1,4 @@
+// Updated for the current LASS API (the examples had stopped compiling). -- Tony Chai, 2026
 #include "LASS.h"
 
 
@@ -23,64 +24,64 @@
 **/ 
 
 int main (int argc, const char * argv[]) {
-    Sound s1(2, 440);
+    Sound& s1 = *new Sound(2, 440); // the score deletes it after rendering
 
-    Collection<xy_point> xyPointCollection, xy2;
-    Collection<envelope_segment> segmentCollection;
+    std::vector<xy_point> xyPointCollection, xy2;
+    std::vector<envelope_segment> segmentCollection;
     xy_point xy;
     envelope_segment seg;
 
     xy.x = 0.0; xy.y = 0.0;
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
     xy.x = 0.5; xy.y = 0.8;
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
     xy.x = 0.8; xy.y = 0.8;
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
     xy.x = 1.0; xy.y = 0.0;
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
     xy.x = 1.2; xy.y = 0.0;
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
     xy.x = 1.7; xy.y = 0.8;
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
     xy.x = 2.0; xy.y = 0.8;
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
     xy.x = 2.2; xy.y = 0.0;
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
 
     seg.interType = EXPONENTIAL; seg.lengthType = FIXED; seg.timeValue = .5;
-    segmentCollection.add(seg);
+    segmentCollection.push_back(seg);
     seg.interType = LINEAR; seg.lengthType = FIXED; seg.timeValue = .3;
-    segmentCollection.add(seg);
+    segmentCollection.push_back(seg);
     seg.interType = LINEAR; seg.lengthType = FIXED; seg.timeValue = .2;
-    segmentCollection.add(seg);
+    segmentCollection.push_back(seg);
     seg.interType = LINEAR; seg.lengthType = FIXED; seg.timeValue = .2;
-    segmentCollection.add(seg);
+    segmentCollection.push_back(seg);
     seg.interType = LINEAR; seg.lengthType = FIXED; seg.timeValue = .5;
-    segmentCollection.add(seg);
+    segmentCollection.push_back(seg);
     seg.interType = LINEAR; seg.lengthType = FIXED; seg.timeValue = .3;
-    segmentCollection.add(seg);
+    segmentCollection.push_back(seg);
     seg.interType = LINEAR; seg.lengthType = FIXED; seg.timeValue = .2;
-    segmentCollection.add(seg);
+    segmentCollection.push_back(seg);
 
     Envelope env (xyPointCollection, segmentCollection);
 
     //create another env to store the transient information
     xy.x = 0.0; xy.y = 0.6;
-    xy2.add(xy);
+    xy2.push_back(xy);
     xy.x = 0.5; xy.y = 0.6;
-    xy2.add(xy);
+    xy2.push_back(xy);
     xy.x = 0.8; xy.y = 0.6;
-    xy2.add(xy);
+    xy2.push_back(xy);
     xy.x = 1.0; xy.y = 0.6;
-    xy2.add(xy);
+    xy2.push_back(xy);
     xy.x = 1.2; xy.y = 0.6;
-    xy2.add(xy);
+    xy2.push_back(xy);
     xy.x = 1.7; xy.y = 0.6;
-    xy2.add(xy);
+    xy2.push_back(xy);
     xy.x = 2.0; xy.y = 0.6;
-    xy2.add(xy);
+    xy2.push_back(xy);
     xy.x = 2.2; xy.y = 0.6;
-    xy2.add(xy);
+    xy2.push_back(xy);
 
     Envelope transenv (xy2, segmentCollection);
 
@@ -106,15 +107,14 @@ int main (int argc, const char * argv[]) {
     s1.setParam(DURATION, 2.2);
     s1.setParam(LOUDNESS, 150);
 
-    Score scor;
+    Score scor(1, 2, 44100);
     s1.setParam(START_TIME, 0.0);
-    scor.add(s1);
+    scor.add(&s1);
     
     // write out xml
-    scor.xml_print();
 
     // render in two channels, 44100 Hz
-    MultiTrack* renderedScore = scor.render(2,44100);
+    MultiTrack* renderedScore = scor.doneAddingSounds();
     
     // write to file
     AuWriter::write(*renderedScore, "sampletransient1.au");

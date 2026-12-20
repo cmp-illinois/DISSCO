@@ -1,3 +1,4 @@
+// Updated for the current LASS API (the examples had stopped compiling). -- Tony Chai, 2026
 #include "LASS.h"
 
 /**
@@ -8,13 +9,13 @@
 
 int main (int argc, const char * argv[]) {
 
-    Collection<xy_point> xyPointCollection;
-    Collection<envelope_segment> segmentCollection;
+    std::vector<xy_point> xyPointCollection;
+    std::vector<envelope_segment> segmentCollection;
     xy_point xy;
     envelope_segment seg;
 
     // create a sound:
-    Sound s(2,30);
+    Sound& s = *new Sound(2,30); // the score deletes it after rendering
     
     // adjust the partial balance:
     s.get(0).setParam(RELATIVE_AMPLITUDE, 1.00); 
@@ -52,16 +53,16 @@ int main (int argc, const char * argv[]) {
 
     // create a glissando envelope:
     xy.x = 0.0; xy.y = 1.0;
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
     xy.x = 0.01; xy.y = 1.0;
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
     xy.x = 1.0; xy.y = 400;    // 30 * 400 = 1200 Hz end
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
 
     seg.interType = LINEAR; seg.lengthType = FLEXIBLE; seg.timeValue = 0.01;
-    segmentCollection.add(seg);
+    segmentCollection.push_back(seg);
     seg.interType = LINEAR; seg.lengthType = FLEXIBLE; seg.timeValue =0.99;
-    segmentCollection.add(seg);
+    segmentCollection.push_back(seg);
 
     Envelope gliss (xyPointCollection, segmentCollection);
 
@@ -71,20 +72,20 @@ int main (int argc, const char * argv[]) {
 
     // create an amplitude envelope:
     xy.x = 0.0; xy.y = 0.0;
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
     xy.x = 0.1; xy.y = 1.0;
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
     xy.x = 0.9; xy.y = 1.0;
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
     xy.x = 1.0; xy.y = 0.0;
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
 
     seg.interType = LINEAR; seg.lengthType = FIXED; seg.timeValue = 0.1;
-    segmentCollection.add(seg);
+    segmentCollection.push_back(seg);
     seg.interType = LINEAR; seg.lengthType = FLEXIBLE; seg.timeValue = 0.8;
-    segmentCollection.add(seg);
+    segmentCollection.push_back(seg);
     seg.interType = LINEAR; seg.lengthType = FIXED; seg.timeValue = 0.1;
-    segmentCollection.add(seg);
+    segmentCollection.push_back(seg);
 
     Envelope shape (xyPointCollection, segmentCollection);
 
@@ -98,12 +99,12 @@ int main (int argc, const char * argv[]) {
     /*
     // create a pan envelope:
     xy.x = 0.0; xy.y = 0.0;
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
     xy.x = 1.0; xy.y = 1.0;
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
 
     seg.interType = LINEAR; seg.lengthType = FIXED; seg.timeValue = 1;
-    segmentCollection.add(seg);
+    segmentCollection.push_back(seg);
 
     Envelope pan_left_to_right (xyPointCollection, segmentCollection);
     Pan panL2R (pan_left_to_right);
@@ -115,7 +116,7 @@ int main (int argc, const char * argv[]) {
     s.setParam(LOUDNESS, 200);
 
     //score:
-    Score scor;
+    Score scor(1, 2, 44100);
 
     // Create our render object
     float room_size = 0.3;
@@ -125,16 +126,19 @@ int main (int argc, const char * argv[]) {
     s.setParam(START_TIME, 0.0);
 
 	// create a sound: 1 partials/2000 Hz
-	Sound s0(1, 440);
+	Sound& s0 = *new Sound(1, 440); // the score deletes it after rendering
 	s0.setParam(START_TIME, 2.0);
 	s0.setParam(DURATION, 2);
 	s0.setParam(LOUDNESS, 200);
 	s0.setPartialParam(WAVE_SHAPE, shape);
-	s0.get(1).setParam(FREQUENCY, 500);
+	// Bug fix: s0 has only one partial (number 0), so setting partial 1 wrote
+	// past the end of its partials and the program crashed. The line is kept
+	// as a comment; s0 plays its one partial at 440 Hz. -- Tony Chai, 2026
+	// s0.get(1).setParam(FREQUENCY, 500);
 
 	// create sound: 1 part/4000 Hz
 	// THIS ONE IS TOO SOFT?
-	Sound s1(2, 550);
+	Sound& s1 = *new Sound(2, 550); // the score deletes it after rendering
 	s1.setParam(START_TIME, 4.0);
 	s1.setParam(DURATION, 2);
 	s1.setParam(LOUDNESS, 200);
@@ -142,7 +146,7 @@ int main (int argc, const char * argv[]) {
 	s1.get(1).setParam(FREQUENCY, 600);
 
 	// create sound: 1 part/5000 Hz
-	Sound s2(2, 640);
+	Sound& s2 = *new Sound(2, 640); // the score deletes it after rendering
 	s2.setParam(START_TIME, 6.0);
 	s2.setParam(DURATION, 2);
 	s2.setParam(LOUDNESS, 200);
@@ -151,7 +155,7 @@ int main (int argc, const char * argv[]) {
 
 	// create sound: 1 part/6000 Hz
 	// LOUDER?
-	Sound s3(2, 800);
+	Sound& s3 = *new Sound(2, 800); // the score deletes it after rendering
 	s3.setParam(START_TIME, 8.0);
 	s3.setParam(DURATION, 2);
 	s3.setParam(LOUDNESS, 200);
@@ -160,7 +164,7 @@ int main (int argc, const char * argv[]) {
 
 
 	// create a sound: 1 partials/2000 Hz
-	Sound s4(2, 440);
+	Sound& s4 = *new Sound(2, 440); // the score deletes it after rendering
 	s4.setParam(START_TIME, 10.0);
 	s4.setParam(DURATION, 2);
 	s4.setParam(LOUDNESS, 200);
@@ -169,7 +173,7 @@ int main (int argc, const char * argv[]) {
 
 	// create sound: 1 part/4000 Hz
 	// THIS ONE IS TOO SOFT?
-	Sound s5(2, 600);
+	Sound& s5 = *new Sound(2, 600); // the score deletes it after rendering
 	s5.setParam(START_TIME, 12.0);
 	s5.setParam(DURATION, 2);
 	s5.setParam(LOUDNESS, 200);
@@ -177,7 +181,7 @@ int main (int argc, const char * argv[]) {
 	s5.get(1).setParam(FREQUENCY, 1000);
 
 	// create sound: 1 part/5000 Hz
-	Sound s6(2, 1200);
+	Sound& s6 = *new Sound(2, 1200); // the score deletes it after rendering
 	s6.setParam(START_TIME, 14.0);
 	s6.setParam(DURATION, 2);
 	s6.setParam(LOUDNESS, 200);
@@ -186,14 +190,14 @@ int main (int argc, const char * argv[]) {
 
 	// create sound: 1 part/6000 Hz
 	// LOUDER?
-	Sound s7(2, 1600);
+	Sound& s7 = *new Sound(2, 1600); // the score deletes it after rendering
 	s7.setParam(START_TIME, 16.0);
 	s7.setParam(DURATION, 2);
 	s7.setParam(LOUDNESS, 200);
 	s7.setPartialParam(WAVE_SHAPE, shape);
 	s7.get(1).setParam(FREQUENCY, 3200);
 
-	Sound s8(3, 3500);
+	Sound& s8 = *new Sound(3, 3500); // the score deletes it after rendering
 	s8.setParam(START_TIME, 18.0);
 	s8.setParam(DURATION, 2);
 	s8.setParam(LOUDNESS, 200);
@@ -202,7 +206,7 @@ int main (int argc, const char * argv[]) {
 	s8.get(2).setParam(FREQUENCY, 4000);
 	
 
-	Sound s9(4, 8000);
+	Sound& s9 = *new Sound(4, 8000); // the score deletes it after rendering
 	s9.setParam(START_TIME, 20.0);
 	s9.setParam(DURATION, 2);
 	s9.setParam(LOUDNESS, 200);
@@ -211,35 +215,35 @@ int main (int argc, const char * argv[]) {
 	s9.get(2).setParam(FREQUENCY, 10000);
 	s9.get(3).setParam(FREQUENCY, 11000);
 
-	Sound s10(16, 12000);
+	Sound& s10 = *new Sound(16, 12000); // the score deletes it after rendering
 	s10.setParam(START_TIME, 22.0);
 	s10.setParam(DURATION, 2);
 	s10.setParam(LOUDNESS, 200);
 	s10.setPartialParam(WAVE_SHAPE, shape);
 
 
-    scor.add(s);
-	scor.add(s0);
-	scor.add(s1);
-	scor.add(s2);
-	scor.add(s3);
-	scor.add(s4);
-	scor.add(s5);
-	scor.add(s6);
-	scor.add(s7);
-	scor.add(s8);
-	scor.add(s9);
-	scor.add(s10);
+    scor.add(&s);
+	scor.add(&s0);
+	scor.add(&s1);
+	scor.add(&s2);
+	scor.add(&s3);
+	scor.add(&s4);
+	scor.add(&s5);
+	scor.add(&s6);
+	scor.add(&s7);
+	scor.add(&s8);
+	scor.add(&s9);
+	scor.add(&s10);
 
 
     /*
     s.setParam(START_TIME, 3.0);
-    scor.add(s);
+    scor.add(&s);
     */
     /*
-    Sound s2(4, 1000);
-    Sound s3(4, 2000);
-    Sound s4(4, 4000);
+    Sound& s2 = *new Sound(4, 1000); // the score deletes it after rendering
+    Sound& s3 = *new Sound(4, 2000); // the score deletes it after rendering
+    Sound& s4 = *new Sound(4, 4000); // the score deletes it after rendering
 
     s2.setParam(START_TIME, 15.0);
     s2.setParam(DURATION, 5);
@@ -251,13 +255,13 @@ int main (int argc, const char * argv[]) {
     s4.setParam(DURATION, 3);
     s4.setParam(LOUDNESS, 300);
 
-    scor.add(s2);
-    scor.add(s3);
-    scor.add(s4);
+    scor.add(&s2);
+    scor.add(&s3);
+    scor.add(&s4);
     */
 
     // render in one channel, 44100 Hz
-    MultiTrack* renderedScore = scor.render(2,44100);
+    MultiTrack* renderedScore = scor.doneAddingSounds();
     
     // write to file
     AuWriter::write(*renderedScore, "complex-200l.au");

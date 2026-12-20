@@ -116,4 +116,11 @@ if(BUILD_TESTING)
     set_tests_properties(${_lass_tests} PROPERTIES LABELS LASS)
 endif()
 
+# Bug fix: BUILD_LASS_EXAMPLES (declared in the root CMakeLists.txt) was
+# never read, so turning it on built nothing. It now builds the sample
+# programs in examples/. -- Tony Chai, 2026
+if(BUILD_LASS_EXAMPLES)
+    add_subdirectory(examples)
+endif()
+
 message(STATUS "DONE!")

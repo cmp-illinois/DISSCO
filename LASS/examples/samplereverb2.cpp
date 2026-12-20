@@ -1,3 +1,4 @@
+// Updated for the current LASS API (the examples had stopped compiling). -- Tony Chai, 2026
 #include "LASS.h"
 
 /**
@@ -12,8 +13,8 @@
 int main (int argc, const char * argv[]) {
 
   
-  Collection<xy_point> xyPointCollection;
-  Collection<envelope_segment> segmentCollection;
+  std::vector<xy_point> xyPointCollection;
+  std::vector<envelope_segment> segmentCollection;
   xy_point xy;
   envelope_segment seg;
 
@@ -31,24 +32,24 @@ int main (int argc, const char * argv[]) {
 
   // create an amplitude envelope:
   xy.x = 0.00; xy.y = 0.0;
-  xyPointCollection.add(xy);
+  xyPointCollection.push_back(xy);
   xy.x = 0.15; xy.y = 0.9;
-  xyPointCollection.add(xy);
+  xyPointCollection.push_back(xy);
   xy.x = 0.30; xy.y = 0.7;
-  xyPointCollection.add(xy);
+  xyPointCollection.push_back(xy);
   xy.x = 0.70; xy.y = 0.6;
-  xyPointCollection.add(xy);
+  xyPointCollection.push_back(xy);
   xy.x = 1.00; xy.y = 0.0;
-  xyPointCollection.add(xy);
+  xyPointCollection.push_back(xy);
 
   seg.interType = LINEAR; seg.lengthType = FLEXIBLE; seg.timeValue = 1.5;
-  segmentCollection.add(seg);
+  segmentCollection.push_back(seg);
   seg.interType = LINEAR; seg.lengthType = FLEXIBLE; seg.timeValue = 1.5;
-  segmentCollection.add(seg);
+  segmentCollection.push_back(seg);
   seg.interType = LINEAR; seg.lengthType = FLEXIBLE; seg.timeValue = 4.0;
-  segmentCollection.add(seg);
+  segmentCollection.push_back(seg);
   seg.interType = LINEAR; seg.lengthType = FLEXIBLE; seg.timeValue = 3.0;
-  segmentCollection.add(seg);
+  segmentCollection.push_back(seg);
 
   Envelope shape (xyPointCollection, segmentCollection);
 
@@ -58,41 +59,48 @@ int main (int argc, const char * argv[]) {
 
   // create the reverb envelope:
   xy.x = 0.0; xy.y = 0.0;
-  xyPointCollection.add(xy);
+  xyPointCollection.push_back(xy);
   xy.x = .5; xy.y = 1.0;
-  xyPointCollection.add(xy);  
+  xyPointCollection.push_back(xy);  
   xy.x = 1.0; xy.y = 0.0;
-  xyPointCollection.add(xy);
+  xyPointCollection.push_back(xy);
 
   seg.interType = LINEAR; seg.lengthType = FLEXIBLE; seg.timeValue = 1;
-  segmentCollection.add(seg);
+  segmentCollection.push_back(seg);
   seg.interType = LINEAR; seg.lengthType = FLEXIBLE; seg.timeValue = 1;
-  segmentCollection.add(seg);
+  segmentCollection.push_back(seg);
 
   //  this doesn't ever get used to pan, it's just a leftover and will become the reverb envelope below
   Envelope pan_left_to_right (xyPointCollection, segmentCollection);
 
-  // create the sounds
-  for(i=0;i<24;i++)
+  // Builds note i of the scale. Score::add now takes the sound and deletes
+  // it after rendering (it used to copy it), so every add needs a new one.
+  auto makeNote = [&](int i) -> Sound*
     {
-      scale[i] = new Sound(6,freq[i]);
+      Sound* note = new Sound(6,freq[i]);
     
       // adjust the partial balance:
-      scale[i]->get(0).setParam(RELATIVE_AMPLITUDE, 1.00); 
-      scale[i]->get(1).setParam(RELATIVE_AMPLITUDE, 0.25); 
-      scale[i]->get(2).setParam(RELATIVE_AMPLITUDE, 0.13); 
-      scale[i]->get(3).setParam(RELATIVE_AMPLITUDE, 0.17); 
-      scale[i]->get(4).setParam(RELATIVE_AMPLITUDE, 0.10); 
-      scale[i]->get(5).setParam(RELATIVE_AMPLITUDE, 0.06); 
+      note->get(0).setParam(RELATIVE_AMPLITUDE, 1.00); 
+      note->get(1).setParam(RELATIVE_AMPLITUDE, 0.25); 
+      note->get(2).setParam(RELATIVE_AMPLITUDE, 0.13); 
+      note->get(3).setParam(RELATIVE_AMPLITUDE, 0.17); 
+      note->get(4).setParam(RELATIVE_AMPLITUDE, 0.10); 
+      note->get(5).setParam(RELATIVE_AMPLITUDE, 0.06); 
 
-      scale[i]->setPartialParam(WAVE_SHAPE, shape);
+      note->setPartialParam(WAVE_SHAPE, shape);
     
       // set the loudness of the sound:
-      scale[i]->setParam(LOUDNESS, 200);
-    }
+      note->setParam(LOUDNESS, 200);
+
+      return note;
+    };
+
+  // create the sounds
+  for(i=0;i<24;i++)
+    scale[i] = makeNote(i);
 
   //score:
-  Score scor;
+  Score scor(1, 2, 44100);
 
   /*
    * This is the more advanced (and more customizable) means of
@@ -135,52 +143,67 @@ int main (int argc, const char * argv[]) {
   cout<<"before call to Reverb"<<endl;
   Reverb *reverbObj = new Reverb(percentReverb, hilow_spread, all_pass_gain, reverb_delay, 44100);
   cout<<"reverb.cpp at least doesn't crash"<<endl;
+  // The score's reverb is now set before the sounds are added, so the score
+  // is made long enough for the reverb's decay.
+  scor.use_reverb(reverbObj);
   
     
   // Orchestrate a "song"
   scale[1]->setParam(START_TIME, 0.0);
   scale[1]->setParam(DURATION,   0.5);
-  scor.add(*scale[1]);
+  scor.add(scale[1]);
+  scale[1] = makeNote(1);
   scale[1]->setParam(START_TIME, 2);
   scale[1]->setParam(DURATION,   0.5);
-  scor.add(*scale[1]);
+  scor.add(scale[1]);
+  scale[1] = makeNote(1);
   scale[1]->setParam(START_TIME, 4.0);
   scale[1]->setParam(DURATION,   0.5);
-  scor.add(*scale[1]);
+  scor.add(scale[1]);
+  scale[1] = makeNote(1);
   scale[1]->setParam(START_TIME, 6);
   scale[1]->setParam(DURATION,   0.5);
-  scor.add(*scale[1]);
+  scor.add(scale[1]);
+  scale[1] = makeNote(1);
   scale[1]->setParam(START_TIME, 8);
   scale[1]->setParam(DURATION,   0.5);
-  scor.add(*scale[1]);
+  scor.add(scale[1]);
+  scale[1] = makeNote(1);
   scale[1]->setParam(START_TIME, 10);
   scale[1]->setParam(DURATION,   0.5);
-  scor.add(*scale[1]);
+  scor.add(scale[1]);
+  scale[1] = makeNote(1);
   scale[1]->setParam(START_TIME, 12);
   scale[1]->setParam(DURATION,   0.5);
-  scor.add(*scale[1]);
+  scor.add(scale[1]);
+  scale[1] = makeNote(1);
   scale[1]->setParam(START_TIME, 14);
   scale[1]->setParam(DURATION,   0.5);
-  scor.add(*scale[1]);
+  scor.add(scale[1]);
+  scale[1] = makeNote(1);
   scale[1]->setParam(START_TIME, 16);
   scale[1]->setParam(DURATION,   0.5);
-  scor.add(*scale[1]);
+  scor.add(scale[1]);
+  scale[1] = makeNote(1);
   scale[1]->setParam(START_TIME, 18);
   scale[1]->setParam(DURATION,   0.5);
-  scor.add(*scale[1]);
+  scor.add(scale[1]);
+  scale[1] = makeNote(1);
   scale[1]->setParam(START_TIME, 20);
   scale[1]->setParam(DURATION,   0.5);
-  scor.add(*scale[1]);
+  scor.add(scale[1]);
+  scale[1] = makeNote(1);
   scale[1]->setParam(START_TIME, 22);
   scale[1]->setParam(DURATION,   0.5);
-  scor.add(*scale[1]);
+  scor.add(scale[1]);
+  scale[1] = makeNote(1);
   scale[1]->setParam(START_TIME, 24);
   scale[1]->setParam(DURATION,   0.5);
-  scor.add(*scale[1]);
-  scor.use_reverb(reverbObj);
+  scor.add(scale[1]);
+  scale[1] = makeNote(1);
 
   // render in one channel, 44100 Hz
-  MultiTrack* renderedScore = scor.render(2,44100);
+  MultiTrack* renderedScore = scor.doneAddingSounds();
     
   cout<<"about to write to file"<<endl;
   // write to file
@@ -188,6 +211,7 @@ int main (int argc, const char * argv[]) {
     
   delete renderedScore;
   delete reverbObj;
+  // the sounds the score never took:
   for(i=0;i<24;i++)
     delete scale[i];
 }

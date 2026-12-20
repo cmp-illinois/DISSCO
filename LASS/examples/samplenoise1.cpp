@@ -1,3 +1,4 @@
+// Updated for the current LASS API (the examples had stopped compiling). -- Tony Chai, 2026
 #include "LASS.h"
 
 /**
@@ -9,30 +10,30 @@
 int main (int argc, const char * argv[]) {
 
   // create a sound
-  Sound s (4, 440);
+  Sound& s = *new Sound(4, 440); // the score deletes it after rendering
 
   // make a DVS for the sound envelope
-  Collection<xy_point> xyPointCollection;
-  Collection<envelope_segment> segmentCollection;
+  std::vector<xy_point> xyPointCollection;
+  std::vector<envelope_segment> segmentCollection;
   xy_point xy;
   envelope_segment seg;
 
   // create an amplitude envelope:
   xy.x = 0.0; xy.y = 0.0;
-  xyPointCollection.add(xy);
+  xyPointCollection.push_back(xy);
   xy.x = 0.2; xy.y = 0.8;
-  xyPointCollection.add(xy);
+  xyPointCollection.push_back(xy);
   xy.x = 0.4; xy.y = 0.8;
-  xyPointCollection.add(xy);
+  xyPointCollection.push_back(xy);
   xy.x = 1.0; xy.y = 0.0;
-  xyPointCollection.add(xy);
+  xyPointCollection.push_back(xy);
 
   seg.interType = LINEAR; seg.lengthType = FLEXIBLE; seg.timeValue = 1;
-  segmentCollection.add(seg);
+  segmentCollection.push_back(seg);
   seg.interType = LINEAR; seg.lengthType = FLEXIBLE; seg.timeValue = 1;
-  segmentCollection.add(seg);
+  segmentCollection.push_back(seg);
   seg.interType = LINEAR; seg.lengthType = FLEXIBLE; seg.timeValue = 3;
-  segmentCollection.add(seg);
+  segmentCollection.push_back(seg);
 
   Envelope amp_envelope (xyPointCollection, segmentCollection);
   s.setPartialParam(WAVE_SHAPE, amp_envelope);
@@ -43,12 +44,12 @@ int main (int argc, const char * argv[]) {
   s.setPartialParam(WAVE_TYPE, 1);
 
   // make a score
-  Score scor;
+  Score scor(1, 2, 44100);
   s.setParam(START_TIME, 0.0);
-  scor.add(s);
+  scor.add(&s);
 
   // render and write out
-  MultiTrack* renderedScore = scor.render(2, 44100);
+  MultiTrack* renderedScore = scor.doneAddingSounds();
   AuWriter::write(*renderedScore, "samplenoise1.au");
     
   // clean up

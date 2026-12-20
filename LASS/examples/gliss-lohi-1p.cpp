@@ -1,3 +1,4 @@
+// Updated for the current LASS API (the examples had stopped compiling). -- Tony Chai, 2026
 #include "LASS.h"
 
 /**
@@ -8,13 +9,13 @@
 
 int main (int argc, const char * argv[]) {
 
-    Collection<xy_point> xyPointCollection;
-    Collection<envelope_segment> segmentCollection;
+    std::vector<xy_point> xyPointCollection;
+    std::vector<envelope_segment> segmentCollection;
     xy_point xy;
     envelope_segment seg;
 
     // create a sound:
-    Sound s(1,30);
+    Sound& s = *new Sound(1,30); // the score deletes it after rendering
     
     // adjust the partial balance:
     s.get(0).setParam(RELATIVE_AMPLITUDE, 1.00); 
@@ -50,16 +51,16 @@ int main (int argc, const char * argv[]) {
 
     // create a glissando envelope:
     xy.x = 0.0; xy.y = 1.0;
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
     xy.x = 0.05; xy.y = 1.0;
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
     xy.x = 1.0; xy.y = 400;    // 30 * 400 = 12000 Hz max
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
 
     seg.interType = LINEAR; seg.lengthType = FLEXIBLE; seg.timeValue = 0.05;
-    segmentCollection.add(seg);
+    segmentCollection.push_back(seg);
     seg.interType = EXPONENTIAL; seg.lengthType = FLEXIBLE; seg.timeValue =0.95;
-    segmentCollection.add(seg);
+    segmentCollection.push_back(seg);
 
     Envelope gliss (xyPointCollection, segmentCollection);
 
@@ -69,20 +70,20 @@ int main (int argc, const char * argv[]) {
 
     // create an amplitude envelope:
     xy.x = 0.0; xy.y = 0.0;
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
     xy.x = 0.1; xy.y = 1.0;
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
     xy.x = 0.9; xy.y = 1.0;
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
     xy.x = 1.0; xy.y = 0.0;
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
 
     seg.interType = LINEAR; seg.lengthType = FIXED; seg.timeValue = 0.1;
-    segmentCollection.add(seg);
+    segmentCollection.push_back(seg);
     seg.interType = LINEAR; seg.lengthType = FLEXIBLE; seg.timeValue = 0.8;
-    segmentCollection.add(seg);
+    segmentCollection.push_back(seg);
     seg.interType = LINEAR; seg.lengthType = FIXED; seg.timeValue = 0.1;
-    segmentCollection.add(seg);
+    segmentCollection.push_back(seg);
 
     Envelope shape (xyPointCollection, segmentCollection);
 
@@ -96,12 +97,12 @@ int main (int argc, const char * argv[]) {
     /*
     // create a pan envelope:
     xy.x = 0.0; xy.y = 0.0;
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
     xy.x = 1.0; xy.y = 1.0;
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
 
     seg.interType = LINEAR; seg.lengthType = FIXED; seg.timeValue = 1;
-    segmentCollection.add(seg);
+    segmentCollection.push_back(seg);
 
     Envelope pan_left_to_right (xyPointCollection, segmentCollection);
     Pan panL2R (pan_left_to_right);
@@ -113,7 +114,7 @@ int main (int argc, const char * argv[]) {
     s.setParam(LOUDNESS, 200);
 
     //score:
-    Score scor;
+    Score scor(1, 2, 44100);
 
     // Create our render object
     float room_size = 0.3;
@@ -121,16 +122,16 @@ int main (int argc, const char * argv[]) {
     scor.use_reverb(reverbObj);
     
     s.setParam(START_TIME, 0.0);
-    scor.add(s);
+    scor.add(&s);
 
     /*
     s.setParam(START_TIME, 3.0);
-    scor.add(s);
+    scor.add(&s);
     */
     /*
-    Sound s2(4, 1000);
-    Sound s3(4, 2000);
-    Sound s4(4, 4000);
+    Sound& s2 = *new Sound(4, 1000); // the score deletes it after rendering
+    Sound& s3 = *new Sound(4, 2000); // the score deletes it after rendering
+    Sound& s4 = *new Sound(4, 4000); // the score deletes it after rendering
 
     s2.setParam(START_TIME, 15.0);
     s2.setParam(DURATION, 5);
@@ -142,13 +143,13 @@ int main (int argc, const char * argv[]) {
     s4.setParam(DURATION, 3);
     s4.setParam(LOUDNESS, 300);
 
-    scor.add(s2);
-    scor.add(s3);
-    scor.add(s4);
+    scor.add(&s2);
+    scor.add(&s3);
+    scor.add(&s4);
     */
 
     // render in one channel, 44100 Hz
-    MultiTrack* renderedScore = scor.render(2,44100);
+    MultiTrack* renderedScore = scor.doneAddingSounds();
     
     // write to file
     AuWriter::write(*renderedScore, "gliss-lohi-1p.au");

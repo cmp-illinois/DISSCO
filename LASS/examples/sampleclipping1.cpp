@@ -1,3 +1,4 @@
+// Updated for the current LASS API (the examples had stopped compiling). -- Tony Chai, 2026
 #include "LASS.h"
 
 /**
@@ -11,36 +12,39 @@
 *    NONE, CLIP, ANTICLIP, SCALE, CHANNEL_SCALE, and CHANNEL_ANTICLIP
 **/
 
-int main (int argc, const char * argv[]) {
-
-    Collection<xy_point> xyPointCollection;
-    Collection<envelope_segment> segmentCollection;
+// The sounds are built by these functions. Score::add now takes a sound and
+// deletes it after rendering (it used to copy it), so every add needs a sound
+// of its own.
+static Sound* makeLoudSound()
+{
+    std::vector<xy_point> xyPointCollection;
+    std::vector<envelope_segment> segmentCollection;
     xy_point xy;
     envelope_segment seg;
 
     // Create a loud sound in the left channel:
-    Sound loudSound(4,440);
+    Sound& loudSound = *new Sound(4,440);
 
     // create an amplitude wave shape (using DVS):
     xy.x = 0.0; xy.y = 0.0;
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
     xy.x = 0.1; xy.y = 0.9;
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
     xy.x = 0.2; xy.y = 0.5;
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
     xy.x = 0.9; xy.y = 0.3;
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
     xy.x = 1.0; xy.y = 0.0;
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
 
     seg.interType = LINEAR; seg.lengthType = FLEXIBLE; seg.timeValue = 1;
-    segmentCollection.add(seg);
+    segmentCollection.push_back(seg);
     seg.interType = LINEAR; seg.lengthType = FLEXIBLE; seg.timeValue = 1;
-    segmentCollection.add(seg);
+    segmentCollection.push_back(seg);
     seg.interType = LINEAR; seg.lengthType = FLEXIBLE; seg.timeValue = 7;
-    segmentCollection.add(seg);
+    segmentCollection.push_back(seg);
     seg.interType = LINEAR; seg.lengthType = FLEXIBLE; seg.timeValue = 1;
-    segmentCollection.add(seg);
+    segmentCollection.push_back(seg);
 
     Envelope shape1 (xyPointCollection, segmentCollection);
     loudSound.setPartialParam(WAVE_SHAPE, shape1);
@@ -51,34 +55,40 @@ int main (int argc, const char * argv[]) {
     Constant zero(0.0);
     Pan left(zero);
     loudSound.setSpatializer(left);
-    
-    // clear the collections in order to construct a fresh envelope:
-    xyPointCollection.clear();
-    segmentCollection.clear();
+
+    return &loudSound;
+}
+
+static Sound* makeSoftSound()
+{
+    std::vector<xy_point> xyPointCollection;
+    std::vector<envelope_segment> segmentCollection;
+    xy_point xy;
+    envelope_segment seg;
 
     // Create a soft sound in the right channel:
-    Sound softSound(6,532);
+    Sound& softSound = *new Sound(6,532);
     
     // create an amplitude wave shape (using DVS):
     xy.x = 0.0; xy.y = 0.0;
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
     xy.x = 0.4; xy.y = 0.9;
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
     xy.x = 0.5; xy.y = 0.9;
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
     xy.x = 0.6; xy.y = 0.1;
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
     xy.x = 1.0; xy.y = 0.0;
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
 
     seg.interType = LINEAR; seg.lengthType = FLEXIBLE; seg.timeValue = 4;
-    segmentCollection.add(seg);
+    segmentCollection.push_back(seg);
     seg.interType = LINEAR; seg.lengthType = FLEXIBLE; seg.timeValue = 1;
-    segmentCollection.add(seg);
+    segmentCollection.push_back(seg);
     seg.interType = LINEAR; seg.lengthType = FLEXIBLE; seg.timeValue = 1;
-    segmentCollection.add(seg);
+    segmentCollection.push_back(seg);
     seg.interType = LINEAR; seg.lengthType = FLEXIBLE; seg.timeValue = 4;
-    segmentCollection.add(seg);
+    segmentCollection.push_back(seg);
 
     Envelope shape2 (xyPointCollection, segmentCollection);
     softSound.setPartialParam(WAVE_SHAPE, shape2);
@@ -89,62 +99,56 @@ int main (int argc, const char * argv[]) {
     Constant one(1.0);
     Pan right(one);
     softSound.setSpatializer( right );
-    
-    // Place the sounds into a score:   
-    Score score;
 
-    loudSound.setParam(START_TIME, 0.0);
-    score.add(loudSound);
-    score.add(loudSound);
-    score.add(loudSound);
+    return &softSound;
+}
 
-    softSound.setParam(START_TIME, 2.5);
+// Renders the score with one clipping management mode and writes it to a file.
+// The mode is now chosen when the score is made: the amplitude-based modes
+// (SCALE, CHANNEL_SCALE, ANTICLIP) need amplitude tracks that are only kept
+// while rendering if the score's mode asks for them, so the old way (render
+// once with no clipping management, then call Score::manageClipping on
+// copies) no longer works for those modes.
+static void renderWithMode(Score::ClippingManagementMode mode, const char* fileName)
+{
+    // Place the sounds into a score:
+    Score score(1, 2, 44000);
+    score.setClippingManagementMode(mode);
+
+    for (int i = 0; i < 3; i++) {
+        Sound* loudSound = makeLoudSound();
+        loudSound->setParam(START_TIME, 0.0);
+        score.add(loudSound);
+    }
+
+    Sound* softSound = makeSoftSound();
+    softSound->setParam(START_TIME, 2.5);
     score.add(softSound);
-    
-    // render the score with no clipping management:
-    MultiTrack* thisScore;
-    MultiTrack* renderedScore = score.render(2,44000);
-    
-    cout << "NONE..." << endl;
-    thisScore = new MultiTrack(*renderedScore);
-    Score::manageClipping(thisScore, Score::NONE);
-    AuWriter::write(*thisScore, "sampleclipping1-NONE.au");
-    delete thisScore;
-    
-    // now, try different clipping management modes:  
-    cout << "CLIP..." << endl;
-    thisScore = new MultiTrack(*renderedScore);
-    Score::manageClipping(thisScore, Score::CLIP);
-    AuWriter::write(*thisScore, "sampleclipping1-CLIP.au");
-    delete thisScore;
-    
-    cout << "SCALE..." << endl;
-    thisScore = new MultiTrack(*renderedScore);
-    Score::manageClipping(thisScore, Score::SCALE);
-    AuWriter::write(*thisScore, "sampleclipping1-SCALE.au");
-    delete thisScore;
-    
-    cout << "CHANNEL_SCALE..." << endl;
-    thisScore = new MultiTrack(*renderedScore);
-    Score::manageClipping(thisScore, Score::CHANNEL_SCALE);
-    AuWriter::write(*thisScore, "sampleclipping1-CHANNEL_SCALE.au");
-    delete thisScore;
 
-    cout << "ANTICLIP..." << endl;
-    thisScore = new MultiTrack(*renderedScore);
-    Score::manageClipping(thisScore, Score::ANTICLIP);
-    AuWriter::write(*thisScore, "sampleclipping1-ANTICLIP.au");
-    delete thisScore;
-    
-    cout << "CHANNEL_ANTICLIP..." << endl;
-    thisScore = new MultiTrack(*renderedScore);
-    Score::manageClipping(thisScore, Score::CHANNEL_ANTICLIP);
-    AuWriter::write(*thisScore, "sampleclipping1-CHANNEL_ANTICLIP.au");
-    delete thisScore;
-
-    // clean up:
+    MultiTrack* renderedScore = score.doneAddingSounds();
+    AuWriter::write(*renderedScore, fileName);
     delete renderedScore;
 }
 
+int main (int argc, const char * argv[]) {
 
+    // render the score with no clipping management:
+    cout << "NONE..." << endl;
+    renderWithMode(Score::NONE, "sampleclipping1-NONE.au");
 
+    // now, try different clipping management modes:
+    cout << "CLIP..." << endl;
+    renderWithMode(Score::CLIP, "sampleclipping1-CLIP.au");
+
+    cout << "SCALE..." << endl;
+    renderWithMode(Score::SCALE, "sampleclipping1-SCALE.au");
+
+    cout << "CHANNEL_SCALE..." << endl;
+    renderWithMode(Score::CHANNEL_SCALE, "sampleclipping1-CHANNEL_SCALE.au");
+
+    cout << "ANTICLIP..." << endl;
+    renderWithMode(Score::ANTICLIP, "sampleclipping1-ANTICLIP.au");
+
+    cout << "CHANNEL_ANTICLIP..." << endl;
+    renderWithMode(Score::CHANNEL_ANTICLIP, "sampleclipping1-CHANNEL_ANTICLIP.au");
+}
