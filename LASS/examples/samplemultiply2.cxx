@@ -1,3 +1,4 @@
+// Updated for the current LASS API (the examples had stopped compiling). -- Tony Chai, 2026
 #include "LASS.h"
 
 
@@ -14,8 +15,16 @@
  *
  **/ 
 
+// Envelope::Print() no longer exists; this prints the envelope's points instead.
+static void printEnvelope(const Envelope& env)
+{
+    for (const xy_point& point : env.getPoints())
+        cout << "(" << point.x << ", " << point.y << ") ";
+    cout << endl;
+}
+
 int main (int argc, const char * argv[]) {
-    Sound s1(2, 100);
+    Sound& s1 = *new Sound(2, 100); // the score deletes it after rendering
 
     //I made this variable so that if I want to change the duration,
     //I don't need to change it in all the getValue calls
@@ -25,7 +34,11 @@ int main (int argc, const char * argv[]) {
 
     EnvelopeLibrary envlib;
 
-    envlib.loadLibrary("testlib");
+    // LASS takes file names as char*, which a string literal can't be in
+    // C++ (MSVC refuses it, GCC warns), so the name is a char array.
+    // -- Tony Chai, 2026
+    char libraryFile[] = "testlib";
+    envlib.loadLibrary(libraryFile);
 
     Envelope* env1;
     Envelope* env2;
@@ -33,16 +46,23 @@ int main (int argc, const char * argv[]) {
     env1 = envlib.getEnvelope(27);
     env2 = envlib.getEnvelope(34);  
 
-    (*env1).Print();
-    (*env2).Print();  
+    // "testlib" is not in the repository: it must be an envelope library
+    // with at least 34 envelopes, in the folder the program runs in.
+    if (env1 == NULL || env2 == NULL) {
+        cerr << "samplemultiply2 needs an envelope library \"testlib\" with at least 34 envelopes." << endl;
+        return 1;
+    }
+
+    printEnvelope(*env1);
+    printEnvelope(*env2);  
 
     Envelope* env = env2->multiply(*env1, *env2);
     
     envlib.addEnvelope(env);
 
-    envlib.saveLibrary("testlib");
+    envlib.saveLibrary(libraryFile);
 
-    (*env).Print();
+    printEnvelope(*env);
    
     Envelope envcheck = *env;
 
@@ -64,17 +84,16 @@ int main (int argc, const char * argv[]) {
     s1.setParam(DURATION, dur);
     s1.setParam(LOUDNESS, 150);
     
-    Score scor;
+    Score scor(1, 2, 44100);
     s1.setParam(START_TIME, 0.0);
     
     //Add the sound to a score so we can render it
-    scor.add(s1);
+    scor.add(&s1);
     
     // write out xml, just makes it easier to see how things are stored
-    scor.xml_print("samplemultiply2.xml");
     
     // render in two channels, 44100 Hz
-    MultiTrack* renderedScore = scor.render(2,44100);
+    MultiTrack* renderedScore = scor.doneAddingSounds();
     
     // write to file
     AuWriter::write(*renderedScore, "samplemult.au");

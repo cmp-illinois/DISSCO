@@ -13,7 +13,11 @@ int main (int argc, const char * argv[]) {
   int number_of_envelopes;
 
   // loadLibrary returns the number of Envelopes in the library
-  number_of_envelopes = envlib.loadLibrary("library1");
+  // LASS takes file names as char*, which a string literal can't be in
+  // C++ (MSVC refuses it, GCC warns), so the name is a char array.
+  // -- Tony Chai, 2026
+  char libraryFile[] = "library1";
+  number_of_envelopes = envlib.loadLibrary(libraryFile);
 
   cout << "Library entries (-1 = ERROR): " << number_of_envelopes << "\n";
 

@@ -1,3 +1,4 @@
+// Updated for the current LASS API (the examples had stopped compiling). -- Tony Chai, 2026
 #include "LASS.h"
 
 /**
@@ -9,25 +10,25 @@
 
 int main (int argc, const char * argv[]) {
 
-    Collection<xy_point> xyPointCollection;
-    Collection<envelope_segment> segmentCollection;
+    std::vector<xy_point> xyPointCollection;
+    std::vector<envelope_segment> segmentCollection;
     xy_point xy;
     envelope_segment seg;
 
     // create a sound:
-    Sound s(1,30);
+    Sound& s = *new Sound(1,30); // the score deletes it after rendering
     
     //score:
-    Score scor;
+    Score scor(1, 2, 44100);
 
     s.setParam(START_TIME, 0.0);
 	// set the partial type to RANDOM!!!
 	s.setPartialParam(WAVE_TYPE, 1);
 
-    scor.add(s);
+    scor.add(&s);
 
     // render in one channel, 44100 Hz
-    MultiTrack* renderedScore = scor.render(2,44100);
+    MultiTrack* renderedScore = scor.doneAddingSounds();
 
 	// Let's run a filter on it!
 	LowPassFilter fil(0.5);		// gain = 0.5

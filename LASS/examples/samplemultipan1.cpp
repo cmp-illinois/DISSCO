@@ -1,3 +1,4 @@
+// Updated for the current LASS API (the examples had stopped compiling). -- Tony Chai, 2026
 #include "LASS.h"
 
 /**
@@ -11,13 +12,13 @@
 
 int main (int argc, const char * argv[]) {
 
-  Collection<xy_point> xyPointCollection;
-  Collection<envelope_segment> segmentCollection;
+  std::vector<xy_point> xyPointCollection;
+  std::vector<envelope_segment> segmentCollection;
   xy_point xy;
   envelope_segment seg;
 
   // create a sound:
-  Sound s(4,440);
+  Sound& s = *new Sound(4,440); // the score deletes it after rendering
     
   // adjust the partial balance:
   s.get(0).setParam(RELATIVE_AMPLITUDE, 1.00); 
@@ -27,20 +28,20 @@ int main (int argc, const char * argv[]) {
 
   // create an amplitude wave shape:
   xy.x = 0.0; xy.y = 0.0;
-  xyPointCollection.add(xy);
+  xyPointCollection.push_back(xy);
   xy.x = 0.2; xy.y = 0.8;
-  xyPointCollection.add(xy);
+  xyPointCollection.push_back(xy);
   xy.x = 0.4; xy.y = 0.5;
-  xyPointCollection.add(xy);
+  xyPointCollection.push_back(xy);
   xy.x = 1.0; xy.y = 0.0;
-  xyPointCollection.add(xy);
+  xyPointCollection.push_back(xy);
 
   seg.interType = LINEAR; seg.lengthType = FLEXIBLE; seg.timeValue = 1;
-  segmentCollection.add(seg);
+  segmentCollection.push_back(seg);
   seg.interType = LINEAR; seg.lengthType = FLEXIBLE; seg.timeValue = 1;
-  segmentCollection.add(seg);
+  segmentCollection.push_back(seg);
   seg.interType = LINEAR; seg.lengthType = FLEXIBLE; seg.timeValue = 3;
-  segmentCollection.add(seg);
+  segmentCollection.push_back(seg);
 
   Envelope shape (xyPointCollection, segmentCollection);
 
@@ -79,19 +80,23 @@ int main (int argc, const char * argv[]) {
   multipan.addEntry(0.800,  1.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000);
   multipan.addEntry(0.900,  0.000, 1.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000);
   multipan.addEntry(1.000,  0.000, 0.000, 1.000, 0.000, 0.000, 0.000, 0.000, 0.000);
+  // The MultiPan now builds its envelopes from the entries only when told
+  // that all of them are in (the name says Location, but it is needed after
+  // addEntry too). Without it, setSpatializer crashed.
+  multipan.doneAddEntryLocation();
   s.setSpatializer(multipan);
 
   // set the loudness of the sound:
   s.setParam(LOUDNESS, 200);
 
   //score:
-  Score scor;
+  Score scor(1, n_chan, 44100);
     
   s.setParam(START_TIME, 0.0);
-  scor.add(s);
+  scor.add(&s);
 
   // render in six channels, 44000 Hz
-  MultiTrack* renderedScore = scor.render(n_chan,44100);
+  MultiTrack* renderedScore = scor.doneAddingSounds();
     
   // write to file
   //  note that for an 8-channel sound, most software can't handle
@@ -100,11 +105,14 @@ int main (int argc, const char * argv[]) {
   //  its own au file 
   Score::manageClipping(renderedScore, Score::CHANNEL_ANTICLIP);
 
-  scor.xml_print();
 
   AuWriter::write(*renderedScore, "samplemultipan1.au"); 
+  // LASS takes file names as char*, which a string literal can't be in
+  // C++ (MSVC refuses it, GCC warns), so the name is a char array.
+  // -- Tony Chai, 2026
+  char firstChannelFile[] = "samplemultipan1_chan0.au";
   AuWriter::write_one_per_track(*renderedScore, 
-				"samplemultipan1_chan0.au",
+				firstChannelFile,
 				"samplemultipan1_chan1.au",
 				"samplemultipan1_chan2.au",
 				"samplemultipan1_chan3.au",

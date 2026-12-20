@@ -1,3 +1,4 @@
+// Updated for the current LASS API (the examples had stopped compiling). -- Tony Chai, 2026
 #include "LASS.h"
 
 /**
@@ -13,42 +14,50 @@
  *
  **/ 
 
+// Envelope::Print() no longer exists; this prints the envelope's points instead.
+static void printEnvelope(const Envelope& env)
+{
+    for (const xy_point& point : env.getPoints())
+        cout << "(" << point.x << ", " << point.y << ") ";
+    cout << endl;
+}
+
 int main (int argc, const char * argv[]) {
-    Sound s1(2, 100);
+    Sound& s1 = *new Sound(2, 100); // the score deletes it after rendering
 
     //Make a collection
-    Collection<envelope_segment> segmentCollection, segmentCollection2;
+    std::vector<envelope_segment> segmentCollection, segmentCollection2;
     envelope_segment seg, seg2;
 
     //The initial segment info isn't important, kind of like a place holder
     // for the beginning of the Envelope
     seg.x = 0.0; seg.y = 0.0;
     seg.interType = EXPONENTIAL; seg.lengthType = FIXED;
-    segmentCollection.add(seg);
+    segmentCollection.push_back(seg);
 
     seg.lengthType = FLEXIBLE;
     seg.x = 0.5; seg.y = 0.8;
-    segmentCollection.add(seg);
+    segmentCollection.push_back(seg);
 
     seg.lengthType = FIXED;
     seg.interType = LINEAR;
     seg.x = 0.8; seg.y = 0.8;
-    segmentCollection.add(seg);
+    segmentCollection.push_back(seg);
 
     seg.x = 1.1; seg.y = 0.20;
-    segmentCollection.add(seg);
+    segmentCollection.push_back(seg);
 
     seg.x = 1.2; seg.y = 0.40;
-    segmentCollection.add(seg);
+    segmentCollection.push_back(seg);
 
     seg.x = 1.7; seg.y = 0.30;
-    segmentCollection.add(seg);
+    segmentCollection.push_back(seg);
 
     seg.x = 2.0; seg.y = 0.8;
-    segmentCollection.add(seg);
+    segmentCollection.push_back(seg);
 
     seg.x = 2.2; seg.y = 0.90;
-    segmentCollection.add(seg);
+    segmentCollection.push_back(seg);
 
     //I made this variable so that if I want to change the duration,
     //I don't need to change it in all the getValue calls
@@ -60,39 +69,39 @@ int main (int argc, const char * argv[]) {
 
     seg2.x = 0.0; seg.y = 0.0;
     seg2.interType = EXPONENTIAL; seg2.lengthType = FIXED;
-    segmentCollection2.add(seg2);
+    segmentCollection2.push_back(seg2);
 
     seg2.lengthType = FLEXIBLE;
     seg2.x = 0.5; seg2.y = 0.8;
-    segmentCollection2.add(seg2);
+    segmentCollection2.push_back(seg2);
 
     seg2.lengthType = FIXED;
     seg2.interType = LINEAR;
     seg2.x = 0.8; seg2.y = 0.7;
-    segmentCollection2.add(seg2);
+    segmentCollection2.push_back(seg2);
 
     seg2.x = 1.0; seg2.y = 0.50;
-    segmentCollection2.add(seg2);
+    segmentCollection2.push_back(seg2);
 
     seg2.x = 1.2; seg2.y = 0.30;
-    segmentCollection2.add(seg2);
+    segmentCollection2.push_back(seg2);
 
     seg2.x = 1.87; seg2.y = 0.70;
-    segmentCollection2.add(seg2);
+    segmentCollection2.push_back(seg2);
 
     seg2.x = 2.10; seg2.y = 0.45;
-    segmentCollection2.add(seg2);
+    segmentCollection2.push_back(seg2);
 
     seg2.x = 2.2; seg2.y = 1.0;
-    segmentCollection2.add(seg2);
+    segmentCollection2.push_back(seg2);
 
     Envelope env2 (segmentCollection2);
 
     Envelope* env = env2.multiply(env1, env2);
 
-    (env1).Print();
-    (env2).Print();
-    (*env).Print();
+    printEnvelope(env1);
+    printEnvelope(env2);
+    printEnvelope(*env);
    
     Envelope envcheck = *env;
 
@@ -114,17 +123,16 @@ int main (int argc, const char * argv[]) {
     s1.setParam(DURATION, dur);
     s1.setParam(LOUDNESS, 150);
     
-    Score scor;
+    Score scor(1, 2, 44100);
     s1.setParam(START_TIME, 0.0);
     
     //Add the sound to a score so we can render it
-    scor.add(s1);
+    scor.add(&s1);
     
     // write out xml, just makes it easier to see how things are stored
-    scor.xml_print("samplemultiply.xml");
     
     // render in two channels, 44100 Hz
-    MultiTrack* renderedScore = scor.render(2,44100);
+    MultiTrack* renderedScore = scor.doneAddingSounds();
     
     // write to file
     AuWriter::write(*renderedScore, "samplemult.au");

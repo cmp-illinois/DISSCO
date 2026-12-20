@@ -1,3 +1,4 @@
+// Updated for the current LASS API (the examples had stopped compiling). -- Tony Chai, 2026
 #include "LASS.h"
 
 /**
@@ -9,8 +10,8 @@
 
 int main (int argc, const char * argv[]) {
 
-  Collection<xy_point> xyPointCollection;
-  Collection<envelope_segment> segmentCollection;
+  std::vector<xy_point> xyPointCollection;
+  std::vector<envelope_segment> segmentCollection;
   xy_point xy;
   envelope_segment seg;
 
@@ -28,28 +29,28 @@ int main (int argc, const char * argv[]) {
 
   // create an amplitude envelope:
   xy.x = 0.00; xy.y = 0.0;
-  xyPointCollection.add(xy);
+  xyPointCollection.push_back(xy);
   xy.x = 0.10; xy.y = 1;
-  xyPointCollection.add(xy);
+  xyPointCollection.push_back(xy);
   xy.x = 0.12; xy.y = 0.0;
-  xyPointCollection.add(xy);
+  xyPointCollection.push_back(xy);
   xy.x = 0.95; xy.y = 1;
-  xyPointCollection.add(xy);
+  xyPointCollection.push_back(xy);
   xy.x = 0.96; xy.y = 0.0;
-  xyPointCollection.add(xy);
+  xyPointCollection.push_back(xy);
   xy.x = 1;		xy.y = 0.0;
-  xyPointCollection.add(xy);
+  xyPointCollection.push_back(xy);
 
   seg.interType = LINEAR; seg.lengthType = FLEXIBLE; seg.timeValue = 1.5;
-  segmentCollection.add(seg);
+  segmentCollection.push_back(seg);
   seg.interType = LINEAR; seg.lengthType = FLEXIBLE; seg.timeValue = 1.5;
-  segmentCollection.add(seg);
+  segmentCollection.push_back(seg);
   seg.interType = LINEAR; seg.lengthType = FLEXIBLE; seg.timeValue = 4.0;
-  segmentCollection.add(seg);
+  segmentCollection.push_back(seg);
   seg.interType = LINEAR; seg.lengthType = FLEXIBLE; seg.timeValue = 3.0;
-  segmentCollection.add(seg);
+  segmentCollection.push_back(seg);
   seg.interType = LINEAR; seg.lengthType = FLEXIBLE;
-  segmentCollection.add(seg);
+  segmentCollection.push_back(seg);
 
   Envelope shape (xyPointCollection, segmentCollection);
 
@@ -59,12 +60,12 @@ int main (int argc, const char * argv[]) {
 
   // create a pan envelope:
   xy.x = 0.0; xy.y = 0.0;
-  xyPointCollection.add(xy);
+  xyPointCollection.push_back(xy);
   xy.x = 1.0; xy.y = 1.0;
-  xyPointCollection.add(xy);
+  xyPointCollection.push_back(xy);
 
   seg.interType = LINEAR; seg.lengthType = FIXED; seg.timeValue = 1;
-  segmentCollection.add(seg);
+  segmentCollection.push_back(seg);
 
   Envelope pan_left_to_right (xyPointCollection, segmentCollection);
   //Pan panL2R (pan_left_to_right);
@@ -90,7 +91,7 @@ int main (int argc, const char * argv[]) {
     }
 
   //score:
-  Score scor;
+  Score scor(1, 2, 44100);
 
   /*
    * This is the more advanced (and more customizable) means of
@@ -125,15 +126,15 @@ int main (int argc, const char * argv[]) {
    *  be as high as one desires.  Practical values probably range
    *  from around 0.05 to 1.50, but you can be the judge.
    */
-  Collection<envelope_segment> revsegmentCollection;
+  std::vector<envelope_segment> revsegmentCollection;
 
   envelope_segment revseg;
   revseg.x = 0.0; revseg.y = 0.0;
-  revsegmentCollection.add(revseg);
+  revsegmentCollection.push_back(revseg);
   revseg.x = 1.0; revseg.y = 1.0;
-  revsegmentCollection.add(revseg);
+  revsegmentCollection.push_back(revseg);
   revseg.interType = LINEAR; revseg.lengthType = FLEXIBLE;
-  revsegmentCollection.add(revseg);
+  revsegmentCollection.push_back(revseg);
 
 
   Envelope *percentReverb = new Envelope(pan_left_to_right);
@@ -148,22 +149,24 @@ int main (int argc, const char * argv[]) {
   scale[7]->setParam(DURATION, 15.0);
   scale[7]->setPartialParam(VIBRATO_AMP, .2);
   scale[7]->setPartialParam(VIBRATO_RATE, 8);
-  scale[7]->use_reverb(reverbObj);
-  scor.add(*scale[7]);
+  scale[7]->use_reverb(reverbObj); // the sound now owns the reverb and deletes it
+  scor.add(scale[7]);
+  scale[7] = NULL; // the score took it and deletes it after rendering
 
   scale[2]->setParam(START_TIME, 17.0); //this sound does not
   scale[2]->setParam(DURATION, 5.0);
-  scor.add(*scale[2]);
+  scor.add(scale[2]);
+  scale[2] = NULL; // the score took it and deletes it after rendering
 
   // render in one channel, 44100 Hz
-  MultiTrack* renderedScore = scor.render(2,44100);
+  MultiTrack* renderedScore = scor.doneAddingSounds();
     
   // write to file
   AuWriter::write(*renderedScore, "samplereverb_env.au");
     
   delete renderedScore;
-  delete reverbObj;
+  // reverbObj went with scale[7], and the reverb deletes percentReverb.
+  // the sounds the score never took:
   for(i=0;i<24;i++)
     delete scale[i];
-  delete percentReverb;
 }

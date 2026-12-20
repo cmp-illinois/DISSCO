@@ -1,3 +1,4 @@
+// Updated for the current LASS API (the examples had stopped compiling). -- Tony Chai, 2026
 #include "LASS.h"
 
 /**
@@ -10,42 +11,42 @@
 int main (int argc, const char * argv[]) {
 
     // Create one wave shape (using DVS)
-    Collection<xy_point> xyPointCollection;
-    Collection<envelope_segment> segmentCollection;
+    std::vector<xy_point> xyPointCollection;
+    std::vector<envelope_segment> segmentCollection;
     xy_point xy;
     envelope_segment seg;
 
     xy.x = 0.0; xy.y = 0.0;
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
     xy.x = 0.5; xy.y = 0.8;
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
     xy.x = 0.8; xy.y = 0.8;
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
     xy.x = 1.0; xy.y = 0.0;
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
     xy.x = 1.2; xy.y = 0.0;
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
     xy.x = 1.7; xy.y = 0.8;
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
     xy.x = 2.0; xy.y = 0.8;
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
     xy.x = 2.2; xy.y = 0.0;
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
 
     seg.interType = EXPONENTIAL; seg.lengthType = FLEXIBLE; seg.timeValue = .5;
-    segmentCollection.add(seg);
+    segmentCollection.push_back(seg);
     seg.interType = LINEAR; seg.lengthType = FLEXIBLE; seg.timeValue = .3;
-    segmentCollection.add(seg);
+    segmentCollection.push_back(seg);
     seg.interType = LINEAR; seg.lengthType = FLEXIBLE; seg.timeValue = .2;
-    segmentCollection.add(seg);
+    segmentCollection.push_back(seg);
     seg.interType = LINEAR; seg.lengthType = FLEXIBLE; seg.timeValue = .2;
-    segmentCollection.add(seg);
+    segmentCollection.push_back(seg);
     seg.interType = LINEAR; seg.lengthType = FLEXIBLE; seg.timeValue = .5;
-    segmentCollection.add(seg);
+    segmentCollection.push_back(seg);
     seg.interType = LINEAR; seg.lengthType = FLEXIBLE; seg.timeValue = .3;
-    segmentCollection.add(seg);
+    segmentCollection.push_back(seg);
     seg.interType = LINEAR; seg.lengthType = FLEXIBLE; seg.timeValue = .2;
-    segmentCollection.add(seg);
+    segmentCollection.push_back(seg);
 
     Envelope shape1 (xyPointCollection, segmentCollection);
 
@@ -55,25 +56,27 @@ int main (int argc, const char * argv[]) {
 
     // create a second wave shape (using DVS)
     xy.x = 0.0; xy.y = 0.0;
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
     xy.x = 0.2; xy.y = 0.8;
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
     xy.x = 0.4; xy.y = 0.5;
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
     xy.x = 1.0; xy.y = 0.0;
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
 
     seg.interType = LINEAR; seg.lengthType = FLEXIBLE; seg.timeValue = 1;
-    segmentCollection.add(seg);
+    segmentCollection.push_back(seg);
     seg.interType = LINEAR; seg.lengthType = FLEXIBLE; seg.timeValue = 1;
-    segmentCollection.add(seg);
+    segmentCollection.push_back(seg);
     seg.interType = LINEAR; seg.lengthType = FLEXIBLE; seg.timeValue = 3;
-    segmentCollection.add(seg);
+    segmentCollection.push_back(seg);
 
     Envelope shape2 (xyPointCollection, segmentCollection);
 
     // create two sounds:
-    Sound s1(4,440), s2(4,440*3.0/2.0);
+    // (the score deletes them after rendering)
+    Sound& s1 = *new Sound(4,440);
+    Sound& s2 = *new Sound(4,440*3.0/2.0);
 
     // adjust the partial balance:
     s1.get(0).setParam(RELATIVE_AMPLITUDE, 1.00);
@@ -99,12 +102,12 @@ int main (int argc, const char * argv[]) {
 
     // create a pan envelope:
     xy.x = 0.0; xy.y = 0.0;
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
     xy.x = 1.0; xy.y = 1.0;
-    xyPointCollection.add(xy);
+    xyPointCollection.push_back(xy);
 
     seg.interType = LINEAR; seg.lengthType = FLEXIBLE; seg.timeValue = 1;
-    segmentCollection.add(seg);
+    segmentCollection.push_back(seg);
 
     Envelope pan_left_to_right (xyPointCollection, segmentCollection);
     Pan panL2R (pan_left_to_right);
@@ -118,34 +121,33 @@ int main (int argc, const char * argv[]) {
     s2.setParam(LOUDNESS, 200);
     
     //score:
-    Score scor;
+    Score scor(1, 2, 44100);
 
     // Create our render object:
     float room_size = 0.3;
+    // A sound now owns its reverb and deletes it after rendering, while the
+    // score uses its reverb after that, so the score gets its own copy.
+    Reverb *scoreReverbObj = new Reverb(room_size, 44100);
     Reverb *reverbObj = new Reverb(room_size, 44100);
     room_size = 0.5;
     Reverb *reverbObj2 = new Reverb(room_size, 44100);
-    scor.use_reverb(reverbObj);
+    scor.use_reverb(scoreReverbObj);
 
     s1.setParam(START_TIME, 0.0);
     s1.use_reverb(reverbObj);
-    scor.add(s1);
+    scor.add(&s1);
 
     s2.setParam(START_TIME, 3.0);
     s2.use_reverb(reverbObj2);
-    scor.add(s2);
-
-    //output the xml!
-    scor.xml_print();
+    scor.add(&s2);
 
     // render in one channel, 44100 Hz:
-    MultiTrack* renderedScore = scor.render(2,44100);
+    MultiTrack* renderedScore = scor.doneAddingSounds();
     
     // write to file:
     AuWriter::write(*renderedScore, "sample0.au");
     
     delete renderedScore;
-    delete reverbObj;
-    delete reverbObj2;
+    delete scoreReverbObj; // reverbObj and reverbObj2 went with s1 and s2
 }
 
