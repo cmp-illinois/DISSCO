@@ -172,16 +172,23 @@ void Loudness::calculate(Sound& snd, m_rate_type rate)
             for (int i=0; i<NUM_BANDS; i++)
                 bandGamma[i] = CBands[i].getBandGamma(maxAmp);
             
-            // find the maximum band gamma:
-            m_value_type maxGamma = 0;
+            // find the band with the maximum band gamma:
+            // Bug fix: this loop copied the largest band gamma into band 0
+            // instead of remembering which band it was, so the index stayed 0.
+            // The formula below then left out band 0's own value and counted the
+            // loudest band twice (as the maximum and again, times its F factor,
+            // among the others), so sounds came out at a different loudness than
+            // asked for: a lone 1 kHz partial 1.1 dB too quiet. It now finds the
+            // loudest band and counts every other band once. -- Tony Chai, 2026
+            int maxBand = 0;
             for (int i=0; i<NUM_BANDS; i++)
-                if (bandGamma[i] > bandGamma[(int)maxGamma]) bandGamma[(int)maxGamma] = bandGamma[i];
+                if (bandGamma[i] > bandGamma[maxBand]) maxBand = i;
 
             // calculate the numerator:
             m_value_type gammaTotal = 0.0;
             for (int i=0; i<NUM_BANDS; i++)
-                if (i != maxGamma) gammaTotal = static_cast<m_value_type>(gammaTotal + bandGamma[i] * BANDS[i][F_FACTOR]);
-            m_value_type numerator = loudness / (bandGamma[(int)maxGamma] + gammaTotal);
+                if (i != maxBand) gammaTotal = static_cast<m_value_type>(gammaTotal + bandGamma[i] * BANDS[i][F_FACTOR]);
+            m_value_type numerator = loudness / (bandGamma[maxBand] + gammaTotal);
             
             // for each band:
             for (int b=0; b<NUM_BANDS; b++)
