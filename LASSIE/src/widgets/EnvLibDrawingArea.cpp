@@ -1,3 +1,4 @@
+#include "../ui/Theme.hpp"
 #include "EnvLibDrawingArea.hpp"
 #include "../windows/EnvelopeLibraryWindow.hpp"
 #include "../core/EnvelopeLibraryEntry.hpp"
@@ -189,7 +190,11 @@ void EnvLibDrawingArea::paintEvent(QPaintEvent* event)
 {
     Q_UNUSED(event);
     QPainter painter(this);
-    painter.fillRect(rect(), Qt::white);
+    painter.setRenderHint(QPainter::Antialiasing);
+    painter.setPen(Theme::color(Theme::Color::Rule));
+    painter.setBrush(Theme::color(Theme::Color::Page));
+    painter.drawRoundedRect(QRectF(rect()).adjusted(0.5, 0.5, -0.5, -0.5), 6, 6);
+    painter.setBrush(Qt::NoBrush);
 
     EnvelopeLibraryEntry* env = envelopeLibraryWindow->getActiveEnvelope();
     if (!env) return;
@@ -200,7 +205,7 @@ void EnvLibDrawingArea::paintEvent(QPaintEvent* event)
 
     // Draw grid lines
     painter.save();
-    QPen gridPen(QColor(220,220,220));
+    QPen gridPen(Theme::color(Theme::Color::Grid));
     gridPen.setStyle(Qt::DashLine);
     painter.setPen(gridPen);
     // Y-axis: four equal intervals across the current range.
@@ -216,7 +221,7 @@ void EnvLibDrawingArea::paintEvent(QPaintEvent* event)
     }
     // Y=1 remains a useful reference even when the graph includes higher values.
     gridPen.setStyle(Qt::SolidLine);
-    gridPen.setColor(QColor(170, 170, 170));
+    gridPen.setColor(Theme::color(Theme::Color::Rule));
     painter.setPen(gridPen);
     const double unityY = nodePosition(0.0, 1.0).y();
     painter.drawLine(QPointF(plot.left(), unityY), QPointF(plot.right(), unityY));
@@ -226,7 +231,7 @@ void EnvLibDrawingArea::paintEvent(QPaintEvent* event)
     QFont font = painter.font();
     font.setPointSize(10);
     painter.setFont(font);
-    painter.setPen(Qt::black);
+    painter.setPen(Theme::color(Theme::Color::Ink));
     // Y-axis labels sit outside the plot so they do not cover endpoint handles.
     for (int i = 0; i <= 4; ++i) {
         const double y = plot.bottom() - i * plot.height() / 4.0;
@@ -256,11 +261,11 @@ void EnvLibDrawingArea::paintEvent(QPaintEvent* event)
         QPen pen;
         // color by type (use dark/contrasting colors)
         if (seg->segmentType == envSegmentTypeLinear)
-            pen.setColor(Qt::blue); // Blue for linear
+            pen.setColor(Theme::color(Theme::Color::Linear)); // Blue for linear
         else if (seg->segmentType == envSegmentTypeExponential)
-            pen.setColor(Qt::red); // Red for exponential
+            pen.setColor(Theme::color(Theme::Color::Exponential)); // Red for exponential
         else
-            pen.setColor(Qt::darkGreen); // Dark green for spline
+            pen.setColor(Theme::color(Theme::Color::Spline)); // Green for spline
 
         pen.setWidth(seg->segmentProperty == envSegmentPropertyFixed ? 1 : 3);
         painter.setPen(pen);
@@ -311,7 +316,7 @@ void EnvLibDrawingArea::paintEvent(QPaintEvent* event)
         }
 
         // draw endpoints
-        painter.setBrush(Qt::black); // Black for node points
+        painter.setBrush(Theme::color(Theme::Color::Ink)); // Node points
         painter.setPen(Qt::NoPen);
         painter.drawEllipse(QPointF(x1,y1), 5,5);
         painter.drawEllipse(QPointF(x2,y2), 5,5);

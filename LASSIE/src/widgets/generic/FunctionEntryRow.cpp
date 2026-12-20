@@ -79,7 +79,7 @@ FunctionEntryRow::FunctionEntryRow(const QString& labelText,
 
     m_hBox    = new QHBoxLayout(this);
     // Set spacing between spectrum partial rows
-    m_hBox->setContentsMargins(0, 0, 0, 0);
+    m_hBox->setContentsMargins(0, 2, 0, 2);
     m_hBox->setSpacing(4);
 
     m_label   = new QLabel(labelText);
@@ -99,14 +99,8 @@ FunctionEntryRow::FunctionEntryRow(const QString& labelText,
     if(insVisible) { connect(m_insButton, &QPushButton::clicked, this, &FunctionEntryRow::onInsClicked); }
     connect(m_entry,    &QLineEdit::textChanged,         this, &FunctionEntryRow::onTextChanged);
     connect(m_entry,    &QLineEdit::cursorPositionChanged, this, [this](){ emit editFocused(m_entry); });
-    // Set spacing between spectrum partial rows
-    m_label->setFixedHeight(24);
-    m_entry->setFixedHeight(24);
-    if (fnVisible) { m_fnButton->setFixedHeight(24); }
-    if (rmVisible) { m_rmButton->setFixedHeight(24); }
-    if (insVisible) { m_insButton->setFixedHeight(24); }
-
-    setFixedHeight(28);
+    // The style decides the height, so the buttons are never cut off.
+    setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
 }
 
 QString FunctionEntryRow::getText() const {

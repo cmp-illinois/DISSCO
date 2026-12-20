@@ -1,3 +1,4 @@
+#include "../ui/Theme.hpp"
 #include "PostWindow.hpp"
 
 #include <QMessageBox>
@@ -17,7 +18,6 @@ PostWindow::PostWindow(QProcess *process, QWidget *parent)
 
     textEdit = new QTextEdit(this);
     textEdit->setReadOnly(true);
-    textEdit->setStyleSheet("background:white;");
 
     QToolBar *toolbar = new QToolBar(this);
     QAction *bigger = toolbar->addAction("Zoom in");
@@ -69,7 +69,7 @@ PostWindow::PostWindow(QProcess *process, QWidget *parent)
     connect(proc, &QProcess::started, this, [this] {
         resetProcessOutputState();
         appendColored(QStringLiteral("CMOD executable: %1").arg(proc->program()),
-                      Qt::black);
+                      QColor());
     });
 
     connect(proc, &QProcess::finished, this,
@@ -82,25 +82,25 @@ PostWindow::PostWindow(QProcess *process, QWidget *parent)
         const bool succeeded =
             exitStatus == QProcess::NormalExit && exitCode == 0;
         if (stopRequested) {
-            if (!succeeded) recolorStderr(Qt::red);
+            if (!succeeded) recolorStderr(Theme::color(Theme::Color::Error));
             appendColored(
                 QStringLiteral("*** Process exited after your stop request (%1; exit code %2) ***")
                     .arg(exitStatus == QProcess::CrashExit ? QStringLiteral("abnormal exit")
                          : succeeded ? QStringLiteral("normal exit") : QStringLiteral("failure"))
-                    .arg(exitCode), Qt::red);
+                    .arg(exitCode), Theme::color(Theme::Color::Error));
         } else if (succeeded) {
             appendColored(
                 "*** Process exited normally (exit code 0) ***",
-                Qt::black);
+                QColor());
         } else {
-            recolorStderr(Qt::red);
+            recolorStderr(Theme::color(Theme::Color::Error));
             const QString summary = exitStatus == QProcess::NormalExit
                 ? QStringLiteral("*** Process failed (exit code %1) ***")
                       .arg(exitCode)
                 : QStringLiteral(
                       "*** Process crashed (abnormal exit; exit code %1) ***")
                       .arg(exitCode);
-            appendColored(summary, Qt::red);
+            appendColored(summary, Theme::color(Theme::Color::Error));
             if (exitStatus == QProcess::CrashExit) {
                 appendColored(
                     QStringLiteral(
@@ -108,7 +108,7 @@ PostWindow::PostWindow(QProcess *process, QWidget *parent)
                         "Suggestion: Check the CMOD executable path above. If the problem persists, "
                         "send the DISSCO developers the project file, seed, and full output. "
                         "The exit code alone does not identify the cause."),
-                    Qt::red);
+                    Theme::color(Theme::Color::Error));
             }
         }
     });
@@ -123,7 +123,7 @@ PostWindow::PostWindow(QProcess *process, QWidget *parent)
                     "Suggestion: Check that this executable exists and can be run. "
                     "Rebuild or reinstall DISSCO if the executable or its required libraries are missing.")
                     .arg(proc->errorString(), proc->program()),
-                Qt::red);
+                Theme::color(Theme::Color::Error));
         }
     });
     
@@ -168,7 +168,7 @@ void PostWindow::closeEvent(QCloseEvent *event)
 void PostWindow::appendColored(const QString &text, const QColor &color)
 {
     QTextCharFormat fmt;
-    fmt.setForeground(color);
+    if (color.isValid()) fmt.setForeground(color); // otherwise the theme's text color
 
     textEdit->setCurrentCharFormat(fmt);
     textEdit->append(text);
@@ -186,7 +186,6 @@ void PostWindow::appendProcessText(const QString &text, bool fromStderr)
     cursor.movePosition(QTextCursor::End);
 
     QTextCharFormat format;
-    format.setForeground(Qt::black);
 
     const int start = cursor.position();
     cursor.insertText(text, format);
@@ -256,14 +255,14 @@ void PostWindow::termProcess()
 {
     stopRequested = true;
     proc->terminate();
-    appendColored("*** User requested process terminate ***", Qt::red);
+    appendColored("*** User requested process terminate ***", Theme::color(Theme::Color::Error));
 }
 
 void PostWindow::killProcess()
 {
     stopRequested = true;
     proc->kill();
-    appendColored("*** Process killed by user ***", Qt::red);
+    appendColored("*** Process killed by user ***", Theme::color(Theme::Color::Error));
 }
 
 void PostWindow::runProcess()

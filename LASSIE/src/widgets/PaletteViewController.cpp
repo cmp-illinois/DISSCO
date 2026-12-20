@@ -1,3 +1,4 @@
+#include "../ui/Theme.hpp"
 #include "PaletteViewController.hpp"
 #include "ProjectViewController.hpp"
 #include "../core/event_struct.hpp"
@@ -5,6 +6,7 @@
 #include "../core/LayerReferenceUtils.hpp"
 #include "../inst.hpp"
 
+#include <QStyledItemDelegate>
 #include <QVBoxLayout>
 #include <QLabel>
 #include <QTreeView>
@@ -33,13 +35,31 @@ protected:
     }
 };
 
+namespace {
+
+/// Shows an object's type in a quieter color, and nothing for a folder.
+class TypeColumnDelegate : public QStyledItemDelegate {
+public:
+    using QStyledItemDelegate::QStyledItemDelegate;
+
+protected:
+    void initStyleOption(QStyleOptionViewItem* option, const QModelIndex& index) const override
+    {
+        QStyledItemDelegate::initStyleOption(option, index);
+        if (!index.parent().isValid()) option->text.clear();
+        option->palette.setColor(QPalette::Text, Theme::color(Theme::Color::Muted));
+    }
+};
+
+} // namespace
+
 PaletteViewController::PaletteViewController(ProjectView* projectView)
     : QWidget(nullptr), projectView(projectView)
 {
     // Creates Objects List layout and label
     auto* layout = new QVBoxLayout(this);
     QLabel* label = new QLabel("Objects List");
-    label->setAlignment(Qt::AlignCenter);
+    label->setObjectName("objectsListLabel");
     layout->addWidget(label);
 
     // Creates Tree View
@@ -56,7 +76,14 @@ PaletteViewController::PaletteViewController(ProjectView* projectView)
 
     treeView->setModel(proxyModel);
     proxyModel->sort(1, Qt::AscendingOrder);
-    treeView->header()->setSectionResizeMode(QHeaderView::Fixed);
+    // Names come first, with the tree's arrows; the model's columns stay as they are.
+    treeView->setItemDelegateForColumn(0, new TypeColumnDelegate(treeView));
+    treeView->setTreePosition(1);
+    treeView->header()->moveSection(1, 0);
+    treeView->header()->setStretchLastSection(false);
+    treeView->header()->setSectionResizeMode(0, QHeaderView::Fixed);
+    treeView->header()->setSectionResizeMode(1, QHeaderView::Stretch);
+    treeView->header()->resizeSection(0, 92);
     layout->addWidget(treeView, 1);
     treeView->setDragEnabled(true);
 
