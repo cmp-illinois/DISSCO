@@ -93,9 +93,14 @@ enum PartialStaticParam
 *	- PHASE_RATE_ENV
 *		- The phase-modulation oscillator rate, expressed in Hz.
 *   - RING_MOD_AMP
-*       - The amplitude of the ring modulation sine wave.
-*       - Given as a scaling factor: 0 produces silence; 1 gives
-*         a multiplier ranging from -1 to +1.
+*       - The depth of ring modulation: how much of the partial is
+*         multiplied by the ring modulation sine wave.
+*       - 0 leaves the partial unchanged; 1 is full ring modulation
+*         (the partial is multiplied by a sine from -1 to +1, so its
+*         pitch is replaced by two sidebands at pitch +/- RING_MOD_RATE);
+*         values in between mix the two.
+*       - Bug fix: this said 0 produces silence, but 0 leaves the
+*         partial unchanged (every partial starts at 0). -- Tony Chai, 2026
 *   - RING_MOD_RATE
 *       - The frequency of the ring modulation sine wave.
 *       - Given in Hz.

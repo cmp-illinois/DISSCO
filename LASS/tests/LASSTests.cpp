@@ -21,6 +21,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <ctime>
 #include <cstdint>
 #include <iostream>
@@ -570,6 +571,283 @@ void expectIdenticalMix(MultiTrack& actual, MultiTrack& expected, const std::str
     }
 }
 
+// The overlapping sounds the Score tests mix: sound k has 3 partials at
+// 220 + 31k Hz, lasts 0.25 s, and starts at k/16 s, so about four sound at
+// once. k/16 s is a whole number of quarter-samples at 44100 Hz, so where
+// each sound lands is exact (no rounding to argue about).
+constexpr int scoreSoundCount = 16;
+
+Sound* makeScoreSound(int k)
+{
+    Sound* sound = new Sound(3, static_cast<m_value_type>(220 + 31 * k));
+    sound->setParam(DURATION, 0.25);
+    sound->setParam(START_TIME, static_cast<m_value_type>(k / 16.0));
+    return sound;
+}
+
+// Mixes all the score sounds with a Score using `threads` render threads.
+std::unique_ptr<MultiTrack> mixScore(int threads)
+{
+    Score score(threads, scoreChannels, scoreRate);
+    for (int k = 0; k < scoreSoundCount; k++)
+        score.add(makeScoreSound(k));  // the Score deletes each sound once rendered
+    return std::unique_ptr<MultiTrack>(score.doneAddingSounds());
+}
+
+// A Score must give the same mix every time, whatever the number of render
+// threads, and that mix must be every sound added in at its start time.
+// Floating-point sums depend on the order they're added in, and the Score
+// used to mix sounds in whatever order the threads finished them, so
+// the same piece could come out a few bits different from run to run.
+// This test runs the Score's real threads (1 and 4 of them, 3 runs each),
+// which no other test does: the CMOD example projects use 1 thread.
+// -- Tony Chai, 2026
+void testScoreMixesTheSameWayEveryTime()
+{
+    // Building a Score switches Track's amplitude tracking for its clipping
+    // mode; put it back afterwards so later tests aren't affected.
+    const bool amplitudeTrackingBefore = Track::amplitudeTrackingEnabled();
+
+    // The reference: each sound rendered on its own, added up in double
+    // precision at its start sample.
+    const m_sample_count_type lastEnd = static_cast<m_sample_count_type>(
+        ((scoreSoundCount - 1) / 16.0 + 0.25) * scoreRate);
+    std::vector<std::vector<double>> reference(scoreChannels, std::vector<double>(lastEnd, 0.0));
+    for (int k = 0; k < scoreSoundCount; k++) {
+        std::unique_ptr<Sound> sound(makeScoreSound(k));
+        std::unique_ptr<MultiTrack> alone(sound->render(scoreChannels, scoreRate));
+        const m_sample_count_type start =
+            static_cast<m_sample_count_type>(k / 16.0 * scoreRate);
+        for (int c = 0; c < scoreChannels; c++) {
+            SoundSample& wave = alone->get(c)->getWave();
+            for (m_sample_count_type i = 0;
+                 i < wave.getSampleCount() && start + i < lastEnd; i++)
+                reference[c][start + i] += wave[i];
+        }
+    }
+
+    std::unique_ptr<MultiTrack> first = mixScore(1);
+    Track::setAmplitudeTracking(amplitudeTrackingBefore);
+
+    // The first mix holds every sound, each at its start time.
+    expect(first->size() == scoreChannels, "expected " + std::to_string(scoreChannels)
+                                               + " channels, got "
+                                               + std::to_string(first->size()));
+    for (int c = 0; c < first->size() && c < scoreChannels; c++) {
+        SoundSample& wave = first->get(c)->getWave();
+        const std::string channel = "1 thread, channel " + std::to_string(c);
+        expect(wave.getSampleCount() >= lastEnd,
+               channel + ": the mix has " + std::to_string(wave.getSampleCount())
+                   + " samples, too short for the last sound (ends at sample "
+                   + std::to_string(lastEnd) + ")");
+        double peak = 0.0, worst = 0.0;
+        m_sample_count_type worstAt = 0;
+        for (m_sample_count_type i = 0; i < wave.getSampleCount(); i++) {
+            const double expected = i < lastEnd ? reference[c][i] : 0.0;
+            peak = std::max(peak, std::abs(expected));
+            if (std::abs(wave[i] - expected) > worst) {
+                worst = std::abs(wave[i] - expected);
+                worstAt = i;
+            }
+        }
+        expect(peak > 1e-4, channel + ": the reference is silent, so the comparison proves nothing");
+        // The Score adds in float, the reference in double. A sound with no
+        // loudness set peaks in the hundreds, where float rounding is about
+        // 1e-4, so the limit scales with the peak: 1e-5 of it is well above
+        // that rounding and far below one misplaced or missing sound.
+        expect(worst <= 1e-5 * peak, channel + ": the mix isn't the sounds added at their "
+                                         "start times (off by " + std::to_string(worst)
+                                         + " at sample " + std::to_string(worstAt)
+                                         + ", peak " + std::to_string(peak) + ")");
+    }
+
+    // Every later mix, with 1 or 4 threads, is bit-for-bit the same.
+    for (int threads : {1, 4}) {
+        for (int run = 1; run <= 3; run++) {
+            if (threads == 1 && run == 1)
+                continue;  // that's `first`
+            std::unique_ptr<MultiTrack> again = mixScore(threads);
+            Track::setAmplitudeTracking(amplitudeTrackingBefore);
+            expectIdenticalMix(*again, *first,
+                               std::to_string(threads) + " thread(s), run "
+                                   + std::to_string(run) + " vs the first 1-thread run");
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Ring modulation (RING_MOD_AMP = depth, RING_MOD_RATE = Hz), added in #236.
+// At depth m, a partial's amplitude is multiplied by (1 - m) + m*sin(2*pi*rate*t).
+// So a 440 Hz partial ring-modulated at 100 Hz keeps (1 - m) of its 440 Hz
+// tone and gains two sidebands, at 440 - 100 = 340 Hz and 440 + 100 = 540 Hz,
+// each m/2 as loud as the original tone. These tests check that in the audio.
+// -- Tony Chai, 2026
+
+constexpr m_rate_type ringRate = 44100;
+constexpr double ringCarrier = 440.0;
+constexpr double ringModulator = 100.0;
+
+// Renders one second of a one-partial 440 Hz sound into one channel, ring
+// modulated at 100 Hz with the given depth (no ring modulation if depth < 0).
+std::unique_ptr<MultiTrack> renderRingModulated(double depth)
+{
+    Sound sound(1, ringCarrier);
+    sound.setParam(DURATION, 1.0);
+    if (depth >= 0) {
+        sound.setPartialParam(RING_MOD_AMP, static_cast<m_value_type>(depth));
+        sound.setPartialParam(RING_MOD_RATE, static_cast<m_value_type>(ringModulator));
+    }
+    return std::unique_ptr<MultiTrack>(sound.render(1, ringRate));
+}
+
+// How loud the wave is at one frequency: the size of the sine at `frequency`
+// Hz in its first second. Every frequency used here is a whole number of Hz,
+// so the tones don't leak into each other over exactly one second.
+double loudnessAt(SoundSample& wave, double frequency)
+{
+    const m_sample_count_type count = std::min<m_sample_count_type>(wave.getSampleCount(), ringRate);
+    double re = 0.0, im = 0.0;
+    for (m_sample_count_type i = 0; i < count; i++) {
+        const double angle = 2.0 * M_PI * frequency * static_cast<double>(i) / ringRate;
+        re += wave[i] * std::cos(angle);
+        im += wave[i] * std::sin(angle);
+    }
+    return 2.0 * std::sqrt(re * re + im * im) / static_cast<double>(count);
+}
+
+// Checks the 340, 440 and 540 Hz content of a ring-modulated sound against
+// the plain sound's 440 Hz loudness (each given as a fraction of it, +/- 0.02).
+void expectRingModulationSpectrum(double depth, double expectedCarrier, double expectedSideband)
+{
+    std::unique_ptr<MultiTrack> plain = renderRingModulated(-1);
+    std::unique_ptr<MultiTrack> modulated = renderRingModulated(depth);
+    const double original = loudnessAt(plain->get(0)->getWave(), ringCarrier);
+    expect(original > 1e-4, "the plain 440 Hz sound is silent, so nothing can be compared");
+    if (original <= 1e-4)
+        return;
+
+    SoundSample& wave = modulated->get(0)->getWave();
+    expect(wave.getSampleCount() == plain->get(0)->getWave().getSampleCount(),
+           "ring modulation changed the sound's length: " + std::to_string(wave.getSampleCount())
+               + " samples instead of "
+               + std::to_string(plain->get(0)->getWave().getSampleCount()));
+    const std::string at = "at depth " + std::to_string(depth) + ", ";
+    const struct {
+        double frequency;
+        double expected;
+        const char* what;
+    } tones[] = {
+        {ringCarrier, expectedCarrier, "the original 440 Hz tone"},
+        {ringCarrier - ringModulator, expectedSideband, "the lower sideband (340 Hz)"},
+        {ringCarrier + ringModulator, expectedSideband, "the upper sideband (540 Hz)"},
+    };
+    for (const auto& tone : tones) {
+        const double fraction = loudnessAt(wave, tone.frequency) / original;
+        expect(std::abs(fraction - tone.expected) <= 0.02,
+               at + tone.what + " should be " + std::to_string(tone.expected)
+                   + " as loud as the unmodulated tone, but is " + std::to_string(fraction));
+    }
+}
+
+// Depth 0 must leave the sound exactly as it was, whatever the rate (every
+// sound has depth 0 unless a RING_MOD modifier is used, so this guards all
+// existing projects' audio).
+void testRingModulationAtDepthZeroChangesNothing()
+{
+    std::unique_ptr<MultiTrack> plain = renderRingModulated(-1);
+    std::unique_ptr<MultiTrack> depthZero = renderRingModulated(0.0);
+    expectIdenticalMix(*depthZero, *plain, "depth 0 at 100 Hz vs no ring modulation");
+}
+
+// Depth 1 is classic ring modulation: the 440 Hz tone is gone, replaced by
+// 340 and 540 Hz, each half as loud.
+void testRingModulationAtFullDepthReplacesThePitchWithSidebands()
+{
+    expectRingModulationSpectrum(1.0, 0.0, 0.5);
+}
+
+// Depth 0.5 is half-and-half: half of the 440 Hz tone stays, and each
+// sideband is a quarter as loud as the original tone.
+void testRingModulationAtHalfDepthKeepsHalfThePitch()
+{
+    expectRingModulationSpectrum(0.5, 0.5, 0.25);
+}
+
+// ---------------------------------------------------------------------------
+// Clipping management. ANTICLIP, SCALE and CHANNEL_SCALE must bring a mix whose
+// sounds peak in the hundreds down to full scale (a peak of at most 1).
+// cmod uses CHANNEL_ANTICLIP; these modes are for programs that use LASS
+// directly. -- Tony Chai, 2026
+
+// Mixes the given sounds with one Score in `mode` (1 channel) and returns the
+// mix's peak. Puts Track's amplitude tracking back afterwards.
+double peakOfMix(Score::ClippingManagementMode mode, const std::vector<Sound*>& sounds)
+{
+    const bool amplitudeTrackingBefore = Track::amplitudeTrackingEnabled();
+    Score score(1, 1, 44100);
+    score.setClippingManagementMode(mode);
+    for (Sound* sound : sounds)
+        score.add(sound);  // the Score deletes each sound once rendered
+    std::unique_ptr<MultiTrack> mix(score.doneAddingSounds());
+    Track::setAmplitudeTracking(amplitudeTrackingBefore);
+    double peak = 0.0;
+    SoundSample& wave = mix->get(0)->getWave();
+    for (m_sample_count_type i = 0; i < wave.getSampleCount(); i++)
+        peak = std::max(peak, static_cast<double>(std::abs(wave[i])));
+    return peak;
+}
+
+Sound* clipTestSound(double frequency, double duration, double ringDepth)
+{
+    Sound* sound = new Sound(1, static_cast<m_value_type>(frequency));
+    sound->setParam(DURATION, static_cast<m_value_type>(duration));
+    sound->setParam(START_TIME, 0.0f);
+    if (ringDepth > 0) {
+        sound->setPartialParam(RING_MOD_AMP, static_cast<m_value_type>(ringDepth));
+        sound->setPartialParam(RING_MOD_RATE, 2.0f);
+    }
+    return sound;
+}
+
+// Ring modulation makes a partial's amplitude negative half the time. ANTICLIP
+// must still keep a ring-modulated mix at full scale (the peak was 2461
+// for one sound and 4.75 for two).
+void testAnticlipHandlesRingModulation()
+{
+    const double one = peakOfMix(Score::ANTICLIP, {clipTestSound(440, 2.0, 1.0)});
+    expect(one > 1e-4 && one <= 1.0 + 1e-5,
+           "one ring-modulated sound: ANTICLIP should give a peak of at most 1, got "
+               + std::to_string(one));
+    const double two = peakOfMix(Score::ANTICLIP,
+                                 {clipTestSound(440, 2.0, 1.0), clipTestSound(660, 2.0, 0.0)});
+    expect(two > 1e-4 && two <= 1.0 + 1e-5,
+           "two sounds, one ring-modulated: ANTICLIP should give a peak of at most 1, got "
+               + std::to_string(two));
+}
+
+// Every clipping mode must work for a piece of half a second, which never
+// outgrows the Score's first buffer (SCALE, CHANNEL_SCALE and ANTICLIP
+// crashed, because that buffer had no amplitude track). If this crashes, the
+// last "RUN" line names this test.
+void testClippingModesWorkForAShortPiece()
+{
+    const struct {
+        Score::ClippingManagementMode mode;
+        const char* name;
+    } modes[] = {
+        {Score::SCALE, "SCALE"},
+        {Score::CHANNEL_SCALE, "CHANNEL_SCALE"},
+        {Score::ANTICLIP, "ANTICLIP"},
+        {Score::CHANNEL_ANTICLIP, "CHANNEL_ANTICLIP"},
+    };
+    for (const auto& m : modes) {
+        const double peak = peakOfMix(m.mode, {clipTestSound(440, 0.5, 0.0)});
+        expect(peak > 1e-4 && peak <= 1.0 + 1e-5,
+               std::string(m.name) + ": a 0.5-second piece should come out at full scale "
+                   "(peak above 0, at most 1), got " + std::to_string(peak));
+    }
+}
+
 //----------------------------------------------------------------------------//
 // LASS's random effects: amplitude and frequency transients, the noise wave
 // (WAVE_TYPE 1) and DETUNE's random spread.
@@ -961,6 +1239,12 @@ int main()
     runTest("testPanSingleChannelIsUnscaled", testPanSingleChannelIsUnscaled, failedTests);
     runTest("testSoundRendersItsPitchAndLength", testSoundRendersItsPitchAndLength, failedTests);
     runTest("testALongPieceOfShortSoundsMixesExactly", testALongPieceOfShortSoundsMixesExactly, failedTests);
+    runTest("testScoreMixesTheSameWayEveryTime", testScoreMixesTheSameWayEveryTime, failedTests);
+    runTest("testRingModulationAtDepthZeroChangesNothing", testRingModulationAtDepthZeroChangesNothing, failedTests);
+    runTest("testRingModulationAtFullDepthReplacesThePitchWithSidebands", testRingModulationAtFullDepthReplacesThePitchWithSidebands, failedTests);
+    runTest("testRingModulationAtHalfDepthKeepsHalfThePitch", testRingModulationAtHalfDepthKeepsHalfThePitch, failedTests);
+    runTest("testAnticlipHandlesRingModulation", testAnticlipHandlesRingModulation, failedTests);
+    runTest("testClippingModesWorkForAShortPiece", testClippingModesWorkForAShortPiece, failedTests);
     runTest("testASoundsPartialsGetTheirTransientsTogether", testASoundsPartialsGetTheirTransientsTogether, failedTests);
     runTest("testPartialsWithTheirOwnTransientsSwellOnTheirOwn", testPartialsWithTheirOwnTransientsSwellOnTheirOwn, failedTests);
     runTest("testNoisePartialsOfASoundKeepTheirLoudness", testNoisePartialsOfASoundKeepTheirLoudness, failedTests);

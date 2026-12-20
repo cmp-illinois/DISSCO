@@ -151,57 +151,45 @@ ExponentialInterpolatorIterator* ExponentialInterpolatorIterator::clone()
 
 m_value_type& ExponentialInterpolatorIterator::next()
 {
-    if( queue_.empty() ) return value_;
-
-    // A copy, as in the Linear and CubicSpline iterators: with a reference,
-    // "e = queue_.front()" below wrote the next entry into the list node that
-    // pop_front() had just freed (heap-use-after-free, found by ASan on VT2).
-    Entry e = queue_.front();
-    if( ! stepsLeft_ ) // we're at the beginning of an entry, so just return
-                       // that value and set up the steps for the next
+    // Gives the next value of the current exponential segment, starting a
+    // new segment (the next queued entry) when the current one is used up.
+    //
+    // Bug fix: every exponential segment skipped its start value. Its
+    // values were taken at steps 1, 2, ... n of its n steps, so a rise from 0
+    // started at 0.0017 and Envelope::getValue read 0.969 at the start of a
+    // fall from 1; a start or end of exactly 0 was also replaced by 0.0001.
+    // Now, as in the linear iterator, a segment gives its values at steps
+    // 0, 1, ... n-1, starting exactly at its start value (the formula never
+    // divides by the values, so 0 needs no replacing). -- Tony Chai, 2026
+    while (stepsLeft_ == 0)
     {
-        stepsLeft_ = e.steps_;
-        value_ = e.v_from_;
-    }
-    if (stepsLeft_ > 0)
-    {
-        stepsLeft_--;
-        m_value_type y1 = e.v_from_;
-	    m_value_type y2 = e.v_to_;
-        // m_value_type dy;
-
-        if( y1 == 0 )
-            y1 = .0001f;
-        if( y2 == 0 )
-            y2 = .0001f;
-
-        m_value_type alpha = 3;
-        if (y1 > y2)
-        {
-            alpha = -alpha;
-        }
-
-        // unused parameter dy
-        // dy = (y2 - y1) / y1;
-	    m_time_type t1 = e.t_from_;
-        m_time_type t2 = e.t_to_;
-        m_time_type t = (((t2 - t1) / e.steps_) * (e.steps_ - stepsLeft_)) + t1;
-        m_value_type I = (t - t1) / (t2 - t1);
-        m_value_type base = 2.718282f;
-        value_ = y1 + (y2 - y1) * ((1 - pow (base, (I * alpha))) / (1 - pow (base, alpha)));
-    }
-
-    if( ! stepsLeft_ )
-    {
+        if (queue_.empty()) return value_;   // reading past the end
+        // A copy, as in the Linear and CubicSpline iterators (a reference
+        // into the list would dangle after pop_front; Alex, #242).
+        current_ = queue_.front();
         queue_.pop_front();
-        if( queue_.empty() ) return value_;
-        e = queue_.front();
-        stepsLeft_ = e.steps_;
-        value_ = e.v_from_;
+        stepsLeft_ = current_.steps_;
+        step_ = 0;
     }
 
+    const m_value_type y1 = current_.v_from_;
+    const m_value_type y2 = current_.v_to_;
+    m_value_type alpha = 3;
+    if (y1 > y2)
+    {
+        alpha = -alpha;
+    }
+
+    // Where this step lies in the segment, from 0 (its start) towards 1.
+    const m_value_type I = static_cast<m_value_type>(step_) / static_cast<m_value_type>(current_.steps_);
+    const m_value_type base = 2.718282f;
+    value_ = y1 + (y2 - y1) * ((1 - pow (base, (I * alpha))) / (1 - pow (base, alpha)));
+
+    step_++;
+    stepsLeft_--;
     return value_;
 }
+
 
 CubicSplineInterpolatorIterator::CubicSplineInterpolatorIterator()
   : x0(-1), y0(-1), x3(0), y3(0)

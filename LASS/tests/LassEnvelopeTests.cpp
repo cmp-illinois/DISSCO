@@ -185,32 +185,47 @@ double exponentialCurve(double y1, double y2, double i)
 
 // Exponential segments curve: a rise stays low for most of its length and
 // shoots up at the end; a fall drops quickly and then flattens out. Each
-// value may be the curve at that point or one table step (1%) later, but
-// not a different curve.
+// segment starts exactly at its first point (it used to start one table
+// step, 1%, late, so a rise from 0 began at 0.0017 and a fall from 1 at 0.969).
 void testExponentialCurvesBendTheRightWay()
 {
     auto expectOnCurve = [](Envelope& envelope, double y1, double y2, double i,
                             const std::string& message) {
-        const double actual = envelope.getValue(static_cast<m_value_type>(i), 1);
-        const double a = exponentialCurve(y1, y2, i);
-        const double b = exponentialCurve(y1, y2, std::min(i + 0.01, 1.0));
-        const double tolerance = 2.0e-3;  // y=0 is drawn as 0.0001, plus float rounding
-        if (actual < std::min(a, b) - tolerance || actual > std::max(a, b) + tolerance)
-            expect(false, message + ": expected between " + text(std::min(a, b)) + " and "
-                              + text(std::max(a, b)) + ", got " + text(actual));
+        expectNear(envelope.getValue(static_cast<m_value_type>(i), 1),
+                   exponentialCurve(y1, y2, i), message);
     };
 
     Envelope rise = makeEnvelope({{0, 0}, {1, 1}}, EXPONENTIAL);
-    expectOnCurve(rise, 0, 1, 0, "exponential rise at its start");
+    expectNear(rise.getValue(0, 1), 0.0, "exponential rise from 0 starts at exactly 0", 0.0);
     expectOnCurve(rise, 0, 1, 0.5, "exponential rise halfway (well below a straight line's 0.5)");
     expectOnCurve(rise, 0, 1, 0.9, "exponential rise at 90%");
     expectNear(rise.getValue(1, 1), 1.0, "exponential rise at its end");
 
     Envelope fall = makeEnvelope({{0, 1}, {1, 0}}, EXPONENTIAL);
-    expectOnCurve(fall, 1, 0, 0, "exponential fall at its start");
+    expectNear(fall.getValue(0, 1), 1.0, "exponential fall from 1 starts at exactly 1", 0.0);
     expectOnCurve(fall, 1, 0, 0.5, "exponential fall halfway (well below a straight line's 0.5)");
     expectOnCurve(fall, 1, 0, 0.9, "exponential fall at 90%");
     expectNear(fall.getValue(1, 1), 0.0, "exponential fall at its end", 1.0e-3);
+}
+
+// Played sample by sample, every exponential segment starts exactly at its
+// first point and follows the curve from there, like a linear segment
+// does. Two segments: a rise from 0 to 1, then a fall back to 0.2.
+void testExponentialSegmentsPlayFromTheirStart()
+{
+    Envelope shape = makeEnvelope({{0, 0}, {0.5f, 1}, {1, 0.2f}}, EXPONENTIAL);
+    std::vector<double> samples = playSamples(shape, 1, 100, 100);
+    require(samples.size() == 100,
+            "the iterator should give at least 100 samples for 1 s at 100 Hz, got "
+                + std::to_string(samples.size()));
+    expectNear(samples[0], 0.0, "the rise's first sample is its start, 0", 0.0);
+    for (int k : {10, 25, 40})
+        expectNear(samples[k], exponentialCurve(0, 1, k / 50.0),
+                   "rise sample " + std::to_string(k) + " is on the curve");
+    expectNear(samples[50], 1.0, "the fall's first sample is its start, 1", 0.0);
+    for (int k : {60, 75, 90})
+        expectNear(samples[k], exponentialCurve(1, 0.2, (k - 50) / 50.0),
+                   "fall sample " + std::to_string(k) + " is on the curve");
 }
 
 // ---------------------------------------------------------------------------
@@ -524,6 +539,7 @@ int main()
     runTest("testShortDurationDoesNotChangeTheEnvelope", testShortDurationDoesNotChangeTheEnvelope, failedTests);
     runTest("testAllFixedSegmentsScaleToFit", testAllFixedSegmentsScaleToFit, failedTests);
     runTest("testExponentialCurvesBendTheRightWay", testExponentialCurvesBendTheRightWay, failedTests);
+    runTest("testExponentialSegmentsPlayFromTheirStart", testExponentialSegmentsPlayFromTheirStart, failedTests);
     runTest("testValueIteratorPlaysTheShapeSampleBySample", testValueIteratorPlaysTheShapeSampleBySample, failedTests);
     runTest("testValueIteratorMatchesGetValue", testValueIteratorMatchesGetValue, failedTests);
     runTest("testCopiedIteratorContinuesIndependently", testCopiedIteratorContinuesIndependently, failedTests);
