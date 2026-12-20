@@ -235,9 +235,8 @@ public:
 
 	/**
 	 * Give render() a private random stream (see RenderRandom.h) for its
-	 * transients and random wave, instead of reseeding and drawing from the
-	 * global rand() stream. Sound::render sets this when its Score has a
-	 * render seed; std::nullopt (the default) keeps the global stream.
+	 * transients and random wave. Sound::render sets this; with
+	 * std::nullopt (the default) every render() gets new random numbers.
 	 **/
 	void setRenderSeed(std::optional<std::uint64_t> seed) { renderSeed_ = seed; }
 
@@ -269,7 +268,7 @@ public:
 	/**
 	 * The seed `effect` draws from in render() (and in the CUDA renderer):
 	 * from this partial's own seed or the sound's shared one, as set above.
-	 * std::nullopt without a render seed (the global rand() stream is used).
+	 * std::nullopt without a render seed (render() then picks a new one).
 	 **/
 	std::optional<std::uint64_t> randomSeedFor(RandomEffect effect) const;
 

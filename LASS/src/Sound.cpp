@@ -241,25 +241,17 @@ MultiTrack* Sound::render(
     //------------------
     // do the detuning setup 
     //------------------
-    // With a render seed, stream 0 is for this sound's detune draws and
-    // stream i+1 is partial i's; otherwise everything uses the global stream.
+    // Stream 0 is for this sound's detune draws and stream i+1 is partial i's.
+    // Without a render seed, each render gets a new one.
     // Bug fix: the partials also get a stream they share, for transients and
     // noise applied by SOUND (see Partial::setSoundRenderSeed); before, each
     // partial always used its own. -- Tony Chai, 2026
-    std::optional<RenderRandom> detuneRandom;
-    if (renderSeed_)
-      detuneRandom.emplace(RenderRandom::derive(*renderSeed_, 0));
-    RenderRandom* detuneRandomPtr = detuneRandom ? &*detuneRandom : nullptr;
+    const std::uint64_t seed = renderSeed_ ? *renderSeed_ : RenderRandom::unseeded();
+    RenderRandom detuneRandom(RenderRandom::derive(seed, 0));
     constexpr std::uint64_t sharedStream = ~std::uint64_t(0);
     for (size_t index = 0; index < partials_.size(); ++index) {
-      partials_[index].setRenderSeed(
-          renderSeed_ ? std::optional<std::uint64_t>(
-                            RenderRandom::derive(*renderSeed_, index + 1))
-                      : std::nullopt);
-      partials_[index].setSoundRenderSeed(
-          renderSeed_ ? std::optional<std::uint64_t>(
-                            RenderRandom::derive(*renderSeed_, sharedStream))
-                      : std::nullopt);
+      partials_[index].setRenderSeed(RenderRandom::derive(seed, index + 1));
+      partials_[index].setSoundRenderSeed(RenderRandom::derive(seed, sharedStream));
     }
 
     if (size() != 0) {
@@ -281,14 +273,14 @@ MultiTrack* Sound::render(
           // Each partial always draws its envelope (and its random number).
           if (soundDetune.velocity == 0.5){
 	    LinearInterpolator dv;
-            setup_detuning_env(&dv, soundDetune, detuneRandomPtr);
+            setup_detuning_env(&dv, soundDetune, detuneRandom);
             // With no spread the envelope is a flat 1.0 (no detune). Skip it
             // so an envelope set directly on the partial is not overwritten.
             if (soundDetune.spread != 0.0)
               partial.setParam(DETUNING_ENV,dv);
   	  } else{
             ExponentialInterpolator detuning_env;
-            setup_detuning_env(&detuning_env, soundDetune, detuneRandomPtr);
+            setup_detuning_env(&detuning_env, soundDetune, detuneRandom);
             if (soundDetune.spread != 0.0)
               partial.setParam(DETUNING_ENV,detuning_env);
 	  }
@@ -489,15 +481,10 @@ void Sound::use_filter(Filter *newFilterObj){
 
 
 //----------------------------------------------------------------------------//
-long Sound::detuneDraw(RenderRandom* random)
-{
-  return random ? random->next() : ::random();
-}
-
 //----------------------------------------------------------------------------//
 void Sound::setup_detuning_env(ExponentialInterpolator *detuning_env,
                                const DetuneSettings& settings,
-                               RenderRandom* random)
+                               RenderRandom& random)
 {
 //cout << "               EXPONENTIAL Interpolator" << endl;
 
@@ -507,7 +494,7 @@ void Sound::setup_detuning_env(ExponentialInterpolator *detuning_env,
   }
 
   double x[3], y[3], spread0, spread, vel;
-  double randy = (float)detuneDraw(random) / (float)RAND_MAX;
+  double randy = (float)random.next() / (float)RenderRandom::maxValue;
 
   // determine the shape of the envelope
   vel = settings.velocity;
@@ -567,7 +554,7 @@ cout << "   	x2=" << x[2] << " y2=" << y[2] << endl;
 
 void Sound::setup_detuning_env(LinearInterpolator *detuning_env,
                                const DetuneSettings& settings,
-                               RenderRandom* random){
+                               RenderRandom& random){
 	
 //cout << "		LINEAR Interpolator" << endl;
 
@@ -577,7 +564,7 @@ void Sound::setup_detuning_env(LinearInterpolator *detuning_env,
   }
 
   float x[3], y[3], spread0, spread, vel;
-  double randy = (float)detuneDraw(random) / (float)RAND_MAX;
+  double randy = (float)random.next() / (float)RenderRandom::maxValue;
 
   // determine the shape of the envelope
   vel = static_cast<float>(settings.velocity);

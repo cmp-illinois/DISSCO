@@ -351,7 +351,7 @@ PartialInfo hostRecurrences(SoundJob& job, int p, Partial& part, long n,
 		RenderRandom ampRandom(*part.randomSeedFor(Partial::RandomEffect::AmplitudeTransients));
 		RenderRandom freqRandom(*part.randomSeedFor(Partial::RandomEffect::FrequencyTransients));
 		RenderRandom noiseRandom(*part.randomSeedFor(Partial::RandomEffect::Noise));
-		const float randMax = (float) RAND_MAX;
+		const float randMax = (float) RenderRandom::maxValue;
 		TransientGenerator amp, freq;
 		for (long s = 0; s < n; s++) {
 			job.hostValues[info.ampTransient + s] =

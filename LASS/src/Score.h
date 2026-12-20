@@ -189,8 +189,7 @@ public:
     /**
     *   Render every sound added from now on with private random streams
     *   derived from `seed` and the sound's place in the score (see
-    *   RenderRandom.h), instead of the global rand() stream that CMOD also
-    *   composes with. The same project and seed then give the same audio at
+    *   RenderRandom.h). The same project and seed then give the same audio at
     *   any thread count. Call before the first add().
     **/
     void setRenderSeed(std::uint64_t seed) { renderSeed_ = seed; }

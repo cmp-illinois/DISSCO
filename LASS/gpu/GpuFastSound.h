@@ -43,10 +43,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 //
 //	A sound is rendered on the CPU instead when any partial has a random
 //	wave, possible transients, its own reverb, or a Pan/MultiPan, when the
-//	render has no private random streams (DISSCO_DETERMINISTIC_RENDER=0:
-//	the GPU skips the transient draws the CPU makes from the shared stream),
-//	when the job would need more than LASS_GPUFAST_MAX_MB (default 1024) of
-//	device memory, or when no CUDA device is available.
+//	job would need more than LASS_GPUFAST_MAX_MB (default 1024) of device
+//	memory, or when no CUDA device is available.
 //
 //----------------------------------------------------------------------------//
 

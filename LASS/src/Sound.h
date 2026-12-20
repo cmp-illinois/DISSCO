@@ -283,9 +283,9 @@ public:
 
    /**
    *	Render this sound with private random streams derived from `seed`
-   *	(see RenderRandom.h) instead of the global rand() stream. Score::add
-   *	sets this when the Score has a render seed. std::nullopt (the default)
-   *	keeps the global stream.
+   *	(see RenderRandom.h). Score::add sets this when the Score has a render
+   *	seed. With std::nullopt (the default) every render() gets new random
+   *	numbers.
    **/
    void setRenderSeed(std::optional<std::uint64_t> seed) { renderSeed_ = seed; }
     
@@ -306,7 +306,7 @@ private:
     **/
     void setup_detuning_env(ExponentialInterpolator *env,
                             const DetuneSettings& settings,
-                            RenderRandom* random);
+                            RenderRandom& random);
 
     /**
     *   This function creates a detuning envelope
@@ -316,11 +316,7 @@ private:
     **/
     void setup_detuning_env(LinearInterpolator *detuning_env,
                             const DetuneSettings& settings,
-                            RenderRandom* random);
-
-    /** Draws for the detune envelopes: from `random` if given, otherwise
-     *  from the global random() stream. **/
-    static long detuneDraw(RenderRandom* random);
+                            RenderRandom& random);
 
     /** Seed of this sound's private random streams, if any. **/
     std::optional<std::uint64_t> renderSeed_;

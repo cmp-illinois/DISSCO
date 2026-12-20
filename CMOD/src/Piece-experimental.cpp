@@ -155,23 +155,22 @@ string PieceHelper::getProjectName(string path) {
 
 //----------------------------------------------------------------------------//
 
-int PieceHelper::getSeedNumber(string seed) {
+// 3.0: the seed text's FNV-1a hash. Before, the characters were added up as
+// decimal digits, so different texts could be the same seed ("1:" and "20"),
+// and texts of 10 or more characters overflowed an int, which has no defined
+// result. For "time", the number printed is itself a seed: entering it as the
+// project's seed gives the same piece again. -- Tony Chai, 2026
+std::uint64_t PieceHelper::getSeedNumber(string seed) {
   if(seed == "time") {
-    int now = (int)time(0);
-    cout << "Using current time " << now << " as seed." << endl;
-    return now;
+    seed = to_string((long long)time(0));
+    cout << "Using current time " << seed << " as seed." << endl;
   }
 
-  const char* seed_c = seed.c_str();
-  int seedNumber = 0;
-  int digits = 1;
-  for(unsigned i = 0; i < seed.length(); i++)
-    digits *= 10;
-  for(int i = 0; seed_c[i] != 0; i++) {
-    digits /= 10;
-    seedNumber += digits * (int)(seed_c[i] - '0');
+  std::uint64_t seedNumber = 0xCBF29CE484222325ull;
+  for (const char c : seed) {
+    seedNumber ^= static_cast<unsigned char>(c);
+    seedNumber *= 0x100000001B3ull;
   }
-  if(seedNumber < 0) seedNumber = -seedNumber;
   return seedNumber;
 }
 
@@ -387,8 +386,8 @@ Piece::Piece(string _workingPath, string _projectTitle){
   time(&computationStart_);
 
   //Convert seed string to seed number and seed the random number generator
-  int seedNumber = PieceHelper::getSeedNumber(seed);
-  Random::Seed((unsigned int)seedNumber);
+  const std::uint64_t seedNumber = PieceHelper::getSeedNumber(seed);
+  Random::Seed(seedNumber);
 
   // Seed only once so each run continues the same random sequence.
   for (int run = 0; run < numRuns; run++) {
@@ -407,21 +406,17 @@ Piece::Piece(string _workingPath, string _projectTitle){
 
   // Deterministic rendering (default): every sound and partial gets its own
   // random stream, derived from the seed, this run's number, and the sound's
-  // place in the score. Render threads start while the piece is still being
-  // composed, and used to reseed (srand(time(0))) and draw from the same
-  // global stream the composition uses, so how fast rendering ran changed
-  // the piece itself. Now the same project and seed give the same audio at
-  // any thread count and render speed. Detune, transients and random waves
-  // get different (but repeatable) values than the old clock-seeded ones.
-  // DISSCO_DETERMINISTIC_RENDER=0 restores the old shared stream.
+  // place in the score, so the same project and seed give the same audio at
+  // any thread count and render speed.
+  // DISSCO_DETERMINISTIC_RENDER=0 gives detune, transients and random waves
+  // new values on every run (the composed piece still follows the seed).
   // Adapted from DISSCO 2.1 viskores-restructure 831c764.
   const char* deterministic = std::getenv("DISSCO_DETERMINISTIC_RENDER");
   if (deterministic && std::strcmp(deterministic, "0") == 0) {
     cout << "Deterministic rendering: off (DISSCO_DETERMINISTIC_RENDER=0)" << endl;
   } else {
     utilities->setRenderSeed(RenderRandom::derive(
-        static_cast<std::uint64_t>(static_cast<unsigned int>(seedNumber)),
-        static_cast<std::uint64_t>(run)));
+        seedNumber, static_cast<std::uint64_t>(run)));
   }
 
   // setup TimeSpan and Tempo

@@ -31,6 +31,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #include "Define.h"
 
+#include "../../LASS/src/RenderRandom.h"
+
 //----------------------------------------------------------------------------//
 
 /**
@@ -47,7 +49,7 @@ class Random {
     /**
     *  Seeds the random number generator
     **/
-    static void Seed(unsigned int n);
+    static void Seed(std::uint64_t n);
 
     /**
     *  Seeds the random number generator by system time
@@ -55,7 +57,7 @@ class Random {
     static void SeedBySystemTime();
 	
     /**
-    *  Returns a random number in the range [0.0, 1.0]
+    *  Returns a random number in the range [0.0, 1.0)
     **/
     static double Rand();
 
@@ -122,10 +124,11 @@ class Random {
     **/
     static double PreferedValueDistribution(double value, double checkPoint);
 
-    static unsigned int GetSeed() { return seed; }
+    static std::uint64_t GetSeed() { return seed; }
 
   private:
-    static unsigned int seed;
+    static std::uint64_t seed;
+    static RenderRandom generator;
     
     /**
      * Returns a vector containing ints [low, high]

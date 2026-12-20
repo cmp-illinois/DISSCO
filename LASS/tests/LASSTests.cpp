@@ -1028,15 +1028,55 @@ void testNoisePartialsWithTheirOwnNoiseAddUpIndependently()
            "as one, got " + std::to_string(ratio) + " times");
 }
 
-// CMOD makes all its random choices with the C library's rand(), seeded with
-// the project's Seed, while sounds render on other threads. Rendering a sound
-// must neither reset nor use that generator, or the same project and Seed
-// could give a different piece on every run. Since #244, CMOD gives
-// the Score a render seed (unless DISSCO_DETERMINISTIC_RENDER=0), and every
-// sound then draws from its own streams (RenderRandom.h); the sound here
-// gets one the same way. The sound uses every random effect LASS has:
-// amplitude and frequency transients, noise, and DETUNE's random spread.
-void testRenderingLeavesCmodsRandomNumbersAlone()
+// The random numbers behind transients, noise and DETUNE are the same on
+// every platform (3.0); before, they depended on the C library's RAND_MAX,
+// so Windows rendered other sounds than macOS and Linux. CI runs this on all
+// three. The expected values are the published test sequence of the
+// SplitMix64 generator for seed 1234567; LASS keeps the top 31 of 64 bits.
+void testRandomNumbersAreTheSameOnEveryPlatform()
+{
+    const std::uint64_t published[] = {6457827717110365317ull, 3203168211198807973ull,
+                                       9817491932198370423ull, 4593380528125082431ull,
+                                       16408922859458223821ull};
+    expect(RenderRandom::maxValue == 2147483647,
+           "the largest number should be 2147483647, is " + std::to_string(RenderRandom::maxValue));
+    RenderRandom random(1234567);
+    int number = 0;
+    for (const std::uint64_t bits : published) {
+        const int expected = static_cast<int>(bits >> 33);
+        const int got = random.next();
+        ++number;
+        expect(got == expected, "number " + std::to_string(number) + " from seed 1234567 should be "
+                                    + std::to_string(expected) + ", got " + std::to_string(got));
+    }
+}
+
+std::unique_ptr<Sound> soundWithEveryRandomEffect(double baseFrequency, double duration);
+
+// A sound rendered without a seed (a LASS program that sets none, or
+// DISSCO_DETERMINISTIC_RENDER=0) gets new random numbers on every render.
+void testSoundsWithoutASeedAreNewEachTime()
+{
+    std::unique_ptr<MultiTrack> renders[2];
+    for (auto& result : renders)
+        result = renderMono(*soundWithEveryRandomEffect(440.0, 0.5));
+    SoundSample& a = renders[0]->get(0)->getWave();
+    SoundSample& b = renders[1]->get(0)->getWave();
+    long long differing = 0;
+    for (m_sample_count_type i = 0; i < std::min(a.getSampleCount(), b.getSampleCount()); i++)
+        differing += (a[i] != b[i]) ? 1 : 0;
+    expect(differing > a.getSampleCount() / 2,
+           "two renders without a seed should differ, but only " + std::to_string(differing)
+               + " of " + std::to_string(a.getSampleCount()) + " samples do");
+}
+
+// LASS renders on several threads, inside programs that may use the C
+// library's rand() themselves, so rendering a sound must neither reset nor
+// use it. (Through v2.2.2 it did, and CMOD composed with rand() too, so the
+// same project and Seed could give a different piece on every run.) The sound
+// uses every random effect LASS has: amplitude and frequency transients,
+// noise, and DETUNE's random spread.
+void testRenderingLeavesRandAlone()
 {
     constexpr int count = 5;
     srand(20261201);
@@ -1285,7 +1325,9 @@ int main()
     runTest("testPartialsWithTheirOwnTransientsSwellOnTheirOwn", testPartialsWithTheirOwnTransientsSwellOnTheirOwn, failedTests);
     runTest("testNoisePartialsOfASoundKeepTheirLoudness", testNoisePartialsOfASoundKeepTheirLoudness, failedTests);
     runTest("testNoisePartialsWithTheirOwnNoiseAddUpIndependently", testNoisePartialsWithTheirOwnNoiseAddUpIndependently, failedTests);
-    runTest("testRenderingLeavesCmodsRandomNumbersAlone", testRenderingLeavesCmodsRandomNumbersAlone, failedTests);
+    runTest("testRandomNumbersAreTheSameOnEveryPlatform", testRandomNumbersAreTheSameOnEveryPlatform, failedTests);
+    runTest("testSoundsWithoutASeedAreNewEachTime", testSoundsWithoutASeedAreNewEachTime, failedTests);
+    runTest("testRenderingLeavesRandAlone", testRenderingLeavesRandAlone, failedTests);
     runTest("testASoundsRandomEffectsFollowItsSeed", testASoundsRandomEffectsFollowItsSeed, failedTests);
     runTest("testDetuneGivesEachPartialItsOwnAmountFromTheSeed", testDetuneGivesEachPartialItsOwnAmountFromTheSeed, failedTests);
     runTest("testAPiecesRandomEffectsFollowTheSeedWithAnyThreadCount", testAPiecesRandomEffectsFollowTheSeedWithAnyThreadCount, failedTests);

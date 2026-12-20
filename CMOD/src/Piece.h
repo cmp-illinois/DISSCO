@@ -67,7 +67,7 @@ struct PieceHelper {
   static string getProjectName(string path);
 
   ///Converts a seed string into a seed number.
-  static int getSeedNumber(string seed);
+  static std::uint64_t getSeedNumber(string seed);
 
   ///Creates the sound files directory if it does not exist.
   static void createSoundFilesDirectory(string path);

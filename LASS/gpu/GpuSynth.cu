@@ -157,7 +157,7 @@ __global__ void synthesize(const DeviceRef* refs, const PartialInfo* info, int p
 	in.amptransient = host(pi.ampTransient);
 	in.randomWave = pi.randomDraw >= 0;
 	in.randomDraw = in.randomWave ? __float_as_int(hostValues[pi.randomDraw + s]) : 0;
-	in.randMax = (double) RAND_MAX;
+	in.randMax = (double) RenderRandom::maxValue;
 
 	float amplitude, sample;
 	sampleOutput(in, amplitude, sample);

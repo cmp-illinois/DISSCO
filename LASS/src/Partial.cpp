@@ -277,21 +277,17 @@ MultiTrack* Partial::render(int numChannels,
     m_time_type freqtransprob;
     m_value_type rm;
 
-    // Random draws for transients and the random wave. With a render seed,
-    // amplitude transients, frequency transients and noise each come from a
-    // stream of their own, shared by the sound's partials or this partial's
-    // own (randomSeedFor); otherwise from the global stream, reseeded from
-    // the clock as before.
-    std::optional<RenderRandom> amptransRandom, freqtransRandom, noiseRandom;
-    if (renderSeed_) {
-        amptransRandom.emplace(*randomSeedFor(RandomEffect::AmplitudeTransients));
-        freqtransRandom.emplace(*randomSeedFor(RandomEffect::FrequencyTransients));
-        noiseRandom.emplace(*randomSeedFor(RandomEffect::Noise));
-    } else
-        srand(static_cast<unsigned int>(time(0)));
-    auto drawRandom = [](std::optional<RenderRandom>& stream) -> int {
-        return stream ? stream->next() : std::rand();
+    // Random draws for transients and the random wave: amplitude transients,
+    // frequency transients and noise each come from a stream of their own,
+    // shared by the sound's partials or this partial's own (randomSeedFor).
+    // A partial rendered without a seed gets a new one each time.
+    auto randomStream = [this](RandomEffect effect) {
+        const auto effectSeed = randomSeedFor(effect);
+        return RenderRandom(effectSeed ? *effectSeed : RenderRandom::unseeded());
     };
+    RenderRandom amptransRandom = randomStream(RandomEffect::AmplitudeTransients);
+    RenderRandom freqtransRandom = randomStream(RandomEffect::FrequencyTransients);
+    RenderRandom noiseRandom = randomStream(RandomEffect::Noise);
 
     //flags to tell if we are in a transient
     int amptransflag = 0;
@@ -328,11 +324,11 @@ MultiTrack* Partial::render(int numChannels,
 	//once counter reaches 0, check for transient
 	if(amptranscheck <= 0 && s+amptrans_width < numSamplesToRender)
 	  {
-	    random = ((float)drawRandom(amptransRandom)/(float)RAND_MAX);
+	    random = ((float)amptransRandom.next()/(float)RenderRandom::maxValue);
 	    if(random <= amptransprob)
 	      {
-		trans_amplifier *= (float)drawRandom(amptransRandom)/(float)RAND_MAX;
-		if(((float)drawRandom(amptransRandom)/(float)RAND_MAX) <= 0.5)
+		trans_amplifier *= (float)amptransRandom.next()/(float)RenderRandom::maxValue;
+		if(((float)amptransRandom.next()/(float)RenderRandom::maxValue) <= 0.5)
 		  trans_amplifier *= -1;
 		amplifier = trans_amplifier;
 		amptransflag = 1;
@@ -388,11 +384,11 @@ MultiTrack* Partial::render(int numChannels,
 	//if we should check, check
 	if(freqtranscheck <= 0 && s+freqtrans_width < numSamplesToRender)
 	  {
-	    random = ((float)drawRandom(freqtransRandom)/(float)RAND_MAX);
+	    random = ((float)freqtransRandom.next()/(float)RenderRandom::maxValue);
 	    if(random <= freqtransprob)
 	      {
-		trans_freqmod *= (float)drawRandom(freqtransRandom)/(float)RAND_MAX;
-		if(((float)drawRandom(freqtransRandom)/(float)RAND_MAX) <= 0.5)
+		trans_freqmod *= (float)freqtransRandom.next()/(float)RenderRandom::maxValue;
+		if(((float)freqtransRandom.next()/(float)RenderRandom::maxValue) <= 0.5)
 		  trans_freqmod *= -1;
 		freqmod = trans_freqmod;
 		freqtransflag = 1;
@@ -461,7 +457,7 @@ MultiTrack* Partial::render(int numChannels,
         {
             case 1:
                 // random
-                sample = static_cast<m_sample_type>(amplitude * 2 * ((((double) drawRandom(noiseRandom)) / ((double) RAND_MAX)) - 0.5));
+                sample = static_cast<m_sample_type>(amplitude * 2 * ((((double) noiseRandom.next()) / ((double) RenderRandom::maxValue)) - 0.5));
                 break;
 
             default:

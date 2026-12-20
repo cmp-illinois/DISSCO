@@ -27,7 +27,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #define __RENDER_RANDOM_H
 
 #include <cstdint>
-#include <cstdlib>
 
 // Also compiled into the optional CUDA renderer (gpu/GpuSynth.cu).
 #ifdef __CUDACC__
@@ -39,21 +38,15 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 /**
 *	A private random stream for one sound or partial render.
 *
-*	Rendering normally draws from the C library's global rand()/random()
-*	stream and reseeds it with srand(time(0)). That stream is also the one
-*	CMOD composes the piece with, and render threads run while CMOD is still
-*	composing (Score::add only blocks once 200 sounds are waiting). So renders
-*	changed the piece's own random choices depending on timing and the clock,
-*	and detune and transient values were seeded from the clock.
-*
 *	When a Score is given a render seed (Score::setRenderSeed), every sound
-*	and partial instead gets a stream derived from that seed and its place in
-*	the score, and never touches the global stream: the same project and seed
-*	then give the same audio at any thread count.
+*	and partial gets a stream derived from that seed and its place in the
+*	score: the same project and seed then give the same audio at any thread
+*	count. Without one, unseeded() gives each sound a new seed.
 *
-*	next() returns an int in [0, RAND_MAX], like std::rand(), so callers keep
-*	their existing "/ RAND_MAX" scaling. The values depend on RAND_MAX, which
-*	differs between C libraries.
+*	CMOD composes with this generator too (CMOD/src/Random.cpp). DISSCO 3.0
+*	no longer uses the C library's rand() or RAND_MAX: both differ between
+*	macOS, Linux and Windows, so one project and seed gave a different piece
+*	on each. -- Tony Chai, 2026
 *
 *	The generator is SplitMix64; derive() is its mixing function. Both are
 *	fully specified, so streams do not depend on the standard library.
@@ -71,12 +64,25 @@ public:
 		return mix(parent ^ mix(index + 0x9E3779B97F4A7C15ull));
 	}
 
-	/// The next value, uniform in [0, RAND_MAX].
+	/// The largest value next() returns, on every platform.
+	static constexpr int maxValue = 2147483647;
+
+	/// A seed that is different on every call and every run, for rendering
+	/// without a render seed. Thread-safe.
+	static std::uint64_t unseeded();
+
+	/// The next value, uniform in [0, maxValue].
 	RENDER_RANDOM_HD int next()
 	{
 		state_ += 0x9E3779B97F4A7C15ull;
-		const std::uint64_t bits = mix(state_) >> 33; // 31 random bits
-		return static_cast<int>(bits % (static_cast<std::uint64_t>(RAND_MAX) + 1));
+		return static_cast<int>(mix(state_) >> 33); // 31 random bits
+	}
+
+	/// The next value, uniform in [0, 1): 53 random bits, as many as a double holds.
+	RENDER_RANDOM_HD double nextDouble()
+	{
+		state_ += 0x9E3779B97F4A7C15ull;
+		return static_cast<double>(mix(state_) >> 11) * (1.0 / 9007199254740992.0); // 2^-53
 	}
 
 private:

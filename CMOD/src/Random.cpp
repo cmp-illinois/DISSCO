@@ -28,14 +28,20 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 //----------------------------------------------------------------------------//
 
-unsigned int Random::seed = 0;
+std::uint64_t Random::seed = 0;
+
+// 3.0: the piece is composed with LASS's own generator instead of the C
+// library's rand(), which gives different numbers on macOS, Linux and Windows
+// (and only 32768 different values on Windows). The same project and seed now
+// draw the same numbers on every platform. -- Tony Chai, 2026
+RenderRandom Random::generator(0);
 
 //----------------------------------------------------------------------------//
 
-void Random::Seed(unsigned int n) { // Allow seed to be changed multiple times for brewing piece
+void Random::Seed(std::uint64_t n) { // Allow seed to be changed multiple times for brewing piece
 
   seed = n;
-  srand(n);
+  generator = RenderRandom(n);
 }
 
 //----------------------------------------------------------------------------//
@@ -44,7 +50,7 @@ void Random::SeedBySystemTime() {
 
   if (seed == 0){
   // Get the current system time and seed it
-  Seed(static_cast<unsigned int>(time(NULL)));
+  Seed(static_cast<std::uint64_t>(time(NULL)));
   }
 }
 
@@ -52,7 +58,7 @@ void Random::SeedBySystemTime() {
 
 double Random::Rand() {
 
-  return (double)rand() / ((double)RAND_MAX + 1.0);
+  return generator.nextDouble();
 }
 
 //----------------------------------------------------------------------------//

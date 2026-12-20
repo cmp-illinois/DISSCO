@@ -8,11 +8,11 @@
 // computes the result, so rewriting a function the same-results way won't
 // break these tests.
 //
-// Random functions can't be compared to fixed numbers (each platform's rand()
-// gives different sequences), so they're checked by properties that hold
-// for any sequence: every draw is in range, every allowed value eventually
-// shows up, averages land where they should, and the same seed repeats the
-// same draws.
+// Random functions are checked by properties that hold for any sequence:
+// every draw is in range, every allowed value eventually shows up, averages
+// land where they should, and the same seed repeats the same draws. Only
+// "same numbers on every platform" and "seed text" compare with fixed
+// numbers: since 3.0 those must be the same on macOS, Linux and Windows.
 //
 // Not covered here yet: the functions that read the current event
 // (CURRENT_CHILD_NUM, GetPattern's per-event memory, ...), which need a
@@ -21,6 +21,7 @@
 #include "../src/CmodError.h"
 #include "../src/Libraries.h"
 #include "../src/Patter.h"
+#include "../src/Piece.h"
 #include "../src/Random.h"
 #include "../src/Sieve.h"
 #include "../src/Utilities.h"
@@ -347,6 +348,50 @@ void testSelect()
     expectProjectError([&] { select("10, 20, 30", "3"); }, "Select index past the end");
     expectProjectError([&] { select("10, 20, 30", "-1"); }, "Select with a negative index");
     expectProjectError([&] { select("", "0"); }, "Select with an empty list");
+}
+
+// One seed draws the same numbers on every platform (3.0), so one project
+// gives one piece. CI runs this on macOS, Linux and Windows. The expected
+// values are the published test sequence of the SplitMix64 generator for seed
+// 1234567; CMOD keeps the top 53 of each value's 64 bits, as a fraction of 1.
+void testSameNumbersOnEveryPlatform()
+{
+    const std::uint64_t published[] = {6457827717110365317ull, 3203168211198807973ull,
+                                       9817491932198370423ull, 4593380528125082431ull,
+                                       16408922859458223821ull};
+    Random::Seed(1234567);
+    int number = 0;
+    for (const std::uint64_t bits : published) {
+        const double expected = std::ldexp(static_cast<double>(bits >> 11), -53);
+        const double got = Random::Rand();
+        ++number;
+        expect(got == expected, "draw " + std::to_string(number) + " from seed 1234567 should be "
+                                    + std::to_string(expected) + ", got " + std::to_string(got));
+    }
+}
+
+// The project's Seed is text. Every text must give the same number on every
+// platform, and different texts different numbers. The expected values are
+// FNV-1a's published test vectors.
+void testSeedText()
+{
+    const std::pair<const char*, std::uint64_t> published[] = {
+        {"", 0xCBF29CE484222325ull}, {"a", 0xAF63DC4C8601EC8Cull},
+        {"foobar", 0x85944171F73967E8ull}};
+    for (const auto& [text, expected] : published)
+        expect(PieceHelper::getSeedNumber(text) == expected,
+               std::string("seed \"") + text + "\" should give " + std::to_string(expected)
+                   + ", got " + std::to_string(PieceHelper::getSeedNumber(text)));
+
+    // Through 2.x, "1:" was the same seed as "20", and texts of 10 or more
+    // characters overflowed.
+    const std::vector<std::string> texts = {"1:", "20", "qwe", "qwe1", "0123456789", "1123456789",
+                                            "a long seed with spaces", "a long seed with Spaces"};
+    std::map<std::uint64_t, std::string> seen;
+    for (const std::string& text : texts) {
+        const auto [other, isNew] = seen.emplace(PieceHelper::getSeedNumber(text), text);
+        expect(isNew, "seeds \"" + text + "\" and \"" + other->second + "\" give the same number");
+    }
 }
 
 void testRandomInt()
@@ -823,6 +868,8 @@ int main()
         runTest("Randomizer", testRandomizer, failedTests);
         runTest("RandomOrderInt", testRandomOrderInt, failedTests);
         runTest("same seed repeats", testSameSeedRepeats, failedTests);
+        runTest("same numbers on every platform", testSameNumbersOnEveryPlatform, failedTests);
+        runTest("seed text", testSeedText, failedTests);
         runTest("Markov", testMarkov, failedTests);
         runTest("RandomDensity", testRandomDensity, failedTests);
         runTest("MakeEnvelope", testMakeEnvelope, failedTests);
