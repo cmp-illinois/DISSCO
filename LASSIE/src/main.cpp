@@ -9,7 +9,9 @@
 #include <QFontInfo>
 #include <QLabel>
 #include <QLayout>
+#include <QMenu>
 #include <QPushButton>
+#include <QToolButton>
 #ifdef Q_OS_WIN
 #ifndef NOGDI
 #define NOGDI
@@ -56,23 +58,49 @@ int main(int argc, char *argv[])
     WindowShortcutPolicy windowShortcutPolicy(a);
 
 #ifdef DISSCO_ENABLE_UI_LAYOUT_TESTS
-#ifdef Q_OS_WIN
-    if (qEnvironmentVariableIsSet("DISSCO_TEST_WINDOWS_FONT")) {
-        const QFont font = a.font();
-        if (!QFontDatabase::families().contains(font.family(), Qt::CaseInsensitive)) {
-            qWarning() << "Skipping font check: system font uses an unlisted alias"
-                       << font.family();
-            return 77;
+    // LASSIE's body font must load from its resources and be what text uses,
+    // on every system; bold and italic must not fall back to another family.
+    if (qEnvironmentVariableIsSet("DISSCO_TEST_BODY_FONT")) {
+        int failures = 0;
+        if (a.font().family() != Theme::bodyFamily()) {
+            qCritical() << "Text must use the body font" << Theme::bodyFamily()
+                        << "but uses" << a.font().family();
+            ++failures;
         }
-        const QString resolvedFamily = QFontInfo(font).family();
-        if (font.family().compare(resolvedFamily, Qt::CaseInsensitive) != 0) {
-            qCritical() << "Installed Windows system font was substituted:"
-                        << "requested" << font.family() << "resolved" << resolvedFamily;
-            return 1;
+        for (const bool bold : {false, true})
+            for (const bool italic : {false, true}) {
+                QFont font = a.font();
+                font.setBold(bold);
+                font.setItalic(italic);
+                const QFontInfo info(font);
+                if (info.family() != Theme::bodyFamily()) {
+                    qCritical() << "The body font (bold" << bold << "italic" << italic
+                                << ") resolved to" << info.family();
+                    ++failures;
+                }
+            }
+        // Some systems give toolbar buttons and menus their own font
+        // (macOS a small one); the theme's style sheet must win there too.
+        QToolButton toolButton;
+        QMenu menu;
+        for (QWidget* widget : {static_cast<QWidget*>(&toolButton), static_cast<QWidget*>(&menu)}) {
+            widget->ensurePolished();
+            const QString family = QFontInfo(widget->font()).family();
+            if (family != Theme::bodyFamily()) {
+                qCritical() << widget->metaObject()->className() << "uses" << family
+                            << "instead of the body font";
+                ++failures;
+            }
         }
-        return 0;
+        // Qt fakes a missing bold or italic from Regular, so check the real faces.
+        const QStringList styles = QFontDatabase::styles(Theme::bodyFamily());
+        for (const char* style : {"Regular", "Bold", "Italic"})
+            if (!styles.contains(QLatin1String(style))) {
+                qCritical() << "The body font has no" << style << "face; it has" << styles;
+                ++failures;
+            }
+        return failures == 0 ? 0 : 1;
     }
-#endif
 
     if (qEnvironmentVariableIsSet("DISSCO_TEST_APPLICATION_IDENTITY")) {
         EnvelopeLibraryWindow window;

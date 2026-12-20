@@ -33,6 +33,8 @@ const Colors& current()
 }
 
 const QString headingFamily = QStringLiteral("Old Standard TT");
+const QString bodyTypeface = QStringLiteral("Alegreya Sans");
+const int bodyPixels = 14;
 
 QPalette paletteFrom(const Colors& c)
 {
@@ -116,6 +118,7 @@ QHeaderView { background: @page; }
 QHeaderView::section { background: @page; color: @muted; border: none; border-bottom: 1px solid @rule; padding: 6px 5px; }
 
 QTabWidget::pane { border: 1px solid @rule; border-radius: 6px; border-top-left-radius: 0; background: @page; top: -1px; }
+QToolButton, QMenuBar, QMenu, QHeaderView, QStatusBar, QToolTip { font-family: "Alegreya Sans"; font-size: 14px; }
 QTabBar::tab { color: @ink; background: @page; border: 1px solid @rule; border-bottom-color: @page; border-top-left-radius: 6px; border-top-right-radius: 6px; padding: 7px 18px; font-family: "Old Standard TT"; font-weight: bold; font-size: 16px; }
 QTabWidget QScrollArea, QTabWidget QScrollArea > QWidget > QWidget, QFrame#myFrame { background: @page; border: none; }
 
@@ -251,8 +254,17 @@ void drawIcon(QPainter& p, Theme::Icon which)
 
 void Theme::install(QApplication& app)
 {
-    for (const char* file : {"OldStandard-Bold.ttf", "OldStandard-Italic.ttf"})
+    for (const char* file : {"OldStandard-Bold.ttf", "OldStandard-Italic.ttf",
+                             "AlegreyaSans-Regular.ttf", "AlegreyaSans-Bold.ttf",
+                             "AlegreyaSans-Italic.ttf"})
         QFontDatabase::addApplicationFont(QStringLiteral(":/theme/fonts/") + file);
+    // All text but the headings is in Alegreya Sans, a gentle sans made to go
+    // with book serifs, so LASSIE looks and fits the same on every system.
+    QFont body(bodyTypeface);
+    body.setPixelSize(bodyPixels);
+    // Its usual figures are old-style (a 0 like an o); fields want lining ones.
+    body.setFeature(QFont::Tag("lnum"), 1);
+    app.setFont(body);
     // Fusion draws the same on every system, so one style sheet fits all three.
     app.setStyle(QStyleFactory::create(QStringLiteral("Fusion")));
     apply(app);
@@ -275,6 +287,11 @@ QColor Theme::color(Color which)
     case Color::Spline: return c.spline;
     }
     return c.ink;
+}
+
+QString Theme::bodyFamily()
+{
+    return bodyTypeface;
 }
 
 QFont Theme::heading(int pixels, bool italic)

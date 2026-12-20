@@ -100,6 +100,8 @@ qt_add_resources(LASSIE "theme"
         src/ui/theme/check-dark.png src/ui/theme/check-dark@2x.png
         src/ui/theme/fonts/OldStandard-Bold.ttf src/ui/theme/fonts/OldStandard-Italic.ttf
         src/ui/theme/fonts/OldStandard-OFL.txt
+        src/ui/theme/fonts/AlegreyaSans-Regular.ttf src/ui/theme/fonts/AlegreyaSans-Bold.ttf
+        src/ui/theme/fonts/AlegreyaSans-Italic.ttf src/ui/theme/fonts/AlegreyaSans-OFL.txt
 )
 
 target_precompile_headers(LASSIE PRIVATE <QtWidgets> <QtCore> <QtXml>)
@@ -234,14 +236,20 @@ if(BUILD_TESTING)
             TIMEOUT 10
         )
     endif()
-    if(WIN32)
-        add_test(NAME LASSIE.WindowsSystemFont COMMAND LASSIE)
-        set_tests_properties(LASSIE.WindowsSystemFont PROPERTIES
-            ENVIRONMENT "QT_QPA_PLATFORM=windows;QT_FORCE_STDERR_LOGGING=1;DISSCO_TEST_WINDOWS_FONT=1"
-            SKIP_RETURN_CODE 77
-            TIMEOUT 10
-        )
+    # LASSIE ships its body font, so text looks and fits the same on every
+    # system and in off-screen tests. On macOS the check runs on the real
+    # platform (no window opens), which gives toolbar buttons their own small
+    # font unless the theme wins. -- Tony Chai, 2026
+    if(APPLE)
+        set(_lassie_body_font_platform "")
+    else()
+        set(_lassie_body_font_platform "QT_QPA_PLATFORM=offscreen;")
     endif()
+    add_test(NAME LASSIE.BodyFont COMMAND LASSIE)
+    set_tests_properties(LASSIE.BodyFont PROPERTIES
+        ENVIRONMENT "${_lassie_body_font_platform}QT_FORCE_STDERR_LOGGING=1;DISSCO_TEST_BODY_FONT=1"
+        TIMEOUT 10
+    )
     add_test(NAME LASSIE.EnvelopeLegendLayout
         COMMAND LASSIE
     )
