@@ -399,7 +399,22 @@ void Score::setClippingManagementMode(ClippingManagementMode mode)
 {
     cout << "Score::setClippingManagementMode - " << mode << endl;
     cmm_ = mode;
-    Track::setAmplitudeTracking(modeNeedsAmplitude(mode));
+    // Bug fix: the constructor makes the first (empty) score buffer under the
+    // default mode, without an amplitude track. Choosing SCALE, CHANNEL_SCALE
+    // or ANTICLIP afterwards only affected tracks made later, so a piece that
+    // never outgrew that buffer (1 second or less) crashed when clipping was
+    // managed. If the setting changes, the buffer is now made again, before
+    // any sound is mixed into it. -- Tony Chai, 2026
+    const bool needsAmplitude = modeNeedsAmplitude(mode);
+    const bool changed = needsAmplitude != Track::amplitudeTrackingEnabled();
+    Track::setAmplitudeTracking(needsAmplitude);
+    if (changed && scoreMultiTrack != NULL) {
+      MultiTrack* remade = new MultiTrack(numChannels, scoreMultiTrack->get(0)->getWave().getSampleCount(),
+                                          samplingRate);
+      remade->composite(*scoreMultiTrack, 0);
+      delete scoreMultiTrack;
+      scoreMultiTrack = remade;
+    }
 }
 
 //----------------------------------------------------------------------------//

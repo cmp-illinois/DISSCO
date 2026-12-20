@@ -466,6 +466,20 @@ Envelope 3
        </Exceptions>
       </Usage>
      </Modifier>
+     <Modifier>
+      <Type>8</Type>
+      <ApplyHow>0</ApplyHow>
+      <Amplitude>0.5</Amplitude>
+      <Rate>30</Rate>
+      <Width/>
+      <DetuneSpread/>
+      <DetuneDirection/>
+      <DetuneVelocity/>
+      <PartialResultString/>
+      <Usage defaultOn="0.35" id="55555555-5555-4555-8555-555555555555">
+       <Exceptions/>
+      </Usage>
+     </Modifier>
     </Modifiers>
    </ExtraInfo>
   </Event>

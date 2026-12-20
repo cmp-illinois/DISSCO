@@ -472,7 +472,12 @@ MultiTrack* Partial::render(int numChannels,
 
         // assign it:
         (*waveSample)[s] = sample;
-        if (ampSample) (*ampSample)[s] = amplitude;
+        // Bug fix: ring modulation makes the amplitude negative half the
+        // time, and the amplitude track (how loud the partial is, read by the
+        // SCALE/CHANNEL_SCALE/ANTICLIP clipping modes) stored it as is, so
+        // ANTICLIP saw a quiet sound and let peaks in the thousands through.
+        // The track now stores the size of the amplitude. -- Tony Chai, 2026
+        if (ampSample) (*ampSample)[s] = std::fabs(amplitude);
     }
 
     // create a TrackObject:

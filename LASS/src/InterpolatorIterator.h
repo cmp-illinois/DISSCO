@@ -173,6 +173,12 @@ class ExponentialInterpolatorIterator : public InterpolatorIterator
 
     /// get the next value in the iterator
     m_value_type& next();
+
+ private:
+    /// The segment being played, and how many of its steps were given.
+    /// -- Tony Chai, 2026
+    Entry current_{0, 0, 0, 0, 0};
+    m_sample_count_type step_ = 0;
 };
 
 
