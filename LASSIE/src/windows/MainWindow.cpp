@@ -1,3 +1,4 @@
+#include "../ui/Theme.hpp"
 #include "MainWindow.hpp"
 #include "../ui/ui_mainwindow.h"
 
@@ -80,6 +81,7 @@ MainWindow::MainWindow(Inst* m)
     main_ = m;
 
     ui->setupUi(this);
+    ui->welcomeOuterLayout->insertWidget(0, new Theme::Cover(ui->welcomePage));
 
     createActions();
     enableProjectActions(false);
@@ -453,22 +455,26 @@ void MainWindow::writeSettings() const {
 void MainWindow::createActions()
 {
     // File actions
-    newAct = new QAction(QIcon::fromTheme("document-new"), tr("&New Project"), this);
+    newAct = new QAction(Theme::icon(Theme::Icon::NewProject), tr("&New Project"), this);
+    newAct->setIconVisibleInMenu(false); // drawn for the toolbar
     newAct->setShortcuts(QKeySequence::New);
     newAct->setStatusTip(tr("Create a new project"));
     connect(newAct, &QAction::triggered, this, &MainWindow::newFile);
     
-    openAct = new QAction(QIcon::fromTheme("document-open"), tr("&Open Project"), this);
+    openAct = new QAction(Theme::icon(Theme::Icon::OpenProject), tr("&Open Project"), this);
+    openAct->setIconVisibleInMenu(false); // drawn for the toolbar
     openAct->setShortcuts(QKeySequence::Open);
     openAct->setStatusTip(tr("Open an existing project"));
     connect(openAct, &QAction::triggered, this, &MainWindow::openFile);
     
-    saveAct = new QAction(QIcon::fromTheme("document-save"), tr("&Save"), this);
+    saveAct = new QAction(Theme::icon(Theme::Icon::Save), tr("&Save"), this);
+    saveAct->setIconVisibleInMenu(false); // drawn for the toolbar
     saveAct->setShortcuts(QKeySequence::Save);
     saveAct->setStatusTip(tr("Save the project to disk"));
     connect(saveAct, &QAction::triggered, this, &MainWindow::saveFile);
     
-    saveAsAct = new QAction(QIcon::fromTheme("document-save"), tr("Save &As"), this);
+    saveAsAct = new QAction(Theme::icon(Theme::Icon::SaveAs), tr("Save &As"), this);
+    saveAsAct->setIconVisibleInMenu(false); // drawn for the toolbar
     saveAsAct->setShortcuts(QKeySequence::SaveAs);
     saveAsAct->setStatusTip(tr("Save the project under a new name"));
     connect(saveAsAct, &QAction::triggered, this, &MainWindow::saveFileAs);
@@ -515,7 +521,8 @@ void MainWindow::createActions()
     // });
 
     // Project actions
-    newObjAct = new QAction(QIcon::fromTheme("list-add"), tr("New Object"), this);
+    newObjAct = new QAction(Theme::icon(Theme::Icon::NewObject), tr("New Object"), this);
+    newObjAct->setIconVisibleInMenu(false); // drawn for the toolbar
     newObjAct->setStatusTip(tr("Create a new object"));
     connect(newObjAct, &QAction::triggered, this, &MainWindow::showFileNewObjectDialog);
 
@@ -644,14 +651,6 @@ void MainWindow::createToolBars()
             auto *feedbackTimer = new QTimer(button);
             feedbackTimer->setSingleShot(true);
             feedbackTimer->setInterval(100);
-            // Keep the same border and padding in both states. Switching
-            // between native styling and a custom border changes sizeHint().
-            button->setStyleSheet(QStringLiteral(
-                "QToolButton { border: 1px solid transparent; border-radius: 4px; padding: 4px; }"
-                "QToolButton:hover { border-color: palette(mid); }"
-                "QToolButton:focus { border-color: palette(highlight); }"
-                "QToolButton[clickFeedback=\"true\"] { background-color: palette(midlight);"
-                " color: palette(mid); border-color: palette(mid); }"));
             const auto setFeedback = [button](bool active) {
                 button->setProperty("clickFeedback", active);
                 button->style()->unpolish(button);

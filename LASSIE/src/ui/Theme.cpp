@@ -1,43 +1,59 @@
 #include "Theme.hpp"
 
 #include <QApplication>
+#include <QFontDatabase>
+#include <QPainter>
+#include <QPainterPath>
 #include <QPalette>
 #include <QStyleFactory>
 #include <QStyleHints>
 
+#include <algorithm>
+
 namespace {
 
 struct Colors {
-    const char *window, *surface, *field, *border, *text, *muted, *accent, *accentText,
-        *selection, *button, *buttonHover, *buttonPressed, *icons;
+    const char *desk, *page, *field, *rule, *ink, *muted, *cover, *coverHover, *coverText, *coverMuted,
+        *felt, *feltHover, *feltText, *selection, *hover, *grid, *error, *linear,
+        *exponential, *spline, *icons;
 };
 
-constexpr Colors light{"#f4f5f7", "#ffffff", "#ffffff", "#d5d9e0", "#1c2330", "#5f6877",
-                       "#1f5fbf", "#ffffff", "#dbe7f8", "#ffffff", "#eef2f8", "#dfe6f0",
-                       "light"};
-constexpr Colors dark{"#1b1e24", "#23272f", "#1b1e24", "#3a404b", "#e7eaef", "#9aa3b1",
-                      "#6ea3f2", "#10151d", "#2f4364", "#2d323c", "#373d49", "#424956",
-                      "dark"};
+constexpr Colors light{"#e4eaee", "#ffffff", "#f5f7f8", "#b3bec6", "#1b2126", "#56626b",
+                       "#4f6f86", "#5f8097", "#ffffff", "#a9bac6", "#8a2131", "#a02a3c", "#ffffff",
+                       "#cfdde6", "#edf2f5", "#d9dfe3", "#b3261e", "#1f4fa8", "#b3261e",
+                       "#2b6b3f", "light"};
+constexpr Colors dark{"#14171a", "#1d2124", "#161a1c", "#4b565e", "#ebe8e1", "#a4aeb5",
+                      "#2c4252", "#3a5467", "#f2efe8", "#8496a2", "#d4707d", "#e08692", "#1c0c0f",
+                      "#34505f", "#282e32", "#353d43", "#ff8a80", "#7fb0ea", "#f08a84",
+                      "#86c795", "dark"};
+
+const Colors& current()
+{
+    return qApp->styleHints()->colorScheme() == Qt::ColorScheme::Dark ? dark : light;
+}
+
+const QString headingFamily = QStringLiteral("Old Standard TT");
 
 QPalette paletteFrom(const Colors& c)
 {
     QPalette p;
-    p.setColor(QPalette::Window, c.window);
-    p.setColor(QPalette::WindowText, c.text);
-    p.setColor(QPalette::Base, c.field);
-    p.setColor(QPalette::AlternateBase, c.window);
-    p.setColor(QPalette::Text, c.text);
+    p.setColor(QPalette::Window, c.desk);
+    p.setColor(QPalette::WindowText, c.ink);
+    p.setColor(QPalette::Base, c.page);
+    p.setColor(QPalette::AlternateBase, c.field);
+    p.setColor(QPalette::Text, c.ink);
     p.setColor(QPalette::PlaceholderText, c.muted);
-    p.setColor(QPalette::Button, c.button);
-    p.setColor(QPalette::ButtonText, c.text);
-    p.setColor(QPalette::ToolTipBase, c.surface);
-    p.setColor(QPalette::ToolTipText, c.text);
-    p.setColor(QPalette::Highlight, c.accent);
-    p.setColor(QPalette::HighlightedText, c.accentText);
-    p.setColor(QPalette::Accent, c.accent);
-    p.setColor(QPalette::Link, c.accent);
-    p.setColor(QPalette::Mid, c.border);
-    p.setColor(QPalette::Midlight, c.buttonPressed);
+    p.setColor(QPalette::Button, c.page);
+    p.setColor(QPalette::ButtonText, c.ink);
+    p.setColor(QPalette::ToolTipBase, c.page);
+    p.setColor(QPalette::ToolTipText, c.ink);
+    p.setColor(QPalette::Highlight, c.felt);
+    p.setColor(QPalette::HighlightedText, c.feltText);
+    p.setColor(QPalette::Accent, c.felt);
+    p.setColor(QPalette::Link, c.felt);
+    for (const auto role : {QPalette::Light, QPalette::Mid, QPalette::Dark}) // separator lines
+        p.setColor(role, c.rule);
+    p.setColor(QPalette::Midlight, c.hover);
     for (const auto role : {QPalette::WindowText, QPalette::Text, QPalette::ButtonText})
         p.setColor(QPalette::Disabled, role, c.muted);
     return p;
@@ -45,64 +61,84 @@ QPalette paletteFrom(const Colors& c)
 
 // @name is replaced by the color of that name.
 const char* const sheet = R"(
-QToolBar { background: @surface; border: none; border-bottom: 1px solid @border; padding: 4px 8px; spacing: 4px; }
-QStatusBar { background: @surface; color: @muted; border-top: 1px solid @border; }
+QToolBar { background: @cover; border: none; padding: 6px 10px; spacing: 6px; }
+QToolBar::handle { image: none; width: 0; }
+QToolBar QToolButton { color: @coverText; border: 1px solid transparent; border-radius: 2px; padding: 4px; }
+QToolBar QToolButton:hover, QToolBar QToolButton:checked { background: @coverHover; }
+QToolBar QToolButton:focus { border-color: @coverText; }
+QToolBar QToolButton:disabled { color: @coverMuted; }
+QToolBar QToolButton[clickFeedback="true"] { background: @page; color: @ink; }
+QMenuBar { background: @cover; color: @coverText; }
+QMenuBar::item { background: transparent; padding: 5px 10px; }
+QMenuBar::item:selected { background: @coverHover; }
+QStatusBar { background: @desk; color: @muted; }
 QStatusBar::item { border: none; }
 
-QPushButton { background: @button; color: @text; border: 1px solid @border; border-radius: 6px; padding: 4px 12px; min-height: 18px; }
-QPushButton:hover { background: @buttonHover; }
-QPushButton:pressed { background: @buttonPressed; }
-QPushButton:focus { border-color: @accent; }
-QPushButton:default { background: @accent; border-color: @accent; color: @accentText; }
-QPushButton:disabled { background: transparent; color: @muted; border-color: @border; }
+QPushButton, QWidget#welcomePage QToolButton { background: @page; color: @ink; border: 1px solid @rule; border-radius: 2px; padding: 4px 14px; min-height: 18px; }
+QPushButton:hover, QWidget#welcomePage QToolButton:hover { background: @hover; border-color: @muted; }
+QPushButton:pressed { background: @selection; }
+QPushButton:focus { border-color: @felt; }
+QPushButton:default { background: @felt; border-color: @felt; color: @feltText; }
+QPushButton:default:hover { background: @feltHover; }
+QPushButton:disabled { background: transparent; color: @muted; border-color: @grid; }
 
-QLineEdit, QSpinBox, QDoubleSpinBox, QPlainTextEdit, QTextEdit { background: @field; color: @text; border: 1px solid @border; border-radius: 6px; padding: 3px 6px; selection-background-color: @accent; selection-color: @accentText; }
-QLineEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus, QPlainTextEdit:focus, QTextEdit:focus { border-color: @accent; }
-QLineEdit:disabled, QLineEdit:read-only { background: @window; color: @muted; }
+QLineEdit, QAbstractSpinBox, QPlainTextEdit, QTextEdit { background: @field; color: @ink; border: 1px solid @grid; border-bottom: 1px solid @muted; border-radius: 0; padding: 4px 7px; selection-background-color: @felt; selection-color: @feltText; }
+QLineEdit:focus, QAbstractSpinBox:focus, QPlainTextEdit:focus, QTextEdit:focus { border-bottom: 2px solid @felt; padding-bottom: 3px; }
+QLineEdit:disabled, QLineEdit:read-only { background: transparent; color: @muted; border: 1px solid transparent; border-bottom: 1px dotted @rule; }
 
-QComboBox { background: @button; color: @text; border: 1px solid @border; border-radius: 6px; padding: 3px 8px; min-height: 18px; }
-QComboBox:hover { background: @buttonHover; }
-QComboBox:focus { border-color: @accent; }
-QComboBox:disabled { color: @muted; background: transparent; }
+QComboBox { background: @page; color: @ink; border: 1px solid @rule; border-radius: 2px; padding: 4px 8px; min-height: 18px; }
+QComboBox:hover { border-color: @muted; }
+QComboBox:focus { border-color: @felt; }
+QComboBox:disabled { color: @muted; background: transparent; border-color: @grid; }
 QComboBox::drop-down { border: none; width: 22px; }
 QComboBox::down-arrow { image: url(:/theme/arrow-@icons.png); width: 12px; height: 12px; }
+QComboBox QAbstractItemView { background: @page; color: @ink; border: 1px solid @rule; selection-background-color: @selection; selection-color: @ink; }
 
-QCheckBox, QRadioButton { spacing: 6px; }
-QCheckBox::indicator, QRadioButton::indicator { width: 14px; height: 14px; background: @field; border: 1px solid @muted; }
-QCheckBox::indicator { border-radius: 4px; }
+QCheckBox, QRadioButton { spacing: 7px; }
+QCheckBox::indicator, QRadioButton::indicator { width: 14px; height: 14px; background: @page; border: 1px solid @muted; }
 QRadioButton::indicator { border-radius: 8px; }
-QCheckBox::indicator:hover, QRadioButton::indicator:hover { border-color: @accent; }
-QCheckBox::indicator:checked { background: @accent; border-color: @accent; image: url(:/theme/check-@icons.png); }
-QRadioButton::indicator:checked { width: 6px; height: 6px; border: 5px solid @accent; background: @accentText; }
-QCheckBox::indicator:disabled, QRadioButton::indicator:disabled { border-color: @border; }
+QCheckBox::indicator:hover, QRadioButton::indicator:hover { border-color: @felt; }
+QCheckBox::indicator:checked { background: @felt; border-color: @felt; image: url(:/theme/check-@icons.png); }
+QRadioButton::indicator:checked { border-color: @felt; background: qradialgradient(cx: 0.5, cy: 0.5, radius: 0.5, fx: 0.5, fy: 0.5, stop: 0 @felt, stop: 0.52 @felt, stop: 0.62 @page, stop: 1 @page); }
+QCheckBox::indicator:disabled, QRadioButton::indicator:disabled { border-color: @rule; }
 QCheckBox:disabled, QRadioButton:disabled { color: @muted; }
 
-QTreeView, QListView, QTableView { background: @surface; color: @text; border: 1px solid @border; border-radius: 8px; outline: none; }
-QTreeView::item, QListView::item { padding: 4px 2px; }
-QTreeView::item:hover, QListView::item:hover { background: @buttonHover; }
-QTreeView::item:selected, QListView::item:selected, QTableView::item:selected { background: @selection; color: @text; }
+QTreeView, QListView, QTableView { background: @page; color: @ink; border: 1px solid @rule; border-radius: 0; outline: none; }
+QTreeView::item, QListView::item { padding: 5px 2px; border: none; }
+QTreeView::item:hover, QListView::item:hover { background: @hover; }
+QTreeView::item:selected, QListView::item:selected, QTableView::item:selected { background: @selection; color: @ink; }
+QTreeView::branch:hover { background: @hover; }
 QTreeView::branch:selected { background: @selection; }
-QHeaderView { background: transparent; }
-QHeaderView::section { background: @surface; color: @muted; border: none; border-bottom: 1px solid @border; padding: 6px 8px; font-weight: 600; }
+QHeaderView { background: @page; }
+QHeaderView::section { background: @page; color: @muted; border: none; border-bottom: 1px solid @rule; padding: 6px 5px; }
 
-QTabWidget::pane { border: 1px solid @border; border-radius: 8px; background: @surface; }
-QTabBar::tab { color: @muted; background: transparent; padding: 6px 14px; border-bottom: 2px solid transparent; }
-QTabBar::tab:selected { color: @text; border-bottom-color: @accent; font-weight: 600; }
-QTabWidget QScrollArea, QTabWidget QScrollArea > QWidget > QWidget { background: @surface; border: none; }
+QTabWidget::pane { border: 1px solid @rule; border-radius: 0; background: @page; top: -1px; }
+QTabBar::tab { color: @ink; background: @page; border: 1px solid @rule; border-bottom-color: @page; padding: 7px 18px; font-family: "Old Standard TT"; font-weight: bold; font-size: 16px; }
+QTabWidget QScrollArea, QTabWidget QScrollArea > QWidget > QWidget, QFrame#myFrame { background: @page; border: none; }
 
-QGroupBox { background: @window; border: 1px solid @border; border-radius: 8px; margin-top: 0; }
-QFrame[frameShape="4"], QFrame[frameShape="5"] { color: @border; }
+QGroupBox { background: transparent; border: none; margin-top: 0; }
+QGroupBox[title] { font-weight: normal; }
+QGroupBox#modifierUsageControls, QGroupBox#objectGroup { margin-top: 26px; }
+QGroupBox::title { subcontrol-origin: margin; left: 0; padding: 2px 0; }
+QFrame#Modifier { border: 1px solid @rule; }
+
+QLabel#objectsListLabel, QLabel#attributesLabel, QLabel#welcomeLabel, QLabel#soundTypeLabel, QLabel#envTypeLabel, QLabel#sieveTypeLabel, QLabel#spaTypeLabel, QLabel#patTypeLabel, QLabel#revTypeLabel, QLabel#filTypeLabel, QLabel#noteTypeLabel { font-family: "Old Standard TT"; font-weight: bold; font-size: 21px; }
+QLabel#tempoLabel, QLabel#attributesStandardNumChildrenLabel, QLabel#attributesChildEventDefLabel, QLabel#frequencyLabel, QLabel#modifiersLabel, QLabel#addPartialLabel, QGroupBox::title { font-family: "Old Standard TT"; font-weight: bold; font-size: 17px; }
+
+QLabel#addPartialLabel { margin-top: 10px; }
+QLabel#welcomeHintLabel { color: @muted; }
+
 QSplitter::handle { background: transparent; }
-
-QMenu { background: @surface; color: @text; border: 1px solid @border; padding: 4px; }
-QMenu::item { padding: 5px 24px 5px 12px; border-radius: 4px; }
+QMenu { background: @page; color: @ink; border: 1px solid @rule; padding: 4px 0; }
+QMenu::item { padding: 5px 26px 5px 16px; }
 QMenu::item:selected { background: @selection; }
-QToolTip { background: @surface; color: @text; border: 1px solid @border; padding: 4px; }
+QMenu::item:disabled { color: @muted; }
+QToolTip { background: @page; color: @ink; border: 1px solid @rule; padding: 4px; }
 
 QScrollBar { background: transparent; border: none; }
-QScrollBar:vertical { width: 12px; }
-QScrollBar:horizontal { height: 12px; }
-QScrollBar::handle { background: @border; border-radius: 4px; margin: 2px; }
+QScrollBar:vertical { width: 11px; }
+QScrollBar:horizontal { height: 11px; }
+QScrollBar::handle { background: @rule; margin: 2px; }
 QScrollBar::handle:vertical { min-height: 28px; }
 QScrollBar::handle:horizontal { min-width: 28px; }
 QScrollBar::handle:hover { background: @muted; }
@@ -113,13 +149,13 @@ QScrollBar::add-page, QScrollBar::sub-page { background: transparent; }
 QString sheetFrom(const Colors& c)
 {
     QString s = QString::fromUtf8(sheet);
-    // Longer names first, so @buttonHover isn't read as @button.
+    // A name that starts another one comes after it (@cover after @coverHover).
     const std::pair<const char*, const char*> values[] = {
-        {"@buttonPressed", c.buttonPressed}, {"@buttonHover", c.buttonHover},
-        {"@accentText", c.accentText}, {"@selection", c.selection}, {"@surface", c.surface},
-        {"@window", c.window}, {"@border", c.border}, {"@accent", c.accent},
-        {"@button", c.button}, {"@field", c.field}, {"@muted", c.muted},
-        {"@icons", c.icons}, {"@text", c.text}};
+        {"@coverHover", c.coverHover}, {"@coverText", c.coverText}, {"@coverMuted", c.coverMuted}, {"@cover", c.cover},
+        {"@feltHover", c.feltHover}, {"@feltText", c.feltText}, {"@felt", c.felt},
+        {"@selection", c.selection}, {"@desk", c.desk}, {"@page", c.page},
+        {"@field", c.field}, {"@rule", c.rule}, {"@icons", c.icons}, {"@ink", c.ink},
+        {"@muted", c.muted}, {"@hover", c.hover}, {"@grid", c.grid}};
     for (const auto& [name, value] : values)
         s.replace(QLatin1String(name), QLatin1String(value));
     return s;
@@ -127,19 +163,215 @@ QString sheetFrom(const Colors& c)
 
 void apply(QApplication& app)
 {
-    const Colors& c =
-        app.styleHints()->colorScheme() == Qt::ColorScheme::Dark ? dark : light;
-    app.setPalette(paletteFrom(c));
-    app.setStyleSheet(sheetFrom(c));
+    app.setPalette(paletteFrom(current()));
+    app.setStyleSheet(sheetFrom(current()));
+}
+
+// Draws one icon on a 24 x 24 grid.
+void drawIcon(QPainter& p, Theme::Icon which)
+{
+    const auto sheetOfPaper = [&p](qreal dx = 0, qreal dy = 0) {
+        QPainterPath page(QPointF(6 + dx, 3.5 + dy));
+        page.lineTo(14 + dx, 3.5 + dy);
+        page.lineTo(18.5 + dx, 8 + dy);
+        page.lineTo(18.5 + dx, 20.5 + dy);
+        page.lineTo(6 + dx, 20.5 + dy);
+        page.closeSubpath();
+        page.moveTo(14 + dx, 3.5 + dy);
+        page.lineTo(14 + dx, 8 + dy);
+        page.lineTo(18.5 + dx, 8 + dy);
+        p.drawPath(page);
+    };
+    const auto disk = [&p](qreal d, bool whole) {
+        QPainterPath s(QPointF(4 + d, 4));
+        s.lineTo(16 + d, 4);
+        s.lineTo(20 + d, 8);
+        if (whole) s.lineTo(20 + d, 20);
+        else { s.lineTo(20 + d, 11); s.moveTo(11 + d, 20); }
+        s.lineTo(4 + d, 20);
+        s.lineTo(4 + d, 4);
+        p.drawPath(s);
+        p.drawPolyline(QPolygonF{{8 + d, 4}, {8 + d, 9}, {14.5 + d, 9}, {14.5 + d, 4}});
+    };
+    switch (which) {
+    case Theme::Icon::NewProject:
+        sheetOfPaper();
+        p.drawLine(QPointF(12.25, 11), QPointF(12.25, 17));
+        p.drawLine(QPointF(9.25, 14), QPointF(15.25, 14));
+        break;
+    case Theme::Icon::OpenProject: {
+        QPainterPath folder(QPointF(3.5, 19.5));
+        folder.lineTo(3.5, 5);
+        folder.lineTo(9, 5);
+        folder.lineTo(11, 7.5);
+        folder.lineTo(18.5, 7.5);
+        folder.lineTo(18.5, 10.5);
+        folder.moveTo(3.5, 19.5);
+        folder.lineTo(6.5, 10.5);
+        folder.lineTo(21.5, 10.5);
+        folder.lineTo(18.5, 19.5);
+        folder.closeSubpath();
+        p.drawPath(folder);
+        break;
+    }
+    case Theme::Icon::Save:
+        disk(0, true);
+        p.drawRect(QRectF(7.5, 13, 9, 7));
+        break;
+    case Theme::Icon::SaveAs: {
+        disk(-1, false);
+        QPainterPath pencil(QPointF(12.5, 20.5));
+        pencil.lineTo(13.3, 17.2);
+        pencil.lineTo(19.6, 10.9);
+        pencil.lineTo(22.1, 13.4);
+        pencil.lineTo(15.8, 19.7);
+        pencil.closeSubpath();
+        p.drawPath(pencil);
+        break;
+    }
+    case Theme::Icon::NewObject: { // a note, with a plus
+        p.save();
+        p.translate(8, 18);
+        p.rotate(-20);
+        p.setBrush(p.pen().color());
+        p.drawEllipse(QPointF(0, 0), 3.4, 2.4);
+        p.restore();
+        p.drawLine(QPointF(11.3, 17), QPointF(11.3, 4));
+        p.drawLine(QPointF(17.5, 5), QPointF(17.5, 12));
+        p.drawLine(QPointF(14, 8.5), QPointF(21, 8.5));
+        break;
+    }
+    }
 }
 
 } // namespace
 
 void Theme::install(QApplication& app)
 {
+    for (const char* file : {"OldStandard-Bold.ttf", "OldStandard-Italic.ttf"})
+        QFontDatabase::addApplicationFont(QStringLiteral(":/theme/fonts/") + file);
     // Fusion draws the same on every system, so one style sheet fits all three.
     app.setStyle(QStyleFactory::create(QStringLiteral("Fusion")));
     apply(app);
     QObject::connect(app.styleHints(), &QStyleHints::colorSchemeChanged, &app,
                      [&app] { apply(app); });
+}
+
+QColor Theme::color(Color which)
+{
+    const Colors& c = current();
+    switch (which) {
+    case Color::Page: return c.page;
+    case Color::Ink: return c.ink;
+    case Color::Muted: return c.muted;
+    case Color::Rule: return c.rule;
+    case Color::Grid: return c.grid;
+    case Color::Error: return c.error;
+    case Color::Linear: return c.linear;
+    case Color::Exponential: return c.exponential;
+    case Color::Spline: return c.spline;
+    }
+    return c.ink;
+}
+
+QFont Theme::heading(int pixels, bool italic)
+{
+    QFont font(headingFamily);
+    font.setPixelSize(pixels);
+    font.setBold(!italic);
+    font.setItalic(italic);
+    return font;
+}
+
+QIcon Theme::icon(Icon which)
+{
+    QIcon icon;
+    // The cover is dark in both themes, so the icons are always light.
+    for (const auto& [mode, opacity] : {std::pair{QIcon::Normal, 1.0}, std::pair{QIcon::Disabled, 0.4}})
+        for (const int pixels : {24, 32, 48, 64, 96}) {
+            QPixmap pixmap(pixels, pixels);
+            pixmap.fill(Qt::transparent);
+            QPainter p(&pixmap);
+            p.setRenderHint(QPainter::Antialiasing);
+            p.setOpacity(opacity);
+            p.scale(pixels / 24.0, pixels / 24.0);
+            p.setPen(QPen(QColor("#ffffff"), 1.3, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+            drawIcon(p, which);
+            p.end();
+            icon.addPixmap(pixmap, mode);
+        }
+    return icon;
+}
+
+Theme::Cover::Cover(QWidget* parent) : QWidget(parent)
+{
+    setFixedHeight(190);
+}
+
+void Theme::Cover::paintEvent(QPaintEvent*)
+{
+    const Colors& c = current();
+    QPainter p(this);
+    p.setRenderHint(QPainter::Antialiasing);
+    p.fillRect(rect(), QColor(c.cover));
+
+    const QColor text(c.coverText);
+    p.setPen(text);
+    p.setFont(heading(58));
+    p.drawText(QPointF(30, 76), QStringLiteral("LASSIE"));
+    p.setFont(heading(19, true));
+    p.drawText(QPointF(33, 104), tr("the score editor of DISSCO"));
+
+    // A phrase on a staff that runs off both edges, rising and falling like
+    // an envelope.
+    const qreal gap = 11, top = height() - 5.4 * gap - 14, bottom = top + 4 * gap;
+    QColor line = text;
+    line.setAlphaF(0.55F);
+    p.setPen(QPen(line, 1));
+    for (int i = 0; i < 5; ++i)
+        p.drawLine(QPointF(0, top + i * gap), QPointF(width(), top + i * gap));
+
+    const qreal from = std::max<qreal>(360, width() * 0.36), to = width() - 40;
+    if (to - from < 200)
+        return;
+    // Staff steps from the bottom line (0) to the top line (8), beamed in fours.
+    const int phrase[4][4] = {{-1, 1, 3, 2}, {4, 6, 7, 5}, {8, 9, 6, 7}, {5, 3, 1, 0}};
+    const qreal step = (to - from) / 16;
+    for (int group = 0; group < 4; ++group) {
+        QPointF heads[4];
+        int high = -9, low = 99;
+        for (int k = 0; k < 4; ++k) {
+            const int at = phrase[group][k];
+            heads[k] = {from + (group * 4 + k + 0.5) * step, bottom - at * gap / 2};
+            high = std::max(high, at);
+            low = std::min(low, at);
+        }
+        // As in print: the note farthest from the middle line (4) decides
+        // whether the stems go up or down, and the beam leans only a little.
+        const int up = 4 - low > high - 4 ? 1 : -1;
+        const qreal side = up * 5.8;
+        const qreal lean = std::clamp((heads[3].y() - heads[0].y()) * 0.4, -7.0, 7.0);
+        const auto beamAt = [&](int k) { return lean * k / 3; };
+        qreal beam = up * 1e9;
+        for (int k = 0; k < 4; ++k) {
+            const qreal end = heads[k].y() - up * 3 * gap - beamAt(k);
+            beam = up > 0 ? std::min(beam, end) : std::max(beam, end);
+        }
+        p.setPen(QPen(text, 1.3, Qt::SolidLine, Qt::FlatCap));
+        for (int k = 0; k < 4; ++k)
+            p.drawLine(QPointF(heads[k].x() + side, heads[k].y() - up * 1.5),
+                       QPointF(heads[k].x() + side, beam + beamAt(k) + up));
+        p.setPen(Qt::NoPen);
+        p.setBrush(text);
+        for (const QPointF& head : heads) {
+            p.save();
+            p.translate(head);
+            p.rotate(-22);
+            p.drawEllipse(QPointF(0, 0), 6.6, 4.6);
+            p.restore();
+        }
+        const qreal left = heads[0].x() + side - 0.65, right = heads[3].x() + side + 0.65;
+        p.drawPolygon(QPolygonF{{left, beam}, {right, beam + lean},
+                                {right, beam + lean + up * 5}, {left, beam + up * 5}});
+    }
 }

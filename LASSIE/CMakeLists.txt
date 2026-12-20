@@ -98,6 +98,8 @@ qt_add_resources(LASSIE "theme"
         src/ui/theme/arrow-dark.png src/ui/theme/arrow-dark@2x.png
         src/ui/theme/check-light.png src/ui/theme/check-light@2x.png
         src/ui/theme/check-dark.png src/ui/theme/check-dark@2x.png
+        src/ui/theme/fonts/OldStandard-Bold.ttf src/ui/theme/fonts/OldStandard-Italic.ttf
+        src/ui/theme/fonts/OldStandard-OFL.txt
 )
 
 target_precompile_headers(LASSIE PRIVATE <QtWidgets> <QtCore> <QtXml>)
