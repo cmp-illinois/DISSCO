@@ -753,6 +753,47 @@ void testSweepStartTime()
                  "Sweep, Start Time = 5 s with durations 0.1 of 30 s: starts");
 }
 
+// A parent can have a length of exactly 0, for example when its Duration comes
+// from a list with a 0 in it. Its children sit at its start, so the Checkpoint
+// (where a child starts, from 0 to 1 within the parent) is 0. It used to be
+// 0/0, which the particel printed as "nan", and which a Sweep passed on to
+// envelope functions in the child's fields.
+void testZeroLengthParent()
+{
+    EventSpec top;
+    top.duration = "0";
+    top.layers = {{{"L1", 3}}};
+
+    // An envelope that starts at 2 and ends at 6, read at the checkpoint.
+    const std::string ramp = fun("MakeEnvelope", {{"Xs", "<X>0</X><X>1</X>"},
+                                                  {"Ys", "<Y>2</Y><Y>6</Y>"},
+                                                  {"Types", "<T>LINEAR</T>"},
+                                                  {"Pros", "<P>FLEXIBLE</P>"},
+                                                  {"Scale", "1"}});
+    EventSpec low;
+    low.eventType = 3;
+    low.name = "L1";
+    low.layers = {{{"s1", 4}}};
+
+    for (const std::string method : {"0", "1"}) {
+        const std::string section = method == "0" ? "Continuum" : "Sweep";
+        low.method = method;
+        low.duration = method == "0" ? "1" : ramp;
+        const ReportNode report = compose(projectXml({top, low, soundEvent("s1")}));
+
+        const auto parents = findAll(report, "L1");
+        require(!parents.empty(), section + ": the zero-length parent isn't in the particel");
+        const ReportNode* step = parents.front()->section(section);
+        require(step != nullptr, section + ": the zero-length parent placed no child");
+        expect(step->property("Checkpoint") == "0.00 of parent",
+               section + " in a zero-length parent: expected Checkpoint \"0.00 of parent\", got \""
+                   + step->property("Checkpoint") + "\"");
+        if (method == "1")
+            expectValues(column(placementsOf(report, "L1"), &Placement::durationSeconds), {2},
+                         "Sweep in a zero-length parent, Duration = envelope from 2 to 6");
+    }
+}
+
 // AVAILABLE_EDU is the parent's length in EDU (here 30 s = 1800 EDU).
 void testAvailableEdu()
 {
@@ -986,6 +1027,7 @@ int main(int argc, char** argv)
             failedTests);
     runTest("no CURRENT_TYPE or CURRENT_LAYER in a Start Time", testNoTypeInStartTime, failedTests);
     runTest("Sweep reads its Start Time", testSweepStartTime, failedTests);
+    runTest("children of a zero-length parent", testZeroLengthParent, failedTests);
     runTest("AVAILABLE_EDU", testAvailableEdu, failedTests);
     runTest("CURRENT_PARTIAL_NUM", testCurrentPartialNum, failedTests);
     runTest("GetPattern remembers its place", testGetPatternRemembers, failedTests);

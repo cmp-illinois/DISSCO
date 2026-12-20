@@ -676,6 +676,18 @@ void Event::checkWholeEDUs(float value, const string& field) const {
 
 //----------------------------------------------------------------------------//
 
+// Gives the checkpoint for a child at the start of a parent, where a length of
+// 0 makes it 0/0.
+// Bug fix: that was NaN. The particel printed "Checkpoint: nan", and in a
+// Sweep, envelope functions in the child's Start Time, Type or Duration gave
+// wrong values. It is now 0, the start of the parent, as Bottom already did
+// for its sounds. -- Tony Chai, 2026
+static double startIfUndefined(double checkPoint) {
+  return std::isnan(checkPoint) ? 0 : checkPoint;
+}
+
+//----------------------------------------------------------------------------//
+
 bool Event::buildContinuum() {
   string startType = XMLTC(childStartTypeFlag);
   string durType = XMLTC(childDurationTypeFlag);
@@ -809,7 +821,7 @@ int sever; cin >> sever;
 */
 
   // set checkpoint to the start of this child event
-  checkPoint = (double)tsChild.start / ts.duration;
+  checkPoint = startIfUndefined((double)tsChild.start / ts.duration);
 
 //cout << "EVENT::buildContinuum - childName: " << childName << endl;
 
@@ -860,7 +872,7 @@ bool Event::buildSweep() {
   }
 
   // Set checkpoint to the endpoint of the last event
-  checkPoint = tsPrevious.end / ts.duration;
+  checkPoint = startIfUndefined(tsPrevious.end / ts.duration);
 
   if (checkPoint > 1) {
     throw CmodError(CmodError::Kind::Project,
@@ -1038,7 +1050,7 @@ bool Event::buildSweep() {
 */
 
   // set checkpoint to the start of this child event
-  checkPoint = tsChild.start / ts.duration;
+  checkPoint = startIfUndefined(tsChild.start / ts.duration);
 
   if (checkPoint > 1) {
     throw CmodError(CmodError::Kind::Project,
@@ -1485,7 +1497,7 @@ bool Event::buildDiscrete() {
     tempo.getEDUDurationInSeconds().To<float>();
 
   // using edu
-  checkPoint = (double)tsChild.start / ts.duration;
+  checkPoint = startIfUndefined((double)tsChild.start / ts.duration);
 
   if (utilities->getOutputParticel()){
   //Output parameters in the different units available.
