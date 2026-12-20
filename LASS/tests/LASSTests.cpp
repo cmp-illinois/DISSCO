@@ -915,6 +915,42 @@ void testAPiecesRandomEffectsFollowTheSeedWithAnyThreadCount()
                                     + std::to_string(samples) + " samples differ");
 }
 
+// LOUDNESS is in sones. By the sone's definition a 1000 Hz tone of S sones
+// has a loudness level of 40 + 10 * log2(S) phons, and at 1 kHz phons are
+// dB SPL, which LASS plays as an amplitude of 10^((phons - 120) / 20). So a
+// sound with one 1000 Hz partial must come out at that amplitude, within
+// 0.1 dB (the critical band around 1 kHz is very nearly, not exactly, the
+// reference). The loudest-band search used to count that band twice, which
+// made it 1.1 dB too quiet. -- Tony Chai, 2026
+void testALone1kHzPartialHasTheLoudnessItAsksFor()
+{
+    constexpr m_rate_type rate = 44100;
+    for (double sones : {1.0, 4.0}) {
+        Sound sound(1, 1000.0);
+        sound.setParam(DURATION, 1.0);
+        sound.setParam(LOUDNESS, static_cast<m_value_type>(sones));
+        std::unique_ptr<MultiTrack> result(sound.render(1, rate));
+        // The size of the 1000 Hz sine over exactly one second.
+        SoundSample& wave = result->get(0)->getWave();
+        const m_sample_count_type count = std::min<m_sample_count_type>(wave.getSampleCount(), rate);
+        double re = 0.0, im = 0.0;
+        for (m_sample_count_type i = 0; i < count; i++) {
+            const double angle = 2.0 * M_PI * 1000.0 * static_cast<double>(i) / rate;
+            re += wave[i] * std::cos(angle);
+            im += wave[i] * std::sin(angle);
+        }
+        const double amplitude = 2.0 * std::sqrt(re * re + im * im) / static_cast<double>(count);
+        const double phons = 40.0 + 10.0 * std::log2(sones);
+        const double expected = std::pow(10.0, (phons - 120.0) / 20.0);
+        const double offBy = 20.0 * std::log10(std::max(amplitude, 1e-12) / expected);
+        expect(std::abs(offBy) < 0.1,
+               std::to_string(sones) + " sones at 1000 Hz should play at amplitude "
+                   + std::to_string(expected) + " (" + std::to_string(phons)
+                   + " phons), got " + std::to_string(amplitude) + ", "
+                   + std::to_string(offBy) + " dB off");
+    }
+}
+
 // Runs one test and reports it by name. An unexpected exception counts as a
 // failure of that test only, so the remaining tests still run. Everything goes
 // to std::cerr (unbuffered), so if a test crashes outright, the last
@@ -969,6 +1005,7 @@ int main()
     runTest("testASoundsRandomEffectsFollowItsSeed", testASoundsRandomEffectsFollowItsSeed, failedTests);
     runTest("testDetuneGivesEachPartialItsOwnAmountFromTheSeed", testDetuneGivesEachPartialItsOwnAmountFromTheSeed, failedTests);
     runTest("testAPiecesRandomEffectsFollowTheSeedWithAnyThreadCount", testAPiecesRandomEffectsFollowTheSeedWithAnyThreadCount, failedTests);
+    runTest("testALone1kHzPartialHasTheLoudnessItAsksFor", testALone1kHzPartialHasTheLoudnessItAsksFor, failedTests);
 
     if (!failedTests.empty()) {
         std::cerr << '\n' << failedTests.size() << " LASS test(s) failed:\n";
