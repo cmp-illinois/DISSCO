@@ -1,5 +1,27 @@
 <map id="Score::setClippingManagementMode" name="Score::setClippingManagementMode">
-<area shape="rect" id="Node000001" title=" " alt="" coords="5,5,266,33"/>
-<area shape="rect" id="Node000002" href="$classTrack.html#a330cfc10436b9e97865af436a7351afe" title=" " alt="" coords="314,5,518,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="266,17,301,19,295,19,266,22"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,161,266,189"/>
+<area shape="rect" id="Node000002" href="$classTrack.html#a236fff68869b1f2b464faeea7a3cb6dc" title=" " alt="" coords="324,93,508,138"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="203,158,311,137,306,139,204,163"/>
+<area shape="rect" id="Node000003" href="$classMultiTrack.html#a106a036e9155bd3240ec5ecb3eca4c78" title=" " alt="" coords="334,161,498,189"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="266,173,321,175,315,176,267,178"/>
+<area shape="rect" id="Node000013" href="$classTrack.html#a330cfc10436b9e97865af436a7351afe" title=" " alt="" coords="314,213,518,241"/>
+<area shape="poly" id="edge12_Node000001_Node000013" title=" " alt="" coords="214,187,325,209,320,211,214,192"/>
+<area shape="rect" id="Node000004" href="$classTrack.html#a4b3552f1d4cff629dd4ce6b2fca1474a" title=" " alt="" coords="582,83,713,110"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="484,158,517,147,541,134,565,121,581,117,586,115,567,126,543,139,519,152,485,163"/>
+<area shape="rect" id="Node000010" href="$classMultiTrack.html#ac63f602f0d8c705e33cfa71080346283" title=" " alt="" coords="589,135,706,162"/>
+<area shape="poly" id="edge9_Node000003_Node000010" title=" " alt="" coords="498,163,576,157,571,157,499,168"/>
+<area shape="rect" id="Node000011" href="$classMultiTrack.html#a6b7b95de0cb774045f0bae131f3a7ba9" title=" " alt="" coords="566,187,729,214"/>
+<area shape="poly" id="edge10_Node000003_Node000011" title=" " alt="" coords="499,182,553,190,548,190,499,187"/>
+<area shape="rect" id="Node000012" href="$classMultiTrack.html#a58628666119ee3c39068e41ef9430d1e" title=" " alt="" coords="586,239,709,266"/>
+<area shape="poly" id="edge11_Node000003_Node000012" title=" " alt="" coords="480,187,519,199,567,223,588,234,582,233,565,228,517,204,479,192"/>
+<area shape="rect" id="Node000005" href="$classSoundSample.html#a727b2903ab7feee52676dd98a757bef1" title=" " alt="" coords="777,31,964,58"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="710,79,796,62,791,63,711,85"/>
+<area shape="rect" id="Node000008" href="$classTrack.html#a3e7092c64e99d7c15280243167cacb06" title=" " alt="" coords="812,83,929,110"/>
+<area shape="poly" id="edge7_Node000004_Node000008" title=" " alt="" coords="714,94,799,96,794,97,714,99"/>
+<area shape="rect" id="Node000009" href="$classTrack.html#a2922a37082e0f31c2872cf81c8b69e06" title=" " alt="" coords="822,135,919,162"/>
+<area shape="poly" id="edge8_Node000004_Node000009" title=" " alt="" coords="710,108,809,134,804,134,710,114"/>
+<area shape="rect" id="Node000006" href="$classSoundSample.html#a8fe1248c64570253ba40d68a75114057" title=" " alt="" coords="1012,5,1238,33"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="964,33,999,32,993,32,965,38"/>
+<area shape="rect" id="Node000007" href="$classSoundSample.html#afac3bd89adf1afa5c3d22c873cdf302e" title=" " alt="" coords="1021,57,1228,85"/>
+<area shape="poly" id="edge6_Node000005_Node000007" title=" " alt="" coords="964,52,1008,59,1003,59,964,57"/>
 </map>

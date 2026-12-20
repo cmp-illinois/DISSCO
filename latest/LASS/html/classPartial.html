@@ -138,7 +138,7 @@ Public Member Functions</h2></td></tr>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>A partial is a building block of all sounds. It is a simple Sin wave that is manipulated by several dynamic and static parameters. </p>
 
-<p class="definition">Definition at line <a class="el" href="Partial_8h_source.html#l00186">186</a> of file <a class="el" href="Partial_8h_source.html">Partial.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Partial_8h_source.html#l00191">191</a> of file <a class="el" href="Partial_8h_source.html">Partial.h</a>.</p>
 </div><a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Member Enumeration Documentation</h2>
 <a id="a151d95ecbb7c759ce48752e47fe406a8" name="a151d95ecbb7c759ce48752e47fe406a8"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a151d95ecbb7c759ce48752e47fe406a8">&#9670;&#160;</a></span>RandomEffect</h2>
@@ -166,7 +166,7 @@ Public Member Functions</h2></td></tr>
 <tr><td class="fieldname"><a id="a151d95ecbb7c759ce48752e47fe406a8a9b27ee4c75799bd59f202735ce258699" name="a151d95ecbb7c759ce48752e47fe406a8a9b27ee4c75799bd59f202735ce258699"></a>Noise&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="Partial_8h_source.html#l00244">244</a> of file <a class="el" href="Partial_8h_source.html">Partial.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Partial_8h_source.html#l00249">249</a> of file <a class="el" href="Partial_8h_source.html">Partial.h</a>.</p>
 
 </div>
 </div>
@@ -308,7 +308,7 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 <p>The render seed set by setRenderSeed, if any. </p>
 
-<p class="definition">Definition at line <a class="el" href="Partial_8h_source.html#l00240">240</a> of file <a class="el" href="Partial_8h_source.html">Partial.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Partial_8h_source.html#l00245">245</a> of file <a class="el" href="Partial_8h_source.html">Partial.h</a>.</p>
 
 </div>
 </div>
@@ -336,7 +336,7 @@ Here is the call graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>The total length of time returned includes time for the reverb to die out. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="Partial_8cpp_source.html#l00546">546</a> of file <a class="el" href="Partial_8cpp_source.html">Partial.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Partial_8cpp_source.html#l00551">551</a> of file <a class="el" href="Partial_8cpp_source.html">Partial.cpp</a>.</p>
 
 </div>
 </div>
@@ -356,7 +356,7 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 <p>True when this partial's <a class="el" href="classSpatializer.html">Spatializer</a> is the default one, which spreads the partial evenly over all channels (not a Pan/MultiPan). </p>
 
-<p class="definition">Definition at line <a class="el" href="Partial_8cpp_source.html#l00520">520</a> of file <a class="el" href="Partial_8cpp_source.html">Partial.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Partial_8cpp_source.html#l00525">525</a> of file <a class="el" href="Partial_8cpp_source.html">Partial.cpp</a>.</p>
 
 </div>
 </div>
@@ -384,7 +384,7 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 <p>True when this partial has its own <a class="el" href="classReverb.html">Reverb</a>. </p>
 
-<p class="definition">Definition at line <a class="el" href="Partial_8h_source.html#l00272">272</a> of file <a class="el" href="Partial_8h_source.html">Partial.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Partial_8h_source.html#l00277">277</a> of file <a class="el" href="Partial_8h_source.html">Partial.h</a>.</p>
 
 </div>
 </div>
@@ -577,7 +577,7 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 <p>Give <a class="el" href="#a6ab80d7069346d873d3811de427a53d8">render()</a> a private random stream (see <a class="el" href="RenderRandom_8h.html">RenderRandom.h</a>) for its transients and random wave, instead of reseeding and drawing from the global rand() stream. <a class="el" href="classSound.html#a4f246242d337ab7ef8a646f69f2a04ae">Sound::render</a> sets this when its <a class="el" href="classScore.html">Score</a> has a render seed; std::nullopt (the default) keeps the global stream. </p>
 
-<p class="definition">Definition at line <a class="el" href="Partial_8h_source.html#l00237">237</a> of file <a class="el" href="Partial_8h_source.html">Partial.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Partial_8h_source.html#l00242">242</a> of file <a class="el" href="Partial_8h_source.html">Partial.h</a>.</p>
 
 </div>
 </div>
@@ -606,7 +606,7 @@ Here is the call graph for this function:</div>
 <p>Bug fix: #244 gave every partial its own transients and noise, but Prof. Tipei decided (2026-12-01) that this follows the modifier's Apply setting: applied by SOUND, a sound's partials share them (as a one-thread render did through v2.2.2); applied by PARTIAL, that partial gets its own. &ndash; Tony Chai, 2026</p>
 <p>The seed of the stream the sound's partials share. <a class="el" href="classSound.html#a4f246242d337ab7ef8a646f69f2a04ae">Sound::render</a> sets it next to setRenderSeed (which is this partial's own). </p>
 
-<p class="definition">Definition at line <a class="el" href="Partial_8h_source.html#l00256">256</a> of file <a class="el" href="Partial_8h_source.html">Partial.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Partial_8h_source.html#l00261">261</a> of file <a class="el" href="Partial_8h_source.html">Partial.h</a>.</p>
 
 </div>
 </div>
@@ -631,7 +631,7 @@ Here is the call graph for this function:</div>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="Partial_8cpp_source.html#l00531">531</a> of file <a class="el" href="Partial_8cpp_source.html">Partial.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Partial_8cpp_source.html#l00536">536</a> of file <a class="el" href="Partial_8cpp_source.html">Partial.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -666,7 +666,7 @@ Here is the call graph for this function:</div>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="Partial_8cpp_source.html#l00537">537</a> of file <a class="el" href="Partial_8cpp_source.html">Partial.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Partial_8cpp_source.html#l00542">542</a> of file <a class="el" href="Partial_8cpp_source.html">Partial.cpp</a>.</p>
 
 </div>
 </div>
@@ -695,7 +695,7 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 <dl class="deprecated"><dt><b><a class="el" href="deprecated.html#_deprecated000024">Deprecated</a></b></dt><dd>This outputs an XML representation of the object to STDOUT </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="Partial_8cpp_source.html#l00552">552</a> of file <a class="el" href="Partial_8cpp_source.html">Partial.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Partial_8cpp_source.html#l00557">557</a> of file <a class="el" href="Partial_8cpp_source.html">Partial.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -736,7 +736,7 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 <dl class="deprecated"><dt><b><a class="el" href="deprecated.html#_deprecated000025">Deprecated</a></b></dt><dd></dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="Partial_8cpp_source.html#l00647">647</a> of file <a class="el" href="Partial_8cpp_source.html">Partial.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Partial_8cpp_source.html#l00652">652</a> of file <a class="el" href="Partial_8cpp_source.html">Partial.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">

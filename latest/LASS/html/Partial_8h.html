@@ -373,8 +373,9 @@ Enumerations</h2></td></tr>
 <li>PHASE_RATE_ENV<ul>
 <li>The phase-modulation oscillator rate, expressed in Hz.</li>
 <li>RING_MOD_AMP<ul>
-<li>The amplitude of the ring modulation sine wave.</li>
-<li>Given as a scaling factor: 0 produces silence; 1 gives a multiplier ranging from -1 to +1.</li>
+<li>The depth of ring modulation: how much of the partial is multiplied by the ring modulation sine wave.</li>
+<li>0 leaves the partial unchanged; 1 is full ring modulation (the partial is multiplied by a sine from -1 to +1, so its pitch is replaced by two sidebands at pitch +/- RING_MOD_RATE); values in between mix the two.</li>
+<li>Bug fix: this said 0 produces silence, but 0 leaves the partial unchanged (every partial starts at 0). &ndash; Tony Chai, 2026</li>
 </ul>
 </li>
 <li>RING_MOD_RATE<ul>
@@ -463,7 +464,7 @@ Enumerations</h2></td></tr>
 <tr><td class="fieldname"><a id="ad32e52ba876fe18e207dfcf53b0e9372acf3ae03afd10a3f3575ae688186fc949" name="ad32e52ba876fe18e207dfcf53b0e9372acf3ae03afd10a3f3575ae688186fc949"></a>RING_MOD_RATE&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="Partial_8h_source.html#l00152">152</a> of file <a class="el" href="Partial_8h_source.html">Partial.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Partial_8h_source.html#l00157">157</a> of file <a class="el" href="Partial_8h_source.html">Partial.h</a>.</p>
 
 </div>
 </div>

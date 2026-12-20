@@ -1,7 +1,9 @@
 <map id="Track::amplitudeTrackingEnabled" name="Track::amplitudeTrackingEnabled">
-<area shape="rect" id="Node000001" title=" " alt="" coords="243,24,426,68"/>
-<area shape="rect" id="Node000002" href="$classPartial.html#a6ab80d7069346d873d3811de427a53d8" title=" " alt="" coords="44,5,156,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="224,34,157,28,156,23,230,33"/>
-<area shape="rect" id="Node000003" href="$classPan.html#a22bbd250d7bab9bd9c7931e1f553d274" title=" " alt="" coords="5,57,195,85"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="224,58,195,64,195,58,230,57"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="314,49,497,94"/>
+<area shape="rect" id="Node000002" href="$classPartial.html#a6ab80d7069346d873d3811de427a53d8" title=" " alt="" coords="79,5,192,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="296,52,192,33,192,27,301,50"/>
+<area shape="rect" id="Node000003" href="$classScore.html#a53661ea3bace5f97fc2c0b0533e046d0" title=" " alt="" coords="5,57,266,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="295,72,267,74,266,69,301,71"/>
+<area shape="rect" id="Node000004" href="$classPan.html#a22bbd250d7bab9bd9c7931e1f553d274" title=" " alt="" coords="41,109,230,137"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="301,91,211,111,211,106,295,92"/>
 </map>
