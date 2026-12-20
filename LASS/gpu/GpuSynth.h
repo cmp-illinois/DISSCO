@@ -76,18 +76,18 @@ struct StreamRef
 /// amplitude is constant 0, a transient that never changes the sound).
 struct PartialInfo
 {
-	long tremoloPhase, ringModPhase, phaseModPhase; // before each sample's step
-	long carrierPhase;                              // after each sample's step
-	long ampTransient;
-	long randomDraw;  // random wave draws, as int bit patterns; -1: sine wave
+	std::int64_t tremoloPhase, ringModPhase, phaseModPhase; // before each sample's step
+	std::int64_t carrierPhase; // after each sample's step
+	std::int64_t ampTransient;
+	std::int64_t randomDraw; // random wave draws, as int bit patterns; -1: sine wave
 };
 
 /// A stream materialized on the device: from segments, or copied as is.
 struct DenseStream
 {
 	int segmentBegin, segmentEnd; // into SoundJob::segments (if hostOffset < 0)
-	long total;                   // samples the segments emit (then hold)
-	long hostOffset;              // into SoundJob::hostValues, or -1
+	std::int64_t total; // samples the segments emit (then hold)
+	std::int64_t hostOffset; // into SoundJob::hostValues, or -1
 	int used = 1;                 // read on the device (else host-only)
 };
 
@@ -95,8 +95,8 @@ struct DenseStream
 struct SoundJob
 {
 	int partials = 0;
-	long samplesToRender = 0;  // per partial (Partial::render's numSamplesToRender)
-	long sampleCount = 0;      // track length (includes the reverb tail)
+	std::int64_t samplesToRender = 0; // per partial (Partial::render's numSamplesToRender)
+	std::int64_t sampleCount = 0; // track length (includes the reverb tail)
 	unsigned samplingRate = 0;
 	float channelScale = 1;    // Spatializer::spatialize_Track's factor
 	bool trackAmplitude = false;

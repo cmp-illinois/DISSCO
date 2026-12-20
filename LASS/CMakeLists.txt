@@ -106,6 +106,8 @@ if(BUILD_TESTING)
         tests/LassEnvelopeTests.cpp
     )
     target_link_libraries(LassEnvelopeTests PRIVATE LASS)
+    # The CUDA renderer's formulas are checked on machines without CUDA too.
+    target_include_directories(LassEnvelopeTests PRIVATE gpu)
     target_compile_features(LassEnvelopeTests PRIVATE cxx_std_20)
     add_test(NAME LASS.Envelopes COMMAND LassEnvelopeTests)
 
