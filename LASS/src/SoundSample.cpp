@@ -108,8 +108,7 @@ m_sample_type& SoundSample::operator[](m_sample_count_type index)
     return data_[index];
 }
 //----------------------------------------------------------------------------//
-void SoundSample::composite(SoundSample& ss, m_time_type startTime,
-                            m_sample_count_type mixEnd)
+void SoundSample::composite(SoundSample& ss, m_time_type startTime)
 {
     // make sure both sound samples have the same sampling rate.
     if (samplingRate_ != ss.samplingRate_)
@@ -125,11 +124,7 @@ void SoundSample::composite(SoundSample& ss, m_time_type startTime,
     m_sample_count_type samplesToSkip = 
         m_sample_count_type(startTime * float(samplingRate_));
     m_sample_count_type lengthNeeded = samplesToCopy + samplesToSkip;
-    // How much of this object can be mixed into: all of it, or the first
-    // mixEnd samples (Score keeps spare room past the end of the piece).
-    const m_sample_count_type length =
-        (mixEnd >= 0 && mixEnd < m_sample_count_type(data_.size()))
-            ? mixEnd : m_sample_count_type(data_.size());
+    const m_sample_count_type length = m_sample_count_type(data_.size());
     
     if (length < lengthNeeded)
     {

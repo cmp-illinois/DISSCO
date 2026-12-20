@@ -111,12 +111,8 @@ public:
     *	Both must have the same samplingRate.
     *	\param ss The SoundSample to composite
     *	\param startTime When to start applying the SoundSample
-    *	\param mixEnd Only the first mixEnd samples of this object are mixed
-    *		into; anything past them is cut off, as if this object ended
-    *		there. -1 (the default) means its whole length.
     **/
-    void composite(SoundSample& ss, m_time_type startTime,
-                   m_sample_count_type mixEnd = -1);
+    void composite(SoundSample& ss, m_time_type startTime);
 
     /**
     *	Keeps only the first sampleCount samples and gives the memory of the

@@ -28,6 +28,8 @@
 #include <limits>
 #include <memory>
 #include <stdexcept>
+#include <chrono>
+#include <thread>
 #include <string>
 #include <vector>
 
@@ -675,6 +677,38 @@ void testScoreMixesTheSameWayEveryTime()
     }
 }
 
+// A piece must not depend on how fast it is composed compared with how fast
+// it renders, which changes with the number of threads and the computer. The
+// same 60 sounds are given to the Score all at once, and then one at a time
+// with each one mixed before the next arrives. The sounds start 300 s
+// into the piece and are whole numbers of samples long, so rounding puts 21 of
+// the sounds' last samples just past the length the Score works out for them; that
+// sample used to be cut unless a later sound had already made the piece
+// longer. -- Tony Chai, 2026
+void testMixDoesNotDependOnHowFastSoundsArrive()
+{
+    const bool amplitudeTrackingBefore = Track::amplitudeTrackingEnabled();
+    constexpr int soundCount = 60;
+    constexpr m_rate_type rate = 22050;
+    auto mixPiece = [](bool oneAtATime) {
+        Score score(1, 1, rate);
+        for (int k = 0; k < soundCount; k++) {
+            auto sound = std::make_unique<Sound>(1, static_cast<m_value_type>(220.0));
+            sound->setParam(START_TIME, static_cast<m_value_type>(300.0 + k * 605.0 / rate));
+            sound->setParam(DURATION, static_cast<m_value_type>(441.0 / rate));
+            sound->setParam(LOUDNESS, -1.0);
+            score.add(sound.release());  // the Score deletes each sound once rendered
+            if (oneAtATime)  // far longer than rendering and mixing 0.02 s takes
+                std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        }
+        return std::unique_ptr<MultiTrack>(score.doneAddingSounds());
+    };
+    const std::unique_ptr<MultiTrack> together = mixPiece(false);
+    const std::unique_ptr<MultiTrack> separately = mixPiece(true);
+    expectIdenticalMix(*separately, *together, "sounds arriving one at a time vs all at once");
+    Track::setAmplitudeTracking(amplitudeTrackingBefore);
+}
+
 // ---------------------------------------------------------------------------
 // Ring modulation (RING_MOD_AMP = depth, RING_MOD_RATE = Hz), added in #236.
 // At depth m, a partial's amplitude is multiplied by (1 - m) + m*sin(2*pi*rate*t).
@@ -1316,6 +1350,7 @@ int main()
     runTest("testSoundRendersItsPitchAndLength", testSoundRendersItsPitchAndLength, failedTests);
     runTest("testALongPieceOfShortSoundsMixesExactly", testALongPieceOfShortSoundsMixesExactly, failedTests);
     runTest("testScoreMixesTheSameWayEveryTime", testScoreMixesTheSameWayEveryTime, failedTests);
+    runTest("testMixDoesNotDependOnHowFastSoundsArrive", testMixDoesNotDependOnHowFastSoundsArrive, failedTests);
     runTest("testRingModulationAtDepthZeroChangesNothing", testRingModulationAtDepthZeroChangesNothing, failedTests);
     runTest("testRingModulationAtFullDepthReplacesThePitchWithSidebands", testRingModulationAtFullDepthReplacesThePitchWithSidebands, failedTests);
     runTest("testRingModulationAtHalfDepthKeepsHalfThePitch", testRingModulationAtHalfDepthKeepsHalfThePitch, failedTests);

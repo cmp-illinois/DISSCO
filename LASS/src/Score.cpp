@@ -250,10 +250,17 @@ void Score::compositeRenderedSounds(){
   int nextSoundNumber = 1;
   auto mix = [this](const RenderedSound& sound) {
     StageProfiler::Scope mixTime(StageProfiler::SCORE_MIX);
-    checkScoreMultiTrackLength();
-    // Cut off at the piece's current length, as when the buffer was exactly
-    // that long, so the spare room never changes the result.
-    scoreMultiTrack->composite(*sound.track, sound.startTime, scoreSampleCount());
+    // Bug fix: each sound was cut at the piece's length so far, as known when
+    // it was mixed. Rounding can put a sound's last sample just past that, and
+    // how far the length had grown depended on thread timing, so the same
+    // piece could lose that sample with 8 threads and keep it with 32. Sounds
+    // are now mixed whole; only the end of the piece is cut, once, in
+    // joinThreadsAndMix. -- Tony Chai, 2026
+    const m_sample_count_type soundEnd =
+      m_sample_count_type(sound.startTime * float(samplingRate))
+      + sound.track->get(0)->getWave().getSampleCount();
+    checkScoreMultiTrackLength(soundEnd);
+    scoreMultiTrack->composite(*sound.track, sound.startTime);
     delete sound.track;
     semEmptySlotsRendered.post();  // Its place can hold another rendered sound
   };
@@ -342,7 +349,7 @@ MultiTrack* Score::joinThreadsAndMix(){
 
 //----------------------------------------------------------------------------//
 
-void Score::checkScoreMultiTrackLength(){
+void Score::checkScoreMultiTrackLength(m_sample_count_type soundEnd){
   // Grows the mixed score when a sound ends after its current end.
   const m_time_type endTime = scoreEndTime.load();
 
@@ -355,23 +362,22 @@ void Score::checkScoreMultiTrackLength(){
   // its size, so it is remade a few dozen times at most, and is cut to the
   // piece's length at the end (joinThreadsAndMix). The mixed audio is the
   // same. -- Tony Chai, 2026
-  if ( endTime > scoreMultiTrackLength ){
+  if ( endTime > scoreMultiTrackLength )
       scoreMultiTrackLength = endTime;
-      const m_sample_count_type needed = scoreSampleCount();
-      const m_sample_count_type capacity =
-        scoreMultiTrack->get(0)->getWave().getSampleCount();
-      if (needed > capacity) {
-        const m_sample_count_type newNumSamples =
-          std::max(needed, capacity + capacity / 2);
-        MultiTrack* newScoreMultiTrack = new MultiTrack
-          (numChannels,newNumSamples,samplingRate);
+  const m_sample_count_type needed = std::max(scoreSampleCount(), soundEnd);
+  const m_sample_count_type capacity =
+    scoreMultiTrack->get(0)->getWave().getSampleCount();
+  if (needed > capacity) {
+      const m_sample_count_type newNumSamples =
+        std::max(needed, capacity + capacity / 2);
+      MultiTrack* newScoreMultiTrack = new MultiTrack
+        (numChannels,newNumSamples,samplingRate);
 
-        newScoreMultiTrack->composite(*scoreMultiTrack, 0);
-        delete scoreMultiTrack;
-        scoreMultiTrack = newScoreMultiTrack;
+      newScoreMultiTrack->composite(*scoreMultiTrack, 0);
+      delete scoreMultiTrack;
+      scoreMultiTrack = newScoreMultiTrack;
 
-        cout<<"Get a longer score with length = " << endTime << " seconds."<<endl;
-      }
+      cout<<"Get a longer score with length = " << endTime << " seconds."<<endl;
   }
 }
 
