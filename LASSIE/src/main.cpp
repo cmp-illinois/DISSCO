@@ -26,6 +26,7 @@
 #include "../tests/DetuneSoundOnlyTest.hpp"
 #include "../tests/NotationMarksTest.hpp"
 #endif
+#include "ui/Theme.hpp"
 #include "widgets/ComboBoxWheelGuard.hpp"
 #include "widgets/TextOverflowDisplayPolicy.hpp"
 #include "widgets/WindowShortcutPolicy.hpp"
@@ -43,6 +44,7 @@ int main(int argc, char *argv[])
     QCoreApplication::setApplicationName("LASSIE");
 
     QApplication a(argc, argv);
+    Theme::install(a);
 #ifndef Q_OS_MACOS
     a.setWindowIcon(QIcon(QStringLiteral(":/icons/LASSIE.png")));
 #endif

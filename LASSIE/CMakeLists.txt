@@ -87,6 +87,17 @@ qt_add_executable(LASSIE
     src/widgets/TextOverflowDisplayPolicy.cpp src/widgets/TextOverflowDisplayPolicy.hpp
     src/widgets/WindowShortcutPolicy.cpp src/widgets/WindowShortcutPolicy.hpp
     src/core/Updater.cpp src/core/Updater.hpp
+    src/ui/Theme.cpp src/ui/Theme.hpp
+)
+
+qt_add_resources(LASSIE "theme"
+    PREFIX "/theme"
+    BASE "src/ui/theme"
+    FILES
+        src/ui/theme/arrow-light.png src/ui/theme/arrow-light@2x.png
+        src/ui/theme/arrow-dark.png src/ui/theme/arrow-dark@2x.png
+        src/ui/theme/check-light.png src/ui/theme/check-light@2x.png
+        src/ui/theme/check-dark.png src/ui/theme/check-dark@2x.png
 )
 
 target_precompile_headers(LASSIE PRIVATE <QtWidgets> <QtCore> <QtXml>)
