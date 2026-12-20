@@ -92,6 +92,19 @@ m_value_type& LinearInterpolatorIterator::next()
         //Entry& e = queue_.front();
         queue_.pop_front();
 
+        // Bug fix: a segment shorter than one sample has 0 steps. The count
+        // below went to -1 and never back to 0, so hasNext() stayed true and
+        // the envelope kept this segment's start value for the rest of the
+        // sound (silence, if it started at 0). It now gives its start value
+        // once and lets the envelope go on, as an exponential segment does.
+        // -- Tony Chai, 2026
+        if (e.steps_ <= 0)
+        {
+            stepsLeft_ = 0;
+            value_ = e.v_from_;
+            return value_;
+        }
+
         // set up for the iterator:
         stepsLeft_ = e.steps_;
         value_ = e.v_from_;
@@ -168,12 +181,17 @@ m_value_type& ExponentialInterpolatorIterator::next()
         // into the list would dangle after pop_front; Alex, #242).
         current_ = queue_.front();
         queue_.pop_front();
-        stepsLeft_ = current_.steps_;
         step_ = 0;
         // Bug fix: a segment shorter than one sample has 0 steps, and as the
         // last entry it gave value_ before anything had set it. It gives its
-        // start value. -- Tony Chai, 2026
-        value_ = current_.v_from_;
+        // start value once, as a linear segment does. -- Tony Chai, 2026
+        if (current_.steps_ <= 0)
+        {
+            stepsLeft_ = 0;
+            value_ = current_.v_from_;
+            return value_;
+        }
+        stepsLeft_ = current_.steps_;
     }
 
     const m_value_type y1 = current_.v_from_;

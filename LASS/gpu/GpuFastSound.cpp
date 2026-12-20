@@ -76,10 +76,8 @@ const char* ineligibility(Partial& partial)
 }
 
 // The interpolator sequence an EnvelopeIterator walks, as segments.
-// A linear interpolator whose step count is not positive returns its first
-// value forever (its iterator's hasNext() never turns false), so the
-// envelope never moves past it; an exponential one with 0 steps returns its
-// first value once; one with fewer is left to the CPU's iterator.
+// An interpolator shorter than one sample (no steps) gives its first value
+// once, as its iterator does.
 //
 // An exponential segment's powf values go into job.hostValues, once per
 // distinct (steps, alpha): the partials of a sound mostly share them.
@@ -113,7 +111,6 @@ bool segmentsFromEnvelope(Envelope& envelope, std::vector<StreamSegment>& out, s
 		seg.steps = in.steps;
 		seg.vFrom = in.vFrom;
 		seg.vTo = in.vTo;
-		bool forever = false;
 		if (in.steps > 0) {
 			seg.count = in.steps;
 			if (in.type == EXPONENTIAL) {
@@ -124,21 +121,11 @@ bool segmentsFromEnvelope(Envelope& envelope, std::vector<StreamSegment>& out, s
 			} else {
 				seg.kind = SEG_LINEAR;
 			}
-		} else if (in.type == EXPONENTIAL && in.steps == 0) {
-			seg.kind = SEG_FILL;
-			seg.count = 1;
-		} else if (in.type == EXPONENTIAL) {
-			return false;
 		} else {
 			seg.kind = SEG_FILL;
-			seg.count = kForever;
-			forever = true;
+			seg.count = 1;
 		}
 		out.push_back(seg);
-		if (forever) {
-			total = kForever;
-			return true;
-		}
 		start += seg.count;
 	}
 	total = start;

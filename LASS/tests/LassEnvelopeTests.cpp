@@ -240,11 +240,37 @@ void testExponentialSegmentShorterThanASampleGivesItsStart()
     // Memory that isn't zero, so an unset value shows.
     alignas(ExponentialInterpolatorIterator)
         unsigned char memory[sizeof(ExponentialInterpolatorIterator)];
-    std::fill(std::begin(memory), std::end(memory), 0x42);
+    std::fill(std::begin(memory), std::end(memory), static_cast<unsigned char>(0x42));
     auto* iterator = new (memory) ExponentialInterpolatorIterator();
     iterator->append(0, 0.001f, 0.75f, 0.25f, 0);
     expectNear(iterator->next(), 0.75, "a 0-step segment from 0.75 to 0.25", 0.0);
     iterator->~ExponentialInterpolatorIterator();
+}
+
+// A linear segment shorter than one sample also gives one value and lets the
+// envelope go on. It used to freeze the envelope at that value: an attack of
+// 0.9 samples kept a 0, 1, 0.2 envelope at 0 for the whole sound.
+void testLinearSegmentShorterThanASampleLetsTheEnvelopeGoOn()
+{
+    for (interpolation_type type : {LINEAR, EXPONENTIAL}) {
+        const std::string name = type == LINEAR ? "linear" : "exponential";
+        Envelope shape = makeEnvelope({{0, 0}, {0.0005f, 1}, {1, 0.2f}}, type);
+        std::vector<double> samples = playSamples(shape, 0.04, 44100, 1764);
+        require(samples.size() == 1764, name + ": the iterator stopped after "
+                                            + std::to_string(samples.size()) + " samples");
+        expectNear(samples[0], 0.0, name + ": the short attack gives its start, 0", 0.0);
+        expectNear(samples[1], 1.0, name + ": the next segment starts at 1", 0.0);
+        expectNear(samples[1763], 0.2, name + ": the envelope ends near 0.2", 1.0e-3);
+    }
+
+    // The same through the linear iterator alone, in the middle of a list.
+    LinearInterpolatorIterator iterator;
+    iterator.append(0, 0.001f, 0.75f, 0.25f, 0);
+    iterator.append(0.001f, 1, 0.25f, 0.5f, 2);
+    expectNear(iterator.next(), 0.75, "a 0-step linear segment gives its start", 0.0);
+    expectNear(iterator.next(), 0.25, "then the next segment starts", 0.0);
+    expectNear(iterator.next(), 0.375, "and goes on", 1.0e-6);
+    expect(!iterator.hasNext(), "the iterator ends after the last segment");
 }
 
 // The CUDA renderer has its own copy of the exponential curve (gpu/StreamModel.h)
@@ -587,6 +613,8 @@ int main()
     runTest("testExponentialSegmentsPlayFromTheirStart", testExponentialSegmentsPlayFromTheirStart, failedTests);
     runTest("testExponentialSegmentShorterThanASampleGivesItsStart",
             testExponentialSegmentShorterThanASampleGivesItsStart, failedTests);
+    runTest("testLinearSegmentShorterThanASampleLetsTheEnvelopeGoOn",
+            testLinearSegmentShorterThanASampleLetsTheEnvelopeGoOn, failedTests);
     runTest("testGpuExponentialCurveMatchesPlayback", testGpuExponentialCurveMatchesPlayback, failedTests);
     runTest("testValueIteratorPlaysTheShapeSampleBySample", testValueIteratorPlaysTheShapeSampleBySample, failedTests);
     runTest("testValueIteratorMatchesGetValue", testValueIteratorMatchesGetValue, failedTests);

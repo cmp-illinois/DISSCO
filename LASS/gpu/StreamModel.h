@@ -102,10 +102,6 @@ inline float exponentialPower(std::int64_t step, std::int64_t steps, float alpha
 	return std::pow(base, I * alpha);
 }
 
-/// A count meaning "for the rest of the stream" (an iterator that never
-/// moves on: see segmentsFromEnvelope in GpuFastSound.cpp).
-constexpr std::int64_t kForever = std::int64_t{1} << 62;
-
 /// pmod from Partial.cpp, on the same float.
 LASS_HD inline float pmod(float num)
 {
