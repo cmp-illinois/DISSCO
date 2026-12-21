@@ -155,6 +155,9 @@ class LinearInterpolatorIterator : public InterpolatorIterator
 
     /// get next value function
     m_value_type& next();
+
+    /// several values at once: the same additions, in one loop
+    long take(m_value_type* out, long n) override;
 };
 
 

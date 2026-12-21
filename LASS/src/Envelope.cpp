@@ -205,6 +205,12 @@ m_value_type Envelope::getValue(m_value_type x, m_value_type totalLength)
 		return segments_.at(segments_.size() - 1).y;
 	}
 
+    const TableEntry entry = findTableEntry(x, totalLength);
+    return valueTables_.at(entry.segment).at(entry.sample);
+}
+
+Envelope::TableEntry Envelope::findTableEntry(m_value_type x, m_value_type totalLength)
+{
     if (getValueCachedLength_ != totalLength)
         generateLengths(totalLength);
 
@@ -237,40 +243,37 @@ m_value_type Envelope::getValue(m_value_type x, m_value_type totalLength)
     // the interpolator, and then multiplying that by the number of samples
     int sample = (int) (round(((x - current) / generatedSegmentLengths_.at(x_Index)) * 100.0));
 
-    return valueTables_.at(x_Index).at(sample);
+    return TableEntry{x_Index, sample};
 }
 
-bool Envelope::constantLookup(m_value_type totalLength, m_value_type maxX, m_value_type& value)
+long Envelope::getValueRun(long s, long end, m_value_type divisor, m_value_type totalLength,
+                           m_value_type& value)
 {
-    // getValue answers x == totalLength (and invalid x) from segments_, so
-    // only accept ranges where every x is a valid query.
-    if (!(maxX >= 0 && maxX <= totalLength) || segments_.size() < 2)
-        return false;
-    if (getValueCachedLength_ != totalLength)
-        generateLengths(totalLength);
-    if (!valueTablesBuilt_)
-        buildValueTables();
-    // getValue's search walks the float prefix sum of the segment lengths
-    // until it reaches x; it must reach maxX before running out of segments,
-    // and every length must be positive (a zero length would divide 0 by 0).
-    m_value_type reach = 0;
-    for (m_value_type length : generatedSegmentLengths_) {
-        if (!(length > 0))
-            return false;
-        reach += length;
+    auto x = [divisor](long sample) { return (float)sample / divisor; };
+    value = getValue(x(s), totalLength);
+    // An x outside the envelope (getValue reports each), or at its very end:
+    // one sample at a time.
+    if (!(x(s) >= 0 && x(end - 1) < totalLength))
+        return s + 1;
+    // x never falls from one sample to the next, and then neither does the
+    // entry's segment, nor its place in the segment: so two samples with the
+    // same entry have it in between too. The run's end is found by doubling
+    // steps, then by halving them. -- Tony Chai, 2026
+    const TableEntry entry = findTableEntry(x(s), totalLength);
+    long same = s, step = 1;
+    while (same + step < end && findTableEntry(x(same + step), totalLength) == entry) {
+        same += step;
+        step *= 2;
     }
-    if (!(reach >= maxX))
-        return false;
-    // Every value getValue can return: the last point (x == totalLength)
-    // and every entry of the value tables.
-    const m_value_type last = segments_.back().y;
-    const std::uint32_t bits = std::bit_cast<std::uint32_t>(last);
-    for (const auto& table : valueTables_)
-        for (m_value_type entry : table)
-            if (std::bit_cast<std::uint32_t>(entry) != bits)
-                return false;
-    value = last;
-    return true;
+    long other = std::min(end, same + step);
+    while (other - same > 1) {
+        const long middle = same + (other - same) / 2;
+        if (findTableEntry(x(middle), totalLength) == entry)
+            same = middle;
+        else
+            other = middle;
+    }
+    return other;
 }
 
 void Envelope::buildValueTables()

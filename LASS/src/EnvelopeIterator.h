@@ -85,6 +85,9 @@ class EnvelopeIterator : public AbstractIterator<m_value_type>
     **/
     m_value_type& next();
 
+    /// the next n values, a segment at a time
+    void fill(m_value_type* out, long n) override;
+
 private:
     /**
     *	This is a collection that holds the interpolators for all the segments.

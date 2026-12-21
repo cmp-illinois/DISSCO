@@ -51,8 +51,7 @@ LPCombFilter::LPCombFilter(float gain, long delay, float lpf_gain)
 
 	// initialize x_hist queue
 	x_hist = new Filter::hist_queue<m_sample_type>(D);
-	for(long i=0; i<D; i++)
-		x_hist->enqueue(0.0);
+	x_hist->clear();
 }
 //----------------------------------------------------------------------------//
 LPCombFilter::~LPCombFilter()
@@ -104,6 +103,46 @@ void LPCombFilter::do_filter_buffer(const float* in, float* out, long n)
 #endif
 
 //----------------------------------------------------------------------------//
+// The loops of do_filter_sum. __restrict tells the compiler that the arrays
+// don't overlap, so it may do several samples at once.
+namespace {
+
+// The filters' low-pass recurrences side by side, so the CPU overlaps them.
+template <int COUNT>
+void lowPass(float* const* ring, const float* lpGain, float* lp, float (*low)[512], long m)
+{
+	float state[COUNT], gain[COUNT];
+	const float* in[COUNT];
+	for (int f = 0; f < COUNT; f++) {
+		state[f] = lp[f];
+		gain[f] = lpGain[f];
+		in[f] = ring[f];
+	}
+	for (long i = 0; i < m; i++)
+		for (int f = 0; f < COUNT; f++) {
+			state[f] = in[f][i] + (gain[f] * state[f]);
+			low[f][i] = state[f];
+		}
+	for (int f = 0; f < COUNT; f++)
+		lp[f] = state[f];
+}
+
+void addTo(float* __restrict y, const float* __restrict x, long m)
+{
+	for (long i = 0; i < m; i++)
+		y[i] = y[i] + x[i];
+}
+
+void feedBack(float* __restrict ring, const float* __restrict in, float gain,
+              const float* __restrict low, long m)
+{
+	for (long i = 0; i < m; i++)
+		ring[i] = in[i] + (gain * low[i]);
+}
+
+} // namespace
+
+//----------------------------------------------------------------------------//
 void LPCombFilter::do_filter_sum(LPCombFilter* const* filters, int count,
                                  const float* in, float* sum, long n)
 {
@@ -134,23 +173,63 @@ void LPCombFilter::do_filter_sum(LPCombFilter* const* filters, int count,
 		lpGain[f] = filter->lpf_g;
 	}
 
+	// Each filter reads its oldest sample and stores the new one in the same
+	// place (do_filter dequeues, then enqueues on a full queue), so a block
+	// that ends before any ring wraps is one straight run through each ring.
+	// Only the low-pass filters are serial; the rest is done array by array.
+	// -- Tony Chai, 2026
+	bool full = true;
+	for (int f = 0; f < count; f++)
+		if (back[f] != front[f] || len[f] < 1) full = false;
+	constexpr long kBlock = 512;
+	float low[kMaxFilters][kBlock], y[kBlock];
 	const m_sample_type divisor = (m_sample_type) count;
-	for (long i = 0; i < n; i++) {
-		const float x = in[i];
-		float y = 0;
+	for (long done = 0; full && done < n;) {
+		long m = std::min(kBlock, n - done);
+		float* ring[kMaxFilters];
 		for (int f = 0; f < count; f++) {
-			// do_filter: y_t = x_hist->dequeue();
-			//            x_hist->enqueue(x_t + (g * lpf->do_filter(y_t)));
-			// with LowPassFilter::do_filter: out = in + (g * last out).
+			m = std::min(m, len[f] - back[f]);
+			ring[f] = arr[f] + back[f];
+		}
+		// LowPassFilter::do_filter: out = in + (g * last out).
+		if (count == 6)
+			lowPass<6>(ring, lpGain, lp, low, m);
+		else
+			for (int f = 0; f < count; f++)
+				for (long i = 0; i < m; i++) {
+					lp[f] = ring[f][i] + (lpGain[f] * lp[f]);
+					low[f][i] = lp[f];
+				}
+		// Reverb::do_reverb: y = c0; y += c1; ...; y /= count.
+		std::copy(ring[0], ring[0] + m, y);
+		for (int f = 1; f < count; f++)
+			addTo(y, ring[f], m);
+		// x_hist->enqueue(x_t + (g * lpf->do_filter(y_t)))
+		for (int f = 0; f < count; f++)
+			feedBack(ring[f], in + done, gain[f], low[f], m);
+		for (long i = 0; i < m; i++)
+			sum[done + i] = y[i] / divisor;
+		for (int f = 0; f < count; f++) {
+			back[f] += m;
+			if (back[f] == len[f]) back[f] = 0;
+			front[f] = back[f];
+		}
+		done += m;
+	}
+
+	// Queues that are not full (Reverb's always are): sample by sample.
+	for (long i = full ? n : 0; i < n; i++) {
+		const float x = in[i];
+		float total = 0;
+		for (int f = 0; f < count; f++) {
 			const float delayed = arr[f][back[f]];
 			if (++back[f] == len[f]) back[f] = 0;
 			lp[f] = delayed + (lpGain[f] * lp[f]);
 			arr[f][front[f]] = x + (gain[f] * lp[f]);
 			if (++front[f] == len[f]) front[f] = 0;
-			// Reverb::do_reverb: y = c0; y += c1; ...
-			y = (f == 0) ? delayed : y + delayed;
+			total = (f == 0) ? delayed : total + delayed;
 		}
-		sum[i] = y / divisor;
+		sum[i] = total / divisor;
 	}
 
 	for (int f = 0; f < count; f++) {
@@ -164,17 +243,13 @@ void LPCombFilter::do_filter_sum(LPCombFilter* const* filters, int count,
 //----------------------------------------------------------------------------//
 void LPCombFilter::reset()
 {
-	// recreate the low-pass-feedback unit and the x-history queue
+	// recreate the low-pass-feedback unit and empty the x-history queue
 	delete lpf;
-	delete x_hist;
 
 	// create the lowpass-feedback filter
 	lpf = new LowPassFilter(lpf_g);
 
-	// initialize x_hist queue
-	x_hist = new Filter::hist_queue<m_sample_type>(D);
-	for(long i=0; i<D; i++)
-		x_hist->enqueue(0.0);
+	x_hist->clear();
 }
 
 //----------------------------------------------------------------------------//

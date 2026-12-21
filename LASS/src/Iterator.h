@@ -107,6 +107,18 @@ public:
         return it_->next();
     }
 
+    /// The next n values, as n calls of next().
+    inline void fill(T* out, long n)
+    {
+        it_->fill(out, n);
+    }
+
+    /// Up to n more values while hasNext(); returns how many.
+    inline long take(T* out, long n)
+    {
+        return it_->take(out, n);
+    }
+
 };
 
 

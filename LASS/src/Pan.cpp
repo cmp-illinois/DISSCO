@@ -34,6 +34,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "Constant.h"
 #include "Envelope.h"
 
+#include <algorithm>
 #include <vector>
 
 //----------------------------------------------------------------------------//
@@ -117,6 +118,28 @@ MultiTrack* Pan::spatialize_Track(Track& t, int numTracks)
     return mt;
 }
 
+// The loops of spatialize_MultiTrack. __restrict tells the compiler that the
+// arrays don't overlap, so it may do several samples at once.
+
+// spatialize_Track's scale for the channel at `pos`, for n pan values.
+static void panScales(const m_value_type* __restrict values, m_value_type pos,
+                      m_value_type* __restrict scales, m_sample_count_type n)
+{
+    for (m_sample_count_type i = 0; i < n; i++)
+    {
+        m_value_type scale = static_cast<m_value_type>(1.0 - fabs(pos - values[i]));
+        scale = scale > 1.0f ? 1.0f : scale;
+        scales[i] = scale < 0.0f ? 0.0f : scale;
+    }
+}
+
+static void addScaled(float* __restrict out, const m_value_type* __restrict scales,
+                      const float* __restrict in, m_sample_count_type n)
+{
+    for (m_sample_count_type i = 0; i < n; i++)
+        out[i] += scales[i] * in[i];
+}
+
 MultiTrack* Pan::spatialize_MultiTrack(MultiTrack& t, int numTracks,
                                        m_sample_count_type sampleCount,
                                        m_rate_type samplingRate)
@@ -153,21 +176,20 @@ MultiTrack* Pan::spatialize_MultiTrack(MultiTrack& t, int numTracks,
     for (Track* track : t)
         in.push_back(&track->getWave()[0]);
 
-    for (m_sample_count_type i = 0; i < sampleCount; i++)
+    // A block at a time, so that the pan values and scales stay in the cache.
+    constexpr m_sample_count_type kBlock = 512;
+    m_value_type values[kBlock], scales[kBlock];
+    for (m_sample_count_type start = 0; start < sampleCount; start += kBlock)
     {
-        const m_value_type v = panIter.next();
+        const m_sample_count_type n = std::min(kBlock, sampleCount - start);
+        panIter.fill(values, n);
         for (int c = 0; c < numTracks; c++)
         {
-            // spatialize_Track's scale for this channel and sample.
-            m_value_type scale = static_cast<m_value_type>(1.0 - fabs(pos[(size_t) c] - v));
-            if (scale > 1.0) scale = 1.0;
-            if (scale < 0.0) scale = 0.0;
+            panScales(values, pos[(size_t) c], scales, n);
             // MultiTrack::composite adds each spatialized track, in track
             // order, onto the zeroed output.
-            float sample = out[(size_t) c][i];
             for (const float* input : in)
-                sample += scale * input[i];
-            out[(size_t) c][i] = sample;
+                addScaled(out[(size_t) c] + start, scales, input + start, n);
         }
     }
     return mt;

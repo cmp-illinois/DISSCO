@@ -123,6 +123,30 @@ m_value_type& LinearInterpolatorIterator::next()
 
 }
 
+long LinearInterpolatorIterator::take(m_value_type* out, long n)
+{
+    long i = 0;
+    while (i < n && hasNext())
+    {
+        out[i++] = next();
+        // The rest of the segment, as next() steps through it.
+        const long m = std::min(n - i, (long) stepsLeft_);
+        m_value_type value = value_;
+        for (long k = 0; k < m; k++)
+        {
+            value += delta_;
+            out[i + k] = value;
+        }
+        if (m > 0)
+        {
+            value_ = value;
+            stepsLeft_ -= m;
+            i += m;
+        }
+    }
+    return i;
+}
+
 ExponentialInterpolatorIterator::ExponentialInterpolatorIterator()
 {
 }

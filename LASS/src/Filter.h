@@ -253,6 +253,13 @@ public:
 			return array[idx];
 		}
 
+		// The queue as after `length` zeros were enqueued into a new one.
+		void clear()
+		{
+			std::fill(array, array + length, ElemType(0));
+			front_idx = back_idx = 0;
+		}
+
 		// Raw access for performance-critical buffer processing (use carefully).
 		ElemType* raw_array() { return array; }
 		long raw_length() const { return length; }

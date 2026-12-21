@@ -204,5 +204,34 @@ m_value_type& EnvelopeIterator::next()
 
 
 //----------------------------------------------------------------------------//
+void EnvelopeIterator::fill(m_value_type* out, long n)
+{
+    long i = 0;
+    while (i < n)
+    {
+        // What is left of the current segment ...
+        if (currentIterator_ != NULL)
+        {
+            const long taken = currentIterator_->take(out + i, n - i);
+            if (taken > 0)
+            {
+                i += taken;
+                currentValue_ = out[i - 1];
+                continue;
+            }
+        }
+        // ... then next() goes to the following one. After the last, it
+        // keeps returning the last value.
+        out[i++] = next();
+        if (!moreValues_)
+        {
+            std::fill(out + i, out + n, currentValue_);
+            return;
+        }
+    }
+}
+
+
+//----------------------------------------------------------------------------//
 #endif //__ENVELOPE_ITERATOR_CPP
 

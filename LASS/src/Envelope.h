@@ -104,16 +104,18 @@ public:
   m_value_type getValue (m_value_type x, m_value_type totalLength);
 
   /**
-   * Whether getValue(x, totalLength) returns one value, bit for bit, for
-   * every x in [0, maxX]: every value it can return is that value, and every
-   * such x is valid and found by its segment search. Updates the same lookup
-   * caches the first such getValue call would.
-   * \param totalLength The totalLength getValue will be called with
-   * \param maxX The largest x getValue will be called with
-   * \param value Set to the value when true is returned
-   * \return true if getValue is constant over [0, maxX]
+   * The value getValue((float) s / divisor, totalLength) returns, and up to
+   * which sample it stays that value: getValue reads a table of 101 values
+   * per segment, so neighbouring samples mostly read the same entry.
+   * \param s The first sample
+   * \param end One past the last sample of interest (end > s)
+   * \param divisor What samples are divided by to give getValue's x
+   * \param totalLength The totalLength of getValue
+   * \param value Set to the value
+   * \return e, s < e <= end: every sample from s to e - 1 has that value
    **/
-  bool constantLookup(m_value_type totalLength, m_value_type maxX, m_value_type& value);
+  long getValueRun(long s, long end, m_value_type divisor, m_value_type totalLength,
+                   m_value_type& value);
 
   /**
    *	This is a debugging function that gives a text output of
@@ -370,6 +372,17 @@ private:
   m_value_type lastSearchX_ = -1;
   m_value_type lastSearchCurrent_ = 0;
   int lastSearchIndex_ = 0;
+
+  // The table entry getValue reads for x, 0 <= x < totalLength.
+  struct TableEntry
+  {
+    int segment, sample;
+    bool operator==(const TableEntry& other) const
+    {
+      return segment == other.segment && sample == other.sample;
+    }
+  };
+  TableEntry findTableEntry(m_value_type x, m_value_type totalLength);
 
   /**
    *	This function populate the private member variable with actual

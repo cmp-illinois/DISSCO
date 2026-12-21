@@ -12,7 +12,9 @@
 #include "Types.h"
 
 #include <algorithm>
+#include <bit>
 #include <cmath>
+#include <cstdint>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -617,6 +619,69 @@ void runTest(const char* name, void (*test)(), std::vector<std::string>& failedT
     }
 }
 
+// Iterator::fill(out, n) must give the values of n next() calls, bit for bit:
+// over segment ends, past the envelope's end, in pieces of any size, and with
+// next() calls in between. -- Tony Chai, 2026
+void testIteratorFillMatchesNext()
+{
+    const std::vector<xy_point> points = {{0, 0.2f}, {0.1f, 1}, {0.1001f, 0.3f}, {0.6f, 0.3f}, {1, 0}};
+    for (interpolation_type type : {LINEAR, EXPONENTIAL}) {
+        Envelope shape = makeEnvelope(points, type);
+        shape.setDuration(0.5f);
+        shape.setSamplingRate(44100);
+        const long n = 25000; // the envelope has 22050 samples
+        std::vector<float> expected, actual;
+        Iterator<m_value_type> one = shape.valueIterator();
+        for (long i = 0; i < n; ++i) expected.push_back(one.next());
+        Iterator<m_value_type> many = shape.valueIterator();
+        for (long piece = 1; (long) actual.size() < n; piece = piece * 3 % 1021 + 1) {
+            const size_t at = actual.size();
+            const long m = std::min(piece, n - (long) at);
+            actual.resize(at + m);
+            many.fill(&actual[at], m);
+            if ((long) actual.size() < n) actual.push_back(many.next());
+        }
+        long differing = 0;
+        for (long i = 0; i < n; ++i)
+            differing += std::bit_cast<std::uint32_t>(expected[i]) != std::bit_cast<std::uint32_t>(actual[i]);
+        expect(differing == 0, std::to_string(differing) + " of " + std::to_string(n) + " values of "
+                                   + (type == LINEAR ? "a linear" : "an exponential")
+                                   + " envelope differ from next()'s");
+    }
+}
+
+// The reverb reads its envelope in runs of equal values (getValueRun). Every
+// sample of a run must have getValue's bits, and the runs must be long, or
+// they save nothing. -- Tony Chai, 2026
+void testValueRunsMatchGetValue()
+{
+    const std::vector<std::vector<xy_point>> shapes = {
+        {{0, 0.4f}, {1, 0.4f}},                                  // flat
+        {{0, 0}, {1, 1}},                                        // a ramp
+        {{0, 0.9f}, {0.1f, 0.2f}, {0.103f, 1}, {0.7f, 0}, {1, 0.83f}},
+    };
+    for (size_t k = 0; k < shapes.size(); ++k)
+        for (long n : {1L, 2L, 77L, 44100L, 300001L}) {
+            Envelope expected = makeEnvelope(shapes[k]), actual = makeEnvelope(shapes[k]);
+            const float divisor = (float) n;
+            long differing = 0, runs = 0;
+            for (long s = 0; s < n; ++runs) {
+                float value = 0;
+                const long end = actual.getValueRun(s, n, divisor, 1.0f, value);
+                if (end <= s || end > n) {
+                    expect(false, "a run from sample " + std::to_string(s) + " ends at " + std::to_string(end));
+                    return;
+                }
+                for (; s < end; ++s)
+                    differing += std::bit_cast<std::uint32_t>(value)
+                                 != std::bit_cast<std::uint32_t>(expected.getValue((float) s / divisor, 1.0f));
+            }
+            const std::string what = "shape " + std::to_string(k) + ", " + std::to_string(n) + " samples: ";
+            expect(differing == 0, what + std::to_string(differing) + " differ from getValue");
+            expect(runs <= 102 * (long) (shapes[k].size() - 1), what + std::to_string(runs) + " runs");
+        }
+}
+
 } // namespace
 
 int main()
@@ -651,6 +716,8 @@ int main()
     runTest("testLibrarySaveThenLoadKeepsEnvelopes", testLibrarySaveThenLoadKeepsEnvelopes, failedTests);
     runTest("testLibraryHandsOutIndependentCopies", testLibraryHandsOutIndependentCopies, failedTests);
     runTest("testLibraryAssignmentCopiesEnvelopes", testLibraryAssignmentCopiesEnvelopes, failedTests);
+    runTest("testIteratorFillMatchesNext", testIteratorFillMatchesNext, failedTests);
+    runTest("testValueRunsMatchGetValue", testValueRunsMatchGetValue, failedTests);
 
     if (!failedTests.empty()) {
         std::cerr << '\n' << failedTests.size() << " LASS envelope test(s) failed:\n";

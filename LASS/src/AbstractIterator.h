@@ -49,6 +49,26 @@ public:
     *	\return The next value in the iterator as a reference
     **/
     virtual T& next() = 0;
+
+    /**
+    *	The next n values, as n calls of next() would give them, but without
+    *	a virtual call for each where an iterator has its own version.
+    **/
+    virtual void fill(T* out, long n)
+    {
+        for (long i = 0; i < n; i++) out[i] = next();
+    }
+
+    /**
+    *	Up to n more values, stopping when hasNext() is false.
+    *	\return How many were written
+    **/
+    virtual long take(T* out, long n)
+    {
+        long i = 0;
+        while (i < n && hasNext()) out[i++] = next();
+        return i;
+    }
     
     /**
     *	This is the destructor for the iterator.

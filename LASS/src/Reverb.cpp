@@ -391,6 +391,15 @@ Track &Reverb::do_reverb_Track(Track &inWave, Envelope *percentReverbinput)
 /**
  *	This method applies reverb to a SoundSample object
  **/
+// do_reverb's mix of the reverberated samples (wet) and the input (dry).
+#ifndef __APPLE__
+static void mixWetDry(const float* __restrict in, float* __restrict out, float wet, long n)
+{
+  for (long i = 0; i < n; i++)
+    out[i] = (wet * out[i]) + ((1 - wet) * in[i]);
+}
+#endif
+
 SoundSample *Reverb::do_reverb_SoundSample(SoundSample *inWave)
 {
   return do_reverb_SoundSample(inWave, percentReverb);
@@ -471,18 +480,13 @@ SoundSample *Reverb::do_reverb_SoundSample(SoundSample *inWave, Envelope *percen
       LPCombFilter::do_filter_sum(lpcfilter, REVERB_NUM_COMB_FILTERS, inData, sum.data(), (long)N);
       apfilter->do_filter_block(sum.data(), outData, (long)N);
       // Mix: y = (E * y) + ((1 - E) * x), with E = getValue((float)s / N).
-      // When the envelope gives one value for every such x, look it up once.
+      // E is the same for many samples in a row.
       const float durationofEnv = percentReverb->getDuration();
-      float wet;
-      if (percentReverb->constantLookup(durationofEnv, (float)(N - 1) / fN, wet)) {
-        const float dry = 1 - wet;
-        for (m_sample_count_type s = 0; s < N; s++)
-          outData[s] = (wet * outData[s]) + (dry * inData[s]);
-      } else {
-        for (m_sample_count_type s = 0; s < N; s++) {
-          const float e = percentReverb->getValue((float)s / fN, durationofEnv);
-          outData[s] = (e * outData[s]) + ((1 - e) * inData[s]);
-        }
+      for (long s = 0; s < (long)N;) {
+        float wet;
+        const long runEnd = percentReverb->getValueRun(s, (long)N, fN, durationofEnv, wet);
+        mixWetDry(inData + s, outData + s, wet, runEnd - s);
+        s = runEnd;
       }
     }
   }

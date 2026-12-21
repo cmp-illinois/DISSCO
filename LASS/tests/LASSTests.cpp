@@ -3,7 +3,9 @@
 // `ctest --test-dir build`. -- Tony Chai, 2026
 #include "StandardHeaders.h"
 #include "Constant.h"
+#include "AllPassFilter.h"
 #include "Envelope.h"
+#include "LPCombFilter.h"
 #include "MarkovModel.h"
 #include "MultiPan.h"
 #include "MultiTrack.h"
@@ -20,6 +22,7 @@
 #include "Types.h"
 
 #include <algorithm>
+#include <bit>
 #include <cmath>
 #include <cstdlib>
 #include <ctime>
@@ -27,6 +30,7 @@
 #include <iostream>
 #include <limits>
 #include <memory>
+#include <random>
 #include <stdexcept>
 #include <chrono>
 #include <thread>
@@ -59,6 +63,31 @@ void expectNear(double actual, double expected, const std::string& message)
                   << ": expected " << expected << ", got " << actual << '\n';
         ++currentTestFailures;
     }
+}
+
+// Expects n floats to have the same bits; reports how many don't, and the first.
+void expectSameBits(const float* actual, const float* expected, long n, const std::string& what)
+{
+    long differing = 0, first = 0;
+    for (long i = 0; i < n; i++)
+        if (std::bit_cast<std::uint32_t>(actual[i]) != std::bit_cast<std::uint32_t>(expected[i])
+            && differing++ == 0)
+            first = i;
+    expect(differing == 0, what + ": " + std::to_string(differing) + " of " + std::to_string(n)
+                               + " samples differ, first " + std::to_string(first) + ": "
+                               + std::to_string(actual[first]) + " instead of "
+                               + std::to_string(expected[first]));
+}
+
+// Noise with a silent stretch in it, as a sound with rests.
+std::vector<float> testSignal(long n, unsigned seed)
+{
+    std::mt19937 random(seed);
+    std::uniform_real_distribution<float> level(-1.0f, 1.0f);
+    std::vector<float> signal((size_t) n);
+    for (long i = 0; i < n; i++)
+        signal[(size_t) i] = i > n / 3 && i < n / 2 ? 0.0f : level(random);
+    return signal;
 }
 
 // Expects two multi-channel results to hold the same samples.
@@ -287,6 +316,76 @@ void testReverbOwnsItsOwnEnvelopeCopy()
                                    + " changed when the caller's envelope was deleted");
 }
 
+// The reverb's six comb filters run over whole blocks (do_filter_sum). Each
+// sample must have the same bits as calling every filter's do_filter in turn
+// and averaging, also when the input comes in pieces, for delays shorter than
+// a block, and for another number of filters. -- Tony Chai, 2026
+void testCombFilterBlocksMatchSampleBySample()
+{
+    const std::vector<std::vector<long>> delays = {
+        {2205, 2469, 2690, 2998, 3175, 3439}, // Reverb's at 44.1 kHz
+        {1, 2, 3, 5, 7, 11},                  // shorter than any block
+        {512, 511, 513, 1024, 100, 2000},     // around the block's length
+        {300, 700, 90},                       // three filters
+    };
+    const std::vector<float> in = testSignal(20000, 1);
+    for (size_t set = 0; set < delays.size(); set++) {
+        const int count = (int) delays[set].size();
+        std::vector<std::unique_ptr<LPCombFilter>> single, block;
+        std::vector<LPCombFilter*> filters;
+        for (int f = 0; f < count; f++) {
+            const float gain = 0.46f + 0.02f * f, lowPass = 0.2f - 0.01f * f;
+            single.push_back(std::make_unique<LPCombFilter>(gain, delays[set][f], lowPass));
+            block.push_back(std::make_unique<LPCombFilter>(gain, delays[set][f], lowPass));
+            filters.push_back(block.back().get());
+        }
+        const std::string what = "delay set " + std::to_string(set);
+        // Twice: the second time after reset(), which must empty the filters.
+        for (int pass = 0; pass < 2; pass++) {
+            std::vector<float> expected(in.size()), actual(in.size());
+            for (size_t i = 0; i < in.size(); i++) {
+                float y = single[0]->do_filter(in[i]);
+                for (int f = 1; f < count; f++) y += single[f]->do_filter(in[i]);
+                expected[i] = y / (float) count;
+            }
+            long at = 0;
+            for (long piece : {1L, 700L, 4096L, 15203L}) {
+                LPCombFilter::do_filter_sum(filters.data(), count, &in[at], &actual[at], piece);
+                at += piece;
+            }
+            expectSameBits(actual.data(), expected.data(), (long) in.size(),
+                           what + (pass == 0 ? "" : " after reset()"));
+            for (int f = 0; f < count; f++) {
+                single[f] = std::make_unique<LPCombFilter>(0.46f + 0.02f * f, delays[set][f],
+                                                           0.2f - 0.01f * f);
+                block[f]->reset();
+            }
+        }
+    }
+}
+
+// The same for the reverb's all-pass filter (do_filter_block).
+void testAllPassFilterBlocksMatchSampleBySample()
+{
+    const std::vector<float> in = testSignal(20000, 2);
+    for (long delay : {1L, 3L, 512L, 7761L, 30000L}) {
+        AllPassFilter block(0.7f, delay);
+        for (int pass = 0; pass < 2; pass++) {
+            AllPassFilter single(0.7f, delay);
+            std::vector<float> expected(in.size()), actual(in.size());
+            for (size_t i = 0; i < in.size(); i++) expected[i] = single.do_filter(in[i]);
+            long at = 0;
+            for (long piece : {1L, 700L, 4096L, 15203L}) {
+                block.do_filter_block(&in[at], &actual[at], piece);
+                at += piece;
+            }
+            expectSameBits(actual.data(), expected.data(), (long) in.size(),
+                           "delay " + std::to_string(delay) + (pass == 0 ? "" : " after reset()"));
+            block.reset();
+        }
+    }
+}
+
 // Sound(numPartials, freq) should handle numPartials <= 0 safely, not crash.
 void testSoundInvalidPartialCountIsSafe()
 {
@@ -376,6 +475,64 @@ void testPanCenteredAcrossThreeChannels()
         }
     }
     delete result;
+}
+
+// Pan spatializes a sound of several channels in one pass over blocks. The
+// result must have the same bits as going sample by sample: each channel's
+// scale from the next pan value, then every input added on in turn. For
+// moving and fixed pans. (The sums here are written as in Pan.cpp: compilers
+// for ARM do such a multiply and add in one step, with one rounding.)
+// -- Tony Chai, 2026
+void testPanOfSeveralTracksMatchesSampleBySample()
+{
+    const bool tracking = Track::amplitudeTrackingEnabled();
+    Track::setAmplitudeTracking(false); // the single pass is for wave-only tracks
+    vector<xy_point> points = {xy_point(0.0f, 0.1f), xy_point(0.3f, 1.0f), xy_point(1.0f, 0.0f)};
+    envelope_segment seg{};
+    seg.interType = LINEAR;
+    seg.lengthType = FLEXIBLE;
+    seg.timeValue = 1.0f;
+    vector<envelope_segment> linear = {seg, seg};
+    seg.interType = EXPONENTIAL;
+    vector<envelope_segment> mixed = {linear[0], seg};
+    Envelope ramp(points, linear), curve(points, mixed);
+    Constant fixed(0.25f);
+    const long n = 5000; // not a whole number of blocks
+    MultiTrack input;
+    for (unsigned t = 0; t < 2; t++) {
+        Track* track = new Track(n, 44100, true);
+        const std::vector<float> signal = testSignal(n, 3 + t);
+        std::copy(signal.begin(), signal.end(), &track->getWave()[0]);
+        input.add(track);
+    }
+    struct Case { DynamicVariable* pan; const char* name; };
+    for (const Case& c : {Case{&ramp, "linear pan"}, Case{&curve, "exponential pan"},
+                          Case{&fixed, "fixed pan"}})
+        for (int channels : {2, 3}) {
+            Pan pan(*c.pan);
+            std::unique_ptr<MultiTrack> actual(pan.spatialize_MultiTrack(input, channels, n, 44100));
+            std::unique_ptr<DynamicVariable> values(c.pan->clone());
+            values->setSamplingRate(44100);
+            values->setDuration(float(n) / 44100.0f);
+            for (int k = 0; k < channels; k++) {
+                Iterator<m_value_type> value = values->valueIterator();
+                const float position = float(k) / float(channels - 1);
+                std::vector<float> expected((size_t) n);
+                for (long i = 0; i < n; i++) {
+                    float scale = (float) (1.0 - std::fabs(position - value.next()));
+                    if (scale > 1.0) scale = 1.0;
+                    if (scale < 0.0) scale = 0.0;
+                    float sample = 0;
+                    for (int t = 0; t < input.size(); t++)
+                        sample += scale * input.get(t)->getWave()[i];
+                    expected[(size_t) i] = sample;
+                }
+                expectSameBits(&actual->get(k)->getWave()[0], expected.data(), n,
+                               std::string(c.name) + ", channel " + std::to_string(k) + " of "
+                                   + std::to_string(channels));
+            }
+        }
+    Track::setAmplitudeTracking(tracking);
 }
 
 // Regression test: panning to a single output channel divided by
@@ -1341,11 +1498,14 @@ int main()
     runTest("testSpatializerMultiTrackComposite", testSpatializerMultiTrackComposite, failedTests);
     runTest("testSpatializerSpreadsTrackOverIndependentChannels", testSpatializerSpreadsTrackOverIndependentChannels, failedTests);
     runTest("testReverbOwnsItsOwnEnvelopeCopy", testReverbOwnsItsOwnEnvelopeCopy, failedTests);
+    runTest("testCombFilterBlocksMatchSampleBySample", testCombFilterBlocksMatchSampleBySample, failedTests);
+    runTest("testAllPassFilterBlocksMatchSampleBySample", testAllPassFilterBlocksMatchSampleBySample, failedTests);
     runTest("testSoundInvalidPartialCountIsSafe", testSoundInvalidPartialCountIsSafe, failedTests);
     runTest("testEnvelopeConstantValueInterpolation", testEnvelopeConstantValueInterpolation, failedTests);
     runTest("testMarkovModelNormalizeAndSample", testMarkovModelNormalizeAndSample, failedTests);
     runTest("testMarkovModelInvalidStateThrows", testMarkovModelInvalidStateThrows, failedTests);
     runTest("testPanCenteredAcrossThreeChannels", testPanCenteredAcrossThreeChannels, failedTests);
+    runTest("testPanOfSeveralTracksMatchesSampleBySample", testPanOfSeveralTracksMatchesSampleBySample, failedTests);
     runTest("testPanSingleChannelIsUnscaled", testPanSingleChannelIsUnscaled, failedTests);
     runTest("testSoundRendersItsPitchAndLength", testSoundRendersItsPitchAndLength, failedTests);
     runTest("testALongPieceOfShortSoundsMixesExactly", testALongPieceOfShortSoundsMixesExactly, failedTests);

@@ -53,12 +53,9 @@ AllPassFilter::AllPassFilter(float gain, long delay)
 
 	// initialize x_hist queue and y_hist queue
 	x_hist = new Filter::hist_queue<m_sample_type>(D);
-	for(long i=0; i<D; i++)
-		x_hist->enqueue(0.0);
-
-        y_hist = new Filter::hist_queue<m_sample_type>(D);
-        for(long j=0; j<D; j++)
-                y_hist->enqueue(0.0);
+	x_hist->clear();
+	y_hist = new Filter::hist_queue<m_sample_type>(D);
+	y_hist->clear();
 }
 //----------------------------------------------------------------------------//
 
@@ -135,6 +132,23 @@ void AllPassFilter::do_filter_buffer(const float* in, float* out, long n)
 #endif
 
 //----------------------------------------------------------------------------//
+// do_filter for m samples whose places in the two rings don't wrap.
+static void allPassRun(float* __restrict xRing, float* __restrict yRing,
+                       const float* __restrict in, float* __restrict out, float gain,
+                       float oneMinusGsq, long m)
+{
+	for (long i = 0; i < m; i++) {
+		const float xOld = xRing[i];
+		const float yOld = yRing[i];
+		const float x = in[i];
+		const float y = -gain * x + oneMinusGsq * (xOld + gain * yOld);
+		xRing[i] = x;
+		yRing[i] = y;
+		out[i] = y;
+	}
+}
+
+//----------------------------------------------------------------------------//
 void AllPassFilter::do_filter_block(const float* in, float* out, long n)
 {
 	// do_filter: y = -g*x + (1-g_sqrd)*(x_hist->dequeue() + g*y_hist->dequeue());
@@ -147,7 +161,23 @@ void AllPassFilter::do_filter_block(const float* in, float* out, long n)
 	long yBack = y_hist->raw_back(), yFront = y_hist->raw_front();
 	const float gain = g;
 	const float oneMinusGsq = 1 - g_sqrd;
-	for (long i = 0; i < n; i++) {
+	// Both queues are full (dequeue, then enqueue in the same place), so up
+	// to a ring's end every output depends only on older ones: a straight
+	// run, several samples at once. -- Tony Chai, 2026
+	long done = 0;
+	if (xBack == xFront && yBack == yFront && xLen > 0 && yLen > 0)
+		while (done < n) {
+			const long m = std::min({n - done, xLen - xBack, yLen - yBack});
+			allPassRun(xa + xBack, ya + yBack, in + done, out + done, gain, oneMinusGsq, m);
+			xBack += m;
+			if (xBack == xLen) xBack = 0;
+			yBack += m;
+			if (yBack == yLen) yBack = 0;
+			xFront = xBack;
+			yFront = yBack;
+			done += m;
+		}
+	for (long i = done; i < n; i++) {
 		const float xOld = xa[xBack];
 		if (++xBack == xLen) xBack = 0;
 		const float yOld = ya[yBack];
@@ -170,18 +200,8 @@ void AllPassFilter::do_filter_block(const float* in, float* out, long n)
 
 void AllPassFilter::reset()
 {
-	delete y_hist;
-	delete x_hist;
-
-
-	// initialize x_hist queue and y_hist queue
-	x_hist = new Filter::hist_queue<m_sample_type>(D);
-	for(long i=0; i<D; i++)
-		x_hist->enqueue(0.0);
-  
-        y_hist = new Filter::hist_queue<m_sample_type>(D);
-        for(long j=0; j<D; j++)
-                y_hist->enqueue(0.0);       
+	x_hist->clear();
+	y_hist->clear();
 }
 
 //----------------------------------------------------------------------------//
