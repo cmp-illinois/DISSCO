@@ -66,6 +66,26 @@ void warnBottom(const string& name, const string& field,
        << "Suggestion: " << suggestion << endl;
 }
 
+// Where a reverb setting is, for error messages. iPartial is -1 when the
+// reverb is applied to the whole sound.
+string reverbContext(const string& bottomName, const string& type,
+                     const string& setting, int iPartial) {
+  return "Bottom '" + bottomName + "' / Reverb / " + type + " / " + setting
+      + (iPartial < 0 ? string() : " / partial #" + std::to_string(iPartial + 1));
+}
+
+// Bug fix: a Gain All Pass far above 1 made the reverb grow into full-volume
+// noise; now it is a project error. -- Tony Chai, 2026
+void checkReverbAllPass(const Reverb& reverb, float gainAllPass,
+                        const string& context) {
+  if (reverb.allPassFadesOut()) return;
+  throw CmodError(CmodError::Kind::Project,
+                  "Gain All Pass evaluated to " + std::to_string(gainAllPass)
+                      + ", which makes the reverb grow louder instead of fading out.",
+                  context,
+                  "Use a Gain All Pass from 0 to 1, such as 0.7.");
+}
+
 // DETUNE only applies to whole sounds (Prof. Tipei's decision, 2026-12-01):
 // each partial still gets its own random detune amount, but DETUNE can't be
 // applied to partials directly. A DETUNE set to PARTIAL is skipped, as
@@ -946,6 +966,28 @@ void Bottom::spatializationMultiPan(Sound *s,
   string envstr;
   Envelope* env;
   pugi::xml_node partials = GFEC(_channels);
+
+  // Bug fix: more channels here than the project has crashed cmod while it
+  // mixed the sound, and fewer left the other speakers silent without a word.
+  // -- Tony Chai, 2026
+  int numPanChannels = 0;
+  for (pugi::xml_node channel = partials; channel; channel = GNES(channel))
+    numPanChannels++;
+  const int numProjectChannels = utilities->getNumberOfChannels();
+  const string channelCounts = "MULTI_PAN has " + std::to_string(numPanChannels)
+      + " channel(s), but the project has " + std::to_string(numProjectChannels);
+  if (numPanChannels > numProjectChannels) {
+    throw CmodError(CmodError::Kind::Project,
+                    channelCounts + ".",
+                    "Bottom '" + name + "' / Spatialization / Channels",
+                    "Remove the extra channels, or raise Number of Channels in the Project Properties.");
+  }
+  if (numPanChannels > 0 && numPanChannels < numProjectChannels) {
+    warnBottom(name, "Spatialization / MULTI_PAN / Channels",
+               channelCounts + "; the remaining channels are silent.",
+               "Add an envelope for every channel, with the value 0 for channels that should be silent.");
+  }
+
   pugi::xml_node envElement;
 
   unsigned j; // index of partials
@@ -1307,8 +1349,20 @@ Reverb* Bottom::computeReverberationSimple(pugi::xml_node sizeElement, int iPart
     roomSize = static_cast<float>(utilities->evaluate(envstr, (void*)this));
   }
 
-  Reverb* reverbObj = new Reverb(roomSize, SAMPLING_RATE);
-  return reverbObj;
+  // Bug fix: a Room Size above about 2.2 (echoes that never fade) or below
+  // about -0.75 (a negative delay) crashed cmod; now it is a project error.
+  // -- Tony Chai, 2026
+  std::unique_ptr<Reverb> reverbObj;
+  if (roomSize > -0.75f)
+    reverbObj = std::make_unique<Reverb>(roomSize, SAMPLING_RATE);
+  if (!reverbObj || !reverbObj->echoesFadeOut()) {
+    throw CmodError(CmodError::Kind::Project,
+                    "Room Size evaluated to " + std::to_string(roomSize)
+                        + ", which can't be made into a reverb.",
+                    reverbContext(name, "REV_Simple", "Room Size", iPartial),
+                    "Use a Room Size from 0 (almost no reverb) to 1 (a very large hall).");
+  }
+  return reverbObj.release();
 
 }
 
@@ -1410,10 +1464,23 @@ Reverb* Bottom::computeReverberationMedium(pugi::xml_node percentElement,
       return NULL;
     }
 
-    Reverb* reverbObj = new Reverb(percent_rev, hi_low_spread, gain_all_pass,
-      delay, SAMPLING_RATE);
+    auto reverbObj = std::make_unique<Reverb>(percent_rev, hi_low_spread,
+      gain_all_pass, delay, SAMPLING_RATE);
     delete percent_rev;
-    return reverbObj;
+
+    // Bug fix: with a Hi/Low Spread of 1 or more the echoes never fade, so the
+    // sound got an endless or negative length and cmod crashed or cut the
+    // sound short; now it is a project error. -- Tony Chai, 2026
+    if (!reverbObj->echoesFadeOut()) {
+      throw CmodError(CmodError::Kind::Project,
+                      "Hi/Low Spread evaluated to " + std::to_string(hi_low_spread)
+                          + ", with which the reverb never fades out.",
+                      reverbContext(name, "REV_Medium", "Hi/Low Spread", iPartial),
+                      "Use a Hi/Low Spread from 0 to a little below 1, such as 0.5.");
+    }
+    checkReverbAllPass(*reverbObj, gain_all_pass,
+                       reverbContext(name, "REV_Medium", "Gain All Pass", iPartial));
+    return reverbObj.release();
 
 }
 
@@ -1552,13 +1619,29 @@ Reverb* Bottom::computeReverberationAdvanced(pugi::xml_node percentElement,
       return NULL;
     }
 
-    Reverb* reverbObj = new Reverb(percent_rev,
+    auto reverbObj = std::make_unique<Reverb>(percent_rev,
 			           &comb_gain_list[0],
 				   &lp_gain_list[0],
 				   gain_all_pass, delay, SAMPLING_RATE);
 
     delete percent_rev;
-    return reverbObj;
+
+    // Bug fix: gains with which the echoes never fade gave the sound an
+    // endless or negative length and crashed cmod; now they are a project
+    // error that names the first such pair. -- Tony Chai, 2026
+    for (size_t i = 0; i < comb_gain_list.size(); i++) {
+      if (Reverb::echoFadesOut(comb_gain_list[i], lp_gain_list[i])) continue;
+      throw CmodError(CmodError::Kind::Project,
+                      "Entry " + std::to_string(i + 1) + " of the gain lists (Comb Gain "
+                          + std::to_string(comb_gain_list[i]) + ", LP Gain "
+                          + std::to_string(lp_gain_list[i])
+                          + ") makes echoes that never fade out.",
+                      reverbContext(name, "REV_Advanced", "Comb Gain List", iPartial),
+                      "In each entry, keep Comb Gain plus LP Gain below 1.");
+    }
+    checkReverbAllPass(*reverbObj, gain_all_pass,
+                       reverbContext(name, "REV_Advanced", "Gain All Pass", iPartial));
+    return reverbObj.release();
 
 }
 
