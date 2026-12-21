@@ -80,7 +80,7 @@ if(BUILD_TESTING)
             $<TARGET_FILE:CMOD>
             "${CMAKE_SOURCE_DIR}/Documents/examples/tutorial_sound/tutorial_sound.dissco"
     )
-    # Four renders of a 30 s piece; a few seconds each.
+    # Four renders of a 30 s piece (seven with a GPU); a few seconds each.
     set_tests_properties(CMOD.RenderParity PROPERTIES TIMEOUT 300)
 
     # Checks the functions composers type into LASSIE fields (RandomInt,

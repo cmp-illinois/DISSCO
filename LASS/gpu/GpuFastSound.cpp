@@ -365,16 +365,6 @@ PartialInfo hostRecurrences(SoundJob& job, int p, Partial& part, std::int64_t n,
 	return info;
 }
 
-long long memoryBudget()
-{
-	long long mb = 1024;
-	if (const char* env = std::getenv("LASS_GPUFAST_MAX_MB")) {
-		long long v = std::atoll(env);
-		if (v > 0) mb = v;
-	}
-	return mb * 1024 * 1024;
-}
-
 } // namespace
 
 //----------------------------------------------------------------------------//
@@ -456,6 +446,13 @@ MultiTrack* renderPartials(Sound& sound, int numChannels,
 	}
 	if (!deviceAvailable())
 		return nullptr;
+	// The device needs at least each partial's carrier phases and the mix:
+	// a sound over the budget goes to the CPU before any work is done here.
+	if ((long long) sizeof(float) * ((long long) partials * n + 2LL * sampleCount) > jobBudget()) {
+		if (profileEnabled())
+			std::cerr << "gpu-fast: CPU render (over the GPU memory budget)" << std::endl;
+		return nullptr;
+	}
 
 	SoundJob job;
 	job.partials = partials;
@@ -552,9 +549,9 @@ MultiTrack* renderPartials(Sound& sound, int numChannels,
 		          << typeid(sound.get(0).getParam(DETUNING_ENV)).name() << std::endl;
 	}
 
-	if (deviceBytes(job) > memoryBudget()) {
+	if (deviceBytes(job) > jobBudget()) {
 		if (profileEnabled())
-			std::cerr << "gpu-fast: CPU render (over LASS_GPUFAST_MAX_MB)" << std::endl;
+			std::cerr << "gpu-fast: CPU render (over the GPU memory budget)" << std::endl;
 		return nullptr;
 	}
 
