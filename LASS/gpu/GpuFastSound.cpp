@@ -43,8 +43,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include <iostream>
 #include <map>
 #include <memory>
-#include <tuple>
 #include <typeinfo>
+#include <utility>
 
 namespace lass_gpu {
 namespace {
@@ -76,77 +76,56 @@ const char* ineligibility(Partial& partial)
 }
 
 // The interpolator sequence an EnvelopeIterator walks, as segments.
-// A linear interpolator whose step count is not positive returns its first
-// value forever (its iterator's hasNext() never turns false), so the
-// envelope never moves past it; an exponential one with 0 steps returns its
-// first value once; with fewer, it too returns it forever.
+// An interpolator shorter than one sample (no steps) gives its first value
+// once, as its iterator does.
 //
 // An exponential segment's powf values go into job.hostValues, once per
-// distinct (steps, times, alpha): the partials of a sound mostly share them.
-using PowTableKey = std::tuple<long, std::uint32_t, std::uint32_t, std::uint32_t>;
+// distinct (steps, alpha): the partials of a sound mostly share them.
+using PowTableKey = std::pair<std::int64_t, float>;
 
-long powTable(const Envelope::IteratorSegment& in, float alpha, SoundJob& job,
-              std::map<PowTableKey, long>& tables)
+std::int64_t powTable(const Envelope::IteratorSegment& in, float alpha, SoundJob& job,
+              std::map<PowTableKey, std::int64_t>& tables)
 {
-	PowTableKey key{in.steps, std::bit_cast<std::uint32_t>(in.tFrom),
-	                std::bit_cast<std::uint32_t>(in.tTo), std::bit_cast<std::uint32_t>(alpha)};
+	PowTableKey key{in.steps, alpha};
 	auto found = tables.find(key);
 	if (found != tables.end())
 		return found->second;
-	long offset = (long) job.hostValues.size();
-	// As ExponentialInterpolatorIterator::next() computes them.
-	m_time_type t1 = in.tFrom;
-	m_time_type t2 = in.tTo;
-	m_value_type base = 2.718282f;
-	m_sample_count_type steps = in.steps;
-	for (m_sample_count_type j = 1; j <= steps; j++) {
-		m_time_type t = (((t2 - t1) / steps) * j) + t1;
-		m_value_type I = (t - t1) / (t2 - t1);
-		job.hostValues.push_back(pow(base, (I * alpha)));
-	}
+	std::int64_t offset = (std::int64_t) job.hostValues.size();
+	for (std::int64_t step = 0; step < in.steps; step++)
+		job.hostValues.push_back(exponentialPower(step, in.steps, alpha));
 	tables.emplace(key, offset);
 	return offset;
 }
 
-bool segmentsFromEnvelope(Envelope& envelope, std::vector<StreamSegment>& out, long& total,
-                          SoundJob& job, std::map<PowTableKey, long>& tables)
+bool segmentsFromEnvelope(Envelope& envelope, std::vector<StreamSegment>& out, std::int64_t& total,
+                          SoundJob& job, std::map<PowTableKey, std::int64_t>& tables)
 {
 	std::vector<Envelope::IteratorSegment> list;
 	if (!envelope.iteratorSegments(list))
 		return false;
 	out.clear();
-	long start = 0;
+	std::int64_t start = 0;
 	for (const Envelope::IteratorSegment& in : list) {
 		StreamSegment seg{};
 		seg.start = start;
 		seg.steps = in.steps;
 		seg.vFrom = in.vFrom;
 		seg.vTo = in.vTo;
-		bool forever = false;
 		if (in.steps > 0) {
 			seg.count = in.steps;
 			if (in.type == EXPONENTIAL) {
 				seg.kind = SEG_EXPONENTIAL;
 				float alpha = exponentialAlpha(in.vFrom, in.vTo);
-				m_value_type base = 2.718282f;
-				seg.powAlpha = pow(base, alpha);
+				seg.powAlpha = exponentialPower(1, 1, alpha);
 				seg.table = powTable(in, alpha, job, tables);
 			} else {
 				seg.kind = SEG_LINEAR;
 			}
-		} else if (in.type == EXPONENTIAL && in.steps == 0) {
-			seg.kind = SEG_FILL;
-			seg.count = 1;
 		} else {
 			seg.kind = SEG_FILL;
-			seg.count = kForever;
-			forever = true;
+			seg.count = 1;
 		}
 		out.push_back(seg);
-		if (forever) {
-			total = kForever;
-			return true;
-		}
 		start += seg.count;
 	}
 	total = start;
@@ -154,17 +133,17 @@ bool segmentsFromEnvelope(Envelope& envelope, std::vector<StreamSegment>& out, l
 }
 
 // Adds one parameter stream to the job.
-StreamRef addStream(DynamicVariable& dv, long n, SoundJob& job, std::vector<float>& scratch,
-                    std::map<PowTableKey, long>& tables)
+StreamRef addStream(DynamicVariable& dv, std::int64_t n, SoundJob& job, std::vector<float>& scratch,
+                    std::map<PowTableKey, std::int64_t>& tables)
 {
 	if (Constant* c = dynamic_cast<Constant*>(&dv))
 		return StreamRef{-1, c->getValue()};
 
 	if (Envelope* envelope = dynamic_cast<Envelope*>(&dv)) {
 		std::vector<StreamSegment> segments;
-		long total = 0;
+		std::int64_t total = 0;
 		const size_t hostValuesBefore = job.hostValues.size();
-		std::map<PowTableKey, long> tablesBefore = tables;
+		std::map<PowTableKey, std::int64_t> tablesBefore = tables;
 		if (segmentsFromEnvelope(*envelope, segments, total, job, tables)) {
 			DenseStream stream{};
 			stream.segmentBegin = (int) job.segments.size();
@@ -187,13 +166,13 @@ StreamRef addStream(DynamicVariable& dv, long n, SoundJob& job, std::vector<floa
 	// Anything else: iterate it here, exactly as Partial::render would.
 	scratch.resize(n);
 	Iterator<m_value_type> it = dv.valueIterator();
-	for (long s = 0; s < n; s++)
+	for (std::int64_t s = 0; s < n; s++)
 		scratch[s] = it.next();
 
 	// Count runs of identical bits; a single run is a constant.
 	std::vector<StreamSegment> runs;
-	long runStart = 0;
-	for (long s = 1; s <= n; s++) {
+	std::int64_t runStart = 0;
+	for (std::int64_t s = 1; s <= n; s++) {
 		if (s == n || std::bit_cast<std::uint32_t>(scratch[s]) !=
 		                  std::bit_cast<std::uint32_t>(scratch[runStart])) {
 			StreamSegment seg{};
@@ -203,7 +182,7 @@ StreamRef addStream(DynamicVariable& dv, long n, SoundJob& job, std::vector<floa
 			seg.vFrom = scratch[runStart];
 			runs.push_back(seg);
 			runStart = s;
-			if ((long) runs.size() > n / 8)
+			if ((std::int64_t) runs.size() > n / 8)
 				break; // not worth compressing
 		}
 	}
@@ -212,7 +191,7 @@ StreamRef addStream(DynamicVariable& dv, long n, SoundJob& job, std::vector<floa
 
 	DenseStream stream{};
 	int index = (int) job.dense.size();
-	if ((long) runs.size() <= n / 8) {
+	if ((std::int64_t) runs.size() <= n / 8) {
 		stream.segmentBegin = (int) job.segments.size();
 		for (const StreamSegment& seg : runs) {
 			job.segments.push_back(seg);
@@ -224,7 +203,7 @@ StreamRef addStream(DynamicVariable& dv, long n, SoundJob& job, std::vector<floa
 	} else {
 		stream.segmentBegin = stream.segmentEnd = 0;
 		stream.total = n;
-		stream.hostOffset = (long) job.hostValues.size();
+		stream.hostOffset = (std::int64_t) job.hostValues.size();
 		job.hostValues.insert(job.hostValues.end(), scratch.begin(), scratch.begin() + n);
 	}
 	job.dense.push_back(stream);
@@ -244,7 +223,7 @@ bool profileEnabled()
 class HostStream
 {
 public:
-	HostStream(const SoundJob& job, const StreamRef& ref, long n) : constant_(ref.constant)
+	HostStream(const SoundJob& job, const StreamRef& ref, std::int64_t n) : constant_(ref.constant)
 	{
 		if (ref.dense < 0)
 			return;
@@ -259,28 +238,28 @@ public:
 		values_.resize(n);
 		for (int k = stream.segmentBegin; k < stream.segmentEnd; k++) {
 			const StreamSegment& seg = job.segments[k];
-			long end = seg.count >= n - seg.start ? n : seg.start + seg.count;
+			std::int64_t end = seg.count >= n - seg.start ? n : seg.start + seg.count;
 			if (seg.kind == SEG_FILL) {
-				for (long s = seg.start; s < end; s++) values_[s] = seg.vFrom;
+				for (std::int64_t s = seg.start; s < end; s++) values_[s] = seg.vFrom;
 			} else if (seg.kind == SEG_LINEAR) {
 				float value = seg.vFrom;
 				float delta = (seg.vTo - seg.vFrom) / ((float) seg.steps);
-				for (long s = seg.start; s < end; s++) {
+				for (std::int64_t s = seg.start; s < end; s++) {
 					values_[s] = value;
 					value += delta;
 				}
 			} else {
-				for (long s = seg.start; s < end; s++)
+				for (std::int64_t s = seg.start; s < end; s++)
 					values_[s] = exponentialValue(seg.vFrom, seg.vTo,
 					                              job.hostValues[seg.table + (s - seg.start)],
 					                              seg.powAlpha);
 			}
 		}
-		for (long s = stream.total; s < n; s++)
+		for (std::int64_t s = stream.total; s < n; s++)
 			values_[s] = values_[stream.total - 1];
 		data_ = values_.data();
 	}
-	float at(long s) const { return data_ ? data_[s] : constant_; }
+	float at(std::int64_t s) const { return data_ ? data_[s] : constant_; }
 	bool isConstant() const { return data_ == nullptr; }
 	float constant() const { return constant_; }
 
@@ -292,13 +271,13 @@ private:
 
 // Partial::render's serial recurrences for one partial, into job.hostValues
 // (see PartialInfo). Each mirrors the CPU loop's float arithmetic.
-PartialInfo hostRecurrences(SoundJob& job, int p, Partial& part, long n,
+PartialInfo hostRecurrences(SoundJob& job, int p, Partial& part, std::int64_t n,
                             m_rate_type samplingRate, bool silentTransients)
 {
 	const StreamRef* refs = &job.streams[(size_t) p * STREAM_COUNT];
 	auto stream = [&](int id) { return HostStream(job, refs[id], n); };
-	auto append = [&](long count) {
-		long offset = (long) job.hostValues.size();
+	auto append = [&](std::int64_t count) {
+		std::int64_t offset = (std::int64_t) job.hostValues.size();
 		job.hostValues.resize(job.hostValues.size() + count);
 		return offset;
 	};
@@ -312,10 +291,10 @@ PartialInfo hostRecurrences(SoundJob& job, int p, Partial& part, long n,
 	// The phase before each sample's step (tremolo, ring mod, phase mod).
 	auto exclusivePhase = [&](int rateId) {
 		HostStream rate = stream(rateId);
-		long offset = append(n);
+		std::int64_t offset = append(n);
 		float* out = job.hostValues.data() + offset;
 		m_value_type phase = 0.0;
-		for (long s = 0; s < n; s++) {
+		for (std::int64_t s = 0; s < n; s++) {
 			out[s] = phase;
 			phase = pmod(phase + (rate.at(s) / samplingRate));
 		}
@@ -353,7 +332,7 @@ PartialInfo hostRecurrences(SoundJob& job, int p, Partial& part, long n,
 		RenderRandom noiseRandom(*part.randomSeedFor(Partial::RandomEffect::Noise));
 		const float randMax = (float) RenderRandom::maxValue;
 		TransientGenerator amp, freq;
-		for (long s = 0; s < n; s++) {
+		for (std::int64_t s = 0; s < n; s++) {
 			job.hostValues[info.ampTransient + s] =
 			    amp.step(s, n, ampWidth.at(s), ampAmp.at(s), ampRate.at(s), ampRandom, randMax);
 			freqTransient[s] =
@@ -373,7 +352,7 @@ PartialInfo hostRecurrences(SoundJob& job, int p, Partial& part, long n,
 		float* out = job.hostValues.data() + info.carrierPhase;
 		m_value_type vibratoPhase = 0.0;
 		m_value_type carrier = 0.0;
-		for (long s = 0; s < n; s++) {
+		for (std::int64_t s = 0; s < n; s++) {
 			float f = sampleFrequency(frequency.at(s), freqEnv.at(s), detuning.at(s),
 			                          vibrato ? vibAmp.at(s) : 0.0f, vibrato ? vibratoPhase : 0.0f,
 			                          freqTransient.empty() ? 0.0f : freqTransient[s]);
@@ -384,16 +363,6 @@ PartialInfo hostRecurrences(SoundJob& job, int p, Partial& part, long n,
 		}
 	}
 	return info;
-}
-
-long long memoryBudget()
-{
-	long long mb = 1024;
-	if (const char* env = std::getenv("LASS_GPUFAST_MAX_MB")) {
-		long long v = std::atoll(env);
-		if (v > 0) mb = v;
-	}
-	return mb * 1024 * 1024;
 }
 
 } // namespace
@@ -416,7 +385,7 @@ void verifyAgainstCpu(Sound& sound, MultiTrack& gpuMix, int numChannels,
 		    sound.get(i).render(numChannels, sampleCount, duration, samplingRate));
 		cpu->composite(*track);
 	}
-	long differing = 0, first = -1;
+	std::int64_t differing = 0, first = -1;
 	double maxDiff = 0, peak = 0;
 	for (int c = 0; c < cpu->size() && c < gpuMix.size(); c++) {
 		SoundSample& a = cpu->get(c)->getWave();
@@ -477,6 +446,13 @@ MultiTrack* renderPartials(Sound& sound, int numChannels,
 	}
 	if (!deviceAvailable())
 		return nullptr;
+	// The device needs at least each partial's carrier phases and the mix:
+	// a sound over the budget goes to the CPU before any work is done here.
+	if ((long long) sizeof(float) * ((long long) partials * n + 2LL * sampleCount) > jobBudget()) {
+		if (profileEnabled())
+			std::cerr << "gpu-fast: CPU render (over the GPU memory budget)" << std::endl;
+		return nullptr;
+	}
 
 	SoundJob job;
 	job.partials = partials;
@@ -488,7 +464,7 @@ MultiTrack* renderPartials(Sound& sound, int numChannels,
 	job.streams.resize((size_t) partials * STREAM_COUNT);
 
 	std::vector<float> scratch;
-	std::map<PowTableKey, long> tables;
+	std::map<PowTableKey, std::int64_t> tables;
 	for (int p = 0; p < partials; p++) {
 		Partial& part = sound.get(p);
 
@@ -573,9 +549,9 @@ MultiTrack* renderPartials(Sound& sound, int numChannels,
 		          << typeid(sound.get(0).getParam(DETUNING_ENV)).name() << std::endl;
 	}
 
-	if (deviceBytes(job) > memoryBudget()) {
+	if (deviceBytes(job) > jobBudget()) {
 		if (profileEnabled())
-			std::cerr << "gpu-fast: CPU render (over LASS_GPUFAST_MAX_MB)" << std::endl;
+			std::cerr << "gpu-fast: CPU render (over the GPU memory budget)" << std::endl;
 		return nullptr;
 	}
 

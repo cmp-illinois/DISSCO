@@ -6,13 +6,19 @@
 #include "StandardHeaders.h"
 #include "Envelope.h"
 #include "EnvelopeLibrary.h"
+#include "InterpolatorIterator.h"
+#include "GpuSynth.h"
+#include "StreamModel.h"
 #include "Types.h"
 
+#include <algorithm>
 #include <cmath>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <iterator>
 #include <memory>
+#include <new>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -226,6 +232,91 @@ void testExponentialSegmentsPlayFromTheirStart()
     for (int k : {60, 75, 90})
         expectNear(samples[k], exponentialCurve(1, 0.2, (k - 50) / 50.0),
                    "fall sample " + std::to_string(k) + " is on the curve");
+}
+
+// A segment shorter than one sample still gives one value: its start. It used
+// to give a value that nothing had set.
+void testExponentialSegmentShorterThanASampleGivesItsStart()
+{
+    // Memory that isn't zero, so an unset value shows.
+    alignas(ExponentialInterpolatorIterator)
+        unsigned char memory[sizeof(ExponentialInterpolatorIterator)];
+    std::fill(std::begin(memory), std::end(memory), static_cast<unsigned char>(0x42));
+    auto* iterator = new (memory) ExponentialInterpolatorIterator();
+    iterator->append(0, 0.001f, 0.75f, 0.25f, 0);
+    expectNear(iterator->next(), 0.75, "a 0-step segment from 0.75 to 0.25", 0.0);
+    iterator->~ExponentialInterpolatorIterator();
+}
+
+// A linear segment shorter than one sample also gives one value and lets the
+// envelope go on. It used to freeze the envelope at that value: an attack of
+// 0.9 samples kept a 0, 1, 0.2 envelope at 0 for the whole sound.
+void testLinearSegmentShorterThanASampleLetsTheEnvelopeGoOn()
+{
+    for (interpolation_type type : {LINEAR, EXPONENTIAL}) {
+        const std::string name = type == LINEAR ? "linear" : "exponential";
+        Envelope shape = makeEnvelope({{0, 0}, {0.0005f, 1}, {1, 0.2f}}, type);
+        std::vector<double> samples = playSamples(shape, 0.04, 44100, 1764);
+        require(samples.size() == 1764, name + ": the iterator stopped after "
+                                            + std::to_string(samples.size()) + " samples");
+        expectNear(samples[0], 0.0, name + ": the short attack gives its start, 0", 0.0);
+        expectNear(samples[1], 1.0, name + ": the next segment starts at 1", 0.0);
+        expectNear(samples[1763], 0.2, name + ": the envelope ends near 0.2", 1.0e-3);
+    }
+
+    // The same through the linear iterator alone, in the middle of a list.
+    LinearInterpolatorIterator iterator;
+    iterator.append(0, 0.001f, 0.75f, 0.25f, 0);
+    iterator.append(0.001f, 1, 0.25f, 0.5f, 2);
+    expectNear(iterator.next(), 0.75, "a 0-step linear segment gives its start", 0.0);
+    expectNear(iterator.next(), 0.25, "then the next segment starts", 0.0);
+    expectNear(iterator.next(), 0.375, "and goes on", 1.0e-6);
+    expect(!iterator.hasNext(), "the iterator ends after the last segment");
+}
+
+// The CUDA renderer has its own copy of the exponential curve (gpu/StreamModel.h)
+// that must follow the one the CPU plays. Most machines can't run the renderer,
+// so this compares the two formulas, step by step, without a GPU.
+void testGpuExponentialCurveMatchesPlayback()
+{
+    const struct { float from, to; int steps; } segments[] = {
+        {0, 1, 100}, {1, 0, 100}, {0.25f, 4, 7}, {-2, 3, 50}, {5, 5, 10}, {1, 0.5f, 1}};
+    for (const auto& segment : segments) {
+        ExponentialInterpolatorIterator iterator;
+        iterator.append(0, 1, segment.from, segment.to, segment.steps);
+        const float alpha = lass_gpu::exponentialAlpha(segment.from, segment.to);
+        const float powAlpha = lass_gpu::exponentialPower(1, 1, alpha);
+        double largest = 0;
+        for (int step = 0; step < segment.steps; ++step) {
+            const float gpu = lass_gpu::exponentialValue(
+                segment.from, segment.to,
+                lass_gpu::exponentialPower(step, segment.steps, alpha), powAlpha);
+            largest = std::max(largest, std::abs(double(gpu) - double(iterator.next())));
+        }
+        std::ostringstream what;
+        what << "largest difference between the GPU's and the CPU's curve from "
+             << segment.from << " to " << segment.to << " in " << segment.steps << " steps";
+        expectNear(largest, 0, what.str(), 1.0e-6);
+    }
+}
+
+// The CUDA renderer gives each of its streams' jobs a share of the GPU's free
+// memory, so a laptop GPU with little memory gets small jobs (the others
+// render on the CPU) instead of failing or swapping.
+void testGpuMemoryBudgetFitsTheCard()
+{
+    const long long mb = 1LL << 20, gb = 1LL << 30;
+    expect(lass_gpu::jobBudgetBytes(11 * gb, 4, 1 * gb) == 1 * gb,
+           "a 12 GB card with 11 GB free keeps the 1 GB cap");
+    const long long laptop = lass_gpu::jobBudgetBytes(3584 * mb, 4, 1 * gb);
+    expect(laptop > 350 * mb && laptop < 450 * mb,
+           "a 4 GB laptop GPU with 3.5 GB free gets about 400 MB a job, got "
+               + std::to_string(laptop / mb) + " MB");
+    expect(4 * 2 * laptop <= 3584 * mb, "4 streams, each up to twice its job, fit in the free memory");
+    expect(lass_gpu::jobBudgetBytes(200 * mb, 4, 1 * gb) == 0,
+           "under 256 MB free, nothing is rendered on the GPU");
+    expect(lass_gpu::jobBudgetBytes(2 * gb, 0, 1 * gb) == lass_gpu::jobBudgetBytes(2 * gb, 1, 1 * gb),
+           "0 streams counts as 1");
 }
 
 // ---------------------------------------------------------------------------
@@ -540,6 +631,12 @@ int main()
     runTest("testAllFixedSegmentsScaleToFit", testAllFixedSegmentsScaleToFit, failedTests);
     runTest("testExponentialCurvesBendTheRightWay", testExponentialCurvesBendTheRightWay, failedTests);
     runTest("testExponentialSegmentsPlayFromTheirStart", testExponentialSegmentsPlayFromTheirStart, failedTests);
+    runTest("testExponentialSegmentShorterThanASampleGivesItsStart",
+            testExponentialSegmentShorterThanASampleGivesItsStart, failedTests);
+    runTest("testLinearSegmentShorterThanASampleLetsTheEnvelopeGoOn",
+            testLinearSegmentShorterThanASampleLetsTheEnvelopeGoOn, failedTests);
+    runTest("testGpuExponentialCurveMatchesPlayback", testGpuExponentialCurveMatchesPlayback, failedTests);
+    runTest("testGpuMemoryBudgetFitsTheCard", testGpuMemoryBudgetFitsTheCard, failedTests);
     runTest("testValueIteratorPlaysTheShapeSampleBySample", testValueIteratorPlaysTheShapeSampleBySample, failedTests);
     runTest("testValueIteratorMatchesGetValue", testValueIteratorMatchesGetValue, failedTests);
     runTest("testCopiedIteratorContinuesIndependently", testCopiedIteratorContinuesIndependently, failedTests);

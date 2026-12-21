@@ -39,6 +39,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #include <cuda_runtime.h>
 
+#include <algorithm>
+#include <atomic>
 #include <condition_variable>
 #include <cstdio>
 #include <cstdlib>
@@ -55,16 +57,16 @@ struct DeviceRef
 {
 	const float* dense;
 	float constant;
-	__device__ float at(long s) const { return dense ? dense[s] : constant; }
+	__device__ float at(std::int64_t s) const { return dense ? dense[s] : constant; }
 };
 
-inline unsigned blocks(long n) { return (unsigned) ((n + kThreads - 1) / kThreads); }
+inline unsigned blocks(std::int64_t n) { return (unsigned) ((n + kThreads - 1) / kThreads); }
 
 //----------------------------------------------------------------------------//
 // Streams
 
 // Last segment in [begin, end) whose start <= s.
-__device__ int findSegment(const StreamSegment* segments, int begin, int end, long s)
+__device__ int findSegment(const StreamSegment* segments, int begin, int end, std::int64_t s)
 {
 	int lo = begin, hi = end - 1;
 	while (lo < hi) {
@@ -78,12 +80,12 @@ __device__ int findSegment(const StreamSegment* segments, int begin, int end, lo
 // are numbered 0 .. numStreams-1 here, in `values` order).
 __global__ void evalFillSegments(const DenseStream* streams, int numStreams,
                                   const StreamSegment* segments,
-                                  const float* hostValues, float* values, long n)
+                                  const float* hostValues, float* values, std::int64_t n)
 {
-	long i = (long) blockIdx.x * blockDim.x + threadIdx.x;
-	if (i >= (long) numStreams * n) return;
+	std::int64_t i = (std::int64_t) blockIdx.x * blockDim.x + threadIdx.x;
+	if (i >= (std::int64_t) numStreams * n) return;
 	int d = (int) (i / n);
-	long s = i - (long) d * n;
+	std::int64_t s = i - (std::int64_t) d * n;
 	const DenseStream& stream = streams[d];
 	if (s >= stream.total) return;
 	const StreamSegment& seg = segments[findSegment(segments, stream.segmentBegin,
@@ -99,50 +101,47 @@ __global__ void evalFillSegments(const DenseStream* streams, int numStreams,
 // LinearInterpolatorIterator::next() (value_ += delta_ each sample).
 __global__ void evalLinearSegments(const StreamSegment* segments,
                                    const int* segmentStream, int numSegments,
-                                   float* values, long n)
+                                   float* values, std::int64_t n)
 {
 	int k = blockIdx.x * blockDim.x + threadIdx.x;
 	if (k >= numSegments) return;
 	const StreamSegment& seg = segments[k];
 	if (seg.kind != SEG_LINEAR) return;
-	float* out = values + (long) segmentStream[k] * n;
+	float* out = values + (std::int64_t) segmentStream[k] * n;
 	float value = seg.vFrom;
 	float delta = (seg.vTo - seg.vFrom) / ((float) seg.steps);
-	long end = seg.start + seg.count;
+	std::int64_t end = seg.start + seg.count;
 	if (end > n) end = n;
-	for (long s = seg.start; s < end; s++) {
+	for (std::int64_t s = seg.start; s < end; s++) {
 		out[s] = value;
 		value += delta;
 	}
 }
 
 // Past its last emitted sample an iterator keeps returning that value.
-__global__ void holdTails(const DenseStream* streams, int numStreams, float* values, long n)
+__global__ void holdTails(const DenseStream* streams, int numStreams, float* values, std::int64_t n)
 {
-	long i = (long) blockIdx.x * blockDim.x + threadIdx.x;
-	if (i >= (long) numStreams * n) return;
+	std::int64_t i = (std::int64_t) blockIdx.x * blockDim.x + threadIdx.x;
+	if (i >= (std::int64_t) numStreams * n) return;
 	int d = (int) (i / n);
-	long s = i - (long) d * n;
+	std::int64_t s = i - (std::int64_t) d * n;
 	const DenseStream& stream = streams[d];
 	if (s < stream.total) return;
-	values[i] = values[(long) d * n + stream.total - 1];
+	values[i] = values[(std::int64_t) d * n + stream.total - 1];
 }
 
 //----------------------------------------------------------------------------//
 // Synthesis (Partial::render)
 
-// Each partial's sample and amplitude, from the parameter streams and the
-// host-computed phases, transients and draws.
-__global__ void synthesize(const DeviceRef* refs, const PartialInfo* info, int partials,
-                           long n, const float* hostValues, float* samples, float* amps)
+// One partial's sample and amplitude at sample s, from the parameter
+// streams and the host-computed phases, transients and draws.
+__device__ void partialSample(const DeviceRef* refs, const PartialInfo* info, int p,
+                              std::int64_t s, const float* hostValues,
+                              float& amplitude, float& sample)
 {
-	long i = (long) blockIdx.x * blockDim.x + threadIdx.x;
-	if (i >= (long) partials * n) return;
-	int p = (int) (i / n);
-	long s = i - (long) p * n;
 	const DeviceRef* r = refs + p * STREAM_COUNT;
 	const PartialInfo& pi = info[p];
-	auto host = [&](long offset) { return offset >= 0 ? hostValues[offset + s] : 0.0f; };
+	auto host = [&](std::int64_t offset) { return offset >= 0 ? hostValues[offset + s] : 0.0f; };
 
 	SampleInputs in;
 	in.loudness = r[STREAM_LOUDNESS].at(s);
@@ -159,47 +158,87 @@ __global__ void synthesize(const DeviceRef* refs, const PartialInfo* info, int p
 	in.randomWave = pi.randomDraw >= 0;
 	in.randomDraw = in.randomWave ? __float_as_int(hostValues[pi.randomDraw + s]) : 0;
 	in.randMax = (double) RenderRandom::maxValue;
-
-	float amplitude, sample;
 	sampleOutput(in, amplitude, sample);
-	samples[i] = sample;
-	amps[i] = amplitude;
 }
 
-// Spatializer::spatialize_Track scales each partial; Sound::render then
-// composites the partials in order onto the first one.
-__global__ void mixPartials(const float* samplesIn, const float* ampsIn, int partials, long n,
-                            long sampleCount, float scale, bool trackAmplitude,
-                            float* wave, float* amp)
+// Partial::render for every partial, then Spatializer::spatialize_Track's
+// scaling and Sound::render's mix: partials in order, onto the first one.
+// One thread per sample, so no partial's samples are stored on the device.
+// (Bug fix: two kernels used to keep 2 * partials * n values in between, the
+// largest buffer of a job. The sums are the same operations in the same
+// order. -- Tony Chai, 2026)
+__global__ void synthesizeAndMix(const DeviceRef* refs, const PartialInfo* info, int partials,
+                                 std::int64_t n, std::int64_t sampleCount,
+                                 const float* hostValues, float scale, bool trackAmplitude,
+                                 float* wave, float* amp)
 {
-	long s = (long) blockIdx.x * blockDim.x + threadIdx.x;
+	std::int64_t s = (std::int64_t) blockIdx.x * blockDim.x + threadIdx.x;
 	if (s >= sampleCount) return;
 	if (s >= n) {
 		wave[s] = 0;
 		if (trackAmplitude) amp[s] = 0;
 		return;
 	}
-	float w = samplesIn[s] * scale;
-	for (int p = 1; p < partials; p++)
-		w += samplesIn[(long) p * n + s] * scale;
-	wave[s] = w;
-	if (trackAmplitude) {
-		float a = ampsIn[s] * scale;
-		for (int p = 1; p < partials; p++)
-			a += ampsIn[(long) p * n + s] * scale;
-		amp[s] = a;
+	float amplitude, sample;
+	partialSample(refs, info, 0, s, hostValues, amplitude, sample);
+	float w = sample * scale;
+	float a = amplitude * scale;
+	for (int p = 1; p < partials; p++) {
+		partialSample(refs, info, p, s, hostValues, amplitude, sample);
+		w += sample * scale;
+		a += amplitude * scale;
 	}
+	wave[s] = w;
+	if (trackAmplitude) amp[s] = a;
 }
 
 //----------------------------------------------------------------------------//
 // Device memory: a small pool of arenas, each with its own stream, grown on
 // demand and kept for later sounds.
 
+// Set after a fatal CUDA error: every later sound renders on the CPU.
+std::atomic<bool> g_failed{false};
+
+// Errors after which this program's CUDA context stays broken, so every
+// later CUDA call fails too.
+bool isFatal(cudaError_t error)
+{
+	switch (error) {
+	case cudaErrorIllegalAddress:
+	case cudaErrorLaunchFailure:
+	case cudaErrorLaunchTimeout:
+	case cudaErrorHardwareStackError:
+	case cudaErrorIllegalInstruction:
+	case cudaErrorMisalignedAddress:
+	case cudaErrorInvalidAddressSpace:
+	case cudaErrorInvalidPc:
+	case cudaErrorECCUncorrectable:
+	case cudaErrorNoDevice:
+	case cudaErrorDevicesUnavailable:
+	case cudaErrorCudartUnloading:
+		return true;
+	default:
+		return false;
+	}
+}
+
+// Bug fix: an error only sent its own sound to the CPU. After a fatal one
+// (a GPU reset or timeout) every later sound still built its whole GPU job
+// and failed, so a piece took about twice as long as on the CPU; and an
+// error such as a failed allocation stayed behind for cudaGetLastError, so
+// the next sound on that thread fell back to the CPU too. Now the error is
+// cleared, and after a fatal one the GPU is not used again. -- Tony Chai, 2026
 bool check(cudaError_t error, const char* what)
 {
 	if (error == cudaSuccess) return true;
 	std::fprintf(stderr, "gpu-fast: CUDA error in %s: %s (rendering this sound on the CPU)\n",
 	             what, cudaGetErrorString(error));
+	cudaGetLastError(); // clears a non-fatal error
+	// An error not on the list is fatal if the device no longer works.
+	bool fatal = isFatal(error) || cudaDeviceSynchronize() != cudaSuccess;
+	if (fatal && !g_failed.exchange(true))
+		std::fprintf(stderr, "gpu-fast: the GPU stopped working (%s); the rest of the piece "
+		                     "renders on the CPU\n", cudaGetErrorString(error));
 	return false;
 }
 
@@ -229,7 +268,6 @@ struct Arena
 	cudaStream_t stream = nullptr;
 	DeviceBuffer<float> values;          // segment-built streams
 	DeviceBuffer<float> hostValues;      // host-iterated streams, as uploaded
-	DeviceBuffer<float> perPartial;      // samples + amplitudes, 2 * partials * n
 	DeviceBuffer<float> output;          // wave + amp
 	DeviceBuffer<StreamSegment> segments;
 	DeviceBuffer<int> segmentStream;
@@ -247,6 +285,7 @@ std::condition_variable g_poolReady;
 std::vector<Arena*>& g_pool = *new std::vector<Arena*>();
 
 std::string g_description;
+long long g_jobBudget = 0;
 
 // Writes 1; launching it proves this build's kernels run on this GPU.
 __global__ void smokeTest(int* out) { *out = 1; }
@@ -289,6 +328,18 @@ void initialize()
 		int v = std::atoi(env);
 		if (v >= 1 && v <= 16) arenas = v;
 	}
+	// See jobBudgetBytes(): what the arenas may keep, from the memory that is
+	// free now. LASS_GPUFAST_MAX_MB sets it instead.
+	size_t freeBytes = 0, totalBytes = 0;
+	if (cudaMemGetInfo(&freeBytes, &totalBytes) != cudaSuccess) {
+		cudaGetLastError();
+		freeBytes = 0;
+	}
+	g_jobBudget = jobBudgetBytes((long long) freeBytes, arenas, 1024LL << 20);
+	if (const char* env = std::getenv("LASS_GPUFAST_MAX_MB")) {
+		long long mb = std::atoll(env);
+		if (mb > 0) g_jobBudget = mb << 20;
+	}
 	for (int i = 0; i < arenas; i++) {
 		Arena* arena = new Arena();
 		if (!check(cudaStreamCreateWithFlags(&arena->stream, cudaStreamNonBlocking),
@@ -328,7 +379,14 @@ private:
 bool deviceAvailable()
 {
 	std::call_once(g_initOnce, initialize);
-	return g_available;
+	return g_available && !g_failed;
+}
+
+//----------------------------------------------------------------------------//
+long long jobBudget()
+{
+	std::call_once(g_initOnce, initialize);
+	return g_jobBudget;
 }
 
 //----------------------------------------------------------------------------//
@@ -344,7 +402,7 @@ long long deviceBytes(const SoundJob& job)
 	long long n = job.samplesToRender;
 	return (long long) sizeof(float) *
 	           ((long long) job.dense.size() * n + (long long) job.hostValues.size() +
-	            2LL * job.partials * n + 2LL * job.sampleCount) +
+	            2LL * job.sampleCount) +
 	       (long long) sizeof(StreamSegment) * job.segments.size() +
 	       (long long) sizeof(int) * job.segmentStream.size() +
 	       (long long) sizeof(DenseStream) * job.dense.size() +
@@ -357,10 +415,33 @@ bool renderJob(const SoundJob& job, std::vector<float>& wave, std::vector<float>
 {
 	if (!deviceAvailable()) return false;
 
-	const long n = job.samplesToRender;
+	const std::int64_t n = job.samplesToRender;
 	const int partials = job.partials;
 	const int numDense = (int) job.dense.size();
 	const int numSegments = (int) job.segments.size();
+
+	// For CMOD.RenderParity, which checks that the sound stays the same:
+	// LASS_GPUFAST_TEST_FAIL_AFTER=N makes every job after the first N fail
+	// with the error of a GPU that stopped working (nothing breaks), and
+	// LASS_GPUFAST_TEST_OOM_ONCE=1 makes the first job really fail to
+	// allocate (it asks for far more memory than any GPU has).
+	static const long long failAfter = [] {
+		const char* env = std::getenv("LASS_GPUFAST_TEST_FAIL_AFTER");
+		return env ? std::atoll(env) : -1LL;
+	}();
+	static std::atomic<long long> jobsStarted{0};
+	if (failAfter >= 0 && jobsStarted++ >= failAfter)
+		return check(cudaErrorLaunchFailure, "LASS_GPUFAST_TEST_FAIL_AFTER");
+	static std::atomic<bool> oomPending{[] {
+		const char* env = std::getenv("LASS_GPUFAST_TEST_OOM_ONCE");
+		return env && env[0] == '1';
+	}()};
+	if (oomPending.exchange(false)) {
+		void* huge = nullptr;
+		if (!check(cudaMalloc(&huge, (size_t) 1 << 60), "LASS_GPUFAST_TEST_OOM_ONCE"))
+			return false;
+		cudaFree(huge);
+	}
 
 	Lease lease;
 	Arena& a = lease.arena();
@@ -378,6 +459,21 @@ bool renderJob(const SoundJob& job, std::vector<float>& wave, std::vector<float>
 		cudaEventCreate(&marks[numMarks]);
 		cudaEventRecord(marks[numMarks++], st);
 	};
+	// However this returns, nothing queued on the stream may still use the
+	// host vectors below or the arena's buffers once the lease is returned,
+	// and the profiling events are destroyed.
+	struct Cleanup
+	{
+		cudaStream_t stream;
+		cudaEvent_t* marks;
+		int& numMarks;
+		~Cleanup()
+		{
+			cudaStreamSynchronize(stream);
+			for (int i = 0; i < numMarks; i++) cudaEventDestroy(marks[i]);
+			cudaGetLastError();
+		}
+	} cleanup{st, marks, numMarks};
 	mark();
 
 	// Segment-built streams get consecutive slots in `values`; host-iterated
@@ -413,7 +509,6 @@ bool renderJob(const SoundJob& job, std::vector<float>& wave, std::vector<float>
 
 	if (!a.values.reserve(std::max<size_t>(1, (size_t) numBuilt * n), "values") ||
 	    !a.hostValues.reserve(std::max<size_t>(1, job.hostValues.size()), "hostValues") ||
-	    !a.perPartial.reserve(2 * (size_t) partials * n, "perPartial") ||
 	    !a.output.reserve(2 * (size_t) job.sampleCount, "output") ||
 	    !a.segments.reserve(std::max(1, numSegments), "segments") ||
 	    !a.segmentStream.reserve(std::max(1, numSegments), "segmentStream") ||
@@ -432,7 +527,7 @@ bool renderJob(const SoundJob& job, std::vector<float>& wave, std::vector<float>
 			const DenseStream& stream = job.dense[ref.dense];
 			refs[i].dense = stream.hostOffset >= 0
 			                    ? a.hostValues.data + stream.hostOffset
-			                    : a.values.data + (long) slot[ref.dense] * n;
+			                    : a.values.data + (std::int64_t) slot[ref.dense] * n;
 		}
 	}
 
@@ -457,25 +552,21 @@ bool renderJob(const SoundJob& job, std::vector<float>& wave, std::vector<float>
 		                           numUsedSegments * sizeof(int),
 		                           cudaMemcpyHostToDevice, st), "upload segments"))
 			return false;
-		evalFillSegments<<<blocks((long) numBuilt * n), kThreads, 0, st>>>(
+		evalFillSegments<<<blocks((std::int64_t) numBuilt * n), kThreads, 0, st>>>(
 		    a.dense.data, numBuilt, a.segments.data, a.hostValues.data, a.values.data, n);
 		evalLinearSegments<<<blocks(numUsedSegments), kThreads, 0, st>>>(
 		    a.segments.data, a.segmentStream.data, numUsedSegments, a.values.data, n);
-		holdTails<<<blocks((long) numBuilt * n), kThreads, 0, st>>>(
+		holdTails<<<blocks((std::int64_t) numBuilt * n), kThreads, 0, st>>>(
 		    a.dense.data, numBuilt, a.values.data, n);
 	}
 
 	mark(); // 1: streams
-	float* samples = a.perPartial.data;
-	float* amps = a.perPartial.data + (long) partials * n;
-	synthesize<<<blocks((long) partials * n), kThreads, 0, st>>>(
-	    a.refs.data, a.info.data, partials, n, a.hostValues.data, samples, amps);
-	mark(); // 2: synthesis
 	float* dWave = a.output.data;
 	float* dAmp = a.output.data + job.sampleCount;
-	mixPartials<<<blocks(job.sampleCount), kThreads, 0, st>>>(
-	    samples, amps, partials, n, job.sampleCount, job.channelScale,
-	    job.trackAmplitude, dWave, dAmp);
+	synthesizeAndMix<<<blocks(job.sampleCount), kThreads, 0, st>>>(
+	    a.refs.data, a.info.data, partials, n, job.sampleCount, a.hostValues.data,
+	    job.channelScale, job.trackAmplitude, dWave, dAmp);
+	mark(); // 2: synthesis + mix
 	if (!check(cudaGetLastError(), "kernel launch")) return false;
 
 	wave.resize(job.sampleCount);
@@ -488,12 +579,12 @@ bool renderJob(const SoundJob& job, std::vector<float>& wave, std::vector<float>
 		                           cudaMemcpyDeviceToHost, st), "download"))
 			return false;
 	}
-	mark(); // 3: mix + download
-	bool ok = check(cudaStreamSynchronize(st), "synchronize");
+	mark(); // 3: download
+	if (!check(cudaStreamSynchronize(st), "synchronize")) return false;
 	if (profile && numMarks == 4) {
-		const char* names[3] = {"upload+streams", "synth", "mix+copy"};
-		std::fprintf(stderr, "gpu-fast profile: P=%d n=%ld dense=%d segs=%d |", partials, n,
-		             numDense, numSegments);
+		const char* names[3] = {"upload+streams", "synth+mix", "download"};
+		std::fprintf(stderr, "gpu-fast profile: P=%d n=%lld dense=%d segs=%d |", partials,
+		             (long long) n, numDense, numSegments);
 		for (int i = 0; i < 3; i++) {
 			float ms = 0;
 			cudaEventElapsedTime(&ms, marks[i], marks[i + 1]);
@@ -501,8 +592,7 @@ bool renderJob(const SoundJob& job, std::vector<float>& wave, std::vector<float>
 		}
 		std::fprintf(stderr, " ms\n");
 	}
-	for (int i = 0; i < numMarks; i++) cudaEventDestroy(marks[i]);
-	return ok;
+	return true;
 }
 
 } // namespace lass_gpu
