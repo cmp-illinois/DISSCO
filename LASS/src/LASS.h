@@ -41,8 +41,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "AuWriter.h"
 #include "Constant.h"
 #include "DynamicVariable.h"
-#include "DynamicVariableSequence.h"
-#include "DynamicVariableSequenceIterator.h"
 #include "Envelope.h"
 #include "EnvelopeIterator.h"
 #include "EnvelopeLibrary.h"

@@ -169,10 +169,8 @@ public:
     m_value_type getMaxValue();
 
     /**
-     *  This function returns the type of interpolator for use in 
-     *	reconstructing envelope parameters for EnvelopeLibrary from a 
-     *  DynamicVariableSequence. Virtual function implemented in 
-     *	InterpolatorTypes.
+     *  This function returns the type of interpolator. Virtual function
+     *  implemented in InterpolatorTypes.
      *  \return Interpolator type
      **/
 
