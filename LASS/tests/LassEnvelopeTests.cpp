@@ -8,12 +8,15 @@
 #include "EnvelopeLibrary.h"
 #include "InterpolatorIterator.h"
 #include "GpuSynth.h"
+#include "SampledVariable.h"
 #include "StreamModel.h"
 #include "Types.h"
 
 #include <algorithm>
 #include <bit>
+#include <cfloat>
 #include <cmath>
+#include <random>
 #include <cstdint>
 #include <filesystem>
 #include <fstream>
@@ -24,6 +27,7 @@
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <tuple>
 #include <vector>
 
 namespace {
@@ -302,6 +306,229 @@ void testGpuExponentialCurveMatchesPlayback()
     }
 }
 
+// The CUDA renderer computes a vibrato's sines once for all partials of a
+// sound that share its rate, then uses sampleFrequencyWithSin. That must give
+// exactly what sampleFrequency gives with the sine computed inside.
+void testGpuSharedVibratoSineGivesTheSameFrequency()
+{
+    const float phases[] = {0, 0.1f, 0.25f, 0.3333333f, 0.5f, 0.75f, 0.999f};
+    const float amps[] = {0, 0.01f, 0.2f, 1.5f};
+    const float transients[] = {0, 0.05f, -0.3f};
+    int differing = 0;
+    for (float phase : phases)
+        for (float amp : amps)
+            for (float transient : transients) {
+                const float inside =
+                    lass_gpu::sampleFrequency(440, 1.25f, 0.99f, amp, phase, transient);
+                const float shared = lass_gpu::sampleFrequencyWithSin(
+                    440, 1.25f, 0.99f, amp, sin(2.0 * M_PI * phase), transient);
+                if (std::bit_cast<std::uint32_t>(inside) != std::bit_cast<std::uint32_t>(shared))
+                    ++differing;
+            }
+    expect(differing == 0, std::to_string(differing) + " of 84 frequencies differ when the "
+                                                       "vibrato's sine is shared");
+}
+
+// The CUDA renderer fills a linear segment's samples in parallel, from
+// pieces linearPieces() works out, instead of adding the step one sample
+// after another. Every value must be the same float the additions give.
+// Returns how many samples differ (and reports the first).
+long long linearPiecesDiffer(float vFrom, float delta, long long steps, long long& pieces)
+{
+    std::vector<lass_gpu::StreamSegment> out;
+    if (!lass_gpu::linearPieces(0, steps, vFrom, delta, out, 1 << 20)) {
+        pieces = -1; // kept serial: nothing to compare
+        return 0;
+    }
+    pieces = (long long) out.size();
+    std::vector<float> filled(steps, std::nanf(""));
+    long long covered = 0;
+    for (const lass_gpu::StreamSegment& seg : out) {
+        for (std::int64_t s = seg.start; s < seg.start + seg.count; ++s)
+            filled[s] = seg.kind == lass_gpu::SEG_KEYS ? lass_gpu::keysValue(seg, s) : seg.vFrom;
+        covered += seg.count;
+    }
+    long long differing = covered == steps ? 0 : 1;
+    float value = vFrom;
+    for (long long k = 0; k < steps; ++k) {
+        if (std::bit_cast<std::uint32_t>(filled[k]) != std::bit_cast<std::uint32_t>(value)) {
+            if (differing == 0)
+                std::cerr << "    from " << vFrom << " by " << delta << ": sample " << k << " is "
+                          << filled[k] << ", the additions give " << value << '\n';
+            ++differing;
+        }
+        value += delta;
+    }
+    return differing;
+}
+
+void testGpuLinearPiecesGiveTheAdditionsValues()
+{
+    long long differing = 0, cases = 0, pieces = 0, kept = 0;
+    auto check = [&](float from, float delta, long long steps) {
+        long long count = 0;
+        differing += linearPiecesDiffer(from, delta, steps, count) ? 1 : 0;
+        ++cases;
+        if (count < 0) ++kept; else pieces += count;
+    };
+    const float u1 = std::ldexp(1.0f, -23); // spacing of floats in [1, 2)
+    // Rounding exactly halfway goes to the even key, from an even and an odd one.
+    check(1.0f, 1.5f * u1, 5000);
+    check(1.0f + u1, 1.5f * u1, 5000);
+    check(1.0f, 2.5f * u1, 5000);
+    check(1.0f, 0.5f * u1, 100);   // halfway to the next float: held at 1
+    check(1.0f + u1, 0.5f * u1, 100);
+    check(1.0f, 0.4f * u1, 100);   // lost in the rounding
+    check(1.0f, -0.3f * u1, 100);  // at the bottom of [1, 2): the floats below are finer
+    check(2.0f - u1, 0.3f * u1, 100);
+    // Through zero and the subnormal floats, both ways.
+    check(1.0e-3f, -1.0e-7f, 30000);
+    check(-1.0e-3f, 1.0e-7f, 30000);
+    check(3.0e-38f, -1.0e-42f, 50000);
+    check(0.0f, 1.0e-45f, 1000);
+    check(-0.0f, 1.0e-6f, 1000);   // -0 first
+    check(-0.0f, -0.0f, 10);       // a delta of 0
+    check(0.75f, 0.0f, 10);
+    check(5.0f, 1.0e30f, 10);      // each addition leaves the spacing
+    check(1.0e30f, 1.0f, 1000);    // lost in the rounding
+    // Random segments as envelopes make them: from, to and steps.
+    std::mt19937 random(2026);
+    std::uniform_real_distribution<double> exponent(-44.0, 6.0), unit(0.0, 1.0);
+    auto anyValue = [&]() {
+        const double r = unit(random);
+        if (r < 0.08) return 0.0f;
+        if (r < 0.12) return 1.0f;
+        const float magnitude = (float) std::pow(10.0, exponent(random));
+        return unit(random) < 0.5 ? magnitude : -magnitude;
+    };
+    for (int i = 0; i < 2000; ++i) {
+        const float from = anyValue();
+        const float to = unit(random) < 0.3 ? from + (float) (unit(random) - 0.5) * std::fabs(from) : anyValue();
+        const long long steps = 1 + (long long) std::pow(10.0, unit(random) * 5.0);
+        check(from, (to - from) / ((float) steps), steps);
+    }
+    expect(differing == 0, std::to_string(differing) + " of " + std::to_string(cases)
+                               + " linear segments have a sample that differs from the additions");
+    std::cerr << "    " << cases << " segments, " << kept << " kept serial, "
+              << (double) pieces / std::max(1LL, cases - kept) << " pieces each on average\n";
+
+    // The additions are the iterator's own.
+    for (const auto& seg : {std::tuple{0.0f, 1.0f, 1000}, std::tuple{1.0f, 0.0f, 777},
+                            std::tuple{-2.0f, 3.0f, 50000}}) {
+        const auto [from, to, steps] = seg;
+        LinearInterpolatorIterator iterator;
+        iterator.append(0, 1, from, to, steps);
+        std::vector<lass_gpu::StreamSegment> out;
+        lass_gpu::linearPieces(0, steps, from, (to - from) / ((float) steps), out, 1 << 20);
+        int wrong = 0;
+        for (const lass_gpu::StreamSegment& piece : out)
+            for (std::int64_t s = piece.start; s < piece.start + piece.count; ++s) {
+                const float expected = iterator.next();
+                const float got = piece.kind == lass_gpu::SEG_KEYS ? lass_gpu::keysValue(piece, s) : piece.vFrom;
+                if (std::bit_cast<std::uint32_t>(expected) != std::bit_cast<std::uint32_t>(got))
+                    ++wrong;
+            }
+        expect(wrong == 0, std::to_string(wrong) + " samples of a linear segment from "
+                               + std::to_string(from) + " to " + std::to_string(to)
+                               + " differ from LinearInterpolatorIterator");
+    }
+}
+
+// The CUDA renderer's carrier phases use carrierStep() for Partial::render's
+// pmod(carrier + step) while the steps are at most 1, as they are up to a
+// frequency of the sampling rate: every result must have the same bits.
+void testGpuCarrierStepIsPmod()
+{
+    std::mt19937 random(2026);
+    std::uniform_real_distribution<float> unit(0.0f, 1.0f);
+    std::uniform_real_distribution<double> exponent(-30.0, 0.0);
+    long long differing = 0, cases = 0;
+    auto check = [&](float carrier, float step) {
+        const float expected = lass_gpu::pmod(carrier + step);
+        const float got = lass_gpu::carrierStep(carrier, step);
+        ++cases;
+        if (std::bit_cast<std::uint32_t>(expected) != std::bit_cast<std::uint32_t>(got)) {
+            if (differing == 0)
+                std::cerr << "    carrier " << carrier << " + step " << step << ": " << got
+                          << ", pmod gives " << expected << '\n';
+            ++differing;
+        }
+    };
+    for (int i = 0; i < 2000000; ++i) {
+        const float carrier = unit(random) < 0.01f ? 1.0f : unit(random);
+        const float step = (float) std::pow(10.0, exponent(random)) * (unit(random) < 0.05f ? -1.0f : 1.0f);
+        check(carrier, step);
+    }
+    // At the edges: a whole turn, just under one, a result of exactly 1.
+    for (float carrier : {0.0f, 1.0f, std::nextafter(1.0f, 0.0f), 0.5f, 1.0e-30f})
+        for (float step : {0.0f, 1.0f, 0.5f, std::nextafter(1.0f, 0.0f), 1.0e-7f, 0.999999f, -0.25f,
+                           std::nanf("")})
+            check(carrier, step);
+    expect(differing == 0, std::to_string(differing) + " of " + std::to_string(cases)
+                               + " carrier steps differ from pmod(carrier + step)");
+}
+
+// On the GPU, the sines (float) (a * sin(2.0 * M_PI * x)) come from float
+// arithmetic when scaledSinFloat() is sure that gives the same float. Every
+// float it gives must be the doubles' one, and it should be sure nearly always.
+void testGpuFloatSineGivesTheDoublesFloat()
+{
+    static const float table[65][4] = LASS_SIN_TABLE;
+    std::mt19937 random(2026);
+    std::uniform_real_distribution<float> unit(0.0f, 1.0f);
+    std::uniform_real_distribution<double> exponent(-12.0, 1.0);
+    long long differing = 0, cases = 0, unsure = 0;
+    long long realistic = 0, realisticUnsure = 0;
+    auto check = [&](float a, float x) {
+        const float expected = (float) (a * sin(2.0 * M_PI * x));
+        float got;
+        ++cases;
+        if (!lass_gpu::scaledSinFloat(a, x, table, got)) {
+            ++unsure;
+            return;
+        }
+        if (std::bit_cast<std::uint32_t>(expected) != std::bit_cast<std::uint32_t>(got)) {
+            if (differing == 0)
+                std::cerr << "    a " << a << ", x " << x << ": " << got << ", the doubles give "
+                          << expected << '\n';
+            ++differing;
+        }
+    };
+    // Phases as the renderer has them (0 to 1, and up to 2 with a phase
+    // offset), amplitudes of every size and sign.
+    for (int i = 0; i < 3000000; ++i) {
+        const float x = unit(random) * (i % 4 == 0 ? 2.0f : 1.0f);
+        const float a = (float) std::pow(10.0, exponent(random)) * (unit(random) < 0.5f ? -1.0f : 1.0f);
+        const long long before = unsure;
+        check(a, x);
+        ++realistic;
+        realisticUnsure += unsure - before;
+    }
+    // Every 4099th float in [0, 1), at a = 1 and a = 0.3.
+    for (std::uint32_t bits = 0; bits < 0x3f800000u; bits += 4099) {
+        const float x = std::bit_cast<float>(bits);
+        check(1.0f, x);
+        check(0.3f, x);
+    }
+    // Where it is hardest: multiples of 1/8 (the table's edges and the
+    // sine's zeros) and their neighbours, zero amplitudes, and out of range.
+    for (int k = -32; k <= 32; ++k) {
+        const float x = (float) k / 8.0f;
+        for (float y : {x, std::nextafter(x, -10.0f), std::nextafter(x, 10.0f)})
+            for (float a : {1.0f, -1.0f, 0.0f, -0.0f, 0.7f, 3.0e-5f})
+                check(a, y);
+    }
+    for (float x : {-0.0f, 5.0f, -7.25f, 1.0e9f, std::nanf(""), INFINITY})
+        check(1.0f, x);
+    expect(differing == 0, std::to_string(differing) + " of " + std::to_string(cases)
+                               + " float sines differ from the doubles' float");
+    expect(realisticUnsure * 1000 < realistic,
+           std::to_string(realisticUnsure) + " of " + std::to_string(realistic)
+               + " sines of phases from 0 to 2 fell back to doubles (more than 1 in 1000)");
+    std::cerr << "    " << cases << " sines, " << unsure << " left to the doubles ("
+              << realisticUnsure << " of the " << realistic << " phases from 0 to 2)\n";
+}
+
 // The CUDA renderer gives each of its streams' jobs a share of the GPU's free
 // memory, so a laptop GPU with little memory gets small jobs (the others
 // render on the CPU) instead of failing or swapping.
@@ -314,11 +541,46 @@ void testGpuMemoryBudgetFitsTheCard()
     expect(laptop > 350 * mb && laptop < 450 * mb,
            "a 4 GB laptop GPU with 3.5 GB free gets about 400 MB a job, got "
                + std::to_string(laptop / mb) + " MB");
-    expect(4 * 2 * laptop <= 3584 * mb, "4 streams, each up to twice its job, fit in the free memory");
+    expect(4 * 2 * laptop <= 3584 * mb, "4 jobs, each up to twice its size, fit in the free memory");
     expect(lass_gpu::jobBudgetBytes(200 * mb, 4, 1 * gb) == 0,
            "under 256 MB free, nothing is rendered on the GPU");
     expect(lass_gpu::jobBudgetBytes(2 * gb, 0, 1 * gb) == lass_gpu::jobBudgetBytes(2 * gb, 1, 1 * gb),
-           "0 streams counts as 1");
+           "0 jobs counts as 1");
+}
+
+// The CUDA renderer treats a sampled variable whose entries all hold one
+// value as that constant, without playing it. Played, it must give that
+// value at every sample...
+void testSampledVariableOfOneValueGivesThatValue()
+{
+    for (float value : {0.0f, 0.75f, -3.5f, 1.0e-30f}) {
+        SampledVariable sampled;
+        sampled.appendRepeated(value, 1000);
+        sampled.setDuration(0.5);
+        sampled.setSamplingRate(44100);
+        Iterator<m_value_type> it = sampled.valueIterator();
+        int differing = 0;
+        for (int s = 0; s < 30000; ++s) // past the end too
+            if (std::bit_cast<std::uint32_t>(it.next()) != std::bit_cast<std::uint32_t>(value))
+                ++differing;
+        expect(differing == 0, std::to_string(differing) + " samples of a sampled variable of "
+                                   + std::to_string(value) + " differ from it");
+    }
+}
+
+// ... except -0, which its additions turn into +0: so -0 is played instead.
+void testSampledVariableOfMinusZeroBecomesPlusZero()
+{
+    SampledVariable sampled;
+    sampled.appendRepeated(-0.0f, 1000);
+    sampled.setDuration(0.5);
+    sampled.setSamplingRate(44100);
+    Iterator<m_value_type> it = sampled.valueIterator();
+    expect(std::signbit(it.next()), "the first sample of a sampled -0 is -0");
+    bool plus = false;
+    for (int s = 0; s < 100; ++s)
+        plus = plus || !std::signbit(it.next());
+    expect(plus, "later samples of a sampled -0 are +0 (why the CUDA renderer plays -0)");
 }
 
 // ---------------------------------------------------------------------------
@@ -362,6 +624,69 @@ void testValueIteratorMatchesGetValue()
             expect(false, "at " + text(t) + " s the iterator gives " + text(samples[k])
                               + " but getValue gives " + text(expected));
     }
+}
+
+// Iterator::fill(out, n) must give the values of n next() calls, bit for bit:
+// over segment ends, past the envelope's end, in pieces of any size, and with
+// next() calls in between. -- Tony Chai, 2026
+void testIteratorFillMatchesNext()
+{
+    const std::vector<xy_point> points = {{0, 0.2f}, {0.1f, 1}, {0.1001f, 0.3f}, {0.6f, 0.3f}, {1, 0}};
+    for (interpolation_type type : {LINEAR, EXPONENTIAL}) {
+        Envelope shape = makeEnvelope(points, type);
+        shape.setDuration(0.5f);
+        shape.setSamplingRate(44100);
+        const long n = 25000; // the envelope has 22050 samples
+        std::vector<float> expected, actual;
+        Iterator<m_value_type> one = shape.valueIterator();
+        for (long i = 0; i < n; ++i) expected.push_back(one.next());
+        Iterator<m_value_type> many = shape.valueIterator();
+        for (long piece = 1; (long) actual.size() < n; piece = piece * 3 % 1021 + 1) {
+            const size_t at = actual.size();
+            const long m = std::min(piece, n - (long) at);
+            actual.resize(at + m);
+            many.fill(&actual[at], m);
+            if ((long) actual.size() < n) actual.push_back(many.next());
+        }
+        long differing = 0;
+        for (long i = 0; i < n; ++i)
+            differing += std::bit_cast<std::uint32_t>(expected[i]) != std::bit_cast<std::uint32_t>(actual[i]);
+        expect(differing == 0, std::to_string(differing) + " of " + std::to_string(n) + " values of "
+                                   + (type == LINEAR ? "a linear" : "an exponential")
+                                   + " envelope differ from next()'s");
+    }
+}
+
+// The reverb reads its envelope in runs of equal values (getValueRun). Every
+// sample of a run must have getValue's bits, and the runs must be long, or
+// they save nothing. -- Tony Chai, 2026
+void testValueRunsMatchGetValue()
+{
+    const std::vector<std::vector<xy_point>> shapes = {
+        {{0, 0.4f}, {1, 0.4f}},                                  // flat
+        {{0, 0}, {1, 1}},                                        // a ramp
+        {{0, 0.9f}, {0.1f, 0.2f}, {0.103f, 1}, {0.7f, 0}, {1, 0.83f}},
+    };
+    for (size_t k = 0; k < shapes.size(); ++k)
+        for (long n : {1L, 2L, 77L, 44100L, 300001L}) {
+            Envelope expected = makeEnvelope(shapes[k]), actual = makeEnvelope(shapes[k]);
+            const float divisor = (float) n;
+            long differing = 0, runs = 0;
+            for (long s = 0; s < n; ++runs) {
+                float value = 0;
+                const long end = actual.getValueRun(s, n, divisor, 1.0f, value);
+                if (end <= s || end > n) {
+                    expect(false, "a run from sample " + std::to_string(s) + " ends at " + std::to_string(end));
+                    return;
+                }
+                for (; s < end; ++s)
+                    differing += std::bit_cast<std::uint32_t>(value)
+                                 != std::bit_cast<std::uint32_t>(expected.getValue((float) s / divisor, 1.0f));
+            }
+            const std::string what = "shape " + std::to_string(k) + ", " + std::to_string(n) + " samples: ";
+            expect(differing == 0, what + std::to_string(differing) + " differ from getValue");
+            expect(runs <= 102 * (long) (shapes[k].size() - 1), what + std::to_string(runs) + " runs");
+        }
 }
 
 // A copy of a playback iterator continues from the same place as the
@@ -619,69 +944,6 @@ void runTest(const char* name, void (*test)(), std::vector<std::string>& failedT
     }
 }
 
-// Iterator::fill(out, n) must give the values of n next() calls, bit for bit:
-// over segment ends, past the envelope's end, in pieces of any size, and with
-// next() calls in between. -- Tony Chai, 2026
-void testIteratorFillMatchesNext()
-{
-    const std::vector<xy_point> points = {{0, 0.2f}, {0.1f, 1}, {0.1001f, 0.3f}, {0.6f, 0.3f}, {1, 0}};
-    for (interpolation_type type : {LINEAR, EXPONENTIAL}) {
-        Envelope shape = makeEnvelope(points, type);
-        shape.setDuration(0.5f);
-        shape.setSamplingRate(44100);
-        const long n = 25000; // the envelope has 22050 samples
-        std::vector<float> expected, actual;
-        Iterator<m_value_type> one = shape.valueIterator();
-        for (long i = 0; i < n; ++i) expected.push_back(one.next());
-        Iterator<m_value_type> many = shape.valueIterator();
-        for (long piece = 1; (long) actual.size() < n; piece = piece * 3 % 1021 + 1) {
-            const size_t at = actual.size();
-            const long m = std::min(piece, n - (long) at);
-            actual.resize(at + m);
-            many.fill(&actual[at], m);
-            if ((long) actual.size() < n) actual.push_back(many.next());
-        }
-        long differing = 0;
-        for (long i = 0; i < n; ++i)
-            differing += std::bit_cast<std::uint32_t>(expected[i]) != std::bit_cast<std::uint32_t>(actual[i]);
-        expect(differing == 0, std::to_string(differing) + " of " + std::to_string(n) + " values of "
-                                   + (type == LINEAR ? "a linear" : "an exponential")
-                                   + " envelope differ from next()'s");
-    }
-}
-
-// The reverb reads its envelope in runs of equal values (getValueRun). Every
-// sample of a run must have getValue's bits, and the runs must be long, or
-// they save nothing. -- Tony Chai, 2026
-void testValueRunsMatchGetValue()
-{
-    const std::vector<std::vector<xy_point>> shapes = {
-        {{0, 0.4f}, {1, 0.4f}},                                  // flat
-        {{0, 0}, {1, 1}},                                        // a ramp
-        {{0, 0.9f}, {0.1f, 0.2f}, {0.103f, 1}, {0.7f, 0}, {1, 0.83f}},
-    };
-    for (size_t k = 0; k < shapes.size(); ++k)
-        for (long n : {1L, 2L, 77L, 44100L, 300001L}) {
-            Envelope expected = makeEnvelope(shapes[k]), actual = makeEnvelope(shapes[k]);
-            const float divisor = (float) n;
-            long differing = 0, runs = 0;
-            for (long s = 0; s < n; ++runs) {
-                float value = 0;
-                const long end = actual.getValueRun(s, n, divisor, 1.0f, value);
-                if (end <= s || end > n) {
-                    expect(false, "a run from sample " + std::to_string(s) + " ends at " + std::to_string(end));
-                    return;
-                }
-                for (; s < end; ++s)
-                    differing += std::bit_cast<std::uint32_t>(value)
-                                 != std::bit_cast<std::uint32_t>(expected.getValue((float) s / divisor, 1.0f));
-            }
-            const std::string what = "shape " + std::to_string(k) + ", " + std::to_string(n) + " samples: ";
-            expect(differing == 0, what + std::to_string(differing) + " differ from getValue");
-            expect(runs <= 102 * (long) (shapes[k].size() - 1), what + std::to_string(runs) + " runs");
-        }
-}
-
 } // namespace
 
 int main()
@@ -701,9 +963,21 @@ int main()
     runTest("testLinearSegmentShorterThanASampleLetsTheEnvelopeGoOn",
             testLinearSegmentShorterThanASampleLetsTheEnvelopeGoOn, failedTests);
     runTest("testGpuExponentialCurveMatchesPlayback", testGpuExponentialCurveMatchesPlayback, failedTests);
+    runTest("testGpuSharedVibratoSineGivesTheSameFrequency",
+            testGpuSharedVibratoSineGivesTheSameFrequency, failedTests);
     runTest("testGpuMemoryBudgetFitsTheCard", testGpuMemoryBudgetFitsTheCard, failedTests);
+    runTest("testGpuCarrierStepIsPmod", testGpuCarrierStepIsPmod, failedTests);
+    runTest("testGpuFloatSineGivesTheDoublesFloat", testGpuFloatSineGivesTheDoublesFloat, failedTests);
+    runTest("testGpuLinearPiecesGiveTheAdditionsValues",
+            testGpuLinearPiecesGiveTheAdditionsValues, failedTests);
+    runTest("testSampledVariableOfOneValueGivesThatValue",
+            testSampledVariableOfOneValueGivesThatValue, failedTests);
+    runTest("testSampledVariableOfMinusZeroBecomesPlusZero",
+            testSampledVariableOfMinusZeroBecomesPlusZero, failedTests);
     runTest("testValueIteratorPlaysTheShapeSampleBySample", testValueIteratorPlaysTheShapeSampleBySample, failedTests);
     runTest("testValueIteratorMatchesGetValue", testValueIteratorMatchesGetValue, failedTests);
+    runTest("testIteratorFillMatchesNext", testIteratorFillMatchesNext, failedTests);
+    runTest("testValueRunsMatchGetValue", testValueRunsMatchGetValue, failedTests);
     runTest("testCopiedIteratorContinuesIndependently", testCopiedIteratorContinuesIndependently, failedTests);
     runTest("testScaleMultipliesEveryPoint", testScaleMultipliesEveryPoint, failedTests);
     runTest("testMaxValueOfANegativeEnvelope", testMaxValueOfANegativeEnvelope, failedTests);
@@ -716,8 +990,6 @@ int main()
     runTest("testLibrarySaveThenLoadKeepsEnvelopes", testLibrarySaveThenLoadKeepsEnvelopes, failedTests);
     runTest("testLibraryHandsOutIndependentCopies", testLibraryHandsOutIndependentCopies, failedTests);
     runTest("testLibraryAssignmentCopiesEnvelopes", testLibraryAssignmentCopiesEnvelopes, failedTests);
-    runTest("testIteratorFillMatchesNext", testIteratorFillMatchesNext, failedTests);
-    runTest("testValueRunsMatchGetValue", testValueRunsMatchGetValue, failedTests);
 
     if (!failedTests.empty()) {
         std::cerr << '\n' << failedTests.size() << " LASS envelope test(s) failed:\n";

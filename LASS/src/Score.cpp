@@ -32,6 +32,9 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "Score.h"
 #include "Types.h"
 #include "StageProfiler.h"
+#ifdef LASS_HAVE_CUDA
+#include "../gpu/GpuFastSound.h"
+#endif
 
 #include <algorithm>
 #include <map>
@@ -47,6 +50,7 @@ struct ThreadEntry{
   //pointer to the score
   Score* score;
   int threadID;
+  bool gpuOnly; // an extra thread, only for sounds that render on the GPU
   //pointer to the deque<Sound*> sounds of the score
   std::deque<Sound*>* sounds;
   int numChannels;
@@ -119,6 +123,13 @@ void render(ThreadEntry* _threadEntry){
   std::unique_ptr<ThreadEntry> owned(_threadEntry);
   ThreadEntry& threadEntry = *owned;
   while(true){
+#ifdef LASS_HAVE_CUDA
+    // An extra thread stops as soon as sounds render on the CPU, so that no
+    // more threads compute there than the project asks for.
+    if (threadEntry.gpuOnly
+        && !(lass_gpu::gpuFastRequested() && lass_gpu::lastRenderUsedGpu()))
+      return;
+#endif
     // Bug fix: sounds are now taken oldest first and numbered, so they can
     // be mixed in the order the score got them (see compositeRenderedSounds).
     // A place for this thread's rendered sound is reserved *before* taking a
@@ -196,14 +207,24 @@ Score::Score(int _numThreads, int _numChannels, int _samplingRate )
 
   reverbObj = NULL;
   numThreads = _numThreads;
+#ifdef LASS_HAVE_CUDA
+  // A thread whose sound is on the GPU sleeps until it is done. With as many
+  // extra threads the CPU prepares other sounds meanwhile, and the GPU gets
+  // more of them at a time. They stop at once without a GPU; none for one
+  // thread, which stays one. The sound doesn't depend on the thread count.
+  // -- Tony Chai, 2026
+  if (_numThreads > 1)
+    numThreads = 2 * _numThreads;
+#endif
 
   //create threads for sound rendering
-  threads = new std::thread[_numThreads];
+  threads = new std::thread[numThreads];
 
-  for (int i = 0; i < _numThreads; i ++){
+  for (int i = 0; i < numThreads; i ++){
     ThreadEntry* threadEntry = new ThreadEntry;
     threadEntry->score = this;
     threadEntry->threadID = i;
+    threadEntry->gpuOnly = i >= _numThreads;
     threadEntry->sounds = &sounds;
     threadEntry->numChannels = _numChannels;
     threadEntry->samplingRate = _samplingRate;

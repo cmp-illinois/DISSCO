@@ -33,7 +33,9 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "StreamModel.h"
 
 #include <algorithm>
+#include <new>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace lass_gpu {
@@ -72,16 +74,51 @@ struct StreamRef
 };
 
 /// Per-partial values the host computed for every sample (Partial::render's
-/// serial recurrences, which are slow on one GPU thread): offsets into
-/// SoundJob::hostValues, or -1 when the value is always 0 (a phase whose
-/// amplitude is constant 0, a transient that never changes the sound).
+/// recurrences that need the C library's sin or the random streams): offsets
+/// into SoundJob::hostValues, or -1 when the value is always 0 (a phase whose
+/// amplitude is constant 0, a transient that never changes the sound). The
+/// carrier phases are made on the device, from these and the streams.
 struct PartialInfo
 {
 	std::int64_t tremoloPhase, ringModPhase, phaseModPhase; // before each sample's step
-	std::int64_t carrierPhase; // after each sample's step
-	std::int64_t ampTransient;
+	std::int64_t vibratoSin;    // sin(2 pi vibrato phase): doubles, two values each
+	std::int64_t ampTransient, freqTransient;
 	std::int64_t randomDraw; // random wave draws, as int bit patterns; -1: sine wave
 };
+
+/// Page-locked host memory, which the GPU copies from several times faster
+/// than from ordinary memory (copies from ordinary memory go through the
+/// driver's buffers in pieces). Blocks are kept for later sounds, since
+/// locking memory is slow. Ordinary memory if no page-locked memory is left.
+void* hostAllocate(size_t bytes);
+void hostRelease(void* block);
+
+template <typename T>
+struct PinnedAllocator
+{
+	using value_type = T;
+	PinnedAllocator() = default;
+	template <typename U>
+	PinnedAllocator(const PinnedAllocator<U>&) {}
+	T* allocate(size_t count) { return static_cast<T*>(hostAllocate(count * sizeof(T))); }
+	void deallocate(T* block, size_t) { hostRelease(block); }
+	// resize() leaves new values unset instead of writing zeros that are
+	// overwritten right after.
+	template <typename U>
+	void construct(U* value) { ::new (static_cast<void*>(value)) U; }
+	template <typename U, typename... Args>
+	void construct(U* value, Args&&... args)
+	{
+		::new (static_cast<void*>(value)) U(std::forward<Args>(args)...);
+	}
+	template <typename U>
+	bool operator==(const PinnedAllocator<U>&) const { return true; }
+	template <typename U>
+	bool operator!=(const PinnedAllocator<U>&) const { return false; }
+};
+
+/// Host memory the GPU copies to and from directly.
+using PinnedFloats = std::vector<float, PinnedAllocator<float>>;
 
 /// A stream materialized on the device: from segments, or copied as is.
 struct DenseStream
@@ -107,7 +144,8 @@ struct SoundJob
 	std::vector<DenseStream> dense;
 	std::vector<StreamSegment> segments;   // with `dense` set in segmentStream
 	std::vector<int> segmentStream;        // dense stream of each segment
-	std::vector<float> hostValues;
+	// Uploaded whole: so it lives in page-locked memory.
+	PinnedFloats hostValues;
 };
 
 /// True once a CUDA GPU has been found and has run a test kernel, until a
@@ -118,22 +156,23 @@ bool deviceAvailable();
 /// jobBudgetBytes() for the GPU's free memory when it was first used.
 long long jobBudget();
 
-/// The default budget for one job. Each of the `arenas` streams keeps the
-/// buffers of its largest job, each rounded up to a power of two (so up to
-/// twice the job), for the rest of the program. Their total stays within the
-/// free memory, minus a reserve for the display and other programs (a tenth,
-/// at least 256 MB), and one job never gets more than `capBytes`.
+/// How much of the GPU's free memory rendering may use in all: it leaves a
+/// reserve for the display and other programs (a tenth, at least 256 MB).
+inline long long usableBytes(long long freeBytes)
+{
+	return std::max(0LL, freeBytes - std::max(freeBytes / 10, 256LL << 20));
+}
+
+/// The default budget for one job: small enough that `jobs` of that size are
+/// on the GPU at once (smaller ones: more), and never over `capBytes`. A
+/// job's buffers are each rounded up to a power of two, so they can take
+/// twice the job.
 /// Bug fix: every job could use 1 GB whatever the GPU had, so on a GPU with
 /// 4 to 8 GB the buffers could fill it, and sounds then failed there and
 /// rendered on the CPU. -- Tony Chai, 2026
-inline long long jobBudgetBytes(long long freeBytes, int arenas, long long capBytes)
+inline long long jobBudgetBytes(long long freeBytes, int jobs, long long capBytes)
 {
-	const long long reserve = std::max(freeBytes / 10, 256LL << 20);
-	const long long usable = freeBytes - reserve;
-	if (usable <= 0)
-		return 0;
-	const long long share = usable / (2LL * std::max(arenas, 1));
-	return std::min(share, capBytes);
+	return std::min(usableBytes(freeBytes) / (2LL * std::max(jobs, 1)), capBytes);
 }
 
 /// The GPU's name, or why none is usable.
@@ -145,9 +184,9 @@ long long deviceBytes(const SoundJob& job);
 /// Renders the job: wave (and amp, if trackAmplitude) get sampleCount
 /// values each, the sum over partials of each partial's channel signal,
 /// exactly as Sound::render mixes them. Returns false on any CUDA error.
-/// Thread-safe; up to LASS_GPUFAST_STREAMS (default 4) jobs run at once.
-bool renderJob(const SoundJob& job, std::vector<float>& wave,
-               std::vector<float>& amp);
+/// Thread-safe; up to LASS_GPUFAST_STREAMS (default 16) jobs are on the
+/// GPU at once, and those that are ready together are sent as one batch.
+bool renderJob(const SoundJob& job, PinnedFloats& wave, PinnedFloats& amp);
 
 } // namespace lass_gpu
 

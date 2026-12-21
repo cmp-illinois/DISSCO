@@ -34,17 +34,22 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 //	Sound::render carries on with the mix as before (filter, reverb,
 //	spatializer). Loudness is still computed on the CPU.
 //
-//	The device repeats the CPU's float operations in the same order (see
-//	StreamModel.h). What can differ is the last bit of a double-precision
-//	sin(): the GPU's and the C library's are both accurate to an ulp or two
-//	but not always equal, which very rarely changes the float result.
-//	(Exponential envelope segments use the C library's powf, which the GPU
-//	cannot reproduce, so those envelopes are iterated on the CPU.)
+//	The result is the CPU's, bit for bit. The device repeats the CPU's float
+//	operations in the same order (see StreamModel.h), and what it cannot
+//	repeat is done here: transients, random-wave draws and the modulations'
+//	phases are iterated on the CPU, and exponential segments and vibratos use
+//	tables made with the C library's powf and sin. The carrier phases are
+//	serial additions, made by one device thread per partial. Linear segments
+//	are filled in parallel from pieces that give each addition's exact float
+//	(linearPieces), and the sines (float) (a * sin(2.0 * M_PI * x)) come from
+//	float arithmetic when that is sure to give the doubles' float, and from
+//	doubles otherwise (scaledSinFloat).
 //
-//	A sound is rendered on the CPU instead when any partial has a random
-//	wave, possible transients, its own reverb, or a Pan/MultiPan, when the
-//	job would need more than LASS_GPUFAST_MAX_MB (default 1024) of device
-//	memory, or when no CUDA device is available.
+//	A sound is rendered on the CPU instead when any partial has its own
+//	reverb or a Pan/MultiPan, when the job would need more device memory than
+//	its share of what is free (LASS_GPUFAST_MAX_MB sets it), when no CUDA
+//	device is available, or after the GPU stopped working (a fatal CUDA
+//	error).
 //
 //----------------------------------------------------------------------------//
 
@@ -69,6 +74,10 @@ bool gpuFastRequested();
 MultiTrack* renderPartials(Sound& sound, int numChannels,
                            m_sample_count_type sampleCount,
                            m_time_type duration, m_rate_type samplingRate);
+
+/// Whether the last sound this thread rendered with renderPartials went to the
+/// GPU (true before the first).
+bool lastRenderUsedGpu();
 
 /// LASS_GPUFAST_VERIFY=1 (a slow diagnostic): render `sound`'s partials on
 /// the CPU too and print how that mix differs from `gpuMix`.
