@@ -187,13 +187,6 @@ public:
    */
   int getSamplingRate(){return samplingRate;}
 
-  /**
-  * Gets the envelope shape in env_lib corresponding
-  * to env_num and scale it
-  * \return envelope pointer
-  */
-  Envelope* getEnvelopeshape(int env_num, double scale);
-
   //Name to Aesthetic value mapping. Experimental.
 
     std::map<string, double> eventValues;

@@ -69,11 +69,7 @@ public:
     /** All registered functions that should appear in the picker for the
      *  given return-type context, in registration order. */
     QList<CMODFunction> functionsFor(FunctionReturnType returnType) const;
-
-    /** Metadata lookups (cached at registration time). */
-    QString xmlName(CMODFunction id) const;
     QString displayName(CMODFunction id) const;
-    bool isRegistered(CMODFunction id) const;
 
 private:
     FunctionRegistry() = default;

@@ -25,8 +25,6 @@ public:
     Modifiers(Eventtype eventType, unsigned eventIndex, int modifierIndex,
               QWidget* parent = nullptr);
     ~Modifiers() override;
-
-    void setModifierIndex(int modifierIndex);
     void saveModifierToBackend();
 
 signals:

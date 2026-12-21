@@ -132,12 +132,6 @@ int Modifiers::currentModifierType() const
     return valid ? type : -1;
 }
 
-void Modifiers::setModifierIndex(int modifierIndex)
-{
-    m_modifierIndex = modifierIndex;
-    updateRow();
-}
-
 void Modifiers::saveModifierToBackend()
 {
     const int type = currentModifierType();

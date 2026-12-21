@@ -22,11 +22,7 @@ public:
     explicit PaletteViewController(ProjectView* projectView);
     ~PaletteViewController();
     
-    // Insert a new event into the palette
-    void insertEvent(IEvent* event, const QString& type);
     
-    // Remove an event from the palette
-    void removeEvent(IEvent* event, const QString& type);
 
     // Opens Object Window
     void objectActivated(const QModelIndex &index);

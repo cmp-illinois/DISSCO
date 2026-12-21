@@ -40,14 +40,6 @@ void Random::Seed(unsigned int n) { // Allow seed to be changed multiple times f
 
 //----------------------------------------------------------------------------//
 
-void Random::SeedBySystemTime() {
-
-  if (seed == 0){
-  // Get the current system time and seed it
-  Seed(static_cast<unsigned int>(time(NULL)));
-  }
-}
-
 //----------------------------------------------------------------------------//
 
 double Random::Rand() {
@@ -61,40 +53,6 @@ double Random::Rand(double low, double high) {
 
   return Rand() * (high - low) + low;
 }
-
-//----------------------------------------------------------------------------//
-
-double Random::Rand(double low, double high, Random::distribution_type
- distribution) {
-  double randNum = Rand();
-
-  switch (distribution) {
-    case RAND_FLAT:
-      return Rand(low, high);
-      break;
-    case RAND_TRIANGLE:
-      return  (Rand(low, high) + Rand(low, high)) * 0.5 * (high - low) + low;
-      break;
-    case RAND_SIGN:
-
-      if (randNum <= 0.5)
-        return Rand(low, high);
-      else
-        return Rand(low, high)*-1.0;
-    
-      break;
-    default:
-      return 0.0;
-  }
-}
-
-//----------------------------------------------------------------------------//
-
-double Random::Rand(Random::distribution_type distribution) {
-
-        return Rand(0.0,1.0,distribution);
-}
-
 
 //----------------------------------------------------------------------------//
 
@@ -150,24 +108,9 @@ int Random::RandOrderInt(int low, int high, int id) {
 
 //----------------------------------------------------------------------------//
 
-float Random::ChooseFromList(float array[], int size) {
-
-  return array[RandInt(0, size-1)];
-}
-
 //----------------------------------------------------------------------------//
 
-double Random::ChooseFromList(double array[], int size) {
-
-  return array[RandInt(0, size-1)];
-}
-
 //----------------------------------------------------------------------------//
-
-int Random::ChooseFromList(int array[], int size) {
-
-  return array[RandInt(0, size-1)];
-}
 
 //----------------------------------------------------------------------------//
 
@@ -188,18 +131,6 @@ int Random::ChooseFromProb(vector<double> probs) {
 }
 
 //----------------------------------------------------------------------------//
-
-void Random::AssignProb(list<double> &myProbList) {
-  double len = static_cast<double>(myProbList.size());
-  double prob = 0.0;
-
-  list<double>::iterator iter = myProbList.begin();
-  while (iter != myProbList.end()) {
-    prob += (1 / len);
-    *iter = prob;
-    iter++;
-  }
-}
 
 //----------------------------------------------------------------------------//
 

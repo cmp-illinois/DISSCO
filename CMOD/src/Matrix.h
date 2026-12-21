@@ -167,11 +167,6 @@ class Matrix {
      **/
     MatPoint chooseSweep(int remain);
 
-    /**
-     *  Print.  Prints all the elements of the matrix.
-    **/
-    void printMatrix(bool normalized);
-
     int verify_valid(int endTime);
 
   private:

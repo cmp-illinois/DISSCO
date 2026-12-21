@@ -56,18 +56,7 @@ struct OutputNode
   ~OutputNode();
   
   void addProperty(string name, string value, string units);
-  string getProperty(string name);
-  bool isBottom(void);
-  bool isNote(void);
-  bool isBuildPhase(void);
-  string getXML(void);
   
-  static string findAndReplace(string in, string needle, string replace);
-
-  /**
-   *  Sanitize - remove illegal symbols
-   **/
-  static string sanitize(string name);
 };
 
 /**
