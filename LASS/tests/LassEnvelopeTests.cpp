@@ -7,6 +7,7 @@
 #include "Envelope.h"
 #include "EnvelopeLibrary.h"
 #include "InterpolatorIterator.h"
+#include "GpuSynth.h"
 #include "StreamModel.h"
 #include "Types.h"
 
@@ -297,6 +298,25 @@ void testGpuExponentialCurveMatchesPlayback()
              << segment.from << " to " << segment.to << " in " << segment.steps << " steps";
         expectNear(largest, 0, what.str(), 1.0e-6);
     }
+}
+
+// The CUDA renderer gives each of its streams' jobs a share of the GPU's free
+// memory, so a laptop GPU with little memory gets small jobs (the others
+// render on the CPU) instead of failing or swapping.
+void testGpuMemoryBudgetFitsTheCard()
+{
+    const long long mb = 1LL << 20, gb = 1LL << 30;
+    expect(lass_gpu::jobBudgetBytes(11 * gb, 4, 1 * gb) == 1 * gb,
+           "a 12 GB card with 11 GB free keeps the 1 GB cap");
+    const long long laptop = lass_gpu::jobBudgetBytes(3584 * mb, 4, 1 * gb);
+    expect(laptop > 350 * mb && laptop < 450 * mb,
+           "a 4 GB laptop GPU with 3.5 GB free gets about 400 MB a job, got "
+               + std::to_string(laptop / mb) + " MB");
+    expect(4 * 2 * laptop <= 3584 * mb, "4 streams, each up to twice its job, fit in the free memory");
+    expect(lass_gpu::jobBudgetBytes(200 * mb, 4, 1 * gb) == 0,
+           "under 256 MB free, nothing is rendered on the GPU");
+    expect(lass_gpu::jobBudgetBytes(2 * gb, 0, 1 * gb) == lass_gpu::jobBudgetBytes(2 * gb, 1, 1 * gb),
+           "0 streams counts as 1");
 }
 
 // ---------------------------------------------------------------------------
@@ -616,6 +636,7 @@ int main()
     runTest("testLinearSegmentShorterThanASampleLetsTheEnvelopeGoOn",
             testLinearSegmentShorterThanASampleLetsTheEnvelopeGoOn, failedTests);
     runTest("testGpuExponentialCurveMatchesPlayback", testGpuExponentialCurveMatchesPlayback, failedTests);
+    runTest("testGpuMemoryBudgetFitsTheCard", testGpuMemoryBudgetFitsTheCard, failedTests);
     runTest("testValueIteratorPlaysTheShapeSampleBySample", testValueIteratorPlaysTheShapeSampleBySample, failedTests);
     runTest("testValueIteratorMatchesGetValue", testValueIteratorMatchesGetValue, failedTests);
     runTest("testCopiedIteratorContinuesIndependently", testCopiedIteratorContinuesIndependently, failedTests);

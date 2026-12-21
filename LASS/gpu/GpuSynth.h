@@ -32,6 +32,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #include "StreamModel.h"
 
+#include <algorithm>
 #include <string>
 #include <vector>
 
@@ -109,8 +110,31 @@ struct SoundJob
 	std::vector<float> hostValues;
 };
 
-/// True once a CUDA GPU has been found and has run a test kernel.
+/// True once a CUDA GPU has been found and has run a test kernel, until a
+/// fatal CUDA error (after which every sound renders on the CPU).
 bool deviceAvailable();
+
+/// Bytes one job may use on the device: LASS_GPUFAST_MAX_MB if set, else
+/// jobBudgetBytes() for the GPU's free memory when it was first used.
+long long jobBudget();
+
+/// The default budget for one job. Each of the `arenas` streams keeps the
+/// buffers of its largest job, each rounded up to a power of two (so up to
+/// twice the job), for the rest of the program. Their total stays within the
+/// free memory, minus a reserve for the display and other programs (a tenth,
+/// at least 256 MB), and one job never gets more than `capBytes`.
+/// Bug fix: every job could use 1 GB whatever the GPU had, so on a GPU with
+/// 4 to 8 GB the buffers could fill it, and sounds then failed there and
+/// rendered on the CPU. -- Tony Chai, 2026
+inline long long jobBudgetBytes(long long freeBytes, int arenas, long long capBytes)
+{
+	const long long reserve = std::max(freeBytes / 10, 256LL << 20);
+	const long long usable = freeBytes - reserve;
+	if (usable <= 0)
+		return 0;
+	const long long share = usable / (2LL * std::max(arenas, 1));
+	return std::min(share, capBytes);
+}
 
 /// The GPU's name, or why none is usable.
 std::string deviceDescription();

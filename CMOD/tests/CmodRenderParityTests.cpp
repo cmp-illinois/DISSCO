@@ -1,6 +1,7 @@
 // Checks that settings which must not change the music don't: the number of
 // render threads, stage profiling (DISSCO_PROFILE) and, in builds with the
-// CUDA renderer, the GPU versus the CPU (LASS_PIPELINE=cpu). Each variant is
+// CUDA renderer, the GPU versus the CPU (LASS_PIPELINE=cpu), and the GPU
+// failing or running out of memory. Each variant is
 // rendered from a fresh copy of an example project and must give the same
 // sound file, byte for byte, as a single-thread CPU-default render.
 //
@@ -127,6 +128,15 @@ Render render(const fs::path& cmod, const fs::path& original, const std::string&
         result.audio = readFile(sounds[0]);
     result.particel = readFile(folder / (original.stem().string() + ".particel"));
     return result;
+}
+
+// How many times `text` occurs in `log`.
+int count(const std::string& log, const std::string& text)
+{
+    int found = 0;
+    for (size_t at = log.find(text); at != std::string::npos; at = log.find(text, at + text.size()))
+        ++found;
+    return found;
 }
 
 // The particel without the line that reports the thread count.
@@ -270,11 +280,55 @@ int main(int argc, char** argv)
     // CPU. Elsewhere both use the CPU.
     const Render cpu = render(cmod, project, "cpu", 1, {{"LASS_PIPELINE", "cpu"}});
     expectSame(reference, cpu, "LASS_PIPELINE=cpu", false);
-    std::cerr << (reference.log.find("Partials render on the GPU") != std::string::npos
-                      ? "reference rendered on the GPU; compared with the CPU\n"
-                      : "reference rendered on the CPU\n");
+    const bool onGpu = reference.log.find("Partials render on the GPU") != std::string::npos;
+    std::cerr << (onGpu ? "reference rendered on the GPU; compared with the CPU\n"
+                        : "reference rendered on the CPU\n");
+    std::vector<const Render*> renders = {&reference, &threads, &profiled, &cpu};
 
-    for (const Render* r : {&reference, &threads, &profiled, &cpu})
+    // When the GPU fails or a sound doesn't fit, that sound renders on the
+    // CPU: the music must stay the same, and the GPU must not be tried in
+    // vain. Only with a GPU (the reference used it). -- Tony Chai, 2026
+    Render stops, oom, small;
+    if (onGpu) {
+        const std::string onGpuLine = "Rendered partials on the GPU";
+        const int gpuSounds = count(reference.log, onGpuLine);
+        expect(gpuSounds >= 3, "only " + std::to_string(gpuSounds)
+                                   + " sound(s) rendered on the GPU; the checks below need 3");
+
+        // A GPU that stops working after 2 sounds (a reset or a timeout):
+        // the rest render on the CPU without trying it again.
+        stops = render(cmod, project, "gpu-stops", 1, {{"LASS_GPUFAST_TEST_FAIL_AFTER", "2"}});
+        expectSame(reference, stops, "a GPU that stops working", false);
+        expect(count(stops.log, onGpuLine) == 2,
+               "after the GPU stopped working, " + std::to_string(count(stops.log, onGpuLine))
+                   + " sounds rendered on it instead of 2");
+        expect(count(stops.log, "gpu-fast: CUDA error") == 1,
+               "the GPU was tried " + std::to_string(count(stops.log, "gpu-fast: CUDA error"))
+                   + " times after it stopped working instead of once");
+        expect(count(stops.log, "the GPU stopped working") == 1,
+               "the GPU stopping was not reported exactly once");
+
+        // One failed allocation sends only its own sound to the CPU.
+        oom = render(cmod, project, "gpu-oom", 1, {{"LASS_GPUFAST_TEST_OOM_ONCE", "1"}});
+        expectSame(reference, oom, "a failed GPU allocation", false);
+        expect(count(oom.log, onGpuLine) == gpuSounds - 1,
+               "after one failed allocation " + std::to_string(count(oom.log, onGpuLine)) + " of "
+                   + std::to_string(gpuSounds) + " sounds rendered on the GPU instead of all but one");
+        expect(count(oom.log, "the GPU stopped working") == 0,
+               "a failed allocation was taken for a GPU that stopped working");
+
+        // A 1 MB budget: the sounds over it render on the CPU.
+        small = render(cmod, project, "gpu-budget", 1,
+                       {{"LASS_GPUFAST_MAX_MB", "1"}, {"LASS_GPUFAST_PROFILE", "1"}});
+        expectSame(reference, small, "LASS_GPUFAST_MAX_MB=1", false);
+        const int over = count(small.log, "over the GPU memory budget");
+        expect(over >= 1, "no sound was over a 1 MB GPU memory budget");
+        expect(over + count(small.log, onGpuLine) == gpuSounds,
+               "with a 1 MB budget, sounds neither over it nor on the GPU");
+        renders.insert(renders.end(), {&stops, &oom, &small});
+    }
+
+    for (const Render* r : renders)
         fs::remove_all(r->folder);
 
     if (failures > 0) {
