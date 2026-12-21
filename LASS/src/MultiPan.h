@@ -134,11 +134,6 @@ public:
 	 * \return the track, spatialized to 'numTracks' number of tracks
 	 **/
 	MultiTrack* spatialize_Track(Track& t, int numTracks);
-
-	/**
-	* \deprecated
-	**/
-	void xml_print( ofstream& xmlOutput );
 	
 	
 	void print();

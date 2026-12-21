@@ -445,12 +445,5 @@ void MultiPan::doneAddEntryLocation(){
 }
 
 
-void MultiPan::xml_print( ofstream& xmlOutput )
-{
-	xmlOutput << "\t\t<multipan>" << endl;
-	
-	xmlOutput << "\t\t</multipan>" << endl;
-}
-
 #endif //__MULTI_PAN_CPP
 

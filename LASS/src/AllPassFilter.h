@@ -33,7 +33,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "MultiTrack.h"
 #include "LowPassFilter.h"
 #include "Filter.h"
-#include "XmlReader.h"
 
 //----------------------------------------------------------------------------//
 
@@ -97,36 +96,6 @@ public:
 	 **/
 	void reset(void);
 
-	/**
-	 * \deprecated
-	 * This outputs an XML representation of the object to STDOUT.
-	 * \param xmlOutput The output channel
-	 **/
-	void xml_print( ofstream& xmlOutput );
-
-	/**
-	 * This is a constructor.
-	 **/
-	AllPassFilter();
-
-	/**
-	 * This sets the gain.
-	 * \param gain The gain as a float
-	 **/
-	void set_g(float gain);
-
-	/**
-	 * This sets the delay.
-	 * \param delay The delay as a long
-	**/
-	void set_D(long delay);
-
-	/**
-	 * \deprecated
-	 * Reads some xml and sets the gain and delay.
-	 * \param apftag A pointer to the xml to read
-	**/
-	void xml_read( XmlReader::xmltag *apftag);
 private:
 	/**
 	 * The gain for the comb component of the filter

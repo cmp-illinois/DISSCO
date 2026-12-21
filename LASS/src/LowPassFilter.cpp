@@ -87,14 +87,4 @@ void LowPassFilter::set_state(float s)
 }
 
 //----------------------------------------------------------------------------//
-void LowPassFilter::xml_print()
-{
-
-	cout << "\t\t<LowPassFilter>" << endl;
-	cout << "\t\t\t<g value=\"" << g << "\" />" << endl;
-	cout << "\t\t</LowPassFilter>" << endl;
-
-}
-
-//----------------------------------------------------------------------------//
 #endif //__LOW_PASS_FILTER_CPP

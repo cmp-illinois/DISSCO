@@ -85,12 +85,6 @@ public:
 	 **/
 	void reset(void);
 
-	/**
-	 *	\deprecated
-         *   This outputs an XML representation of the object to STDOUT
-        **/
-	void xml_print();
-
 	/** Returns the current filter state (last output value). **/
 	float get_state() const;
 	/** Overwrites the filter state (for block-processing continuations). **/

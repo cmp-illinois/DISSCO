@@ -116,41 +116,6 @@ inline m_value_type& Constant
 }
 
 
-//----------------------------------------------------------------------------//
-void Constant::xml_print( ofstream& xmlOutput )
-{
-
-        xmlOutput << "\t\t\t\t<dv_type value=\"constant\" />" << endl;
-        xmlOutput << "\t\t\t\t<duration value=\"" << getDuration() << "\" />" << endl;
-        xmlOutput << "\t\t\t\t<rate value=\"" << getSamplingRate() << "\" />" << endl;
-
-        //Print out private vars and collections for Constant here
-        xmlOutput << "\t\t\t\t<value value=\"" << value_ << "\" />" << endl;
-
-}
-
-//----------------------------------------------------------------------------//
-void Constant::xml_read(XmlReader::xmltag *constanttag)
-{
-	char *value;
-
-	if((value = constanttag->findChildParamValue("duration","value")) != 0)
-		setDuration(static_cast<m_time_type>(atof(value)));
-
-	if((value = constanttag->findChildParamValue("rate","value")) != 0)
-		setSamplingRate(atoi(value));
-
-	if((value = constanttag->findChildParamValue("value","value")) != 0)
-		setValue(static_cast<m_value_type>(atof(value)));
-}
-
-//----------------------------------------------------------------------------//
-void Constant::xml_print( ofstream& xmlOutput, list<DynamicVariable*>& dynObjs )
-{
-   (void) dynObjs;
-   xml_print(xmlOutput);
-}
-
 
 //----------------------------------------------------------------------------//
 #endif //__CONSTANT_CPP

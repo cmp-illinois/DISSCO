@@ -34,7 +34,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "Interpolator.h"
 #include "Iterator.h"
 #include "DynamicVariable.h"
-#include "XmlReader.h"
 
 
 /**
@@ -255,24 +254,6 @@ public:
     *	\return The max value
     **/
     m_value_type getMaxValue ();
-
-    /**
-    *	\deprecated
-    *   This outputs an XML representation of the object to STDOUT
-    **/
-    void xml_print( ofstream& xmlOutput, list<DynamicVariable*>& dynObjs );
-
-    /**
-    *	\deprecated
-    *	This outputs an XML representation of the object to STDOUT
-    **/
-    void xml_print( ofstream& xmlOutput );
-
-    /**
-    *	\deprecated
-    *	This reads the DVS from xml
-    **/ 
-    void xml_read(XmlReader *xml, char *tagname);
 
 private:
     /**

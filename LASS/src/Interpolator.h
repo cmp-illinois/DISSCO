@@ -32,7 +32,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "Types.h"
 #include "DynamicVariable.h"
 #include "Iterator.h"
-#include "XmlReader.h"
 
 //----------------------------------------------------------------------------//
 /**
@@ -178,22 +177,7 @@ public:
      **/
 
     virtual interpolation_type getType() = 0;
-
-    /**
-    *	\deprecated
-    *   This outputs an XML representation of the object to STDOUT
-    **/
-    void xml_print( ofstream& xmlOutput, list<DynamicVariable*>& dynObjs );
     
-    /**
-    *	\deprecated
-    **/
-    void xml_print( ofstream& xmlOutput );
-
-    /**
-    *	\deprecated
-    **/
-    void xml_read(XmlReader::xmltag* soundtag);
 
 };
 

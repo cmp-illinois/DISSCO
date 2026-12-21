@@ -90,12 +90,5 @@ Spatializer* Spatializer::clone()
     return new Spatializer(*this);
 }
 
-void Spatializer::xml_print( ofstream& xmlOutput )
-{
-	xmlOutput << "\t\t<spatializer>" << endl;
-	
-	xmlOutput << "\t\t</spatializer>" << endl;
-}
-
 //----------------------------------------------------------------------------//
 #endif //__SPATIALIZER_CPP
