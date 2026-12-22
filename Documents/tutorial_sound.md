@@ -329,9 +329,9 @@ Open Bottom's **Spatialization** function. Keep **Stereo** and **Apply To: Sound
 
 ![SPA stereo movement using Envelope 1](images/tutorial_sound/10-spa-stereo.png)
 
-With the usual channel order, position `0` is right, `0.5` is center, and `1` is left. Here the triangle controls position: its Y = 0 means right, not silent. Partial 1 still uses that same triangle separately for amplitude.
+With the usual channel order, position `0` is left, `0.5` is center, and `1` is right. Here the triangle controls position: its Y = 0 means left, not silent. Partial 1 still uses that same triangle separately for amplitude.
 
-**Listen checkpoint 3 — left, right, left.** Run. On headphones or two speakers, the sound should move toward the left as it grows, then back toward the right as it fades. The very ends are quiet because the amplitude also reaches zero. If it stays centered, check EnvLib Number `1`, Scale `1`, and that playback is stereo rather than mono. You can continue with a mono playback device, but it cannot demonstrate the left/right movement.
+**Listen checkpoint 3 — left, right, left.** Run. On headphones or two speakers, the sound should move toward the right as it grows, then back toward the left as it fades. The very ends are quiet because the amplitude also reaches zero. If it stays centered, check EnvLib Number `1`, Scale `1`, and that playback is stereo rather than mono. You can continue with a mono playback device, but it cannot demonstrate the left/right movement.
 
 ### Hear a room echo 
 
@@ -541,9 +541,9 @@ Double-click **Bottom s1**, find **Spatialization**, click **Insert Function**, 
 
 ### Stereo
 
-For two channels, use an envelope in the 0–1 range. With the usual channel order, `0` is right, `0.5` is centered, and `1` is left.
+For two channels, use an envelope in the 0–1 range. With the usual channel order, `0` is left, `0.5` is centered, and `1` is right.
 
-**Listen checkpoint — position.** Choose **Apply To: Sound**, insert EnvLib Envelope `2`, and set its scale to `0.5`. Run this centered version. Change only the scale to `0`, run and listen for the right speaker, then use `1` and listen for the left. If all three sound the same, check stereo playback and the EnvLib scale. Restore `0.5`. For movement, use Envelope `1`, scale `1`, as in section 10.
+**Listen checkpoint — position.** Choose **Apply To: Sound**, insert EnvLib Envelope `2`, and set its scale to `0.5`. Run this centered version. Change only the scale to `0`, run and listen for the left speaker, then use `1` and listen for the right. If all three sound the same, check stereo playback and the EnvLib scale. Restore `0.5`. For movement, use Envelope `1`, scale `1`, as in section 10.
 
 ### Multi-Pan
 
@@ -570,7 +570,7 @@ For an initial configuration, give Theta a constant envelope of `0` and Radius a
 
 **Sound** gives the entire sound one spatial behavior. **Partial** lets its frequency components occupy different positions. Prepare the [three-partial spectrum](#add-and-remove-partials), then choose **Stereo** and **Apply To: Partial**. Use the row's **ins** control until there are three partial rows. Fill all three with EnvLib Envelope `2`, Scale `0.5`, accept the dialog, and run this centered version. Reopen it, change only Partial 1's scale to `0`, accept, and run again.
 
-**Listen checkpoint — one component moves.** Compare the two versions: the fundamental moves right while the upper components stay centered. This can be subtler than moving the whole sound. If every component moves together, check **Apply To: Partial** and that only the first row uses scale `0`.
+**Listen checkpoint — one component moves.** Compare the two versions: the fundamental moves left while the upper components stay centered. This can be subtler than moving the whole sound. If every component moves together, check **Apply To: Partial** and that only the first row uses scale `0`.
 
 For Multi-Pan Partial mode, fill one envelope per partial in every channel group. For Polar Partial mode, fill one per partial in both Theta and Radius. The row numbers match Spectrum's partial order. Changing to Partial mode does not automatically copy your Sound-mode values into the new rows.
 
