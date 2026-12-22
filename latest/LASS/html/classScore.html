@@ -104,6 +104,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a113dd5aa3b93b28ec3a7c54e7b2fbc16" id="r_a113dd5aa3b93b28ec3a7c54e7b2fbc16"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a113dd5aa3b93b28ec3a7c54e7b2fbc16">isDoneGettingSoundObjects</a> ()</td></tr>
 <tr class="memitem:a5454303993d1efa3db744d9d6e39bf58" id="r_a5454303993d1efa3db744d9d6e39bf58"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5454303993d1efa3db744d9d6e39bf58">compositeRenderedSounds</a> ()</td></tr>
 <tr class="memitem:ac480924baa909e86012b9672e1be2ec7" id="r_ac480924baa909e86012b9672e1be2ec7"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classMultiTrack.html">MultiTrack</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac480924baa909e86012b9672e1be2ec7">joinThreadsAndMix</a> ()</td></tr>
+<tr class="memitem:aaeb24e841298d3ded733391ec9617746" id="r_aaeb24e841298d3ded733391ec9617746"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaeb24e841298d3ded733391ec9617746">setMemoryAvailable</a> (std::uint64_t _bytes)</td></tr>
 <tr class="memitem:a0214937cf3bfc7b72834ba7eec9982dd" id="r_a0214937cf3bfc7b72834ba7eec9982dd"><td class="memItemLeft" align="right" valign="top"><a class="el" href="Types_8h.html#a1125b6e8b8f52765d5af0d4d33edf473">m_time_type</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0214937cf3bfc7b72834ba7eec9982dd">getScoreEndTime</a> ()</td></tr>
 <tr class="memitem:a53661ea3bace5f97fc2c0b0533e046d0" id="r_a53661ea3bace5f97fc2c0b0533e046d0"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a53661ea3bace5f97fc2c0b0533e046d0">setClippingManagementMode</a> (<a class="el" href="#a6daea7ead2f1a0f0e1d9c031449f8bd3">ClippingManagementMode</a> mode)</td></tr>
 <tr class="memitem:ab7708ecd0626ba74b42243212bfc8be9" id="r_ab7708ecd0626ba74b42243212bfc8be9"><td class="memItemLeft" align="right" valign="top"><a class="el" href="#a6daea7ead2f1a0f0e1d9c031449f8bd3">ClippingManagementMode</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab7708ecd0626ba74b42243212bfc8be9">getClippingManagementMode</a> ()</td></tr>
@@ -120,7 +121,7 @@ Static Public Member Functions</h2></td></tr>
 <div class="textblock"><p>A <a class="el" href="classScore.html">Score</a> simply consists of a collection of Sounds. In addition to this, it provides functionality for managing clipping in a piece. </p><dl class="section author"><dt>Author</dt><dd>Braden Kowitz</dd></dl>
 <p>Update May 2013 by Ming-ching: <a class="el" href="classScore.html">Score</a> is now responsible for lauching multi-threaded rendering and the final mix down. </p>
 
-<p class="definition">Definition at line <a class="el" href="Score_8h_source.html#l00062">62</a> of file <a class="el" href="Score_8h_source.html">Score.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Score_8h_source.html#l00061">61</a> of file <a class="el" href="Score_8h_source.html">Score.h</a>.</p>
 </div><a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Member Enumeration Documentation</h2>
 <a id="a6daea7ead2f1a0f0e1d9c031449f8bd3" name="a6daea7ead2f1a0f0e1d9c031449f8bd3"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a6daea7ead2f1a0f0e1d9c031449f8bd3">&#9670;&#160;</a></span>ClippingManagementMode</h2>
@@ -165,7 +166,7 @@ Static Public Member Functions</h2></td></tr>
 </td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="Score_8h_source.html#l00149">149</a> of file <a class="el" href="Score_8h_source.html">Score.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Score_8h_source.html#l00154">154</a> of file <a class="el" href="Score_8h_source.html">Score.h</a>.</p>
 
 </div>
 </div>
@@ -195,51 +196,53 @@ Static Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 <p>This is the default constructor. It sets the <a class="el" href="#a6daea7ead2f1a0f0e1d9c031449f8bd3">ClippingManagementMode</a> to NONE. </p>
 
-<p class="definition">Definition at line <a class="el" href="Score_8cpp_source.html#l00171">171</a> of file <a class="el" href="Score_8cpp_source.html">Score.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Score_8cpp_source.html#l00200">200</a> of file <a class="el" href="Score_8cpp_source.html">Score.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classScore_acb0a205511c777b06c258f673f7e0d4d_cgraph.png" border="0" usemap="#aclassScore_acb0a205511c777b06c258f673f7e0d4d_cgraph" loading="lazy" alt=""/></div>
 <map name="aclassScore_acb0a205511c777b06c258f673f7e0d4d_cgraph" id="aclassScore_acb0a205511c777b06c258f673f7e0d4d_cgraph">
-<area shape="rect" title=" " alt="" coords="5,281,107,309"/>
-<area shape="rect" href="Score_8cpp.html#a2e1065ce25c966cc4228e217e80ce1e7" title=" " alt="" coords="212,196,302,224"/>
-<area shape="poly" title=" " alt="" coords="90,278,210,228,208,232,92,283"/>
-<area shape="rect" href="Score_8cpp.html#a39d69126a1c6f253e4f8e8dbe365ee1d" title=" " alt="" coords="225,281,288,309"/>
-<area shape="poly" title=" " alt="" coords="106,293,211,293,208,297,107,298"/>
-<area shape="rect" href="classTrack.html#a330cfc10436b9e97865af436a7351afe" title=" " alt="" coords="155,333,359,361"/>
-<area shape="poly" title=" " alt="" coords="107,305,188,327,184,330,107,311"/>
-<area shape="rect" href="classScore.html#a5454303993d1efa3db744d9d6e39bf58" title=" " alt="" coords="408,153,604,198"/>
-<area shape="poly" title=" " alt="" coords="301,201,396,190,391,192,302,206"/>
-<area shape="rect" href="classScore.html#aa59ebf543108fd110cb567c0f2819954" title=" " alt="" coords="653,153,860,198"/>
-<area shape="poly" title=" " alt="" coords="604,173,640,175,635,176,605,178"/>
-<area shape="rect" href="classMultiTrack.html#a330f89f6bbf73c2290f9a628ed47333d" title=" " alt="" coords="908,161,1072,189"/>
-<area shape="poly" title=" " alt="" coords="860,173,895,175,889,176,860,178"/>
-<area shape="rect" href="classTrack.html#a684dc87cb52830a8e9708973b230a9fa" title=" " alt="" coords="1136,83,1267,110"/>
-<area shape="poly" title=" " alt="" coords="1025,158,1119,121,1138,117,1143,115,1121,126,1026,163"/>
-<area shape="rect" href="classMultiTrack.html#ac63f602f0d8c705e33cfa71080346283" title=" " alt="" coords="1143,135,1260,162"/>
-<area shape="poly" title=" " alt="" coords="1072,162,1130,157,1125,158,1073,167"/>
-<area shape="rect" href="classMultiTrack.html#a6b7b95de0cb774045f0bae131f3a7ba9" title=" " alt="" coords="1120,187,1283,214"/>
-<area shape="poly" title=" " alt="" coords="1073,182,1107,189,1102,189,1073,188"/>
-<area shape="rect" href="classMultiTrack.html#a58628666119ee3c39068e41ef9430d1e" title=" " alt="" coords="1140,239,1263,266"/>
-<area shape="poly" title=" " alt="" coords="1027,187,1121,223,1144,233,1138,233,1119,228,1026,192"/>
-<area shape="rect" href="classSoundSample.html#a53b3afff0865d19546b82beede0a4132" title=" " alt="" coords="1331,31,1518,58"/>
-<area shape="poly" title=" " alt="" coords="1264,79,1350,62,1345,63,1265,85"/>
-<area shape="rect" href="classTrack.html#a3e7092c64e99d7c15280243167cacb06" title=" " alt="" coords="1366,83,1483,110"/>
-<area shape="poly" title=" " alt="" coords="1268,94,1353,96,1348,97,1268,99"/>
-<area shape="rect" href="classTrack.html#a2922a37082e0f31c2872cf81c8b69e06" title=" " alt="" coords="1376,135,1473,162"/>
-<area shape="poly" title=" " alt="" coords="1264,108,1363,134,1358,134,1264,114"/>
-<area shape="rect" href="classSoundSample.html#a8fe1248c64570253ba40d68a75114057" title=" " alt="" coords="1566,5,1792,33"/>
-<area shape="poly" title=" " alt="" coords="1518,33,1553,32,1547,32,1519,38"/>
-<area shape="rect" href="classSoundSample.html#afac3bd89adf1afa5c3d22c873cdf302e" title=" " alt="" coords="1575,57,1782,85"/>
-<area shape="poly" title=" " alt="" coords="1518,52,1562,58,1557,59,1518,57"/>
-<area shape="rect" href="classScore.html#ae1562b3836f23823e3c1ba5441d54089" title=" " alt="" coords="410,221,602,249"/>
-<area shape="poly" title=" " alt="" coords="288,285,433,252,429,254,290,290"/>
-<area shape="rect" href="classScore.html#a113dd5aa3b93b28ec3a7c54e7b2fbc16" title=" " alt="" coords="407,273,605,318"/>
-<area shape="poly" title=" " alt="" coords="289,293,394,294,389,296,289,298"/>
-<area shape="rect" href="classSemaphore.html#a99bb4da0df09d6f3181c2a376dd5b8f0" title=" " alt="" coords="440,341,572,369"/>
-<area shape="poly" title=" " alt="" coords="289,300,434,336,428,338,289,305"/>
-<area shape="rect" href="classSemaphore.html#a85500356c2f7d1057d4568227e7f35b7" title=" " alt="" coords="440,393,572,421"/>
-<area shape="poly" title=" " alt="" coords="289,296,325,304,360,320,377,334,385,350,394,365,409,378,429,391,424,390,405,383,389,368,381,352,372,338,358,324,323,309,289,301"/>
+<area shape="rect" title=" " alt="" coords="5,256,107,284"/>
+<area shape="rect" href="namespacerender__memory.html#a77d118fbe727adaac1b5ed0a87988534" title=" " alt="" coords="155,177,383,205"/>
+<area shape="poly" title=" " alt="" coords="78,253,113,234,154,215,182,208,178,211,156,220,116,238,82,257"/>
+<area shape="rect" href="Score_8cpp.html#a2e1065ce25c966cc4228e217e80ce1e7" title=" " alt="" coords="224,229,314,257"/>
+<area shape="poly" title=" " alt="" coords="106,261,210,249,207,253,108,266"/>
+<area shape="rect" href="Score_8cpp.html#a39d69126a1c6f253e4f8e8dbe365ee1d" title=" " alt="" coords="237,281,300,309"/>
+<area shape="poly" title=" " alt="" coords="107,273,224,288,220,292,107,278"/>
+<area shape="rect" href="classTrack.html#a330cfc10436b9e97865af436a7351afe" title=" " alt="" coords="167,333,371,361"/>
+<area shape="poly" title=" " alt="" coords="81,282,116,301,156,318,183,328,177,329,154,323,114,305,81,287"/>
+<area shape="rect" href="classScore.html#a5454303993d1efa3db744d9d6e39bf58" title=" " alt="" coords="432,153,628,198"/>
+<area shape="poly" title=" " alt="" coords="313,231,382,214,438,201,433,203,384,219,315,236"/>
+<area shape="rect" href="classScore.html#aa59ebf543108fd110cb567c0f2819954" title=" " alt="" coords="677,153,884,198"/>
+<area shape="poly" title=" " alt="" coords="628,173,664,175,659,176,629,178"/>
+<area shape="rect" href="classMultiTrack.html#a330f89f6bbf73c2290f9a628ed47333d" title=" " alt="" coords="932,161,1096,189"/>
+<area shape="poly" title=" " alt="" coords="884,173,919,175,913,176,884,178"/>
+<area shape="rect" href="classTrack.html#a684dc87cb52830a8e9708973b230a9fa" title=" " alt="" coords="1160,83,1291,110"/>
+<area shape="poly" title=" " alt="" coords="1049,158,1143,121,1162,117,1167,115,1145,126,1050,163"/>
+<area shape="rect" href="classMultiTrack.html#ac63f602f0d8c705e33cfa71080346283" title=" " alt="" coords="1167,135,1284,162"/>
+<area shape="poly" title=" " alt="" coords="1096,162,1154,157,1149,158,1097,167"/>
+<area shape="rect" href="classMultiTrack.html#a6b7b95de0cb774045f0bae131f3a7ba9" title=" " alt="" coords="1144,187,1307,214"/>
+<area shape="poly" title=" " alt="" coords="1097,182,1131,189,1126,189,1097,188"/>
+<area shape="rect" href="classMultiTrack.html#a58628666119ee3c39068e41ef9430d1e" title=" " alt="" coords="1164,239,1287,266"/>
+<area shape="poly" title=" " alt="" coords="1051,187,1145,223,1168,233,1162,233,1143,228,1050,192"/>
+<area shape="rect" href="classSoundSample.html#a53b3afff0865d19546b82beede0a4132" title=" " alt="" coords="1355,31,1542,58"/>
+<area shape="poly" title=" " alt="" coords="1288,79,1374,62,1369,63,1289,85"/>
+<area shape="rect" href="classTrack.html#a3e7092c64e99d7c15280243167cacb06" title=" " alt="" coords="1390,83,1507,110"/>
+<area shape="poly" title=" " alt="" coords="1292,94,1377,96,1372,97,1292,99"/>
+<area shape="rect" href="classTrack.html#a2922a37082e0f31c2872cf81c8b69e06" title=" " alt="" coords="1400,135,1497,162"/>
+<area shape="poly" title=" " alt="" coords="1288,108,1387,134,1382,134,1288,114"/>
+<area shape="rect" href="classSoundSample.html#a8fe1248c64570253ba40d68a75114057" title=" " alt="" coords="1590,5,1816,33"/>
+<area shape="poly" title=" " alt="" coords="1542,33,1577,32,1571,32,1543,38"/>
+<area shape="rect" href="classSoundSample.html#afac3bd89adf1afa5c3d22c873cdf302e" title=" " alt="" coords="1599,57,1806,85"/>
+<area shape="poly" title=" " alt="" coords="1542,52,1586,58,1581,59,1542,57"/>
+<area shape="rect" href="classScore.html#ae1562b3836f23823e3c1ba5441d54089" title=" " alt="" coords="434,221,626,249"/>
+<area shape="poly" title=" " alt="" coords="300,285,455,252,450,254,302,291"/>
+<area shape="rect" href="classScore.html#a113dd5aa3b93b28ec3a7c54e7b2fbc16" title=" " alt="" coords="431,273,629,318"/>
+<area shape="poly" title=" " alt="" coords="301,293,418,294,413,296,301,298"/>
+<area shape="rect" href="classSemaphore.html#a99bb4da0df09d6f3181c2a376dd5b8f0" title=" " alt="" coords="464,341,596,369"/>
+<area shape="poly" title=" " alt="" coords="301,300,455,337,450,338,301,305"/>
+<area shape="rect" href="classSemaphore.html#a85500356c2f7d1057d4568227e7f35b7" title=" " alt="" coords="464,393,596,421"/>
+<area shape="poly" title=" " alt="" coords="301,294,342,302,384,320,401,334,409,350,418,364,433,378,453,391,448,390,429,383,413,368,405,352,396,338,382,324,341,307,301,300"/>
 </map>
 </div>
 
@@ -262,7 +265,7 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 <p><a class="el" href="classSound.html">Sound</a> objects created by CMOD is added to the score via this function. </p>
 
-<p class="definition">Definition at line <a class="el" href="Score_8cpp_source.html#l00069">69</a> of file <a class="el" href="Score_8cpp_source.html">Score.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Score_8cpp_source.html#l00070">70</a> of file <a class="el" href="Score_8cpp_source.html">Score.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -308,7 +311,7 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 <p>Worker threads give the renderedSound back to the main thread to compositie </p>
 
-<p class="definition">Definition at line <a class="el" href="Score_8cpp_source.html#l00227">227</a> of file <a class="el" href="Score_8cpp_source.html">Score.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Score_8cpp_source.html#l00257">257</a> of file <a class="el" href="Score_8cpp_source.html">Score.cpp</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -340,7 +343,7 @@ Here is the caller graph for this function:</div>
 </div><div class="memdoc">
 <p>Increase the length of MultiTrack* score to fit every sound so far, and one whose last sample is just before soundEnd </p>
 
-<p class="definition">Definition at line <a class="el" href="Score_8cpp_source.html#l00352">352</a> of file <a class="el" href="Score_8cpp_source.html">Score.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Score_8cpp_source.html#l00382">382</a> of file <a class="el" href="Score_8cpp_source.html">Score.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -404,7 +407,7 @@ Here is the caller graph for this function:</div>
 </div><div class="memdoc">
 <p>This function is called by the compositeThread. </p>
 
-<p class="definition">Definition at line <a class="el" href="Score_8cpp_source.html#l00242">242</a> of file <a class="el" href="Score_8cpp_source.html">Score.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Score_8cpp_source.html#l00272">272</a> of file <a class="el" href="Score_8cpp_source.html">Score.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -468,7 +471,7 @@ Here is the caller graph for this function:</div>
 </div><div class="memdoc">
 <p>returns the final rendered score. </p>
 
-<p class="definition">Definition at line <a class="el" href="Score_8cpp_source.html#l00730">730</a> of file <a class="el" href="Score_8cpp_source.html">Score.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Score_8cpp_source.html#l00760">760</a> of file <a class="el" href="Score_8cpp_source.html">Score.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -504,7 +507,7 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 <p>This function gets the current <a class="el" href="#a6daea7ead2f1a0f0e1d9c031449f8bd3">ClippingManagementMode</a> for this score. </p><dl class="section return"><dt>Returns</dt><dd>The <a class="el" href="#a6daea7ead2f1a0f0e1d9c031449f8bd3">ClippingManagementMode</a> </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="Score_8cpp_source.html#l00428">428</a> of file <a class="el" href="Score_8cpp_source.html">Score.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Score_8cpp_source.html#l00458">458</a> of file <a class="el" href="Score_8cpp_source.html">Score.cpp</a>.</p>
 
 </div>
 </div>
@@ -532,7 +535,7 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 <p>Called by the working threads to determine if they need to update the duration of the <a class="el" href="classMultiTrack.html">MultiTrack</a> objects currently in use. </p>
 
-<p class="definition">Definition at line <a class="el" href="Score_8h_source.html#l00103">103</a> of file <a class="el" href="Score_8h_source.html">Score.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Score_8h_source.html#l00108">108</a> of file <a class="el" href="Score_8h_source.html">Score.h</a>.</p>
 
 </div>
 </div>
@@ -560,7 +563,7 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 <p>This function is called by the working threads to test if CMOD has finished adding sounds to the score. If vector&lt;Sound*&gt; sounds has size 0 and doneGettingSoundObjects is true, the working thread returns. </p>
 
-<p class="definition">Definition at line <a class="el" href="Score_8h_source.html#l00087">87</a> of file <a class="el" href="Score_8h_source.html">Score.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Score_8h_source.html#l00086">86</a> of file <a class="el" href="Score_8h_source.html">Score.h</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -592,7 +595,7 @@ Here is the caller graph for this function:</div>
 </div><div class="memdoc">
 <p>The final mix down and clean up after all the sound objects are rendered. </p>
 
-<p class="definition">Definition at line <a class="el" href="Score_8cpp_source.html#l00304">304</a> of file <a class="el" href="Score_8cpp_source.html">Score.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Score_8cpp_source.html#l00334">334</a> of file <a class="el" href="Score_8cpp_source.html">Score.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -654,7 +657,7 @@ Here is the caller graph for this function:</div>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="Score_8cpp_source.html#l00437">437</a> of file <a class="el" href="Score_8cpp_source.html">Score.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Score_8cpp_source.html#l00467">467</a> of file <a class="el" href="Score_8cpp_source.html">Score.cpp</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -691,7 +694,7 @@ Here is the caller graph for this function:</div>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="Score_8cpp_source.html#l00404">404</a> of file <a class="el" href="Score_8cpp_source.html">Score.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Score_8cpp_source.html#l00434">434</a> of file <a class="el" href="Score_8cpp_source.html">Score.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -727,6 +730,34 @@ Here is the call graph for this function:</div>
 
 </div>
 </div>
+<a id="aaeb24e841298d3ded733391ec9617746" name="aaeb24e841298d3ded733391ec9617746"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaeb24e841298d3ded733391ec9617746">&#9670;&#160;</a></span>setMemoryAvailable()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Score::setMemoryAvailable </td>
+          <td>(</td>
+          <td class="paramtype">std::uint64_t</td>          <td class="paramname"><span class="paramname"><em>_bytes</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Uses this much free memory (in bytes, 0 = unknown) for the warning about too little memory, instead of what the system reports. For tests. </p>
+
+<p class="definition">Definition at line <a class="el" href="Score_8h_source.html#l00102">102</a> of file <a class="el" href="Score_8h_source.html">Score.h</a>.</p>
+
+</div>
+</div>
 <a id="ad69683f5547aceda23c7871263fa2cc0" name="ad69683f5547aceda23c7871263fa2cc0"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ad69683f5547aceda23c7871263fa2cc0">&#9670;&#160;</a></span>setRenderSeed()</h2>
 
@@ -751,7 +782,7 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 <p>Render every sound added from now on with private random streams derived from <span class="tt">seed</span> and the sound's place in the score (see <a class="el" href="RenderRandom_8h.html">RenderRandom.h</a>), instead of the global rand() stream that CMOD also composes with. The same project and seed then give the same audio at any thread count. Call before the first <a class="el" href="#a21eb4c3d1a905b6a64f4121805a271a7">add()</a>. </p>
 
-<p class="definition">Definition at line <a class="el" href="Score_8h_source.html#l00194">194</a> of file <a class="el" href="Score_8h_source.html">Score.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Score_8h_source.html#l00199">199</a> of file <a class="el" href="Score_8h_source.html">Score.h</a>.</p>
 
 </div>
 </div>
@@ -776,7 +807,7 @@ Here is the call graph for this function:</div>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="Score_8cpp_source.html#l00453">453</a> of file <a class="el" href="Score_8cpp_source.html">Score.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Score_8cpp_source.html#l00483">483</a> of file <a class="el" href="Score_8cpp_source.html">Score.cpp</a>.</p>
 
 </div>
 </div>

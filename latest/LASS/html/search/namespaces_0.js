@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['stageprofiler_0',['StageProfiler',['../namespaceStageProfiler.html',1,'']]]
+  ['render_5fmemory_0',['render_memory',['../namespacerender__memory.html',1,'']]]
 ];

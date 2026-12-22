@@ -18,9 +18,10 @@ var searchData=
   ['phase_15',['PHASE',['../Partial_8h.html#ad32e52ba876fe18e207dfcf53b0e9372a434d1244bb0c93d8c0f72b7dcbc9e530',1,'Partial.h']]],
   ['phase_5famp_5fenv_16',['PHASE_AMP_ENV',['../Partial_8h.html#ad32e52ba876fe18e207dfcf53b0e9372a312bc24f890701808061d5beaa6405e4',1,'Partial.h']]],
   ['phase_5frate_5fenv_17',['PHASE_RATE_ENV',['../Partial_8h.html#ad32e52ba876fe18e207dfcf53b0e9372a5ec4ee82ec72d77bddaa1ec5feab7aae',1,'Partial.h']]],
-  ['post_18',['post',['../classSemaphore.html#a99bb4da0df09d6f3181c2a376dd5b8f0',1,'Semaphore']]],
-  ['print_19',['print',['../classEnvelope.html#a01310b230d146104637e19630866c3ec',1,'Envelope::print()'],['../classMultiPan.html#a21f61e6da65345a83a094301361cf733',1,'MultiPan::print()'],['../classProbabilityEnvelope.html#a073d65e1c0a0718879523989013089a4',1,'ProbabilityEnvelope::print()'],['../classSpatializer.html#ada9e6f2bdf61fcd779fea15ddf444936',1,'Spatializer::print()']]],
-  ['probabilityenvelope_20',['ProbabilityEnvelope',['../classProbabilityEnvelope.html',1,'ProbabilityEnvelope'],['../classProbabilityEnvelope.html#a0e601fb77035256f363b4f7c1ca2709d',1,'ProbabilityEnvelope::ProbabilityEnvelope()'],['../classProbabilityEnvelope.html#a0058b0a97bdc47fade569361be382639',1,'ProbabilityEnvelope::ProbabilityEnvelope(const Envelope &amp;other)']]],
-  ['probabilityenvelope_2ecpp_21',['ProbabilityEnvelope.cpp',['../ProbabilityEnvelope_8cpp.html',1,'']]],
-  ['probabilityenvelope_2eh_22',['ProbabilityEnvelope.h',['../ProbabilityEnvelope_8h.html',1,'']]]
+  ['places_18',['places',['../namespacerender__memory.html#a28a5d8da6b4333cfb1885367db786977',1,'render_memory']]],
+  ['post_19',['post',['../classSemaphore.html#a99bb4da0df09d6f3181c2a376dd5b8f0',1,'Semaphore']]],
+  ['print_20',['print',['../classEnvelope.html#a01310b230d146104637e19630866c3ec',1,'Envelope::print()'],['../classMultiPan.html#a21f61e6da65345a83a094301361cf733',1,'MultiPan::print()'],['../classProbabilityEnvelope.html#a073d65e1c0a0718879523989013089a4',1,'ProbabilityEnvelope::print()'],['../classSpatializer.html#ada9e6f2bdf61fcd779fea15ddf444936',1,'Spatializer::print()']]],
+  ['probabilityenvelope_21',['ProbabilityEnvelope',['../classProbabilityEnvelope.html',1,'ProbabilityEnvelope'],['../classProbabilityEnvelope.html#a0e601fb77035256f363b4f7c1ca2709d',1,'ProbabilityEnvelope::ProbabilityEnvelope()'],['../classProbabilityEnvelope.html#a0058b0a97bdc47fade569361be382639',1,'ProbabilityEnvelope::ProbabilityEnvelope(const Envelope &amp;other)']]],
+  ['probabilityenvelope_2ecpp_22',['ProbabilityEnvelope.cpp',['../ProbabilityEnvelope_8cpp.html',1,'']]],
+  ['probabilityenvelope_2eh_23',['ProbabilityEnvelope.h',['../ProbabilityEnvelope_8h.html',1,'']]]
 ];
