@@ -125,20 +125,20 @@ public:
     *	This makes a copy of the this iterator.
     *	\return A copy of the iterator
     **/
-    virtual InterpolatorIterator* clone() = 0;
+    InterpolatorIterator* clone() override = 0;
     
     /**
     *	Indicates whether there is another value to get.
     *	\retval true If there is another value to return.
     *	\retval false If there is no other value to return.
     **/
-    bool hasNext();
+    bool hasNext() override;
     
     /**
     *	Returns the next value in the iteration.
     *	\note  Because this returns a reference type, value_ can be changed by the caller.  Steps should be taken to prevent this (with a pass-to-caller member variable perhaps)
     **/
-    virtual m_value_type& next() = 0;
+    m_value_type& next() override = 0;
     
 };
 
@@ -153,10 +153,10 @@ class LinearInterpolatorIterator : public InterpolatorIterator
     LinearInterpolatorIterator();
 
     /// clone for iterator
-    LinearInterpolatorIterator* clone();
+    LinearInterpolatorIterator* clone() override;
 
     /// get next value function
-    m_value_type& next();
+    m_value_type& next() override;
 
     /// several values at once: the same additions, in one loop
     long take(m_value_type* out, long n) override;
@@ -174,10 +174,10 @@ class ExponentialInterpolatorIterator : public InterpolatorIterator
     ExponentialInterpolatorIterator();
 
     /// make a clone of the iterator
-    ExponentialInterpolatorIterator* clone();
+    ExponentialInterpolatorIterator* clone() override;
 
     /// get the next value in the iterator
-    m_value_type& next();
+    m_value_type& next() override;
 
  private:
     /// The segment being played, and how many of its steps were given.
@@ -195,13 +195,13 @@ class CubicSplineInterpolatorIterator : public InterpolatorIterator
 {
  public:
     /// make a clone of the iterator
-    CubicSplineInterpolatorIterator* clone();
+    CubicSplineInterpolatorIterator* clone() override;
 
     /// add the next segment: its curve, and the number of values it gives
     void append(const SplineCurve& curve, m_sample_count_type steps);
 
     /// get the next value in the iterator
-    m_value_type& next();
+    m_value_type& next() override;
 
  private:
     /// The curves of the entries in the queue, in the same order; the segment

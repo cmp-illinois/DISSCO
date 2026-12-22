@@ -69,21 +69,21 @@ class EnvelopeIterator : public AbstractIterator<m_value_type>
     *	This makes a copy of this iterator.
     *   \returns A copy of this iterator.
     **/
-    EnvelopeIterator* clone();
+    EnvelopeIterator* clone() override;
     
     /**
     *	Indicate whether the iterator has another value to return.
     *	\retval true If there is another value to return
     *	\retval false If there is not another value to return
     **/
-    bool hasNext();
+    bool hasNext() override;
     
     /**
     *   Gets the next value in the iteration.
     *   \note Because this returns a reference type, value_ can be changed by the caller.  Steps should be taken to prevent this (with a pass-to-caller member variable perhaps).
     *	\return a reference to the next value in the iteration
     **/
-    m_value_type& next();
+    m_value_type& next() override;
 
     /// the next n values, a segment at a time
     void fill(m_value_type* out, long n) override;

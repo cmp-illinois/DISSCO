@@ -787,9 +787,10 @@ void Envelope::generateLengths(m_time_type totalLength)
     lastSearchCurrent_ = 0;
     lastSearchIndex_ = 0;
     // The curves of Spline segments depend on the lengths.
-    for (const envelope_segment& segment : segments_)
+    for (const envelope_segment& segment : segments_) {
         if (segment.interType == CUBIC_SPLINE)
             valueTablesBuilt_ = false;
+    }
 
 	int iNumSegments = static_cast<int>(segments_.size() - 1);
 	double dTotalFixedLength = 0;
