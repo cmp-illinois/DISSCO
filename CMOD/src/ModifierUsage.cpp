@@ -24,6 +24,7 @@ struct CompiledEntry {
     ModifierId id;
     double defaultOnChance = 1.0;
     std::vector<CompiledRule> rules;
+    std::vector<std::size_t> neverWith;
 };
 
 bool validProbability(double probability)
@@ -48,6 +49,10 @@ double resolvedProbability(const std::vector<CompiledEntry>& entries,
                            const std::vector<double>* defaultOnChances = nullptr)
 {
     const CompiledEntry& entry = entries[entryIndex];
+    for (const std::size_t earlier : entry.neverWith) {
+        if (decisions[earlier])
+            return 0.0;
+    }
     for (const CompiledRule& rule : entry.rules) {
         const bool matches = std::all_of(
             rule.when.begin(), rule.when.end(),
@@ -382,6 +387,22 @@ CompileResult compile(Config config, CompileOptions options)
                     });
                 compiledEntry.rules.push_back(std::move(compiledRule));
             }
+        }
+
+        for (const ModifierId& excludedId : sourceEntry.neverWith) {
+            const auto excluded = indexById.find(excludedId);
+            if (excluded == indexById.end() || excluded->second >= entryIndex) {
+                addDiagnostic(
+                    result.diagnostics,
+                    excluded == indexById.end()
+                        ? DiagnosticCode::MissingReference
+                        : DiagnosticCode::ForwardReference,
+                    sourceEntry.id,
+                    "Modifier '" + sourceEntry.id + "' can exclude only earlier "
+                        "modifiers, not '" + excludedId + "'.");
+                continue;
+            }
+            compiledEntry.neverWith.push_back(excluded->second);
         }
 
         for (std::size_t left = 0; left < compiledEntry.rules.size(); ++left) {

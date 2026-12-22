@@ -31,6 +31,9 @@ struct Entry {
     ModifierId id;
     double defaultOnChance = 1.0;
     std::vector<Rule> rules;
+    // Earlier modifiers this one never joins: while any of them is ON it
+    // stays OFF, whatever its Default ON chance and its rules say.
+    std::vector<ModifierId> neverWith = {};
 };
 
 struct Config {

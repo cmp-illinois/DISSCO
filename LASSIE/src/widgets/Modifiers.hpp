@@ -37,8 +37,9 @@ public:
     // list changed which marks are still free.
     void refresh();
 
-    // The chance after the exceptions, if it is known. Shown on a row that
-    // has exceptions; without any it is the Default ON chance.
+    // The chance after the exceptions and the earlier marks that contradict
+    // this one, if it is known. Shown on a row that has any of them; without
+    // them it is the Default ON chance.
     void setOverallChance(std::optional<double> chance);
 
     // The attributes view calls this when an earlier event is deleted.

@@ -162,6 +162,18 @@ void validateNotationMark(const QList<Modifier>& marks, int index,
 
 } // namespace
 
+QList<int> earlierContradictingMarks(const QList<Modifier>& marks, int row)
+{
+    QList<int> rows;
+    const std::string name = utf8(marks[row].notation_mark);
+    for (int earlier = 0; earlier < row; ++earlier) {
+        if (dissco::notation_marks::conflict(
+                utf8(marks[earlier].notation_mark), name))
+            rows.append(earlier);
+    }
+    return rows;
+}
+
 ModifierUsageAnalysis analyzeModifierUsage(
     const QList<Modifier>& modifiers,
     ModifierSamplingScope scope)
@@ -198,6 +210,8 @@ ModifierUsageAnalysis analyzeModifierUsage(
         entry.defaultOnChance = hasEnvelope
             ? 1.0
             : parseProbability(modifier.default_on_chance);
+        for (const int earlier : earlierContradictingMarks(modifiers, modifierIndex))
+            entry.neverWith.push_back(utf8(modifiers[earlier].instance_id));
         entry.rules.reserve(
             static_cast<std::size_t>(modifier.rules.size()));
 

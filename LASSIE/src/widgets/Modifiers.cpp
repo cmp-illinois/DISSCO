@@ -3,6 +3,7 @@
 #include "../dialogs/FunctionGenerator.hpp"
 #include "../dialogs/ModifierDetailsDialog.hpp"
 #include "../dialogs/ModifierRulesDialog.hpp"
+#include "../core/ModifierUsageQtAdapter.hpp"
 #include "../inst.hpp"
 #include "../ui/ui_Modifiers.h"
 #include "ModifierUiPolicy.hpp"
@@ -283,24 +284,43 @@ void Modifiers::setOverallChance(std::optional<double> chance)
 void Modifiers::updateRulesButton()
 {
     const int ruleCount = backendModifier().rules.size();
-    QString text = ruleCount == 0
-        ? tr("No exceptions")
-        : tr("%1 exception%2")
-              .arg(ruleCount)
-              .arg(ruleCount == 1 ? QString() : QStringLiteral("s"));
+    const QList<Modifier>& rows = backendModifierList();
+    const QList<int> contradicting =
+        earlierContradictingMarks(rows, m_modifierIndex);
+    // Short, so the row still fits in a narrow window.
+    QString text = tr("No exceptions");
+    if (ruleCount > 0)
+        text = tr("%1 exception%2")
+                   .arg(ruleCount)
+                   .arg(ruleCount == 1 ? QString() : QStringLiteral("s"));
+    else if (contradicting.size() == 1)
+        text = tr("Not with row %1").arg(contradicting.first() + 1);
+    else if (!contradicting.isEmpty())
+        text = tr("Not with %1 rows").arg(contradicting.size());
     QString tip = m_notationMark
         ? tr("Make this mark's chance depend on marks earlier in the list, "
              "for example no tenuto when staccato is ON.")
         : tr("Make this modifier's chance depend on modifiers earlier in the "
              "list, for example no VIBRATO when TREMOLO is ON.");
-    if (ruleCount > 0 && m_overallChance) {
-        // Short, so the row still fits in a narrow window.
+    QStringList reasons;
+    if (!contradicting.isEmpty()) {
+        QStringList names;
+        for (const int row : contradicting)
+            names.append(rows[row].notation_mark);
+        reasons << tr("This mark is OFF when %1 is ON. They cannot share a "
+                      "note, and whichever is listed higher stays.")
+                       .arg(names.join(tr(" or ")));
+    }
+    if ((ruleCount > 0 || !contradicting.isEmpty()) && m_overallChance) {
         const QString chance =
             QString::number(std::round(*m_overallChance * 1000.0) / 10.0);
         text += tr(" → %1%").arg(chance);
-        tip = tr("With its exceptions, this row is ON %1% of the time.")
-                  .arg(chance);
+        reasons << (ruleCount > 0
+            ? tr("With its exceptions, this row is ON %1% of the time.")
+            : tr("Overall, this mark is ON %1% of the time.")).arg(chance);
     }
+    if (!reasons.isEmpty())
+        tip = reasons.join(QLatin1Char(' '));
     ui->rulesButton->setText(text);
     ui->rulesButton->setToolTip(tip);
 }

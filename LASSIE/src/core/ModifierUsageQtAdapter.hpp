@@ -32,4 +32,11 @@ ModifierUsageAnalysis analyzeModifierUsage(
     const QList<Modifier>& modifiers,
     ModifierSamplingScope scope);
 
+/**
+ * Of a score mark list, the rows before `row` whose mark contradicts that
+ * row's mark (accent and marcato): on a note where one of them is ON, the
+ * row's mark stays OFF. Always empty for sound modifiers.
+ */
+QList<int> earlierContradictingMarks(const QList<Modifier>& marks, int row);
+
 #endif // MODIFIERUSAGEQTADAPTER_HPP

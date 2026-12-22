@@ -20,6 +20,7 @@
 // stand-in "lilypond" that only fails is put first on PATH, so the tests
 // don't depend on LilyPond being installed.
 
+#include <algorithm>
 #include <cctype>
 #include <chrono>
 #include <cmath>
@@ -1228,9 +1229,87 @@ void testMarkTablePreviousChildEndTime()
     }
 }
 
+// The names in a "Marks" property, e.g. "accent, staccato".
+std::vector<std::string> namesIn(std::string marks)
+{
+    std::vector<std::string> names;
+    marks += ", ";
+    for (std::size_t end; (end = marks.find(", ")) != std::string::npos;) {
+        names.push_back(marks.substr(0, end));
+        marks.erase(0, end + 2);
+    }
+    return names;
+}
+
+// Which marks contradict each other. Marks of different kinds combine, and so
+// do staccato and tenuto (together they are the portato sign).
+void testConflictingMarks()
+{
+    using dissco::notation_marks::conflict;
+    const std::vector<std::vector<std::string>> onlyOne = {
+        {"accent", "marcato"},
+        {"staccato", "staccatissimo", "portato"},
+        {"tenuto", "staccatissimo", "portato"},
+        {"prall", "prallup", "pralldown", "upprall", "downprall", "prallprall", "lineprall",
+         "prallmordent", "mordent", "upmordent", "downmordent", "trill", "turn", "reverseturn"},
+        {"shortfermata", "fermata", "longfermata", "verylongfermata"},
+        {"upbow", "downbow", "snappizzicato"},
+        {"open", "halfopen", "stopped"},
+        {"lheel", "rheel", "ltoe", "rtoe"},
+    };
+    for (const auto& a : dissco::notation_marks::kMarks) {
+        for (const auto& b : dissco::notation_marks::kMarks) {
+            const bool expected = a.name != b.name
+                && std::any_of(onlyOne.begin(), onlyOne.end(), [&](const auto& group) {
+                       return std::find(group.begin(), group.end(), a.name) != group.end()
+                           && std::find(group.begin(), group.end(), b.name) != group.end();
+                   });
+            expect(conflict(a.name, b.name) == expected,
+                   std::string(a.name) + " and " + std::string(b.name)
+                       + (expected ? " should" : " should not") + " exclude each other");
+        }
+    }
+}
+
+// Marks that contradict each other are never drawn for the same note: the one
+// listed first stays, even where the other one is at 100%. An exception does
+// not change that.
+void testMarkTableConflicts()
+{
+    const std::string whenAccent =
+        "<Exception onChance=\"1\"><When modifierId=\"accent-id\" state=\"on\"/></Exception>";
+    const CmodRun run = composeScore(markTableProject(marksXml(
+        "per-note", {markXml("accent", "0.5"), markXml("marcato", "1", whenAccent)})));
+    int accented = 0;
+    for (const auto& marks : marksByBottom(run)) {
+        for (const std::string& mark : marks) {
+            expect(mark == "accent" || mark == "marcato",
+                   "each note should have exactly one of accent and marcato, got " + mark);
+            accented += mark == "accent";
+        }
+    }
+    expect(accented > 10 && accented < 70,
+           "accent at 50% on 80 notes: expected about 40, got " + std::to_string(accented));
+}
+
+// The marks checked on the Note object all stay, even two that contradict
+// each other; a drawn mark that contradicts one of them is left out.
+void testCheckedMarksStay()
+{
+    const CmodRun run = composeScore(markTableProject(
+        marksXml("per-note", {markXml("snappizzicato", "1"), markXml("accent", "1")}),
+        {"upbow", "downbow"}));
+    for (const auto& marks : marksByBottom(run)) {
+        for (const std::string& mark : marks)
+            expect(mark == "upbow, downbow, accent",
+                   "expected \"upbow, downbow, accent\", got " + mark);
+    }
+}
+
 // One selection decides a whole table, so its random number must be fine
 // enough for every row. With all 39 marks at 50%, the last row must be ON for
-// about half of the notes too, not for all or none of them.
+// about half of the notes too, not for all or none of them. No note may have
+// two marks that contradict each other.
 void testMarkTableLongList()
 {
     std::vector<std::string> rows;
@@ -1240,15 +1319,19 @@ void testMarkTableLongList()
 
     std::map<std::string, int> notesWith;
     for (const auto& marks : marksByBottom(run)) {
-        for (std::string names : marks) {
-            names += ", ";
-            for (std::size_t end; (end = names.find(", ")) != std::string::npos;) {
-                ++notesWith[names.substr(0, end)];
-                names.erase(0, end + 2);
+        for (const std::string& noteMarks : marks) {
+            const std::vector<std::string> names = namesIn(noteMarks);
+            for (const std::string& name : names) {
+                ++notesWith[name];
+                for (const std::string& other : names)
+                    expect(!dissco::notation_marks::conflict(name, other),
+                           name + " and " + other + " are on the same note");
             }
         }
     }
     for (const auto& mark : dissco::notation_marks::kMarks) {
+        if (mark.exclusive != dissco::notation_marks::Exclusive::None)
+            continue; // less often, as an earlier mark may exclude it
         const std::string name(mark.name);
         expect(notesWith[name] > 15 && notesWith[name] < 65,
                name + " at 50% on 80 notes: expected about 40, got "
@@ -1269,6 +1352,88 @@ void testMarkTableMergesNoteObjectMarks()
     expect(occurrences(run.score, "\\accent") == 80,
            "accent on 80 notes, from the Note object and the table: expected 80 \\accent, found "
                + std::to_string(occurrences(run.score, "\\accent")));
+}
+
+// The note values of the score's one staff in order, with their marks and
+// ties, e.g. "<a'\\accent>1~ <a'>4". All its notes have the dynamic mf, which is
+// left out.
+std::string valuesIn(const std::string& score)
+{
+    std::istringstream words(score.substr(score.find("\\time")));
+    std::string values;
+    bool inChord = false;
+    for (std::string word; words >> word;) {
+        const bool starts = word[0] == '<' && word != "<<";
+        if (starts || inChord)
+            values += (values.empty() ? "" : " ") + word;
+        else if (word[0] == '~')
+            values += word;
+        inChord = (starts || inChord) && word.find('>') == std::string::npos;
+    }
+    if (const std::size_t dynamic = values.find("\\mf"); dynamic != std::string::npos)
+        values.erase(dynamic, 3);
+    return values;
+}
+
+// A note Bottom with one note, as long as the Bottom, that draws all of `marks`.
+EventSpec markedNote(const std::string& name, const std::string& frequency,
+                     const std::vector<std::string>& marks)
+{
+    EventSpec bottom = noteBottom(name);
+    bottom.frequency = frequency;
+    std::vector<std::string> rows;
+    for (const std::string& mark : marks)
+        rows.push_back(markXml(mark, "1"));
+    bottom.notationMarks = marksXml("per-note", rows);
+    return bottom;
+}
+
+// Of a note written as tied values, the first carries the marks of its attack
+// and the last those of its end (how long it is held, fermata).
+void testMarksOnTiedNotes()
+{
+    EventSpec top;
+    top.duration = "5.5";
+    top.layers = {{{"n1", 4}}};
+    const CmodRun run = composeScore(projectXml(
+        {top, markedNote("n1", "440", {"accent", "staccato", "trill", "fermata"})}, 1, "0",
+        noteXml("no0"), true));
+    const std::string expected =
+        "<a'\\trill\\accent>1~ <a'>4~ <a'\\fermata\\staccato>8";
+    expect(valuesIn(run.score) == expected,
+           "a note of 5.5 beats: expected " + expected + ", got " + valuesIn(run.score));
+}
+
+// Pitches written as one chord share its marks, so the rule holds for the
+// chord: one of two drawn marks that contradict each other, and all checked
+// ones. Each pitch's end marks are where that pitch ends.
+void testMarksOnChords()
+{
+    EventSpec top;
+    top.children = "2";
+    top.type = childNum;
+    top.layers = {{{"n1", 4}, {"n2", 4}}};
+    const EventSpec low = markedNote("n1", "220", {"upbow", "staccato"});
+    EventSpec high = markedNote("n2", "440", {"downbow", "accent", "staccatissimo"});
+
+    const std::string drawn = valuesIn(
+        composeScore(projectXml({top, low, high}, 1, "0", noteXml("no0"), true)).score);
+    expect(drawn == "<a\\staccato\\upbow a'\\accent>4",
+           "drawn marks that contradict each other in one chord: got " + drawn);
+
+    high.layers = {{{"no1", 12}}};
+    const std::string checked = valuesIn(composeScore(projectXml(
+        {top, low, high}, 1, "0", noteXml("no0", {"open"}) + noteXml("no1", {"stopped"}),
+        true)).score);
+    expect(checked == "<a\\staccato\\upbow\\open a'\\accent\\stopped>4",
+           "checked marks that contradict each other in one chord: got " + checked);
+
+    top.duration = "1 + " + childNum;
+    const std::string overlapping = valuesIn(
+        composeScore(projectXml({top, low, high}, 1, "0", noteXml("no0") + noteXml("no1"),
+                                true)).score);
+    expect(overlapping == "<a\\staccato\\upbow a'\\accent^~>4 <a'\\staccatissimo>4",
+           "the upper pitch ends one beat later: got " + overlapping);
 }
 
 // Without a mark table (or with an empty one) a Bottom draws no random
@@ -1409,6 +1574,11 @@ int main(int argc, char** argv)
     runTest("mark table reads the note's CURRENT_TYPE", testMarkTableCurrentType, failedTests);
     runTest("mark table reads the previous note's end time", testMarkTablePreviousChildEndTime,
             failedTests);
+    runTest("marks that contradict each other", testConflictingMarks, failedTests);
+    runTest("mark table leaves out contradicting marks", testMarkTableConflicts, failedTests);
+    runTest("marks checked on the Note object stay", testCheckedMarksStay, failedTests);
+    runTest("marks on tied notes", testMarksOnTiedNotes, failedTests);
+    runTest("marks on chords", testMarksOnChords, failedTests);
     runTest("mark table with all 39 marks", testMarkTableLongList, failedTests);
     runTest("mark table with Note object marks", testMarkTableMergesNoteObjectMarks,
             failedTests);

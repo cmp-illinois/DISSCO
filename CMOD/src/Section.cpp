@@ -801,7 +801,7 @@ int Section::FillCurrentTupletDur(Note* current_note,
   if (dur < tuplet_dur) {
     NoteInTuplet(current_note, prev_tuplet, dur);
     // The whole note is written; tie its last value where it continues
-    current_note->writeEndTie();
+    current_note->writeEnd();
     return dur - tuplet_dur;
   }
   // even if the previous tuplet is an eighth note or sixteenth note,
@@ -822,7 +822,7 @@ int Section::FillCurrentTupletDur(Note* current_note,
     if ((dur > tuplet_dur) && (current_note->pitch_out != "r")) {
       current_note->type_out += "~ ";
     } else {
-      current_note->writeEndTie();
+      current_note->writeEnd();
       current_note->type_out += " ";
     }
 
@@ -833,7 +833,7 @@ int Section::FillCurrentTupletDur(Note* current_note,
     if ((dur > tuplet_dur) && (current_note->pitch_out != "r")) {
       current_note->type_out += "~ ";
     } else {
-      current_note->writeEndTie();
+      current_note->writeEnd();
     }
     // a power-of-2 division of the beat is plain note values, with no tuplet to close
     if (!TimeSignature::IsPowerOf2(prev_tuplet)) {
@@ -885,7 +885,7 @@ int Section::FillCompleteBeats(Note* current_note, int remaining_dur) {
         current_note->type_out += "~ ";
       }
     } else {
-      current_note->writeEndTie();
+      current_note->writeEnd();
       current_note->type_out += " ";
     }
   }
@@ -946,7 +946,7 @@ int Section::CreateTupletWithRests(Note* current_note,
     NoteInTuplet(current_note, tuplet_type, remaining_dur);
   }
   tuplet_dur = time_signature_.beat_edus_ - remaining_dur;
-  current_note->writeEndTie();
+  current_note->writeEnd();
   *prev_tuplet = tuplet_type;
   return tuplet_dur;
 }

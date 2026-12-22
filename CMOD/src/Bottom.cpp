@@ -654,13 +654,10 @@ void Bottom::buildNote(SoundAndNoteWrapper* _soundNoteWrapper) {
   }
   newNote->setPitchWellTempered(notePitch);
 
-  // Score marks: the ones checked on the Note object, then the ones this
-  // Bottom's mark table draws for this note. A mark in both prints once.
-  vector<string> noteMarks = applyNoteModifiers(modifiersInfo);
-  for (const string& mark : drawNotationMarks()) {
-    noteMarks.push_back(mark);
-  }
-  newNote->setModifiers(noteMarks);
+  // Score marks: the ones checked on the Note object, and the ones this
+  // Bottom's mark table draws for this note.
+  const vector<string> checkedMarks = applyNoteModifiers(modifiersInfo);
+  newNote->setModifiers(checkedMarks, drawNotationMarks());
   if (utilities->getOutputParticel()) {
     Output::addProperty("Marks", newNote->markNames());
   }
@@ -1949,6 +1946,12 @@ void Bottom::initializeNotationMarks(pugi::xml_node notationMarksElement) {
     }
     ParsedUsage parsed = parseUsage(
         usageElement, usageElement.attribute("id").value(), label, diagnostics);
+    // Of marks that contradict each other, the first one drawn stays.
+    for (std::size_t earlier = 0; earlier < notationMarkNames.size(); ++earlier) {
+      if (dissco::notation_marks::conflict(notationMarkNames[earlier], markName)) {
+        parsed.entry.neverWith.push_back(notationMarkRuntime->modifierIds[earlier]);
+      }
+    }
     notationMarkRuntime->modifierIds.push_back(parsed.entry.id);
     notationMarkRuntime->defaultOnEnvelopes.push_back(
         std::move(parsed.defaultOnEnvelope));

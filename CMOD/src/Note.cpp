@@ -56,7 +56,7 @@ Note::Note(TimeSpan ts, const Event* root_exact_ancestor)
       type(NoteType::kUnknown),
       first_notation_fragment(true),
       last_pitch_pos(0),
-      last_pitch_modifiers(false) {
+      last_pitch_is_first(false) {
 }
 
 //----------------------------------------------------------------------------//
@@ -74,7 +74,7 @@ Note::Note()
       type(NoteType::kUnknown),
       first_notation_fragment(true),
       last_pitch_pos(0),
-      last_pitch_modifiers(false) {
+      last_pitch_is_first(false) {
 }
 
 //----------------------------------------------------------------------------//
@@ -223,23 +223,23 @@ void Note::setLoudnessSones(float sones) {
 
 string Note::markNames() const {
   string names;
-  for (const string& mark : modifiers) {
-    names += (names.empty() ? "" : ", ") + mark.substr(1);
+  for (const ScoreMark& mark : modifiers) {
+    names += (names.empty() ? "" : ", ") + mark.name;
   }
   return names.empty() ? "none" : names;
 }
 
 //----------------------------------------------------------------------------//
 
-void Note::setModifiers(vector<string> modNames) {
+void Note::setModifiers(const vector<string>& checked, const vector<string>& drawn) {
   modifiers.clear();
-  for (const string& name : modNames) {
+  for (const string& name : checked) {
     if (dissco::notation_marks::isPrintable(name)) {
-      // A mark checked on the Note object and also drawn by the Bottom's
-      // mark table prints once.
-      const string mark = "\\" + name;
-      if (std::find(modifiers.begin(), modifiers.end(), mark) == modifiers.end())
-        modifiers.push_back(mark);
+      const bool listed = std::any_of(
+          modifiers.begin(), modifiers.end(),
+          [&name](const ScoreMark& mark) { return mark.name == name; });
+      if (!listed)
+        modifiers.push_back({name, false});
       continue;
     }
     // "null" was a LASSIE checkbox meaning "no mark". Anything else (+8va,
@@ -250,6 +250,18 @@ void Note::setModifiers(vector<string> modNames) {
       cerr << "Warning: the score mark \"" << name << "\" is not one DISSCO "
            << "can print, so it was left out of the score." << endl;
     }
+  }
+
+  // Drawn marks never contradict each other (Bottom::initializeNotationMarks)
+  const size_t checked_count = modifiers.size();
+  for (const string& name : drawn) {
+    const bool left_out = std::any_of(
+        modifiers.begin(), modifiers.begin() + checked_count,
+        [&name](const ScoreMark& mark) {
+          return mark.name == name || dissco::notation_marks::conflict(mark.name, name);
+        });
+    if (!left_out)
+      modifiers.push_back({name, true});
   }
 
   if (chord_tones.size() == 1) {
@@ -299,41 +311,69 @@ void Note::beginNotation() {
 
 void Note::writeNextPitch() {
   last_pitch_pos = type_out.size();
-  last_pitch_modifiers = first_notation_fragment;
-  type_out += renderPitch(first_notation_fragment, false);
+  last_pitch_is_first = first_notation_fragment;
+  type_out += renderPitch(last_pitch_is_first, false);
   first_notation_fragment = false;
 }
 
-void Note::writeEndTie() {
-  size_t tied_tones = 0;
-  for (const ChordTone& tone : chord_tones) {
-    if (tone.tied) {
-      ++tied_tones;
-    }
+void Note::writeEnd() {
+  if (chord_tones.empty()) {
+    return; // a rest
   }
 
-  if (tied_tones == 0) {
-    return;
-  }
-  if (tied_tones == chord_tones.size()) {
+  const bool all_tied = std::all_of(
+      chord_tones.begin(), chord_tones.end(),
+      [](const ChordTone& tone) { return tone.tied; });
+  if (all_tied) {
     type_out += "~ "; // every pitch sounds on: tie the whole chord
     return;
   }
 
-  // Only some pitches sound on: tie each of them inside the last chord
-  // written, so the others can be attacked again
-  const size_t written_length = renderPitch(last_pitch_modifiers, false).size();
+  // Some pitches end here: write the value again as the last one, with their
+  // marks. If others sound on, each of those is tied inside the chord, so the
+  // ones that end can be attacked again
+  const size_t written_length = renderPitch(last_pitch_is_first, false).size();
   type_out.replace(last_pitch_pos, written_length,
-                   renderPitch(last_pitch_modifiers, true));
+                   renderPitch(last_pitch_is_first, true));
 }
 
-string Note::renderPitch(bool include_modifiers, bool include_ties) const {
+bool Note::markIsOnValue(const ChordTone& tone, const ScoreMark& mark,
+                         bool first_value, bool last_value) const {
+  return dissco::notation_marks::belongsToNoteEnd(mark.name)
+             ? last_value && !tone.tied
+             : first_value && tone.attack_edu == start_t;
+}
+
+vector<string> Note::marksOnValue(bool first_value, bool last_value) const {
+  vector<string> marks;
+  // Checked marks first: they all stay
+  for (const bool drawn : {false, true}) {
+    for (const ChordTone& tone : chord_tones) {
+      for (const ScoreMark& mark : tone.modifiers) {
+        if (mark.drawn != drawn || !markIsOnValue(tone, mark, first_value, last_value)) {
+          continue;
+        }
+        const bool left_out = std::any_of(
+            marks.begin(), marks.end(), [&mark](const string& other) {
+              return other == mark.name ||
+                     (mark.drawn && dissco::notation_marks::conflict(other, mark.name));
+            });
+        if (!left_out) {
+          marks.push_back(mark.name);
+        }
+      }
+    }
+  }
+  return marks;
+}
+
+string Note::renderPitch(bool first_value, bool last_value) const {
   if (chord_tones.empty()) {
     return pitch_out;
   }
 
   // Ties are written per pitch only when some pitches of the chord sound on
-  // (writeEndTie). Each is given a direction so it is drawn at its own note:
+  // (writeEnd). Each is given a direction so it is drawn at its own note:
   // down for a pitch below the chord's middle, up otherwise
   int lowest = chord_tones.front().pitch_num;
   int highest = lowest;
@@ -346,10 +386,10 @@ string Note::renderPitch(bool include_modifiers, bool include_ties) const {
     }
   }
 
-  // A mark that several pitches attacked together carry is written once, on
-  // the first of them: LilyPond stacks a mark written on every pitch of a
-  // chord, where the music has one mark for the chord
-  vector<string> written_modifiers;
+  // A mark that several pitches of the chord carry is written once, on the
+  // first of them: LilyPond stacks a mark written on every pitch of a chord,
+  // where the music has one mark for the chord
+  vector<string> marks = marksOnValue(first_value, last_value);
   string output = "<";
   for (size_t tone_idx = 0; tone_idx < chord_tones.size(); ++tone_idx) {
     if (tone_idx > 0) {
@@ -358,18 +398,18 @@ string Note::renderPitch(bool include_modifiers, bool include_ties) const {
 
     const ChordTone& tone = chord_tones[tone_idx];
     output += tone.pitch;
-    if (include_modifiers && tone.attack_edu == start_t) {
-      for (vector<string>::const_reverse_iterator modifier = tone.modifiers.rbegin();
-           modifier != tone.modifiers.rend();
-           ++modifier) {
-        if (std::find(written_modifiers.begin(), written_modifiers.end(), *modifier) ==
-            written_modifiers.end()) {
-          written_modifiers.push_back(*modifier);
-          output += *modifier;
-        }
+    for (vector<ScoreMark>::const_reverse_iterator mark = tone.modifiers.rbegin();
+         mark != tone.modifiers.rend();
+         ++mark) {
+      const vector<string>::iterator unwritten =
+          std::find(marks.begin(), marks.end(), mark->name);
+      if (unwritten != marks.end() &&
+          markIsOnValue(tone, *mark, first_value, last_value)) {
+        marks.erase(unwritten);
+        output += "\\" + mark->name;
       }
     }
-    if (include_ties && tone.tied) {
+    if (last_value && tone.tied) {
       output += (2 * tone.pitch_num < lowest + highest) ? "_~" : "^~";
     }
   }

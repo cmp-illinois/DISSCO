@@ -362,6 +362,92 @@ bool runUnreadableMarkSettingsTest(MainWindow& window, const QString& directory)
     return passed;
 }
 
+// A note has only one of the marks that contradict each other, and the first
+// in the list stays. The rows after it show that, with the chance that is
+// left, also in a narrow window; so does the exceptions dialog.
+bool runContradictingMarksTest(MainWindow& window, const QString& directory)
+{
+    bool passed = true;
+    const auto check = [&passed](bool condition, const QString& message) {
+        if (!condition) { qCritical().noquote() << message; passed = false; }
+        return condition;
+    };
+    QFile source(QFileInfo(qEnvironmentVariable("DISSCO_TEST_PROJECT"))
+                     .dir().filePath("roundtrip_notation_marks.dissco"));
+    const QString filename = QDir(directory).filePath("contradicting_marks.dissco");
+    ProjectManager& manager = *Inst::get_project_manager();
+    if (!check(source.copy(filename), "Cannot copy the mark table project"))
+        return false;
+    auto* project = manager.open(filename);
+    if (!check(project && manager.bottomevents().size() == 1, "The project must open"))
+        return false;
+    QList<Modifier>& marks = manager.bottomevents()[0].extra_info.notation_marks;
+    const auto setMarks = [&](const QStringList& names) {
+        marks.clear();
+        for (const QString& name : names) {
+            Modifier mark;
+            mark.instance_id = name + "-id";
+            mark.notation_mark = name;
+            mark.default_on_chance = "0.5";
+            marks << mark;
+        }
+    };
+    {
+        ProjectView view(&window, filename);
+        const auto shown = [&]() {
+            view.showAttributes("Top", 0);
+            view.showAttributes("Bottom", 0);
+            QApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+            for (int i = 0; i < 5; ++i)
+                QApplication::processEvents();
+            // Lays the page out, though this window does not show it.
+            window.findChild<QScrollArea*>("eventsScrollArea")->widget()->grab();
+            QStringList texts;
+            for (Modifiers* row : window.findChildren<Modifiers*>()) {
+                auto* button = row->findChild<QPushButton*>("rulesButton");
+                texts << button->text();
+                check(button->fontMetrics().horizontalAdvance(button->text()) + 10
+                          <= button->width(),
+                      QString("\"%1\" is cut off at %2 pixels")
+                          .arg(button->text()).arg(button->width()));
+            }
+            return texts;
+        };
+        const QSize size = window.size();
+        window.resize(860, size.height());
+        window.show();
+        setMarks({"staccatissimo", "accent", "staccato", "tenuto", "portato"});
+        QStringList texts = shown();
+        const QStringList expected = {
+            "No exceptions", "No exceptions",
+            QString::fromUtf8("Not with row 1 → 25%"),
+            QString::fromUtf8("Not with row 1 → 25%"),
+            QString::fromUtf8("Not with 3 rows → 6.3%")};
+        check(texts == expected, "Rows that contradict an earlier one must say so, show: "
+                                     + texts.join(" / "));
+
+        // In the other order the first one stays instead.
+        marks.move(2, 0);
+        texts = shown();
+        check(texts.value(0) == "No exceptions"
+                  && texts.value(1) == QString::fromUtf8("Not with row 1 → 25%"),
+              "The first mark in the list stays, shows: " + texts.join(" / "));
+        window.resize(size);
+    }
+
+    for (const bool contradicts : {true, false}) {
+        setMarks({contradicts ? "marcato" : "staccato", "accent"});
+        const Modifier target = marks.takeLast();
+        ModifierRulesDialog dialog(target, marks);
+        const bool says = dialog.findChild<QLabel*>()->text().contains(
+            "When marcato is ON, this mark stays OFF");
+        check(says == contradicts, "The exceptions dialog must name the marks that "
+                                   "contradict this one, and only those");
+    }
+    manager.close(project);
+    return passed;
+}
+
 // Row 39 can depend on 38 earlier marks. The exception's list of them must
 // scroll, so the chance and the buttons stay on a small laptop's screen.
 bool runLongExceptionTest()
@@ -840,6 +926,8 @@ int runNotationMarksTest()
           "The check for a mark without a chance failed");
     check(runUnreadableMarkSettingsTest(window, directory.path()),
           "The check for mark settings LASSIE can't read failed");
+    check(runContradictingMarksTest(window, directory.path()),
+          "The check for marks that contradict each other failed");
     check(runLongExceptionTest(), "The check for an exception with 38 earlier marks failed");
     return passed ? 0 : 1;
 }

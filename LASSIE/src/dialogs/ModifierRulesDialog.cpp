@@ -1,5 +1,6 @@
 #include "ModifierRulesDialog.hpp"
 
+#include "../core/ModifierUsageQtAdapter.hpp"
 #include "../widgets/ModifierUiPolicy.hpp"
 
 #include <QComboBox>
@@ -256,6 +257,18 @@ ModifierRulesDialog::ModifierRulesDialog(
                      "chance is needed.")
                 : tr("Default ON chance is the fallback. Add only contexts "
                      "that should use a different chance."));
+        QStringList contradicting;
+        const QList<Modifier> rows = earlierModifiers + QList<Modifier>{target};
+        for (const int row :
+             earlierContradictingMarks(rows, earlierModifiers.size()))
+            contradicting.append(rows[row].notation_mark);
+        if (!contradicting.isEmpty()) {
+            m_explanation->setText(
+                m_explanation->text() + QLatin1Char(' ')
+                + tr("When %1 is ON, this mark stays OFF, even if an "
+                     "exception applies.")
+                      .arg(contradicting.join(tr(" or "))));
+        }
     }
 
     rebuildTable();

@@ -359,6 +359,43 @@ void testNegativePredicateRuleApplies()
            "B should fall back to its default chance once A is on");
 }
 
+// An entry stays OFF while an earlier one it never joins is ON, even where its
+// own chance or a rule says 100%. The overall usage counts that in.
+void testNeverWith()
+{
+    Config config;
+    config.orderedModifiers = {
+        Entry{"A", 0.5, {}},
+        Entry{"B", 1.0, {Rule{{Predicate{"A", true}}, 1.0}}, {"A"}},
+        Entry{"C", 1.0, {}, {"A", "B"}},
+        Entry{"D", 0.25, {}}
+    };
+
+    CompileResult result = compile(config);
+    require(result.program.has_value(), "neverWith config failed to compile");
+    Program program = std::move(*result.program);
+    const std::vector<OverallUsage>& overall = program.overallUsage();
+    require(overall.size() == 4, "neverWith usage count is wrong");
+    expectNear(overall[1].chance, 0.5, "B is ON only when A is OFF");
+    expectNear(overall[2].chance, 0.0, "C is never ON: A or B always is");
+    expectNear(overall[3].chance, 0.25, "D is not affected");
+
+    expect(program.select([] { return 0.3; }).orderedOnIds == std::vector<ModifierId>{"A"},
+           "with A ON, B must stay OFF");
+    expect(program.select([] { return 0.9; }).orderedOnIds == std::vector<ModifierId>{"B"},
+           "with A OFF, B must be ON");
+    expect(program.select([] { return 0.3; }, {1.0, 1.0, 1.0, 0.0}).orderedOnIds
+               == std::vector<ModifierId>{"A"},
+           "neverWith must also hold with chances from envelopes");
+
+    Config missing = config;
+    missing.orderedModifiers[1].neverWith = {"X"};
+    expectInvalid(missing, DiagnosticCode::MissingReference, "neverWith an unknown entry");
+    Config later = config;
+    later.orderedModifiers[1].neverWith = {"C"};
+    expectInvalid(later, DiagnosticCode::ForwardReference, "neverWith a later entry");
+}
+
 // CompileOptions::overallUsageMode = Skip should leave overallUsage() empty
 // instead of running its worst-case-exponential computation.
 void testOverallUsageModeSkip()
@@ -512,6 +549,7 @@ int main()
     runTest("testMostSpecificRuleWins", testMostSpecificRuleWins, failedTests);
     runTest("testValidation", testValidation, failedTests);
     runTest("testNegativePredicateRuleApplies", testNegativePredicateRuleApplies, failedTests);
+    runTest("testNeverWith", testNeverWith, failedTests);
     runTest("testOverallUsageModeSkip", testOverallUsageModeSkip, failedTests);
     runTest("testRuleOrderDoesNotAffectSelection", testRuleOrderDoesNotAffectSelection, failedTests);
     runTest("testInvalidRandomValue", testInvalidRandomValue, failedTests);
