@@ -143,6 +143,20 @@ if(BUILD_TESTING)
     # A few seconds; 60 s is still plenty. -- Tony Chai, 2026
     set_tests_properties(CMOD.Space PROPERTIES TIMEOUT 60)
 
+    # Checks where Discrete events place their children: sieves, layers,
+    # Weights, envelopes and retries, read from the real cmod program's report.
+    # -- Tony Chai, 2026
+    add_executable(CmodDiscreteTests
+        tests/CmodDiscreteTests.cpp
+    )
+    target_compile_features(CmodDiscreteTests PRIVATE cxx_std_20)
+    add_dependencies(CmodDiscreteTests CMOD)
+    add_test(NAME CMOD.Discrete
+        COMMAND CmodDiscreteTests $<TARGET_FILE:CMOD>
+    )
+    # A few seconds; 60 s is still plenty. -- Tony Chai, 2026
+    set_tests_properties(CMOD.Discrete PROPERTIES TIMEOUT 60)
+
     # Composes a 400-sound piece four times and checks the Seed decides the
     # piece. A few seconds in Release; 180 s leaves room for Debug
     # builds on CI. -- Tony Chai, 2026
