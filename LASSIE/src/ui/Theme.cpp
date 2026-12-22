@@ -323,9 +323,68 @@ QIcon Theme::icon(Icon which)
     return icon;
 }
 
+// Music signs, drawn here because the bundled fonts have none and the systems'
+// fonts differ. Each is centered on its line or note; `gap` is the distance
+// between two staff lines.
+static void drawTrebleClef(QPainter& p, QPointF gLine, qreal gap, const QColor& color)
+{
+    p.save();
+    p.translate(gLine);
+    p.scale(gap, gap);
+    // From the curl around the G line, up through the loop at the top, then
+    // straight down to the hook below the staff.
+    QPainterPath curl(QPointF(0.12, 0.52));
+    curl.cubicTo(-0.55, 0.45, -0.55, -0.55, 0.2, -0.62);
+    curl.cubicTo(1.05, -0.62, 1.15, 0.95, 0.05, 1.0);
+    curl.cubicTo(-1.25, 1.0, -1.45, -0.55, -0.6, -1.5);
+    curl.cubicTo(0.0, -2.15, 0.55, -2.6, 0.5, -3.45);
+    curl.cubicTo(0.45, -4.3, 0.05, -4.2, -0.12, -3.6);
+    curl.cubicTo(-0.3, -2.9, -0.05, -2.2, 0.08, -1.4);
+    curl.lineTo(0.5, 1.55);
+    curl.cubicTo(0.6, 2.3, -0.1, 2.6, -0.45, 2.2);
+    p.setBrush(Qt::NoBrush);
+    p.setPen(QPen(color, 0.2, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+    p.drawPath(curl);
+    p.setPen(Qt::NoPen);
+    p.setBrush(color);
+    p.drawEllipse(QPointF(-0.35, 1.98), 0.27, 0.27);
+    p.restore();
+}
+
+static void drawAccidental(QPainter& p, char sign, QPointF center, qreal gap, const QColor& color)
+{
+    p.save();
+    p.translate(center);
+    p.scale(gap, gap);
+    const QPen thin(color, 0.11, Qt::SolidLine, Qt::FlatCap), thick(color, 0.28, Qt::SolidLine, Qt::FlatCap);
+    p.setBrush(Qt::NoBrush);
+    p.setPen(thin);
+    if (sign == '#') {
+        p.drawLine(QPointF(-0.17, -1.25), QPointF(-0.17, 1.4));
+        p.drawLine(QPointF(0.17, -1.4), QPointF(0.17, 1.25));
+        p.setPen(thick);
+        p.drawLine(QPointF(-0.43, -0.32), QPointF(0.43, -0.58));
+        p.drawLine(QPointF(-0.43, 0.58), QPointF(0.43, 0.32));
+    } else if (sign == 'n') {
+        p.drawLine(QPointF(-0.25, -1.4), QPointF(-0.25, 0.6));
+        p.drawLine(QPointF(0.25, -0.6), QPointF(0.25, 1.4));
+        p.setPen(thick);
+        p.drawLine(QPointF(-0.25, -0.38), QPointF(0.25, -0.54));
+        p.drawLine(QPointF(-0.25, 0.54), QPointF(0.25, 0.38));
+    } else { // 'b'
+        p.drawLine(QPointF(-0.28, -1.75), QPointF(-0.28, 0.6));
+        QPainterPath bowl(QPointF(-0.28, -0.15));
+        bowl.cubicTo(0.1, -0.6, 0.55, -0.3, 0.35, 0.05);
+        bowl.cubicTo(0.2, 0.32, -0.05, 0.42, -0.28, 0.6);
+        p.setPen(QPen(color, 0.17, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+        p.drawPath(bowl);
+    }
+    p.restore();
+}
+
 Theme::Cover::Cover(QWidget* parent) : QWidget(parent)
 {
-    setFixedHeight(190);
+    setFixedHeight(200);
 }
 
 void Theme::Cover::paintEvent(QPaintEvent*)
@@ -342,56 +401,87 @@ void Theme::Cover::paintEvent(QPaintEvent*)
     p.setFont(heading(19, true));
     p.drawText(QPointF(33, 104), tr("the score editor of DISSCO"));
 
-    // A phrase on a staff that runs off both edges, rising and falling like
-    // an envelope.
-    const qreal gap = 11, top = height() - 5.4 * gap - 14, bottom = top + 4 * gap;
+    // Two measures of Prof. Tipei's piece Tyche, on a staff that runs off both
+    // edges: measures 26 and 27 of the score cmod writes on Linux with the
+    // piece's own Seed (qwe), where its fast section begins, 50 seconds in. The
+    // professor asked for this music in place of made-up notes.
+    // -- Tony Chai, 2026
+    const qreal gap = 11, top = height() - 5.4 * gap - 24, bottom = top + 4 * gap;
     QColor line = text;
     line.setAlphaF(0.55F);
     p.setPen(QPen(line, 1));
     for (int i = 0; i < 5; ++i)
         p.drawLine(QPointF(0, top + i * gap), QPointF(width(), top + i * gap));
 
-    const qreal from = std::max<qreal>(360, width() * 0.36), to = width() - 40;
-    if (to - from < 200)
+    // Sixteenth notes in 10/16. `at` counts staff steps from the bottom line (0,
+    // the E above middle C) to the top line (8); `sign` is the accidental a
+    // printed score shows: '#', 'b', 'n' (natural) or 0.
+    struct Note { int at; char sign; };
+    static constexpr int perMeasure = 10, perBeam = 5;
+    static constexpr Note measures[2][perMeasure] = {
+        {{8, 0}, {4, 0}, {0, 0}, {2, 0}, {6, 0}, {4, 0}, {1, 0}, {7, 0}, {7, 'b'}, {4, 0}},
+        {{4, 0}, {1, '#'}, {6, 0}, {2, 0}, {6, 0}, {4, 0}, {2, '#'}, {4, 0}, {4, 0}, {6, 0}}};
+
+    // As many whole measures as fit without crowding the accidentals.
+    const qreal from = std::max<qreal>(360, width() * 0.36), to = width() - 30;
+    const qreal clefWidth = 66, barGap = 14, narrowest = 25;
+    const qreal room = to - from - clefWidth;
+    const int count = std::min(2, int(room / (perMeasure * narrowest + barGap)));
+    if (count < 1)
         return;
-    // Staff steps from the bottom line (0) to the top line (8), beamed in fours.
-    const int phrase[4][4] = {{-1, 1, 3, 2}, {4, 6, 7, 5}, {8, 9, 6, 7}, {5, 3, 1, 0}};
-    const qreal step = (to - from) / 16;
-    for (int group = 0; group < 4; ++group) {
-        QPointF heads[4];
-        int high = -9, low = 99;
-        for (int k = 0; k < 4; ++k) {
-            const int at = phrase[group][k];
-            heads[k] = {from + (group * 4 + k + 0.5) * step, bottom - at * gap / 2};
-            high = std::max(high, at);
-            low = std::min(low, at);
+    const qreal step = std::min<qreal>(40, (room / count - barGap) / perMeasure);
+
+    drawTrebleClef(p, {from + 14, bottom - gap}, gap, text);
+    p.setPen(text);
+    p.setFont(heading(27));
+    p.drawText(QRectF(from + 30, top - 0.5 * gap, 34, 3 * gap), Qt::AlignCenter, QStringLiteral("10"));
+    p.drawText(QRectF(from + 30, top + 1.5 * gap, 34, 3 * gap), Qt::AlignCenter, QStringLiteral("16"));
+
+    for (int measure = 0; measure < count; ++measure) {
+        const qreal start = from + clefWidth + measure * (perMeasure * step + barGap);
+        for (int first = 0; first < perMeasure; first += perBeam) {
+            const Note* notes = measures[measure] + first;
+            QPointF heads[perBeam];
+            int high = -9, low = 99;
+            for (int k = 0; k < perBeam; ++k) {
+                heads[k] = {start + (first + k + 0.65) * step, bottom - notes[k].at * gap / 2};
+                high = std::max(high, notes[k].at);
+                low = std::min(low, notes[k].at);
+                if (notes[k].sign)
+                    drawAccidental(p, notes[k].sign, heads[k] - QPointF(13, 0), gap, text);
+            }
+            // As in print: the note farthest from the middle line (4) decides
+            // whether the stems go up or down, and the beam leans only a little.
+            const int up = 4 - low > high - 4 ? 1 : -1;
+            const qreal side = up * 5.8;
+            const qreal lean = std::clamp((heads[perBeam - 1].y() - heads[0].y()) * 0.4, -7.0, 7.0);
+            const auto beamAt = [&](int k) { return lean * k / (perBeam - 1); };
+            qreal beam = up * 1e9;
+            for (int k = 0; k < perBeam; ++k) {
+                const qreal end = heads[k].y() - up * 2.8 * gap - beamAt(k);
+                beam = up > 0 ? std::min(beam, end) : std::max(beam, end);
+            }
+            p.setPen(QPen(text, 1.3, Qt::SolidLine, Qt::FlatCap));
+            for (int k = 0; k < perBeam; ++k)
+                p.drawLine(QPointF(heads[k].x() + side, heads[k].y() - up * 1.5),
+                           QPointF(heads[k].x() + side, beam + beamAt(k) + up));
+            p.setPen(Qt::NoPen);
+            p.setBrush(text);
+            for (const QPointF& head : heads) {
+                p.save();
+                p.translate(head);
+                p.rotate(-22);
+                p.drawEllipse(QPointF(0, 0), 6.6, 4.6);
+                p.restore();
+            }
+            // Sixteenths have two beams.
+            const qreal left = heads[0].x() + side - 0.65, right = heads[perBeam - 1].x() + side + 0.65;
+            for (const qreal y : {beam, beam + up * 8})
+                p.drawPolygon(QPolygonF{{left, y}, {right, y + lean},
+                                        {right, y + lean + up * 5}, {left, y + up * 5}});
         }
-        // As in print: the note farthest from the middle line (4) decides
-        // whether the stems go up or down, and the beam leans only a little.
-        const int up = 4 - low > high - 4 ? 1 : -1;
-        const qreal side = up * 5.8;
-        const qreal lean = std::clamp((heads[3].y() - heads[0].y()) * 0.4, -7.0, 7.0);
-        const auto beamAt = [&](int k) { return lean * k / 3; };
-        qreal beam = up * 1e9;
-        for (int k = 0; k < 4; ++k) {
-            const qreal end = heads[k].y() - up * 3 * gap - beamAt(k);
-            beam = up > 0 ? std::min(beam, end) : std::max(beam, end);
-        }
-        p.setPen(QPen(text, 1.3, Qt::SolidLine, Qt::FlatCap));
-        for (int k = 0; k < 4; ++k)
-            p.drawLine(QPointF(heads[k].x() + side, heads[k].y() - up * 1.5),
-                       QPointF(heads[k].x() + side, beam + beamAt(k) + up));
-        p.setPen(Qt::NoPen);
-        p.setBrush(text);
-        for (const QPointF& head : heads) {
-            p.save();
-            p.translate(head);
-            p.rotate(-22);
-            p.drawEllipse(QPointF(0, 0), 6.6, 4.6);
-            p.restore();
-        }
-        const qreal left = heads[0].x() + side - 0.65, right = heads[3].x() + side + 0.65;
-        p.drawPolygon(QPolygonF{{left, beam}, {right, beam + lean},
-                                {right, beam + lean + up * 5}, {left, beam + up * 5}});
+        const qreal bar = start + perMeasure * step + 0.4 * barGap;
+        p.setPen(QPen(text, 1.3));
+        p.drawLine(QPointF(bar, top), QPointF(bar, bottom));
     }
 }

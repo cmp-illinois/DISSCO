@@ -34,7 +34,7 @@ enum class Icon { NewProject, OpenProject, Save, SaveAs, NewObject };
 /// A toolbar icon, drawn the same on every system.
 QIcon icon(Icon which);
 
-/// The banner on the start page: LASSIE's name above a phrase of music.
+/// The banner on the start page: LASSIE's name above two measures of Tyche.
 class Cover : public QWidget {
 public:
     explicit Cover(QWidget* parent = nullptr);
