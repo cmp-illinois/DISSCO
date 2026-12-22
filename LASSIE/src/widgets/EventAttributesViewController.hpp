@@ -80,6 +80,9 @@ public:
     // Re-apply which sound-only fields (spatialization, reverb, filter,
     // modifiers) are shown, e.g. after Sound Synthesis is turned on or off.
     void refreshSoundOnlyFields();
+    // Fits this view to the page it shows, after a page or a field on it is
+    // shown or hidden.
+    void resizeToPage();
 
     // Rebuild all visible LayerBox widgets from the backend. Call after the
     // backend's discrete_packages have been mutated externally.
@@ -198,9 +201,10 @@ private:
     void applyNotationBottomState();
     bool soundOnlyFieldsVisible() const;
     bool notationMarksVisible() const;
+    bool modifierListVisible() const;
     ModifierSamplingScope* currentSamplingScope();
     void showSamplingScope();
-    void updateModifierUsageSummary();
+    void updateModifierNotice();
     void deleteModifierRow(Modifiers* row);
     void moveModifierRow(Modifiers* row, int offset);
     bool modifierOrderIsValid(const QList<Modifier>& modifiers,

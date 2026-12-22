@@ -15,6 +15,8 @@
 #include <QSignalBlocker>
 #include <QUuid>
 
+#include <cmath>
+
 namespace {
 
 // Display order differs from the stable integer codes serialized for CMOD.
@@ -48,9 +50,6 @@ Modifiers::Modifiers(Eventtype eventType, unsigned eventIndex,
         ui->modifierType->setToolTip(
             tr("The score mark this row adds. Each mark can be listed once."));
         ui->parametersButton->hide();
-        ui->rulesButton->setToolTip(
-            tr("Make this mark's chance depend on marks earlier in the "
-               "list, for example no tenuto when staccato is ON."));
     } else {
         for (int index = 0; index < modifierTypeCount; ++index)
             ui->modifierType->setItemData(index, modifierTypesByDisplayOrder[index]);
@@ -255,13 +254,16 @@ void Modifiers::updateRow()
         hasEnvelope ? tr("Edit envelope...") : tr("Envelope..."));
     m_defaultNumberButton->setVisible(hasEnvelope);
 
-    const int ruleCount = modifier.rules.size();
-    ui->rulesButton->setText(
-        ruleCount == 0
-            ? tr("No exceptions")
-            : tr("%1 exception%2")
-                  .arg(ruleCount)
-                  .arg(ruleCount == 1 ? QString() : QStringLiteral("s")));
+    updateRulesButton();
+
+    const QString chanceTip = m_notationMark
+        ? tr("The chance of this mark. Exceptions can change it.")
+        : tr("The chance of this modifier. Exceptions can change it.")
+            + (modifier.applyhow_flag
+                   ? tr(" Each partial then also uses its own Probability.")
+                   : QString());
+    ui->defaultChanceLabel->setToolTip(chanceTip);
+    ui->defaultChanceSpin->setToolTip(chanceTip);
 
     if (m_notationMark)
         return;
@@ -270,6 +272,37 @@ void Modifiers::updateRow()
         tr("Edit Apply To, Magnitude, Rate, Width, Detune, and partial "
            "values for %1.")
             .arg(ModifierUiPolicy::displayName(modifier)));
+}
+
+void Modifiers::setOverallChance(std::optional<double> chance)
+{
+    m_overallChance = chance;
+    updateRulesButton();
+}
+
+void Modifiers::updateRulesButton()
+{
+    const int ruleCount = backendModifier().rules.size();
+    QString text = ruleCount == 0
+        ? tr("No exceptions")
+        : tr("%1 exception%2")
+              .arg(ruleCount)
+              .arg(ruleCount == 1 ? QString() : QStringLiteral("s"));
+    QString tip = m_notationMark
+        ? tr("Make this mark's chance depend on marks earlier in the list, "
+             "for example no tenuto when staccato is ON.")
+        : tr("Make this modifier's chance depend on modifiers earlier in the "
+             "list, for example no VIBRATO when TREMOLO is ON.");
+    if (ruleCount > 0 && m_overallChance) {
+        // Short, so the row still fits in a narrow window.
+        const QString chance =
+            QString::number(std::round(*m_overallChance * 1000.0) / 10.0);
+        text += tr(" → %1%").arg(chance);
+        tip = tr("With its exceptions, this row is ON %1% of the time.")
+                  .arg(chance);
+    }
+    ui->rulesButton->setText(text);
+    ui->rulesButton->setToolTip(tip);
 }
 
 void Modifiers::openParameters()

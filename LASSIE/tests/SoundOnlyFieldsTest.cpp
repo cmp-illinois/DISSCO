@@ -15,6 +15,7 @@
 #include <QApplication>
 #include <QCheckBox>
 #include <QDebug>
+#include <QPushButton>
 #include <QScrollArea>
 #include <QSettings>
 #include <QTemporaryDir>
@@ -60,7 +61,7 @@ int runSoundOnlyFieldsTest()
 
     const char* fieldNames[] = {
         "spaEntry", "revEntry", "filEntry", "modifiersLabel",
-        "addModifierButton", "modifierUsageControls"};
+        "addModifierButton"};
     const auto fieldsShown = [&](bool expected) {
         for (const char* name : fieldNames) {
             auto* widget = window.findChild<QWidget*>(name);
@@ -121,6 +122,29 @@ int runSoundOnlyFieldsTest()
         check(fieldsShown(true), "A sound Bottom must show the fields");
         const int margin = pageMargin();
         snapshot("1_sound_bottom");
+
+        // The sampling scope and the notice show only while they have
+        // something to say. A new TREMOLO still needs its parameters.
+        const auto shown = [&](const char* name) {
+            auto* widget = window.findChild<QWidget*>(name);
+            return widget && !widget->isHidden();
+        };
+        check(!shown("modifierSamplingScopeCombo") && !shown("modifierNoticeLabel"),
+              "An empty modifier list shows no sampling scope and no notice");
+        window.findChild<QPushButton*>("addModifierButton")->click();
+        settle();
+        check(shown("modifierSamplingScopeCombo") && shown("modifierNoticeLabel"),
+              "A new TREMOLO must show the sampling scope and what is missing");
+        check(pageMargin() == margin,
+              "The event view must grow with the modifier row and the notice");
+        snapshot("1b_new_modifier");
+        window.findChild<QPushButton*>("modifierRemoveButton")->click();
+        settle();
+        check(!shown("modifierSamplingScopeCombo") && !shown("modifierNoticeLabel"),
+              "Removing the last modifier must hide the sampling scope and the notice");
+        check(pageMargin() == margin,
+              "The event view must shrink when the last modifier is removed");
+        snapshot("1c_modifier_removed");
 
         setSynthesis(view, false);
         check(!manager.synthesis(), "Project Properties did not turn synthesis off");

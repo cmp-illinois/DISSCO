@@ -305,22 +305,40 @@ bool runUnreadableMarkSettingsTest(MainWindow& window, const QString& directory)
         return check(file.open(QFile::ReadOnly), "Cannot read the saved project")
             ? file.readAll() : QByteArray();
     };
-    const auto summary = [&]() {
-        auto* label = window.findChild<QLabel*>("modifierUsageSummaryLabel");
-        return label ? label->text() : QString();
+    const auto notice = [&]() {
+        auto* label = window.findChild<QLabel*>("modifierNoticeLabel");
+        return label && !label->isHidden() ? label->text() : QString();
     };
+
+    // With fixed chances, a row with exceptions shows its overall chance:
+    // tenuto is always ON, except in the half of the notes with a staccato.
+    const QByteArray envelopeAndRare =
+        "\"><DefaultOn><Fun><Name>EnvLib</Name><Env>1</Env><Scale>1</Scale></Fun></DefaultOn>"
+        "<Exceptions/></Usage></Mark><Mark><Name>staccato</Name><Usage id=\"" + staccato
+        + "\" defaultOn=\"0.0004\">";
+    const QByteArray fixedChances =
+        "\" defaultOn=\"0.3\"><Exceptions/></Usage></Mark><Mark><Name>staccato</Name><Usage id=\""
+        + staccato + "\" defaultOn=\"0.5\">";
+    resave(envelopeAndRare, fixedChances, [&]() {
+        QStringList shown;
+        for (Modifiers* row : window.findChildren<Modifiers*>())
+            shown << row->findChild<QPushButton*>("rulesButton")->text();
+        check(shown == QStringList({"No exceptions", "No exceptions", QString::fromUtf8("1 exception → 50%")}),
+              "Only a row with exceptions shows its overall chance, shows: " + shown.join(" / "));
+        check(notice().isEmpty(), "A list without problems shows no notice, says: " + notice());
+    });
 
     const QByteArray misspelled = "<When modifierId=\"" + staccato + "\" state=\"of\"/>";
     QByteArray saved = resave(when, misspelled, [&]() {
-        check(summary().contains("Row 3: exception 1 has a condition that is neither ON nor OFF"),
-              "The page must name the condition it can't read, says: " + summary());
+        check(notice().contains("Row 3: exception 1 has a condition that is neither ON nor OFF"),
+              "The page must name the condition it can't read, says: " + notice());
     });
     check(saved.contains(misspelled), "A condition with state \"of\" must be saved as it was");
 
     const QByteArray nameless = "<When modifierId=\"\" state=\"off\"/>";
     saved = resave(when, when + nameless, [&]() {
-        check(summary().contains("needs attention"),
-              "The page must report a condition on no mark, says: " + summary());
+        check(notice().contains("references missing modifier"),
+              "The page must report a condition on no mark, says: " + notice());
     });
     check(saved.contains(when) && saved.contains(nameless),
           "A condition on no mark must be saved as it was");
@@ -330,11 +348,15 @@ bool runUnreadableMarkSettingsTest(MainWindow& window, const QString& directory)
         return window.findChild<QComboBox*>("modifierSamplingScopeCombo");
     };
     saved = resave(scope, wrongScope, [&]() {
-        check(scopeBox()->currentIndex() == -1 && summary().contains("choose Per note or Once per"),
-              "The page must ask for a sampling scope, says: " + summary());
+        check(scopeBox()->currentIndex() == -1 && notice() == "Choose a sampling scope.",
+              "The page must ask for a sampling scope, says: " + notice());
     });
     check(saved.contains(wrongScope), "An unreadable sampling scope must be saved as it was");
-    saved = resave(scope, wrongScope, [&]() { scopeBox()->setCurrentIndex(0); });
+    saved = resave(scope, wrongScope, [&]() {
+        scopeBox()->setCurrentIndex(0);
+        check(notice().isEmpty(),
+              "The notice must go once a sampling scope is chosen, says: " + notice());
+    });
     check(saved.contains("<NotationMarks samplingScope=\"per-note\">"),
           "Choosing Per note must replace the unreadable sampling scope");
     return passed;
@@ -419,9 +441,9 @@ bool runMarkTableTest(MainWindow& window, const QString& directory,
         auto* label = window.findChild<QLabel*>("modifiersLabel");
         auto* add = window.findChild<QPushButton*>("addModifierButton");
         auto* scope = window.findChild<QComboBox*>("modifierSamplingScopeCombo");
-        auto* summary = window.findChild<QLabel*>("modifierUsageSummaryLabel");
+        auto* notice = window.findChild<QLabel*>("modifierNoticeLabel");
         auto* spa = window.findChild<QWidget*>("spaEntry");
-        if (!check(page && label && add && scope && summary && spa,
+        if (!check(page && label && add && scope && notice && spa,
                    "The Bottom page is missing its Modifiers area"))
             return false;
         const auto rows = [&]() { return page->findChildren<Modifiers*>(); };
@@ -455,8 +477,17 @@ bool runMarkTableTest(MainWindow& window, const QString& directory,
         check(scope->isVisibleTo(page) && scope->currentIndex() == 1
                   && scope->itemText(0) == "Per note",
               "The sampling scope must show Once per Bottom event, worded for notes");
-        check(summary->text().contains("3 mark(s), 1 exception(s)"),
-              "The summary must count marks: " + summary->text());
+        check(notice->isHidden(),
+              "A list without problems shows no notice, says: " + notice->text());
+        if (shown.size() == 3) {
+            const auto rulesText = [&](int row) {
+                return shown[row]->findChild<QPushButton*>("rulesButton")->text();
+            };
+            // Row 1 uses an envelope, so the overall chances change over time.
+            check(rulesText(0) == "No exceptions" && rulesText(2) == "1 exception",
+                  "With an envelope in the list no overall chance is shown, shows: "
+                      + rulesText(0) + " / " + rulesText(2));
+        }
         if (!screenshotDir.isEmpty()) {
             settle();
             window.findChild<QScrollArea*>("eventsScrollArea")->widget()->grab().save(

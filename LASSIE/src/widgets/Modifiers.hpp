@@ -3,6 +3,8 @@
 
 #include <QFrame>
 
+#include <optional>
+
 class QPushButton;
 
 #include "../core/event_struct.hpp"
@@ -35,6 +37,10 @@ public:
     // list changed which marks are still free.
     void refresh();
 
+    // The chance after the exceptions, if it is known. Shown on a row that
+    // has exceptions; without any it is the Default ON chance.
+    void setOverallChance(std::optional<double> chance);
+
     // The attributes view calls this when an earlier event is deleted.
     void setEventIndex(unsigned eventIndex) { m_eventIndex = eventIndex; }
 
@@ -49,6 +55,7 @@ private:
     QList<Modifier>& backendModifierList();
     int currentModifierType() const;
     void updateRow();
+    void updateRulesButton();
     void openParameters();
     void openRules();
     void openDefaultOnEnvelope();
@@ -66,6 +73,7 @@ private:
     // The user typed in the Default ON box since the row last showed the
     // stored chance.
     bool m_chanceTyped = false;
+    std::optional<double> m_overallChance;
 };
 
 #endif // MODIFIERS_HPP

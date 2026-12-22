@@ -1184,6 +1184,7 @@ void ProjectView::showAttributes(QString eventType, int index) {
 
     mainWindow->ui->eventsScrollArea->widget()->adjustSize();
     mainWindow->ui->eventsScrollArea->updateGeometry();
+    eventAttributesView->resizeToPage();
 }
 
 void ProjectView::deleteEvent(const QString& typeStr, int index)

@@ -61,20 +61,6 @@ inline QString partialCountAfterExplicitListChange(
         : configuredCount;
 }
 
-inline bool usageSummaryVisible(Eventtype eventType)
-{
-    switch (eventType) {
-    case top:
-    case high:
-    case mid:
-    case low:
-    case bottom:
-        return true;
-    default:
-        return false;
-    }
-}
-
 // Sampling scope only matters once a Bottom has at least one modifier.
 inline bool samplingScopeVisible(Eventtype eventType, int modifierCount)
 {
