@@ -144,68 +144,34 @@ BiQuadFilter::BiQuadFilter(int type, m_sample_type dbGain, m_sample_type freq,m_
 
 	// set parameters //////////////
 	g = dbGain;
-
-	// initialize y_hist queue
-	y_hist = new Filter::hist_queue<m_sample_type>(2);
-	y_hist->enqueue(0.0);
-	y_hist->enqueue(0.0);
-
-	x_hist = new Filter::hist_queue<m_sample_type>(2);
-	x_hist->enqueue(0.0);
-	x_hist->enqueue(0.0);
-
-	
 }
 
-
-//----------------------------------------------------------------------------//
-BiQuadFilter::~BiQuadFilter()
-{
-	delete y_hist;
-	delete x_hist;
-}
 
 //----------------------------------------------------------------------------//
 m_sample_type BiQuadFilter::do_filter(m_sample_type sample)
 {
     
-    m_sample_type result;
+    // Bug fix: the previous output was stored as the last two outputs, so the
+    // one before it was never used, and no filter type had the response its
+    // settings ask for (+12 dB at 1000 Hz gave -14 dB). -- Tony Chai, 2026
+    const m_sample_type result = ba0 * sample + ba1 * bx1 + ba2 * bx2 - ba3 * by1 - ba4 * by2;
 
-    bx1 = x_hist->dequeue();
-    bx2 = x_hist->dequeue();
-    by1 = y_hist->dequeue();
-    by2 = y_hist->dequeue();
-    /* compute result */
-    result = ba0 * sample + ba1 * bx1 + ba2 * bx2 - ba3 * by1 - ba4 * by2;
-
-    /* shift x1 to x2, sample to x1 */
-//    bx2 = bx1;
-//    bx1 = sample;
-      x_hist->enqueue(sample);
-      x_hist->enqueue(bx1);     	
-    /* shift y1 to y2, result to y1 */
+    // Remember the last two inputs and outputs.
+    bx2 = bx1;
+    bx1 = sample;
     by2 = by1;
     by1 = result;
-    y_hist->enqueue(result);
-    y_hist->enqueue(by1);     	
-
 
     return result;
-
-
-
-
-
-
 }
 
 //----------------------------------------------------------------------------//
 void BiQuadFilter::reset()
 {
-	// reinitialize y_hist queue
-	delete y_hist;
-	y_hist = new Filter::hist_queue<m_sample_type>(1);
-	y_hist->enqueue(0.0);
+	// Bug fix: the last inputs were kept, so every channel after the first
+	// started with the end of the one before it. -- Tony Chai, 2026
+	bx1 = bx2 = 0;
+	by1 = by2 = 0;
 }
 
 //----------------------------------------------------------------------------//

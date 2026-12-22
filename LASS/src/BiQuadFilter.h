@@ -72,11 +72,6 @@ public:
                           m_sample_type srate,            /* sampling rate */
                           m_sample_type bandwidth);       /* bandwidth in octaves */
 	/**
-	 * This is a destructor.
-	 **/
-	~BiQuadFilter();
-
-	/**
 	 * This method applies a low-pass filter to a single sample
 	 * \param x_t The input sample
 	 * \return The filtered sample
@@ -102,15 +97,8 @@ private:
 	 **/
 	float g;
 	float gains[3];
-	/**
-	 * This queue holds past samples to implement the delay
-	 **/
-	Filter::hist_queue<m_sample_type> *y_hist;
-	Filter::hist_queue<m_sample_type> *x_hist;
-
-
-
     	m_sample_type ba0, ba1, ba2, ba3, ba4;
+	/** The last two inputs and outputs, newest first **/
     	m_sample_type bx1, bx2, by1, by2;
 
 /* filter types */
