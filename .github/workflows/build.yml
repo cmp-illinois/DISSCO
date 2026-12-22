@@ -24,8 +24,11 @@ on:
   schedule:
     - cron: '17 9 * * 1,4'
 
+# Each branch has its own queue. Builds started by hand on another branch used
+# to share main's, so they waited for main's build, and the next push to main
+# cancelled them. -- Tony Chai, 2026
 concurrency:
-  group: ${{ github.event_name == 'pull_request' && format('build-pr-{0}', github.head_ref) || 'build-main' }}
+  group: ${{ github.event_name == 'pull_request' && format('build-pr-{0}', github.head_ref) || format('build-{0}', github.ref) }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
