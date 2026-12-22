@@ -100,6 +100,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a195b8f9b4f2c827a610eb89d5893f599" id="r_a195b8f9b4f2c827a610eb89d5893f599"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classSoundSample.html">SoundSample</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a195b8f9b4f2c827a610eb89d5893f599">do_reverb_SoundSample</a> (<a class="el" href="classSoundSample.html">SoundSample</a> *inWave, <a class="el" href="classEnvelope.html">Envelope</a> *percentreverb)</td></tr>
 <tr class="memitem:ab5858ca16e0e7d7aadfc33384f886dbd" id="r_ab5858ca16e0e7d7aadfc33384f886dbd"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classSoundSample.html">SoundSample</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab5858ca16e0e7d7aadfc33384f886dbd">do_reverb_SoundSample</a> (<a class="el" href="classSoundSample.html">SoundSample</a> *inWave)</td></tr>
 <tr class="memitem:aa6f4b3abeb52759de5b8f84de09c6be7" id="r_aa6f4b3abeb52759de5b8f84de09c6be7"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa6f4b3abeb52759de5b8f84de09c6be7">getDecay</a> (void)</td></tr>
+<tr class="memitem:a71e7a1b147f53162166caed04730641a" id="r_a71e7a1b147f53162166caed04730641a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a71e7a1b147f53162166caed04730641a">waitForEchoes</a> (const float *combGainList, const float *lpGainList, float gainAllPass, float delay)</td></tr>
 <tr class="memitem:aa84f94e8d2a744fee58794c418e1e175" id="r_aa84f94e8d2a744fee58794c418e1e175"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa84f94e8d2a744fee58794c418e1e175">echoesFadeOut</a> () const</td></tr>
 <tr class="memitem:ab7a76f2c2a2e66f06555312f0366dd77" id="r_ab7a76f2c2a2e66f06555312f0366dd77"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab7a76f2c2a2e66f06555312f0366dd77">allPassFadesOut</a> () const</td></tr>
 <tr class="memitem:a48cf62c86f8dde52190ae8c0850b246b" id="r_a48cf62c86f8dde52190ae8c0850b246b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classEnvelope.html">Envelope</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a48cf62c86f8dde52190ae8c0850b246b">getEnvelope</a> (void)</td></tr>
@@ -107,6 +108,7 @@ Public Member Functions</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
 <tr class="memitem:a47b56106427e6816372470e7f8611ab2" id="r_a47b56106427e6816372470e7f8611ab2"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a47b56106427e6816372470e7f8611ab2">echoFadesOut</a> (float combGain, float lpGain)</td></tr>
+<tr class="memitem:aecb04525036c9e4b5a5564b64a3352ce" id="r_aecb04525036c9e4b5a5564b64a3352ce"><td class="memItemLeft" align="right" valign="top">static float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aecb04525036c9e4b5a5564b64a3352ce">fadeTime</a> (float gain, float delay)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>An artificial reverberator class. The <a class="el" href="classReverb.html">Reverb</a> class implements an artificial reverberator, built on the model in Moore's "Elements of Computer Music" book. That model, in turn, is based on Schroder's and Moorer's work. <br  />
@@ -144,7 +146,7 @@ Static Public Member Functions</h2></td></tr>
 </dl>
 <p>default constructor </p>
 
-<p class="definition">Definition at line <a class="el" href="Reverb_8cpp_source.html#l00041">41</a> of file <a class="el" href="Reverb_8cpp_source.html">Reverb.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Reverb_8cpp_source.html#l00045">45</a> of file <a class="el" href="Reverb_8cpp_source.html">Reverb.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -187,7 +189,7 @@ Here is the call graph for this function:</div>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="Reverb_8cpp_source.html#l00074">74</a> of file <a class="el" href="Reverb_8cpp_source.html">Reverb.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Reverb_8cpp_source.html#l00078">78</a> of file <a class="el" href="Reverb_8cpp_source.html">Reverb.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -249,17 +251,21 @@ Here is the call graph for this function:</div>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="Reverb_8cpp_source.html#l00110">110</a> of file <a class="el" href="Reverb_8cpp_source.html">Reverb.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Reverb_8cpp_source.html#l00114">114</a> of file <a class="el" href="Reverb_8cpp_source.html">Reverb.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classReverb_aae078d70ce96505cc0b45218d4826044_cgraph.png" border="0" usemap="#aclassReverb_aae078d70ce96505cc0b45218d4826044_cgraph" loading="lazy" alt=""/></div>
 <map name="aclassReverb_aae078d70ce96505cc0b45218d4826044_cgraph" id="aclassReverb_aae078d70ce96505cc0b45218d4826044_cgraph">
-<area shape="rect" title=" " alt="" coords="5,5,127,33"/>
+<area shape="rect" title=" " alt="" coords="5,32,127,60"/>
 <area shape="rect" href="classReverb.html#a1b9f4baa454ce4524a88aa2f79f6584f" title=" " alt="" coords="175,5,384,33"/>
-<area shape="poly" title=" " alt="" coords="127,17,162,19,156,19,127,22"/>
+<area shape="poly" title=" " alt="" coords="127,36,162,33,157,35,128,41"/>
+<area shape="rect" href="classReverb.html#a71e7a1b147f53162166caed04730641a" title=" " alt="" coords="195,57,364,85"/>
+<area shape="poly" title=" " alt="" coords="127,50,182,59,177,60,127,56"/>
 <area shape="rect" href="classReverb.html#a47b56106427e6816372470e7f8611ab2" title=" " alt="" coords="432,5,598,33"/>
-<area shape="poly" title=" " alt="" coords="385,17,419,19,414,19,385,22"/>
+<area shape="poly" title=" " alt="" coords="384,17,419,19,414,19,385,22"/>
+<area shape="rect" href="classReverb.html#aecb04525036c9e4b5a5564b64a3352ce" title=" " alt="" coords="446,57,584,85"/>
+<area shape="poly" title=" " alt="" coords="364,69,433,71,428,71,364,74"/>
 </map>
 </div>
 
@@ -320,17 +326,21 @@ Here is the call graph for this function:</div>
 <p>advanced constructor</p>
 <p>percentReverb - this <a class="el" href="classEnvelope.html">Envelope</a> that defines the intended mix between reverb sound and the original sound over the length of the sound. 1.00 is all reverb sound, 0.00 is all original sound. combGainList - this is an array of 6 floats that acts like an equalizer for the reverbed sound. Each float controls the gain on one band of the reverbed sound. If, for example, you zero the first number, you the reverberator will have no effect on the lowest frequencies in your source sound, but will still respond to higher frequencies. gainAllPasss - this parameter has two effects. For delay values in the range that 'Elements of Computer Music' intended for this reverberator to be used with (anything on the order of milliseconds), this allPassGain acts to delay the reverb'ed sound slightly and smooth the reverb'ed sound. At much higher delay values, on the order of seconds or tenth of seconds, the gainAllPass parameter primarily acts as a rate of echo decay parameter. If you imagine an infinite series of echos, multiplied by an exponentially decaying envelope, this parameter acts as the decay rate of the envelope (higher values mean higher decay rate, lower values mean lower decay rate, and thus more echos) delay - this is the overall delay in units of seconds. This is analogous to room size. samplingRate - the sampling rate of the input sounds </p>
 
-<p class="definition">Definition at line <a class="el" href="Reverb_8cpp_source.html#l00161">161</a> of file <a class="el" href="Reverb_8cpp_source.html">Reverb.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Reverb_8cpp_source.html#l00166">166</a> of file <a class="el" href="Reverb_8cpp_source.html">Reverb.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classReverb_a9dda18325ae72043bfb06e0b3377da8c_cgraph.png" border="0" usemap="#aclassReverb_a9dda18325ae72043bfb06e0b3377da8c_cgraph" loading="lazy" alt=""/></div>
 <map name="aclassReverb_a9dda18325ae72043bfb06e0b3377da8c_cgraph" id="aclassReverb_a9dda18325ae72043bfb06e0b3377da8c_cgraph">
-<area shape="rect" title=" " alt="" coords="5,5,127,33"/>
+<area shape="rect" title=" " alt="" coords="5,32,127,60"/>
 <area shape="rect" href="classReverb.html#a1b9f4baa454ce4524a88aa2f79f6584f" title=" " alt="" coords="175,5,384,33"/>
-<area shape="poly" title=" " alt="" coords="127,17,162,19,156,19,127,22"/>
+<area shape="poly" title=" " alt="" coords="127,36,162,33,157,35,128,41"/>
+<area shape="rect" href="classReverb.html#a71e7a1b147f53162166caed04730641a" title=" " alt="" coords="195,57,364,85"/>
+<area shape="poly" title=" " alt="" coords="127,50,182,59,177,60,127,56"/>
 <area shape="rect" href="classReverb.html#a47b56106427e6816372470e7f8611ab2" title=" " alt="" coords="432,5,598,33"/>
-<area shape="poly" title=" " alt="" coords="385,17,419,19,414,19,385,22"/>
+<area shape="poly" title=" " alt="" coords="384,17,419,19,414,19,385,22"/>
+<area shape="rect" href="classReverb.html#aecb04525036c9e4b5a5564b64a3352ce" title=" " alt="" coords="446,57,584,85"/>
+<area shape="poly" title=" " alt="" coords="364,69,433,71,428,71,364,74"/>
 </map>
 </div>
 
@@ -354,7 +364,7 @@ Here is the call graph for this function:</div>
 <p>this will destroy the filters and release any dynamically allocated memory</p>
 <p>destructor </p>
 
-<p class="definition">Definition at line <a class="el" href="Reverb_8cpp_source.html#l00265">265</a> of file <a class="el" href="Reverb_8cpp_source.html">Reverb.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Reverb_8cpp_source.html#l00288">288</a> of file <a class="el" href="Reverb_8cpp_source.html">Reverb.cpp</a>.</p>
 
 </div>
 </div>
@@ -383,7 +393,7 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 <p>Whether the all-pass filter's own echo fades out. It does for every gain from 0 to 1; from about 1.32 on it grows instead. </p>
 
-<p class="definition">Definition at line <a class="el" href="Reverb_8h_source.html#l00232">232</a> of file <a class="el" href="Reverb_8h_source.html">Reverb.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Reverb_8h_source.html#l00246">246</a> of file <a class="el" href="Reverb_8h_source.html">Reverb.h</a>.</p>
 
 </div>
 </div>
@@ -440,7 +450,7 @@ Here is the call graph for this function:</div>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="Reverb_8cpp_source.html#l00209">209</a> of file <a class="el" href="Reverb_8cpp_source.html">Reverb.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Reverb_8cpp_source.html#l00215">215</a> of file <a class="el" href="Reverb_8cpp_source.html">Reverb.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -490,7 +500,7 @@ Here is the caller graph for this function:</div>
 </div><div class="memdoc">
 <p>This method applies reverb to a single sample </p>
 
-<p class="definition">Definition at line <a class="el" href="Reverb_8cpp_source.html#l00280">280</a> of file <a class="el" href="Reverb_8cpp_source.html">Reverb.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Reverb_8cpp_source.html#l00303">303</a> of file <a class="el" href="Reverb_8cpp_source.html">Reverb.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -533,7 +543,7 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 <p>This method applies reverb to a single sample </p>
 
-<p class="definition">Definition at line <a class="el" href="Reverb_8cpp_source.html#l00284">284</a> of file <a class="el" href="Reverb_8cpp_source.html">Reverb.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Reverb_8cpp_source.html#l00307">307</a> of file <a class="el" href="Reverb_8cpp_source.html">Reverb.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -587,7 +597,7 @@ Here is the caller graph for this function:</div>
 </div><div class="memdoc">
 <p>This method applies reverb to <a class="el" href="classMultiTrack.html">MultiTrack</a> </p>
 
-<p class="definition">Definition at line <a class="el" href="Reverb_8cpp_source.html#l00339">339</a> of file <a class="el" href="Reverb_8cpp_source.html">Reverb.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Reverb_8cpp_source.html#l00362">362</a> of file <a class="el" href="Reverb_8cpp_source.html">Reverb.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -657,7 +667,7 @@ Here is the call graph for this function:</div>
 <p>This method applies reverb to a source <a class="el" href="classMultiTrack.html">MultiTrack</a>, track by track. It does so by decomposing the wave into <a class="el" href="classTrack.html">Track</a> objects (organized with a vector inside the <a class="el" href="classMultiTrack.html">MultiTrack</a> object) and calling the virtual function, do_reverb(SoundSample *inWave), for each <a class="el" href="classTrack.html">Track</a>.</p>
 <dl class="section return"><dt>Returns</dt><dd>The original <a class="el" href="classMultiTrack.html">MultiTrack</a> remains intact and untouched. The return is a reference to a NEW <a class="el" href="classMultiTrack.html">MultiTrack</a>, which the caller is responsible for deleting when done </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="Reverb_8cpp_source.html#l00344">344</a> of file <a class="el" href="Reverb_8cpp_source.html">Reverb.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Reverb_8cpp_source.html#l00367">367</a> of file <a class="el" href="Reverb_8cpp_source.html">Reverb.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -730,7 +740,7 @@ Here is the caller graph for this function:</div>
 </div><div class="memdoc">
 <p>This method applies reverb to a <a class="el" href="classSoundSample.html">SoundSample</a> object </p>
 
-<p class="definition">Definition at line <a class="el" href="Reverb_8cpp_source.html#l00407">407</a> of file <a class="el" href="Reverb_8cpp_source.html">Reverb.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Reverb_8cpp_source.html#l00430">430</a> of file <a class="el" href="Reverb_8cpp_source.html">Reverb.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -793,7 +803,7 @@ Here is the call graph for this function:</div>
 <p>This method calls do_reverb(m_sample_type x) for each sample in a track and builds a new <a class="el" href="classSoundSample.html">SoundSample</a> on the fly.</p>
 <dl class="section return"><dt>Returns</dt><dd>The original TraSoundSample remains intact and untouched. The return is a reference to a NEW <a class="el" href="classSoundSample.html">SoundSample</a>, which the caller is responsible for deleting when done </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="Reverb_8cpp_source.html#l00411">411</a> of file <a class="el" href="Reverb_8cpp_source.html">Reverb.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Reverb_8cpp_source.html#l00434">434</a> of file <a class="el" href="Reverb_8cpp_source.html">Reverb.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -867,7 +877,7 @@ Here is the caller graph for this function:</div>
 </div><div class="memdoc">
 <p>This method applies reverb to <a class="el" href="classTrack.html">Track</a> </p>
 
-<p class="definition">Definition at line <a class="el" href="Reverb_8cpp_source.html#l00379">379</a> of file <a class="el" href="Reverb_8cpp_source.html">Reverb.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Reverb_8cpp_source.html#l00402">402</a> of file <a class="el" href="Reverb_8cpp_source.html">Reverb.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -939,7 +949,7 @@ Here is the call graph for this function:</div>
 <p>This method applies the reverb to a source <a class="el" href="classTrack.html">Track</a> by calling the virtual function, do_reverb(SoundSample *inWave)</p>
 <dl class="section return"><dt>Returns</dt><dd>The original <a class="el" href="classTrack.html">Track</a> remains intact and untouched. The return is a reference to a NEW <a class="el" href="classTrack.html">Track</a>, which the caller is responsible for deleting when done </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="Reverb_8cpp_source.html#l00383">383</a> of file <a class="el" href="Reverb_8cpp_source.html">Reverb.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Reverb_8cpp_source.html#l00406">406</a> of file <a class="el" href="Reverb_8cpp_source.html">Reverb.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -1022,7 +1032,7 @@ Here is the caller graph for this function:</div>
 </div><div class="memdoc">
 <p>Whether all six echoes fade out (see echoFadesOut). </p>
 
-<p class="definition">Definition at line <a class="el" href="Reverb_8h_source.html#l00226">226</a> of file <a class="el" href="Reverb_8h_source.html">Reverb.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Reverb_8h_source.html#l00240">240</a> of file <a class="el" href="Reverb_8h_source.html">Reverb.h</a>.</p>
 
 </div>
 </div>
@@ -1054,7 +1064,7 @@ Here is the caller graph for this function:</div>
 </div><div class="memdoc">
 <p>Whether an echo with this comb gain and low-pass gain gets quieter each time it comes back. If not, the reverb never dies out and <a class="el" href="#aa6f4b3abeb52759de5b8f84de09c6be7">getDecay()</a> is not a usable length. </p>
 
-<p class="definition">Definition at line <a class="el" href="Reverb_8cpp_source.html#l00253">253</a> of file <a class="el" href="Reverb_8cpp_source.html">Reverb.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Reverb_8cpp_source.html#l00276">276</a> of file <a class="el" href="Reverb_8cpp_source.html">Reverb.cpp</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -1071,6 +1081,52 @@ Here is the caller graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="157,113,128,119,126,113,162,111"/>
 <area shape="rect" href="classReverb.html#af7cd1f214ec64221a690e4fb53a87770" title=" " alt="" coords="5,161,127,189"/>
 <area shape="poly" title=" " alt="" coords="226,120,108,163,106,158,224,115"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="aecb04525036c9e4b5a5564b64a3352ce" name="aecb04525036c9e4b5a5564b64a3352ce"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aecb04525036c9e4b5a5564b64a3352ce">&#9670;&#160;</a></span>fadeTime()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">float Reverb::fadeTime </td>
+          <td>(</td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>gain</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>delay</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>How long an echo that comes back every <code class="param">delay</code> seconds, each time <code class="param">gain</code> times as loud, takes to fade by 60 dB (in seconds). 0 for a gain that has no echo, or whose echoes never fade. </p>
+
+<p class="definition">Definition at line <a class="el" href="Reverb_8cpp_source.html#l00269">269</a> of file <a class="el" href="Reverb_8cpp_source.html">Reverb.cpp</a>.</p>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classReverb_aecb04525036c9e4b5a5564b64a3352ce_icgraph.png" border="0" usemap="#aclassReverb_aecb04525036c9e4b5a5564b64a3352ce_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassReverb_aecb04525036c9e4b5a5564b64a3352ce_icgraph" id="aclassReverb_aecb04525036c9e4b5a5564b64a3352ce_icgraph">
+<area shape="rect" title=" " alt="" coords="392,32,529,60"/>
+<area shape="rect" href="classReverb.html#a71e7a1b147f53162166caed04730641a" title=" " alt="" coords="175,32,344,60"/>
+<area shape="poly" title=" " alt="" coords="374,46,344,48,344,43,379,46"/>
+<area shape="rect" href="classReverb.html#a9dda18325ae72043bfb06e0b3377da8c" title=" " alt="" coords="5,5,127,33"/>
+<area shape="poly" title=" " alt="" coords="157,33,127,30,127,25,162,31"/>
+<area shape="rect" href="classReverb.html#aae078d70ce96505cc0b45218d4826044" title=" " alt="" coords="5,57,127,85"/>
+<area shape="poly" title=" " alt="" coords="157,59,127,66,126,61,162,59"/>
 </map>
 </div>
 
@@ -1094,7 +1150,7 @@ Here is the caller graph for this function:</div>
 <dl class="section return"><dt>Returns</dt><dd>decay time (in seconds)</dd></dl>
 <p>This method returns the delay (analogous to the hall size, and in units of seconds) that the reverberator is using </p>
 
-<p class="definition">Definition at line <a class="el" href="Reverb_8cpp_source.html#l00511">511</a> of file <a class="el" href="Reverb_8cpp_source.html">Reverb.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Reverb_8cpp_source.html#l00534">534</a> of file <a class="el" href="Reverb_8cpp_source.html">Reverb.cpp</a>.</p>
 
 </div>
 </div>
@@ -1115,7 +1171,7 @@ Here is the caller graph for this function:</div>
 <p>This returns a pointer to the envelope used for reverb. This is needed because partial.cpp requires it.</p>
 <p>This method returns a pointer to the reverb envelope </p>
 
-<p class="definition">Definition at line <a class="el" href="Reverb_8cpp_source.html#l00523">523</a> of file <a class="el" href="Reverb_8cpp_source.html">Reverb.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Reverb_8cpp_source.html#l00546">546</a> of file <a class="el" href="Reverb_8cpp_source.html">Reverb.cpp</a>.</p>
 
 </div>
 </div>
@@ -1136,7 +1192,7 @@ Here is the caller graph for this function:</div>
 <p>This method resets internal parameters in the reverberator to an initial state. The <a class="el" href="classReverb.html">Reverb</a> class relies on some filters with feedback and delay, thus the filters are partially dependent on old data sent to <a class="el" href="classReverb.html">Reverb</a>. In order to clear out the history in these filters, call Reverb::Reset before reusing a <a class="el" href="classReverb.html">Reverb</a> object</p>
 <p>This method resets the reverb unit. Comb-filters and all-pass filters are state-ful machines &ndash; meaning that use not only the parameter from the current call, but also the previous n parameters and combine them, in some fashion, to produce the current output. Thus two calls to reverb or a filter with identical parameters might not produce the same output, unless you call the <a class="el" href="#a8e5b74b8cd84a26019b3d4759c94bf3f">reset()</a> member to reset internal buffers. </p>
 
-<p class="definition">Definition at line <a class="el" href="Reverb_8cpp_source.html#l00327">327</a> of file <a class="el" href="Reverb_8cpp_source.html">Reverb.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Reverb_8cpp_source.html#l00350">350</a> of file <a class="el" href="Reverb_8cpp_source.html">Reverb.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -1161,6 +1217,62 @@ Here is the caller graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="249,20,220,22,220,17,255,19"/>
 <area shape="rect" href="classReverb.html#ac8dd1a7ca6f03d889159ff37ca98b546" title=" " alt="" coords="22,57,203,85"/>
 <area shape="poly" title=" " alt="" coords="266,71,204,74,204,69,272,71"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="a71e7a1b147f53162166caed04730641a" name="a71e7a1b147f53162166caed04730641a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a71e7a1b147f53162166caed04730641a">&#9670;&#160;</a></span>waitForEchoes()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Reverb::waitForEchoes </td>
+          <td>(</td>
+          <td class="paramtype">const float *</td>          <td class="paramname"><span class="paramname"><em>combGainList</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const float *</td>          <td class="paramname"><span class="paramname"><em>lpGainList</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>gainAllPass</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>delay</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Makes the tail at least as long as the echoes of these settings need to fade. The built-in settings of the simple reverb fade in time without it. </p>
+
+<p class="definition">Definition at line <a class="el" href="Reverb_8cpp_source.html#l00254">254</a> of file <a class="el" href="Reverb_8cpp_source.html">Reverb.cpp</a>.</p>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classReverb_a71e7a1b147f53162166caed04730641a_cgraph.png" border="0" usemap="#aclassReverb_a71e7a1b147f53162166caed04730641a_cgraph" loading="lazy" alt=""/></div>
+<map name="aclassReverb_a71e7a1b147f53162166caed04730641a_cgraph" id="aclassReverb_a71e7a1b147f53162166caed04730641a_cgraph">
+<area shape="rect" title=" " alt="" coords="5,5,175,33"/>
+<area shape="rect" href="classReverb.html#aecb04525036c9e4b5a5564b64a3352ce" title=" " alt="" coords="223,5,360,33"/>
+<area shape="poly" title=" " alt="" coords="175,17,210,19,204,19,175,22"/>
+</map>
+</div>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classReverb_a71e7a1b147f53162166caed04730641a_icgraph.png" border="0" usemap="#aclassReverb_a71e7a1b147f53162166caed04730641a_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassReverb_a71e7a1b147f53162166caed04730641a_icgraph" id="aclassReverb_a71e7a1b147f53162166caed04730641a_icgraph">
+<area shape="rect" title=" " alt="" coords="175,32,344,60"/>
+<area shape="rect" href="classReverb.html#a9dda18325ae72043bfb06e0b3377da8c" title=" " alt="" coords="5,5,127,33"/>
+<area shape="poly" title=" " alt="" coords="157,33,127,30,127,25,162,31"/>
+<area shape="rect" href="classReverb.html#aae078d70ce96505cc0b45218d4826044" title=" " alt="" coords="5,57,127,85"/>
+<area shape="poly" title=" " alt="" coords="157,59,127,66,126,61,162,59"/>
 </map>
 </div>
 
