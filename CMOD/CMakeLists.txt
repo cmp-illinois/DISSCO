@@ -127,6 +127,22 @@ if(BUILD_TESTING)
     # A few seconds; 60 s is still plenty. -- Tony Chai, 2026
     set_tests_properties(CMOD.Modifiers PROPERTIES TIMEOUT 60)
 
+    # Checks where Stereo, Multi-Pan and Polar place sounds and partials, and
+    # what the reverbs do to them, by running the real cmod
+    # program and measuring every channel it writes. -- Tony Chai, 2026
+    add_executable(CmodSpaceTests
+        tests/CmodSpaceTests.cpp
+    )
+    target_link_libraries(CmodSpaceTests PRIVATE ${SNDFILE_LIBRARY})
+    target_include_directories(CmodSpaceTests PRIVATE ${SNDFILE_INCLUDE_DIR})
+    target_compile_features(CmodSpaceTests PRIVATE cxx_std_20)
+    add_dependencies(CmodSpaceTests CMOD)
+    add_test(NAME CMOD.Space
+        COMMAND CmodSpaceTests $<TARGET_FILE:CMOD>
+    )
+    # A few seconds; 60 s is still plenty. -- Tony Chai, 2026
+    set_tests_properties(CMOD.Space PROPERTIES TIMEOUT 60)
+
     # Composes a 400-sound piece four times and checks the Seed decides the
     # piece. A few seconds in Release; 180 s leaves room for Debug
     # builds on CI. -- Tony Chai, 2026

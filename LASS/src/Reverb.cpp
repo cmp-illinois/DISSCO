@@ -27,6 +27,7 @@
 #include "AllPassFilter.h"
 #include "Reverb.h"
 #include "Types.h"
+#include <cmath>
 
 #ifdef __APPLE__
 #include <vecLib/vDSP.h>
@@ -244,6 +245,19 @@ void Reverb::ConstructorCommon(Envelope *percentReverbInput, float *combGainList
     alpha = static_cast<float>(max(alpha, combGainList[i]/(1.0 - lpGainList[i])));
   float T_r = static_cast<float>(-3.0 * delay / log(alpha));
   decay_duration = static_cast<float>(T_r*1.0);
+
+  for(i=0;i<REVERB_NUM_COMB_FILTERS;i++)
+    echoesFade = echoesFade && echoFadesOut(combGainList[i], lpGainList[i]);
+  allPassFades = std::abs(gainAllPass * (1 - gainAllPass * gainAllPass)) < 1;
+}
+
+bool Reverb::echoFadesOut(float combGain, float lpGain)
+{
+  // Each round trip multiplies the echo by at most comb / (1 - low-pass).
+  // From 0.9999 on, fading would take the better part of an hour. The
+  // comparisons are written so that "not a number" gains don't pass.
+  const float lp = std::abs(lpGain);
+  return lp < 1 && std::abs(combGain) / (1 - lp) < 0.9999f;
 }
 
 /**
