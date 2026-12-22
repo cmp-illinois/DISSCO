@@ -237,115 +237,42 @@ m_value_type& ExponentialInterpolatorIterator::next()
 }
 
 
-CubicSplineInterpolatorIterator::CubicSplineInterpolatorIterator()
-  : x0(-1), y0(-1), x3(0), y3(0)
-{
-}
-
 CubicSplineInterpolatorIterator* CubicSplineInterpolatorIterator::clone()
 {
     return new CubicSplineInterpolatorIterator(*this);
 }
 
-/*************************************************************************/
-// The ith cubic polynomial u_i(x) which connects (xi,yi) with slope
-// mi to (x_i+1,y_i+1) with slope m_i+1 as x ranges from xi to
-// x_i+1 is:
-//
-// u_i(x) = ai+bi(x-xi)+ci(x-xi)^2+di(x-xi)^3, where
-// ai = yi,
-// bi = mi,
-// ci = (3(y_i+1-yi)/(x_i+1-xi) - 2mi - m_i+1) / (x_i+1 - xi)
-// di = (mi + m_i+1 - 2(y_i+1 - yi)/(x_i+1 - xi)) / (x_i+1 - xi)^2
-//
-// In this function, we use:
-// mi = (y_i+1-y_i-1)/(x_i+1-x_i-1) for i=2,...,n-1 which is just the
-// average of the slopes surrounding a point, and for the ends:
-// m1 = (y2-y1)/(x2-x1), mn = (yn-y_n-1)/(xn-x_n-1)
-//
-// This is achieved by taking four (time,value) points and using them
-// to make the above calculations:  two points specifying the range,
-// and a point before and one after.
-/*************************************************************************/
+void CubicSplineInterpolatorIterator::append(const SplineCurve& curve, m_sample_count_type steps)
+{
+    InterpolatorIterator::append(0, 1, static_cast<m_value_type>(curve.from),
+                                 static_cast<m_value_type>(curve.to), steps);
+    curves_.push_back(curve);
+}
+
 m_value_type& CubicSplineInterpolatorIterator::next()
 {
-
-    if( queue_.empty() ) return value_;
-
-    Entry e = queue_.front();
-    // the line below is substituted by the line above --Ming-ching
-    //Entry& e = queue_.front();
-    queue_.pop_front();
-    int chk = 0;
-    if( queue_.empty() ) { chk = 1; }
-    else { // get the point ahead of the range since there are more
-           // entries in the queue
-      Entry& e2 = queue_.front();
-      x3 = e2.t_to_;
-      y3 = e2.v_to_;
-    }
-    queue_.push_front(e);
-
-    // we need this in the larger scope
-    m_time_type x1 = 0.0;
-    m_value_type y1 = 0.0;
-
-    if( ! stepsLeft_ ) // we're at the beginning of an entry, so just return
-                       // that value and set up the steps for the next
+    // Like the other two kinds, a segment gives its values at steps
+    // 0, 1, ... n-1 of its n steps, and one shorter than a sample gives its
+    // start value once.
+    while (stepsLeft_ == 0)
     {
-        stepsLeft_ = e.steps_;
-        value_ = e.v_from_;
-    }
-    else if (stepsLeft_ > 0)
-    {
-        stepsLeft_--;
-	x1 = e.t_from_;
-        m_time_type x2 = e.t_to_;
-        m_time_type x = (( ( x2 - x1 ) / e.steps_ ) * ( e.steps_ - stepsLeft_ )) + x1;
-        y1 = e.v_from_;
-	m_value_type y2 = e.v_to_;
-
-        // since we can't lookahead, just give the next points the end of
-        // the range's values
-        if( chk ) { x3 = x2; y3 = y2; }
-
-        m_value_type l_slp = (y2-y1)/(m_value_type)(x2-x1);
-
-        m_value_type m1;
-        if( x0 == -1 && y0 == -1 ) // front of queue
-          m1 = l_slp;
-        else
-          m1 = (y2-y0)/(m_value_type)(x2-x0);
-
-        m_value_type m2 = (y3-y1)/(x3-x1);
-
-        // our coefficients for the polynomial
-        m_value_type a = y1;
-        m_value_type b = m1;
-        m_value_type c = ((3*l_slp)-(2*m1)-m2)/(x2-x1);
-	m_value_type d = static_cast<m_value_type>((m1+m2-(2*l_slp))/(pow((x2-x1),2)));
-
-        m_value_type x_dif = x - x1;
-
-        // the polynomial
-        m_value_type ux = static_cast<m_value_type>(a + (b*x_dif) + (c*(pow(x_dif,2))) + (d*(pow(x_dif,3))));
-
-        value_ = ux;
-    }
-
-    if( ! stepsLeft_ ) {
-
-        // set the last point to the beginning of the current point
-        // as we move ahead
-        x0 = x1;
-	y0 = y1;
+        if (queue_.empty()) return value_;   // reading past the end
+        steps_ = queue_.front().steps_;
         queue_.pop_front();
-        if( queue_.empty() ) return value_;
-        e = queue_.front();
-        stepsLeft_ = e.steps_;
-        value_ = e.v_from_;
+        current_ = curves_.front();
+        curves_.pop_front();
+        step_ = 0;
+        if (steps_ <= 0)
+        {
+            value_ = static_cast<m_value_type>(current_.from);
+            return value_;
+        }
+        stepsLeft_ = steps_;
     }
 
+    value_ = static_cast<m_value_type>(current_.at(static_cast<double>(step_) / steps_));
+    step_++;
+    stepsLeft_--;
     return value_;
 }
 

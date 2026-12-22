@@ -26,6 +26,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef __INTERPOLATOR_ITERATOR_H
 #define __INTERPOLATOR_ITERATOR_H
 
+#include "SplineCurve.h"
+#include <deque>
 #include "StandardHeaders.h"
 
 #include "Types.h"
@@ -191,21 +193,23 @@ class ExponentialInterpolatorIterator : public InterpolatorIterator
 **/
 class CubicSplineInterpolatorIterator : public InterpolatorIterator
 {
- private:
-    m_time_type x0;
-    m_value_type y0;
-    m_time_type x3;
-    m_value_type y3;
-
  public:
-    /// constructor for the iterator
-    CubicSplineInterpolatorIterator();
-
     /// make a clone of the iterator
     CubicSplineInterpolatorIterator* clone();
 
+    /// add the next segment: its curve, and the number of values it gives
+    void append(const SplineCurve& curve, m_sample_count_type steps);
+
     /// get the next value in the iterator
     m_value_type& next();
+
+ private:
+    /// The curves of the entries in the queue, in the same order; the segment
+    /// being played, its number of steps, and how many of them were given.
+    std::deque<SplineCurve> curves_;
+    SplineCurve current_;
+    m_sample_count_type steps_ = 0;
+    m_sample_count_type step_ = 0;
 };
 
 //----------------------------------------------------------------------------//

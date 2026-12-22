@@ -689,6 +689,98 @@ void testValueRunsMatchGetValue()
         }
 }
 
+// The next tests are about 3.0's Spline segments, which are real curves (in 2.x
+// they play as straight lines). -- Tony Chai, 2026
+
+// 0 -> 1 -> 0 with a Spline on both sides: halfway up, a straight line would be
+// at 0.5 and the curve is at 0.625, because it bends towards the flat top.
+void testSplineIsACurveNotALine()
+{
+    const int rate = 10000;
+    Envelope hill = makeEnvelope({{0, 0}, {0.5f, 1}, {1, 0}}, CUBIC_SPLINE);
+    const std::vector<double> samples = playSamples(hill, 1, rate, rate);
+    require(samples.size() == static_cast<std::size_t>(rate), "too few samples");
+    const double expected[][2] = {{0, 0}, {0.125, 0.296875}, {0.25, 0.625}, {0.375, 0.890625},
+                                  {0.5, 1}, {0.625, 0.890625}, {0.75, 0.625}};
+    for (const auto& [time, value] : expected) {
+        expectNear(samples[static_cast<std::size_t>(time * rate)], value,
+                   "played value at " + text(time) + " s", 0.002);
+        expectNear(hill.getValue(static_cast<m_value_type>(time), 1), value,
+                   "getValue at " + text(time) + " s", 0.02);
+    }
+}
+
+// Neighboring Spline segments share their slope where they meet, so there is no
+// corner, whatever the lengths of the segments.
+void testSplineSegmentsMeetWithoutACorner()
+{
+    const int rate = 100000;
+    const std::vector<xy_point> points = {{0, 0.2f}, {0.1f, 0.9f}, {0.4f, 0.5f}, {0.55f, 0.7f}, {1, 0.4f}};
+    Envelope curve = makeEnvelope(points, CUBIC_SPLINE);
+    const std::vector<double> samples = playSamples(curve, 1, rate, rate);
+    require(samples.size() == static_cast<std::size_t>(rate), "too few samples");
+    for (std::size_t p = 1; p + 1 < points.size(); ++p) {
+        const int at = static_cast<int>(std::lround(points[p].x * rate)), step = 200;
+        const double before = (samples[at - 10] - samples[at - 10 - step]) * rate / step;
+        const double after = (samples[at + 10 + step] - samples[at + 10]) * rate / step;
+        expect(std::abs(before - after) < 0.5, "corner at " + text(points[p].x) + " s: slope "
+                                                   + text(before) + " before and " + text(after) + " after");
+    }
+}
+
+// The curve may rise above its points, but between points that are 0 or higher
+// it never goes below 0: a negative loudness or probability makes no sense.
+void testSplineNeverGoesBelowZero()
+{
+    const std::vector<std::vector<xy_point>> envelopes = {
+        {{0, 1}, {0.3f, 0}, {1, 0}},               // falls, then stays silent
+        {{0, 0}, {0.6f, 0}, {1, 1}},               // silent, then rises
+        {{0, 1}, {0.45f, 0.02f}, {0.5f, 0}, {1, 0.5f}},
+        {{0, 1}, {0.1f, 0.01f}, {0.9f, 0.01f}, {1, 1}},
+    };
+    for (std::size_t e = 0; e < envelopes.size(); ++e) {
+        Envelope curve = makeEnvelope(envelopes[e], CUBIC_SPLINE);
+        const std::vector<double> samples = playSamples(curve, 1, 10000, 10000);
+        require(!samples.empty(), "nothing was played");
+        const double lowest = *std::min_element(samples.begin(), samples.end());
+        expect(lowest >= 0, "envelope " + std::to_string(e + 1) + " goes down to " + text(lowest));
+    }
+}
+
+// The curve follows the real distances between the points. With a FIXED first
+// segment they change with the duration, and so does the curve, also when the
+// same envelope was used at another duration before.
+void testSplineFollowsTheRealLengths()
+{
+    const std::vector<xy_point> points = {{0, 0}, {0.5f, 1}, {1, 0}};
+    std::vector<envelope_segment> segments(2);
+    segments[0].interType = segments[1].interType = CUBIC_SPLINE;
+    segments[0].lengthType = FIXED;
+    segments[1].lengthType = FLEXIBLE;
+    Envelope curve(points, segments);
+    for (const float duration : {1.0f, 2.5f, 1.0f}) {
+        // From 0 to 1 in 0.5 s, then back to 0 in the rest of the time.
+        const double slopeAtTop = 0;    // (0 - 0) / duration
+        const double first = 0.5 * (1 + 0.5 * (3 - 2 - slopeAtTop + 0.5 * (1 + slopeAtTop - 2)));
+        expectNear(curve.getValue(0.25f, duration), first,
+                   "getValue halfway up, duration " + text(duration), 0.02);
+        const std::vector<double> samples = playSamples(curve, duration, 1000, static_cast<int>(duration * 1000));
+        require(samples.size() > 500, "too few samples");
+        expectNear(samples[250], first, "played halfway up, duration " + text(duration), 0.005);
+    }
+    // Uneven heights, so the slope at the top depends on the second length.
+    Envelope uneven({{0, 0}, {0.5f, 1}, {1, 2}}, segments);
+    double before = -1;
+    for (const float duration : {1.0f, 3.0f}) {
+        const double topSlope = 2.0 / duration * 0.5;   // over the first segment
+        const double halfway = 0.5 * (1 + 0.5 * (3 - 2 - topSlope + 0.5 * (1 + topSlope - 2)));
+        expectNear(uneven.getValue(0.25f, duration), halfway,
+                   "uneven heights, duration " + text(duration), 0.02);
+        expect(std::abs(before - halfway) > 0.05, "the two durations should give different curves");
+        before = halfway;
+    }
+}
+
 // A copy of a playback iterator continues from the same place as the
 // original, and the two then play independently (and both can be destroyed).
 void testCopiedIteratorContinuesIndependently()
@@ -978,6 +1070,10 @@ int main()
     runTest("testValueIteratorMatchesGetValue", testValueIteratorMatchesGetValue, failedTests);
     runTest("testIteratorFillMatchesNext", testIteratorFillMatchesNext, failedTests);
     runTest("testValueRunsMatchGetValue", testValueRunsMatchGetValue, failedTests);
+    runTest("testSplineIsACurveNotALine", testSplineIsACurveNotALine, failedTests);
+    runTest("testSplineSegmentsMeetWithoutACorner", testSplineSegmentsMeetWithoutACorner, failedTests);
+    runTest("testSplineNeverGoesBelowZero", testSplineNeverGoesBelowZero, failedTests);
+    runTest("testSplineFollowsTheRealLengths", testSplineFollowsTheRealLengths, failedTests);
     runTest("testCopiedIteratorContinuesIndependently", testCopiedIteratorContinuesIndependently, failedTests);
     runTest("testScaleMultipliesEveryPoint", testScaleMultipliesEveryPoint, failedTests);
     runTest("testMaxValueOfANegativeEnvelope", testMaxValueOfANegativeEnvelope, failedTests);

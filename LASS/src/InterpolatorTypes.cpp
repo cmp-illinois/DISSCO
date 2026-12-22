@@ -201,7 +201,7 @@ Iterator<m_value_type> CubicSplineInterpolator::valueIterator()
     // special case for zero entries:
     if (entries_.size() == 0)
     {
-        csii->append(0,0,0,0,long( getDuration() * getSamplingRate() ));
+        csii->append(SplineCurve(),long( getDuration() * getSamplingRate() ));
         return Iterator<m_value_type>(csii);
     }
 
@@ -215,31 +215,25 @@ Iterator<m_value_type> CubicSplineInterpolator::valueIterator()
     m_time_type maxTime = entries_.back().time_;
     m_value_type mySamplingRate = (getDuration() / maxTime) * getSamplingRate();
 
-    // grab the first value:
-    m_value_type lastValue = entries_[0].value_;
-    m_time_type lastTime = entries_[0].time_;
-
     // special case for only one entry:
     if (entries_.size() == 1)
     {
-        csii->append(lastTime,lastTime,lastValue,lastValue,long( getDuration() * getSamplingRate() ));
+        const double value = entries_[0].value_;
+        csii->append(SplineCurve{value, value, 0, 0}, long( getDuration() * getSamplingRate() ));
     }
 
-    for (size_t i = 1; i < entries_.size(); i++)
+    vector<double> times, values;
+    for (const InterpolatorEntry& entry : entries_)
     {
-        // get the next entry:
-        InterpolatorEntry& csie = entries_[i];
-
-        // convert this entry into a CubicSplineInterpolatorIterator::Entry
-        m_time_type timeDiff = csie.time_ - lastTime;
+        times.push_back(entry.time_);
+        values.push_back(entry.value_);
+    }
+    for (size_t i = 0; i + 1 < entries_.size(); i++)
+    {
+        m_time_type timeDiff = entries_[i + 1].time_ - entries_[i].time_;
         m_sample_count_type steps = (m_sample_count_type) (timeDiff * mySamplingRate);
-        // and add it to the iterator:
-        csii->append(lastTime,csie.time_,lastValue, csie.value_, steps);
-
-        // update values:
-        lastValue = csie.value_;
-        lastTime = csie.time_;
-
+        csii->append(curve_ && entries_.size() == 2 ? *curve_ : SplineCurve::between(times, values, i),
+                     steps);
     }
 
     // wrap the abstract iterator as an iterator and return:

@@ -10,6 +10,7 @@
 #include <cmath>
 
 #include "../utilities.hpp"
+#include "../../LASS/src/SplineCurve.h"
 
 /**
  * @brief Constructor: set up state, enable mouse tracking, and build context menu
@@ -145,6 +146,24 @@ void EnvLibDrawingArea::setActiveNodeCoordinate(const QString& _x, const QString
 }
 
 /**
+ * @brief The curve cmod plays for a Spline segment (see LASS's SplineCurve.h)
+ * @param envelope  the envelope the segment belongs to
+ * @param segment   the segment
+ */
+static SplineCurve splineCurve(const EnvelopeLibraryEntry* envelope, const EnvLibEntrySeg* segment)
+{
+    std::vector<double> times, values;
+    std::size_t index = 0;
+    for (auto* node = envelope->head; node;
+         node = node->rightSeg ? node->rightSeg->rightNode : nullptr) {
+        if (node == segment->leftNode) index = times.size();
+        times.push_back(node->x);
+        values.push_back(node->y);
+    }
+    return SplineCurve::between(times, values, index);
+}
+
+/**
  * @brief Recompute upperY/lowerY based on envelope data
  * @param _envelope  envelope to analyze
  */
@@ -157,6 +176,11 @@ void EnvLibDrawingArea::adjustBoundary(EnvelopeLibraryEntry* _envelope)
     for (auto* node = _envelope->head; node;
          node = node->rightSeg ? node->rightSeg->rightNode : nullptr) {
         maxVal = qMax(maxVal, node->y);
+        // A Spline segment can rise a little above its points.
+        if (node->rightSeg && node->rightSeg->segmentType == envSegmentTypeSpline) {
+            const SplineCurve curve = splineCurve(_envelope, node->rightSeg);
+            for (int i = 1; i < 32; ++i) maxVal = qMax(maxVal, curve.at(i / 32.0));
+        }
     }
     upperY = maxVal;
     lowerY = 0.0;
@@ -310,8 +334,18 @@ void EnvLibDrawingArea::paintEvent(QPaintEvent* event)
             double final_exp_term = (1.0 - pow(base, finalI * alpha)) / (1.0 - pow(base, alpha));
             painter.drawLine(QPointF(tempx, starty + (endy - starty) * final_exp_term), 
                            QPointF(endx, endy));
+        } else if (seg->segmentType == envSegmentTypeSpline) {
+            const SplineCurve curve = splineCurve(env, seg);
+            const int steps = qMax(1, static_cast<int>(std::abs(x2 - x1) / 2));
+            QPolygonF points;
+            for (int i = 0; i <= steps; ++i) {
+                const double part = static_cast<double>(i) / steps;
+                points << nodePosition(L->x + (R->x - L->x) * part, curve.at(part));
+            }
+            painter.setBrush(Qt::NoBrush);
+            painter.drawPolyline(points);
         } else {
-            // Draw straight line for linear and spline segments
+            // Draw straight line for linear segments
             painter.drawLine(QPointF(x1,y1), QPointF(x2,y2));
         }
 

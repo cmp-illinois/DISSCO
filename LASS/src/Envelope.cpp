@@ -283,10 +283,15 @@ void Envelope::buildValueTables()
     const int count = static_cast<int>(segments_.size() - 1);
     valueTables_.resize(count);
     for (int segment = 0; segment < count; ++segment) {
+        if (getSegmentInterpolationType(segment) == CUBIC_SPLINE) {
+            const SplineCurve curve = splineCurve(segment);
+            for (std::size_t k = 0; k < valueTables_[segment].size(); ++k)
+                valueTables_[segment][k] = static_cast<m_value_type>(curve.at(k / 100.0));
+            continue;
+        }
         std::unique_ptr<Interpolator> interp;
         switch (getSegmentInterpolationType(segment)) {
         case EXPONENTIAL: interp = std::make_unique<ExponentialInterpolator>(); break;
-        case CUBIC_SPLINE: interp = std::make_unique<CubicSplineInterpolator>(); break;
         default: interp = std::make_unique<LinearInterpolator>(); break;
         }
         interp->setSamplingRate(100);
@@ -298,6 +303,20 @@ void Envelope::buildValueTables()
             value = iterator.next();
     }
     valueTablesBuilt_ = true;
+}
+
+SplineCurve Envelope::splineCurve(int segment) const
+{
+    // 3.0: a Spline segment was drawn from its own two points only, which is
+    // a straight line. The curve needs the points before and after it too, at
+    // their real distances: FIXED and FLEXIBLE lengths change with the
+    // duration. -- Tony Chai, 2026
+    std::vector<double> times{0}, values;
+    for (const envelope_segment& point : segments_)
+        values.push_back(point.y);
+    for (std::size_t i = 0; i + 1 < segments_.size(); ++i)
+        times.push_back(times.back() + generatedSegmentLengths_.at(i));
+    return SplineCurve::between(times, values, segment);
 }
 
 void Envelope::invalidateValueCache()
@@ -767,6 +786,10 @@ void Envelope::generateLengths(m_time_type totalLength)
     lastSearchX_ = -1;
     lastSearchCurrent_ = 0;
     lastSearchIndex_ = 0;
+    // The curves of Spline segments depend on the lengths.
+    for (const envelope_segment& segment : segments_)
+        if (segment.interType == CUBIC_SPLINE)
+            valueTablesBuilt_ = false;
 
 	int iNumSegments = static_cast<int>(segments_.size() - 1);
 	double dTotalFixedLength = 0;
@@ -876,8 +899,12 @@ void Envelope::addInterpolators(m_rate_type rate)
 		      break;
 
 		  case CUBIC_SPLINE:
-		      interpolators_.push_back(std::make_unique<CubicSplineInterpolator>());
+		  {
+		      auto spline = std::make_unique<CubicSplineInterpolator>();
+		      spline->setCurve(splineCurve(iIndex));
+		      interpolators_.push_back(std::move(spline));
 		      break;
+		  }
 
 		  default:
 		      interpolators_.push_back(std::make_unique<LinearInterpolator>());

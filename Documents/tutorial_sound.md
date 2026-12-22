@@ -455,7 +455,7 @@ The graph expands to include all nodes, including endpoints, and holds its scale
 | Segment choice | Behavior and graph appearance |
 | --- | --- |
 | **Linear** | Straight interpolation; blue. |
-| **Spline** | Spline interpolation in the rendered sound. The current green graph preview is straight, so it does not display the rendered curvature. |
+| **Spline** | A smooth curve that goes through every point. Its shape also depends on the points before and after the segment, and it can rise a little above the highest point. It never goes below 0 between points that are 0 or higher. |
 | **Exponential** | J-shaped rise or L-shaped fall; red. |
 | **Flexible** | Stretches to fit the sound/event; thick line. |
 | **Fixed** | Preserves the specified length of a segment; thin line. |

@@ -344,6 +344,9 @@ private:
   vector<std::array<m_value_type, 101>> valueTables_;
   bool valueTablesBuilt_ = false;
   void buildValueTables();
+
+  // The curve of a Spline segment, for the lengths generated last.
+  SplineCurve splineCurve(int segment) const;
   void invalidateValueCache();
 
   // Retain the PRE-overshoot-correction prefix sum so forward queries preserve

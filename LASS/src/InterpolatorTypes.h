@@ -28,6 +28,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 //----------------------------------------------------------------------------//
 
+#include "SplineCurve.h"
+#include <optional>
 #include "Types.h"
 #include "InterpolatorIterator.h"
 #include "Interpolator.h"
@@ -130,6 +132,14 @@ public:
     CubicSplineInterpolator* clone();
 
     /**
+    *	Sets the curve between the two entries of this interpolator. An
+    *	Envelope makes one interpolator for each segment, and its curve also
+    *	depends on the points outside the segment. Without this, the curves are
+    *	worked out from the entries alone.
+    **/
+    void setCurve(const SplineCurve& curve) { curve_ = curve; }
+
+    /**
     *	This creates an iterator over CubicSplineInterpolators.
     *	\return An iterator
     **/
@@ -140,6 +150,9 @@ public:
     *	\return The interpolation type
     **/
     virtual interpolation_type getType();
+
+private:
+    std::optional<SplineCurve> curve_;
 };
 
 //----------------------------------------------------------------------------//
