@@ -452,6 +452,12 @@ CmodRun runCmod(const std::string& project)
 #endif
     std::string command = "\"" + cmodProgram.string() + "\" \"" + projectFile.string()
         + "\" > \"" + log.string() + "\" 2>&1" + noInput;
+#ifdef __linux__
+    // A wrong number can make cmod write a score of many gigabytes. With a
+    // limit of 4 GB it stops with an error, and the test says what failed;
+    // without one the whole CI machine ran out of memory.
+    command = "ulimit -v 4000000; " + command;
+#endif
     CmodRun run;
 #ifdef _WIN32
     command = "\"" + command + "\""; // cmd.exe strips one outer pair of quotes

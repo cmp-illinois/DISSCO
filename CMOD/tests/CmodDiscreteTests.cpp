@@ -487,10 +487,10 @@ void testPreviousChildEndTime()
             ends.emplace_back();
             previous.emplace_back();
         } else if (section == "EDU" && !ends.empty()) {
-            if (const auto value = numberAfter("Start"))
-                start = static_cast<int>(*value);
-            else if (const auto value = numberAfter("Duration"))
-                ends.back().push_back(start + static_cast<int>(*value));
+            if (const auto placedAt = numberAfter("Start"))
+                start = static_cast<int>(*placedAt);
+            else if (const auto length = numberAfter("Duration"))
+                ends.back().push_back(start + static_cast<int>(*length));
         } else if (!previous.empty()) {
             if (const auto loudness = numberAfter("Loudness"))
                 previous.back().push_back(static_cast<int>(std::lround((*loudness - 1) * 10)));
