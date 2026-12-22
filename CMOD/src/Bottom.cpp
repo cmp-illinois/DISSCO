@@ -738,6 +738,11 @@ list<Note> Bottom::getNotes() {
 
 float Bottom::computeBaseFreq() {
 
+  // Bug fix: only Equal Temperament sets wellTempPitch, so for a Continuum or
+  // Fundamental frequency buildNote read a value that was never set. When it
+  // was above 0, the note got that wrong pitch in the score, or cmod hung
+  // writing millions of octave marks.
+  wellTempPitch = 0;
   float baseFreqResult;
   pugi::xml_node freqFlagElement = frequencyElement.child("FrequencyFlag");
   pugi::xml_node continuumFlagElement = frequencyElement.child("FrequencyContinuumFlag");

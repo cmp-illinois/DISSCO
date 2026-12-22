@@ -966,6 +966,19 @@ EventSpec topOfNoteBottoms(const std::string& bottoms, const std::string& bottom
     return top;
 }
 
+// A frequency in Hz gives the note the nearest pitch: 440 Hz is A4, 57
+// semitones above C0. The pitch used to come from a value that was never set.
+void testNotePitchFromHertz()
+{
+    const CmodRun run = composeScore(projectXml({topOfNoteBottoms("8"), noteBottom("n1")}, 1,
+                                                "0", noteXml("no0"), true));
+    const ReportNode report = parseParticel(run.particel);
+    std::vector<double> pitches;
+    for (const ReportNode* note : findAll(report, "Note"))
+        pitches.push_back(number(note->property("Pitch Number")));
+    expectValues(pitches, std::vector<double>(8, 57), "pitch numbers of 8 notes at 440 Hz");
+}
+
 // The marks checked on a Note object are printed on every note made from
 // it. A name DISSCO can't print (+8va, -8va, a typo) is left out with one
 // warning per name; "null", an old checkbox meaning "no mark", is ignored.
@@ -1349,6 +1362,7 @@ int main(int argc, char** argv)
     runTest("comparison next to a function", testComparisonNextToFunction, failedTests);
     runTest("note Bottom ignores its modifier settings", testNoteBottomIgnoresModifierSettings,
             failedTests);
+    runTest("note pitch from a frequency in Hz", testNotePitchFromHertz, failedTests);
     runTest("Note object marks", testNoteObjectMarks, failedTests);
     runTest("mark table, per note", testMarkTablePerNote, failedTests);
     runTest("mark table, once per Bottom", testMarkTablePerBottom, failedTests);
