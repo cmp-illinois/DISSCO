@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['entries_5f_0',['entries_',['../classInterpolator.html#aeda90479baaa21dbffd66212b54c5f3f',1,'Interpolator']]],
-  ['envlib_1',['envlib',['../Envelope_8cpp.html#ad33a52ccf6fd5efe66b4aa08080fbfa8',1,'Envelope.cpp']]]
+  ['intertype_0',['interType',['../structenvelope__segment.html#aac5fe4106fab37797d81c3c868756a11',1,'envelope_segment::interType'],['../structenv__seg.html#ad18fc8dbc65e44b49c8b672ea9c5f625',1,'env_seg::interType']]]
 ];

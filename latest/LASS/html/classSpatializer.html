@@ -100,7 +100,6 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a66c634b61bd59f6afaeeb8fd46350525" id="r_a66c634b61bd59f6afaeeb8fd46350525"><td class="memItemLeft" align="right" valign="top">virtual <a class="el" href="classMultiTrack.html">MultiTrack</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a66c634b61bd59f6afaeeb8fd46350525">spatialize_MultiTrack</a> (<a class="el" href="classMultiTrack.html">MultiTrack</a> &amp;t, int numTracks, <a class="el" href="Types_8h.html#a49c1579ca4315701997c706bf4da7924">m_sample_count_type</a> sampleCount, <a class="el" href="Types_8h.html#ab7c593a9f05c6e76fb8e2c140c0bb92d">m_rate_type</a> samplingRate=DEFAULT_SAMPLING_RATE)</td></tr>
 <tr class="memitem:a1c1d4de3f92275fd87e75146ff763654" id="r_a1c1d4de3f92275fd87e75146ff763654"><td class="memItemLeft" align="right" valign="top">virtual <a class="el" href="classSpatializer.html">Spatializer</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1c1d4de3f92275fd87e75146ff763654">clone</a> ()</td></tr>
 <tr class="memitem:ada9e6f2bdf61fcd779fea15ddf444936" id="r_ada9e6f2bdf61fcd779fea15ddf444936"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ada9e6f2bdf61fcd779fea15ddf444936">print</a> ()</td></tr>
-<tr class="memitem:adc52c47a80728decfe4c953173ab48c5" id="r_adc52c47a80728decfe4c953173ab48c5"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adc52c47a80728decfe4c953173ab48c5">xml_print</a> (ofstream &amp;xmlOutput)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>A <a class="el" href="classSpatializer.html">Spatializer</a> is a definition of an object that will spatalize (move around in space; this is a generalization of panning) a single sound over multiple channels. The default action of this spatializer will evenly distribute the sound over the requested number of channels. Each <a class="el" href="classSpatializer.html">Spatializer</a> must be dynamic enough to allow spatialization to a number of different channels specified at run-time. </p><dl class="section author"><dt>Author</dt><dd>Braden Kowitz </dd></dl>
@@ -366,36 +365,6 @@ Here is the caller graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="224,28,195,30,195,25,230,27"/>
 </map>
 </div>
-
-</div>
-</div>
-<a id="adc52c47a80728decfe4c953173ab48c5" name="adc52c47a80728decfe4c953173ab48c5"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#adc52c47a80728decfe4c953173ab48c5">&#9670;&#160;</a></span>xml_print()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">void Spatializer::xml_print </td>
-          <td>(</td>
-          <td class="paramtype">ofstream &amp;</td>          <td class="paramname"><span class="paramname"><em>xmlOutput</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel virtual">virtual</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-<dl class="deprecated"><dt><b><a class="el" href="deprecated.html#_deprecated000033">Deprecated</a></b></dt><dd></dd></dl>
-
-<p>Reimplemented in <a class="el" href="classMultiPan.html#ad3b4117335cc57d4fe3f71fc82678315">MultiPan</a>, and <a class="el" href="classPan.html#a4fff5f20ea8ea69880ac9ec5ba53ed53">Pan</a>.</p>
-
-<p class="definition">Definition at line <a class="el" href="Spatializer_8cpp_source.html#l00093">93</a> of file <a class="el" href="Spatializer_8cpp_source.html">Spatializer.cpp</a>.</p>
 
 </div>
 </div>

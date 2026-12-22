@@ -76,7 +76,6 @@ $(function() {
 <a href="#pub-types">Public Types</a> &#124;
 <a href="#pub-methods">Public Member Functions</a> &#124;
 <a href="#pub-static-methods">Static Public Member Functions</a> &#124;
-<a href="#pub-attribs">Public Attributes</a> &#124;
 <a href="classScore-members.html">List of all members</a>  </div>
   <div class="headertitle"><div class="title">Score Class Reference</div></div>
 </div><!--header-->
@@ -116,17 +115,12 @@ Public Member Functions</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
 <tr class="memitem:a3ff72970d4db2ac8c71a48ad77e980d5" id="r_a3ff72970d4db2ac8c71a48ad77e980d5"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3ff72970d4db2ac8c71a48ad77e980d5">manageClipping</a> (<a class="el" href="classMultiTrack.html">MultiTrack</a> *mt, <a class="el" href="#a6daea7ead2f1a0f0e1d9c031449f8bd3">ClippingManagementMode</a> mode)</td></tr>
-</table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
-Public Attributes</h2></td></tr>
-<tr class="memitem:a8417662acbea071c5e68f1fef4b6348a" id="r_a8417662acbea071c5e68f1fef4b6348a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="StandardHeaders_8h.html#a2df73213157e2a7a5a5e0bc536e1a1c6">DISSCO_HASHMAP</a>&lt; <a class="el" href="Types_8h.html#abbde631f57b45e3eff4637d62a3717d5">m_xml_id_type</a>, <a class="el" href="classReverb.html">Reverb</a> * &gt; *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8417662acbea071c5e68f1fef4b6348a">reverbHash</a></td></tr>
-<tr class="memitem:a543a3c9015a4b96b0108ff7cf5e5757c" id="r_a543a3c9015a4b96b0108ff7cf5e5757c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="StandardHeaders_8h.html#a2df73213157e2a7a5a5e0bc536e1a1c6">DISSCO_HASHMAP</a>&lt; <a class="el" href="Types_8h.html#abbde631f57b45e3eff4637d62a3717d5">m_xml_id_type</a>, <a class="el" href="classDynamicVariable.html">DynamicVariable</a> * &gt; *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a543a3c9015a4b96b0108ff7cf5e5757c">dvHash</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>A <a class="el" href="classScore.html">Score</a> simply consists of a collection of Sounds. In addition to this, it provides functionality for managing clipping in a piece. </p><dl class="section author"><dt>Author</dt><dd>Braden Kowitz</dd></dl>
 <p>Update May 2013 by Ming-ching: <a class="el" href="classScore.html">Score</a> is now responsible for lauching multi-threaded rendering and the final mix down. </p>
 
-<p class="definition">Definition at line <a class="el" href="Score_8h_source.html#l00064">64</a> of file <a class="el" href="Score_8h_source.html">Score.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Score_8h_source.html#l00062">62</a> of file <a class="el" href="Score_8h_source.html">Score.h</a>.</p>
 </div><a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Member Enumeration Documentation</h2>
 <a id="a6daea7ead2f1a0f0e1d9c031449f8bd3" name="a6daea7ead2f1a0f0e1d9c031449f8bd3"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a6daea7ead2f1a0f0e1d9c031449f8bd3">&#9670;&#160;</a></span>ClippingManagementMode</h2>
@@ -171,7 +165,7 @@ Public Attributes</h2></td></tr>
 </td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="Score_8h_source.html#l00151">151</a> of file <a class="el" href="Score_8h_source.html">Score.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Score_8h_source.html#l00149">149</a> of file <a class="el" href="Score_8h_source.html">Score.h</a>.</p>
 
 </div>
 </div>
@@ -538,7 +532,7 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 <p>Called by the working threads to determine if they need to update the duration of the <a class="el" href="classMultiTrack.html">MultiTrack</a> objects currently in use. </p>
 
-<p class="definition">Definition at line <a class="el" href="Score_8h_source.html#l00105">105</a> of file <a class="el" href="Score_8h_source.html">Score.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Score_8h_source.html#l00103">103</a> of file <a class="el" href="Score_8h_source.html">Score.h</a>.</p>
 
 </div>
 </div>
@@ -566,7 +560,7 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 <p>This function is called by the working threads to test if CMOD has finished adding sounds to the score. If vector&lt;Sound*&gt; sounds has size 0 and doneGettingSoundObjects is true, the working thread returns. </p>
 
-<p class="definition">Definition at line <a class="el" href="Score_8h_source.html#l00089">89</a> of file <a class="el" href="Score_8h_source.html">Score.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Score_8h_source.html#l00087">87</a> of file <a class="el" href="Score_8h_source.html">Score.h</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -757,7 +751,7 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 <p>Render every sound added from now on with private random streams derived from <span class="tt">seed</span> and the sound's place in the score (see <a class="el" href="RenderRandom_8h.html">RenderRandom.h</a>), instead of the global rand() stream that CMOD also composes with. The same project and seed then give the same audio at any thread count. Call before the first <a class="el" href="#a21eb4c3d1a905b6a64f4121805a271a7">add()</a>. </p>
 
-<p class="definition">Definition at line <a class="el" href="Score_8h_source.html#l00196">196</a> of file <a class="el" href="Score_8h_source.html">Score.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Score_8h_source.html#l00194">194</a> of file <a class="el" href="Score_8h_source.html">Score.h</a>.</p>
 
 </div>
 </div>
@@ -783,43 +777,6 @@ Here is the call graph for this function:</div>
 </dl>
 
 <p class="definition">Definition at line <a class="el" href="Score_8cpp_source.html#l00453">453</a> of file <a class="el" href="Score_8cpp_source.html">Score.cpp</a>.</p>
-
-</div>
-</div>
-<a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
-<a id="a543a3c9015a4b96b0108ff7cf5e5757c" name="a543a3c9015a4b96b0108ff7cf5e5757c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a543a3c9015a4b96b0108ff7cf5e5757c">&#9670;&#160;</a></span>dvHash</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="StandardHeaders_8h.html#a2df73213157e2a7a5a5e0bc536e1a1c6">DISSCO_HASHMAP</a>&lt;<a class="el" href="Types_8h.html#abbde631f57b45e3eff4637d62a3717d5">m_xml_id_type</a>, <a class="el" href="classDynamicVariable.html">DynamicVariable</a> *&gt;* Score::dvHash</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="Score_8h_source.html#l00231">231</a> of file <a class="el" href="Score_8h_source.html">Score.h</a>.</p>
-
-</div>
-</div>
-<a id="a8417662acbea071c5e68f1fef4b6348a" name="a8417662acbea071c5e68f1fef4b6348a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8417662acbea071c5e68f1fef4b6348a">&#9670;&#160;</a></span>reverbHash</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="StandardHeaders_8h.html#a2df73213157e2a7a5a5e0bc536e1a1c6">DISSCO_HASHMAP</a>&lt;<a class="el" href="Types_8h.html#abbde631f57b45e3eff4637d62a3717d5">m_xml_id_type</a>, <a class="el" href="classReverb.html">Reverb</a> *&gt;* Score::reverbHash</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-<dl class="deprecated"><dt><b><a class="el" href="deprecated.html#_deprecated000027">Deprecated</a></b></dt><dd>This outputs an XML representation of the object to STDOUT</dd></dl>
-<dl class="deprecated"><dt><b><a class="el" href="deprecated.html#_deprecated000028">Deprecated</a></b></dt><dd></dd></dl>
-<dl class="deprecated"><dt><b><a class="el" href="deprecated.html#_deprecated000029">Deprecated</a></b></dt><dd></dd></dl>
-<dl class="deprecated"><dt><b><a class="el" href="deprecated.html#_deprecated000030">Deprecated</a></b></dt><dd></dd></dl>
-
-<p class="definition">Definition at line <a class="el" href="Score_8h_source.html#l00230">230</a> of file <a class="el" href="Score_8h_source.html">Score.h</a>.</p>
 
 </div>
 </div>

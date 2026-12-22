@@ -88,11 +88,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:aab0fa9293c6ebd9d66e8dc27c6914bb4 template"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aab0fa9293c6ebd9d66e8dc27c6914bb4">registerType</a> (bool inMenu=true)</td></tr>
 <tr class="memitem:a6acbb8dcfe26417c8f9362dd80cdaf4c" id="r_a6acbb8dcfe26417c8f9362dd80cdaf4c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6acbb8dcfe26417c8f9362dd80cdaf4c">registerOldXmlName</a> (const QString &amp;oldXmlName, <a class="el" href="lassie_8hpp.html#a3b22db4d0c717ee8d4c739478f654744">CMODFunction</a> id)</td></tr>
 <tr class="memitem:a6bab99d477293332677ab3399c6f17a2" id="r_a6bab99d477293332677ab3399c6f17a2"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classFunctionWidget.html">FunctionWidget</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6bab99d477293332677ab3399c6f17a2">create</a> (<a class="el" href="lassie_8hpp.html#a3b22db4d0c717ee8d4c739478f654744">CMODFunction</a> id) const</td></tr>
-<tr class="memitem:a388f31e6b7566fed0c18b3fdd28e83fb" id="r_a388f31e6b7566fed0c18b3fdd28e83fb"><td class="memItemLeft" align="right" valign="top"><a class="el" href="lassie_8hpp.html#a3b22db4d0c717ee8d4c739478f654744">CMODFunction</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a388f31e6b7566fed0c18b3fdd28e83fb">idFromXmlName</a> (const QString &amp;<a class="el" href="#a013c0c98cabdd49fd2d463ff0d473e7c">xmlName</a>) const</td></tr>
+<tr class="memitem:a388f31e6b7566fed0c18b3fdd28e83fb" id="r_a388f31e6b7566fed0c18b3fdd28e83fb"><td class="memItemLeft" align="right" valign="top"><a class="el" href="lassie_8hpp.html#a3b22db4d0c717ee8d4c739478f654744">CMODFunction</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a388f31e6b7566fed0c18b3fdd28e83fb">idFromXmlName</a> (const QString &amp;xmlName) const</td></tr>
 <tr class="memitem:ae9a48486250de5b6b7312bf94172c0a5" id="r_ae9a48486250de5b6b7312bf94172c0a5"><td class="memItemLeft" align="right" valign="top">QList&lt; <a class="el" href="lassie_8hpp.html#a3b22db4d0c717ee8d4c739478f654744">CMODFunction</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae9a48486250de5b6b7312bf94172c0a5">functionsFor</a> (<a class="el" href="lassie_8hpp.html#ae2c60d9441531af374b18eeaf728ed99">FunctionReturnType</a> returnType) const</td></tr>
-<tr class="memitem:a013c0c98cabdd49fd2d463ff0d473e7c" id="r_a013c0c98cabdd49fd2d463ff0d473e7c"><td class="memItemLeft" align="right" valign="top">QString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a013c0c98cabdd49fd2d463ff0d473e7c">xmlName</a> (<a class="el" href="lassie_8hpp.html#a3b22db4d0c717ee8d4c739478f654744">CMODFunction</a> id) const</td></tr>
 <tr class="memitem:a5f2a5d83da70c2d9547bcce931b69dbc" id="r_a5f2a5d83da70c2d9547bcce931b69dbc"><td class="memItemLeft" align="right" valign="top">QString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5f2a5d83da70c2d9547bcce931b69dbc">displayName</a> (<a class="el" href="lassie_8hpp.html#a3b22db4d0c717ee8d4c739478f654744">CMODFunction</a> id) const</td></tr>
-<tr class="memitem:ac66cdead7f70ffdd3432d408fe64ad29" id="r_ac66cdead7f70ffdd3432d408fe64ad29"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac66cdead7f70ffdd3432d408fe64ad29">isRegistered</a> (<a class="el" href="lassie_8hpp.html#a3b22db4d0c717ee8d4c739478f654744">CMODFunction</a> id) const</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
@@ -144,7 +142,7 @@ Static Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="FunctionRegistry_8cpp_source.html#l00034">34</a> of file <a class="el" href="FunctionRegistry_8cpp_source.html">FunctionRegistry.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="FunctionRegistry_8cpp_source.html#l00029">29</a> of file <a class="el" href="FunctionRegistry_8cpp_source.html">FunctionRegistry.cpp</a>.</p>
 
 </div>
 </div>
@@ -185,16 +183,6 @@ Static Public Member Functions</h2></td></tr>
 <p>Look up a function id by its XML <span class="tt">&lt;Name&gt;</span> tag. Returns <a class="el" href="lassie_8hpp.html#a3b22db4d0c717ee8d4c739478f654744ad246f3023ba957e7670c213fb2ad7d80">CMODFunction::NOT_A_FUNCTION</a> if no registered type uses that tag. </p>
 
 <p class="definition">Definition at line <a class="el" href="FunctionRegistry_8cpp_source.html#l00014">14</a> of file <a class="el" href="FunctionRegistry_8cpp_source.html">FunctionRegistry.cpp</a>.</p>
-<div class="dynheader">
-Here is the call graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><img src="classFunctionRegistry_a388f31e6b7566fed0c18b3fdd28e83fb_cgraph.png" border="0" usemap="#aclassFunctionRegistry_a388f31e6b7566fed0c18b3fdd28e83fb_cgraph" loading="lazy" alt=""/></div>
-<map name="aclassFunctionRegistry_a388f31e6b7566fed0c18b3fdd28e83fb_cgraph" id="aclassFunctionRegistry_a388f31e6b7566fed0c18b3fdd28e83fb_cgraph">
-<area shape="rect" title=" " alt="" coords="5,5,188,50"/>
-<area shape="rect" href="classFunctionRegistry.html#a013c0c98cabdd49fd2d463ff0d473e7c" title=" " alt="" coords="236,14,437,42"/>
-<area shape="poly" title=" " alt="" coords="188,25,223,27,217,28,188,30"/>
-</map>
-</div>
 
 </div>
 </div>
@@ -234,25 +222,6 @@ Here is the caller graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="90,20,60,22,60,17,95,18"/>
 </map>
 </div>
-
-</div>
-</div>
-<a id="ac66cdead7f70ffdd3432d408fe64ad29" name="ac66cdead7f70ffdd3432d408fe64ad29"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac66cdead7f70ffdd3432d408fe64ad29">&#9670;&#160;</a></span>isRegistered()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">bool FunctionRegistry::isRegistered </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="lassie_8hpp.html#a3b22db4d0c717ee8d4c739478f654744">CMODFunction</a></td>          <td class="paramname"><span class="paramname"><em>id</em></span></td><td>)</td>
-          <td> const</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="FunctionRegistry_8cpp_source.html#l00039">39</a> of file <a class="el" href="FunctionRegistry_8cpp_source.html">FunctionRegistry.cpp</a>.</p>
 
 </div>
 </div>
@@ -315,36 +284,6 @@ template&lt;typename T&gt; </div>
 <p>Register a <a class="el" href="classFunctionWidget.html">FunctionWidget</a> subclass. Must be called before any call to <a class="el" href="#a6bab99d477293332677ab3399c6f17a2">create()</a> / <a class="el" href="#ae9a48486250de5b6b7312bf94172c0a5">functionsFor()</a> / <a class="el" href="#a388f31e6b7566fed0c18b3fdd28e83fb">idFromXmlName()</a>. Typically invoked once at startup from a central registration site. </p>
 
 <p class="definition">Definition at line <a class="el" href="FunctionRegistry_8hpp_source.html#l00039">39</a> of file <a class="el" href="FunctionRegistry_8hpp_source.html">FunctionRegistry.hpp</a>.</p>
-
-</div>
-</div>
-<a id="a013c0c98cabdd49fd2d463ff0d473e7c" name="a013c0c98cabdd49fd2d463ff0d473e7c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a013c0c98cabdd49fd2d463ff0d473e7c">&#9670;&#160;</a></span>xmlName()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">QString FunctionRegistry::xmlName </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="lassie_8hpp.html#a3b22db4d0c717ee8d4c739478f654744">CMODFunction</a></td>          <td class="paramname"><span class="paramname"><em>id</em></span></td><td>)</td>
-          <td> const</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-<p>Metadata lookups (cached at registration time). </p>
-
-<p class="definition">Definition at line <a class="el" href="FunctionRegistry_8cpp_source.html#l00029">29</a> of file <a class="el" href="FunctionRegistry_8cpp_source.html">FunctionRegistry.cpp</a>.</p>
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><img src="classFunctionRegistry_a013c0c98cabdd49fd2d463ff0d473e7c_icgraph.png" border="0" usemap="#aclassFunctionRegistry_a013c0c98cabdd49fd2d463ff0d473e7c_icgraph" loading="lazy" alt=""/></div>
-<map name="aclassFunctionRegistry_a013c0c98cabdd49fd2d463ff0d473e7c_icgraph" id="aclassFunctionRegistry_a013c0c98cabdd49fd2d463ff0d473e7c_icgraph">
-<area shape="rect" title=" " alt="" coords="236,14,437,42"/>
-<area shape="rect" href="classFunctionRegistry.html#a388f31e6b7566fed0c18b3fdd28e83fb" title=" " alt="" coords="5,5,188,50"/>
-<area shape="poly" title=" " alt="" coords="217,28,188,30,188,25,223,27"/>
-</map>
-</div>
 
 </div>
 </div>

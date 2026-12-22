@@ -7,7 +7,7 @@ var searchData=
   ['linear_4',['LINEAR',['../Types_8h.html#afe289733af5a151e49b7dadc43a70a8cadc101ebf31c49c2d4b80b7c6f59f22cb',1,'Types.h']]],
   ['linearinterpolator_5',['LinearInterpolator',['../classLinearInterpolator.html',1,'LinearInterpolator'],['../classLinearInterpolator.html#afa75b748fd66733da96927af85c4cfe7',1,'LinearInterpolator::LinearInterpolator()']]],
   ['linearinterpolatoriterator_6',['LinearInterpolatorIterator',['../classLinearInterpolatorIterator.html',1,'LinearInterpolatorIterator'],['../classLinearInterpolatorIterator.html#a8395944e8dd55800f9bff2cd67e1f89b',1,'LinearInterpolatorIterator::LinearInterpolatorIterator()']]],
-  ['list_7',['List',['../deprecated.html',1,'Deprecated List'],['../todo.html',1,'Todo List']]],
+  ['list_7',['Todo List',['../todo.html',1,'']]],
   ['loadlibrary_8',['loadLibrary',['../classEnvelopeLibrary.html#aca869bdeb02fc31f9c0a02ca824eb791',1,'EnvelopeLibrary']]],
   ['loadlibrarynewformat_9',['loadLibraryNewFormat',['../classEnvelopeLibrary.html#af5203c8c616c4398413dc784d2b1c764',1,'EnvelopeLibrary::loadLibraryNewFormat(char *filename)'],['../classEnvelopeLibrary.html#a7d4ccbc64ef7a303c208959f93da560e',1,'EnvelopeLibrary::loadLibraryNewFormat(std::istream &amp;inData)']]],
   ['loudness_10',['LOUDNESS',['../Sound_8h.html#a53659c963f5fce879f7cdfa711096e4ba1922f6f1bc513161d51b46f196db29ec',1,'LOUDNESS:&#160;Sound.h'],['../namespaceStageProfiler.html#a3796dfaa588a18d8ee9aac5c591167e1aba69798f04b8b787f7f4091c54d5f987',1,'StageProfiler::LOUDNESS']]],
@@ -19,7 +19,7 @@ var searchData=
   ['lowpassfilter_16',['LowPassFilter',['../classLowPassFilter.html',1,'LowPassFilter'],['../classLowPassFilter.html#ad953173dfc43c5168c57ca55cb271596',1,'LowPassFilter::LowPassFilter()']]],
   ['lowpassfilter_2ecpp_17',['LowPassFilter.cpp',['../LowPassFilter_8cpp.html',1,'']]],
   ['lowpassfilter_2eh_18',['LowPassFilter.h',['../LowPassFilter_8h.html',1,'']]],
-  ['lpcombfilter_19',['LPCombFilter',['../classLPCombFilter.html',1,'LPCombFilter'],['../classLPCombFilter.html#a30a8377596502c84f8ba7c7ebc48a998',1,'LPCombFilter::LPCombFilter(float gain, long delay, float lpf_gain)'],['../classLPCombFilter.html#a379f3b88aeb381877832dfa6882faab5',1,'LPCombFilter::LPCombFilter()']]],
+  ['lpcombfilter_19',['LPCombFilter',['../classLPCombFilter.html',1,'LPCombFilter'],['../classLPCombFilter.html#a30a8377596502c84f8ba7c7ebc48a998',1,'LPCombFilter::LPCombFilter()']]],
   ['lpcombfilter_2ecpp_20',['LPCombFilter.cpp',['../LPCombFilter_8cpp.html',1,'']]],
   ['lpcombfilter_2eh_21',['LPCombFilter.h',['../LPCombFilter_8h.html',1,'']]]
 ];

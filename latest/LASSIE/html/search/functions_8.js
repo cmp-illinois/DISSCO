@@ -4,13 +4,11 @@ var searchData=
   ['idfromxmlname_1',['idFromXmlName',['../classFunctionRegistry.html#a388f31e6b7566fed0c18b3fdd28e83fb',1,'FunctionRegistry']]],
   ['insertchannelrequested_2',['insertChannelRequested',['../classREVChannel.html#ae53e839ac8b16539f46874c3c89b051e',1,'REVChannel::insertChannelRequested()'],['../classSPAChannel.html#af0d40b42e85816f51097973d7de89fdb',1,'SPAChannel::insertChannelRequested()']]],
   ['insertdefaultmodelat_3',['insertDefaultModelAt',['../classMarkovModelLibraryWindow.html#a30aea9cdddc52826fa7a36b43ac2a7e6',1,'MarkovModelLibraryWindow']]],
-  ['insertevent_4',['insertEvent',['../classPaletteViewController.html#ab509df3f1e0c9f92da9b899f63506ca0',1,'PaletteViewController']]],
-  ['insertmodelat_5',['insertModelAt',['../classMarkovModelLibraryWindow.html#abb34dbc1f7195a71b77aa42eb5258563',1,'MarkovModelLibraryWindow']]],
-  ['insertobject_6',['insertObject',['../classProjectView.html#a94f2ef2c8a44bbdd40f53417d740652e',1,'ProjectView']]],
-  ['insertrequested_7',['insertRequested',['../classFunctionEntryRow.html#a40173e0d79d52fc2e1e289873527f9d6',1,'FunctionEntryRow::insertRequested()'],['../classMakeEnvelopeRow.html#a17244bc7f8be1ff075a7bf77838aec3f',1,'MakeEnvelopeRow::insertRequested()']]],
-  ['instance_8',['instance',['../classFunctionRegistry.html#a2533dd10f3042e64520beaad70002952',1,'FunctionRegistry::instance()'],['../classInst.html#a381828beaa899ba49afd23d835ac514f',1,'Inst::instance()'],['../classMainWindow.html#ab43b7a45b545abf4d62ae4a1cd38e715',1,'MainWindow::instance()']]],
-  ['inversefunction_9',['InverseFunction',['../classInverseFunction.html#a9171cb8b44237fb7093dfc5f02a83c5d',1,'InverseFunction']]],
-  ['isnotationbottom_10',['isNotationBottom',['../namespaceModifierUiPolicy.html#a8dc95909c2c80f5d9bb07b39286e07d4',1,'ModifierUiPolicy']]],
-  ['isregistered_11',['isRegistered',['../classFunctionRegistry.html#ac66cdead7f70ffdd3432d408fe64ad29',1,'FunctionRegistry']]],
-  ['isvalid_12',['isValid',['../structModifierUsageAnalysis.html#a97b25475e9185698205e991eb92e27e1',1,'ModifierUsageAnalysis']]]
+  ['insertmodelat_4',['insertModelAt',['../classMarkovModelLibraryWindow.html#abb34dbc1f7195a71b77aa42eb5258563',1,'MarkovModelLibraryWindow']]],
+  ['insertobject_5',['insertObject',['../classProjectView.html#a94f2ef2c8a44bbdd40f53417d740652e',1,'ProjectView']]],
+  ['insertrequested_6',['insertRequested',['../classFunctionEntryRow.html#a40173e0d79d52fc2e1e289873527f9d6',1,'FunctionEntryRow::insertRequested()'],['../classMakeEnvelopeRow.html#a17244bc7f8be1ff075a7bf77838aec3f',1,'MakeEnvelopeRow::insertRequested()']]],
+  ['instance_7',['instance',['../classFunctionRegistry.html#a2533dd10f3042e64520beaad70002952',1,'FunctionRegistry::instance()'],['../classInst.html#a381828beaa899ba49afd23d835ac514f',1,'Inst::instance()'],['../classMainWindow.html#ab43b7a45b545abf4d62ae4a1cd38e715',1,'MainWindow::instance()']]],
+  ['inversefunction_8',['InverseFunction',['../classInverseFunction.html#a9171cb8b44237fb7093dfc5f02a83c5d',1,'InverseFunction']]],
+  ['isnotationbottom_9',['isNotationBottom',['../namespaceModifierUiPolicy.html#a8dc95909c2c80f5d9bb07b39286e07d4',1,'ModifierUiPolicy']]],
+  ['isvalid_10',['isValid',['../structModifierUsageAnalysis.html#a97b25475e9185698205e991eb92e27e1',1,'ModifierUsageAnalysis']]]
 ];

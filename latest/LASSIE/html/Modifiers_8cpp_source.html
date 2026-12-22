@@ -257,227 +257,219 @@ $(function() {
 <div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span>}</div>
 <div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span> </div>
 <div class="foldopen" id="foldopen00176" data-start="{" data-end="}">
-<div class="line"><a id="l00176" name="l00176"></a><span class="lineno"><a class="line" href="classModifiers.html#aef599aec7ea255ca3923b6ba13eb41db">  176</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classModifiers.html#aef599aec7ea255ca3923b6ba13eb41db">Modifiers::setModifierIndex</a>(<span class="keywordtype">int</span> modifierIndex)</div>
+<div class="line"><a id="l00176" name="l00176"></a><span class="lineno"><a class="line" href="classModifiers.html#a83d36e2d464fcc755798239dd377e7df">  176</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classModifiers.html#a83d36e2d464fcc755798239dd377e7df">Modifiers::refresh</a>()</div>
 <div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span>{</div>
-<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span>    m_modifierIndex = modifierIndex;</div>
-<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span>    updateRow();</div>
-<div class="line"><a id="l00180" name="l00180"></a><span class="lineno">  180</span>}</div>
+<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span>    updateRow();</div>
+<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span>}</div>
 </div>
-<div class="line"><a id="l00181" name="l00181"></a><span class="lineno">  181</span> </div>
-<div class="foldopen" id="foldopen00182" data-start="{" data-end="}">
-<div class="line"><a id="l00182" name="l00182"></a><span class="lineno"><a class="line" href="classModifiers.html#a83d36e2d464fcc755798239dd377e7df">  182</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classModifiers.html#a83d36e2d464fcc755798239dd377e7df">Modifiers::refresh</a>()</div>
-<div class="line"><a id="l00183" name="l00183"></a><span class="lineno">  183</span>{</div>
-<div class="line"><a id="l00184" name="l00184"></a><span class="lineno">  184</span>    updateRow();</div>
-<div class="line"><a id="l00185" name="l00185"></a><span class="lineno">  185</span>}</div>
+<div class="line"><a id="l00180" name="l00180"></a><span class="lineno">  180</span> </div>
+<div class="foldopen" id="foldopen00181" data-start="{" data-end="}">
+<div class="line"><a id="l00181" name="l00181"></a><span class="lineno"><a class="line" href="classModifiers.html#a236532091cbc41fd513c6e22106eea26">  181</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classModifiers.html#a236532091cbc41fd513c6e22106eea26">Modifiers::saveModifierToBackend</a>()</div>
+<div class="line"><a id="l00182" name="l00182"></a><span class="lineno">  182</span>{</div>
+<div class="line"><a id="l00183" name="l00183"></a><span class="lineno">  183</span>    <span class="comment">// Default ON is stored only when the user edits it. The box shows one</span></div>
+<div class="line"><a id="l00184" name="l00184"></a><span class="lineno">  184</span>    <span class="comment">// decimal of a percent, so writing it back unedited would round a chance</span></div>
+<div class="line"><a id="l00185" name="l00185"></a><span class="lineno">  185</span>    <span class="comment">// such as 0.0004 to 0.</span></div>
+<div class="line"><a id="l00186" name="l00186"></a><span class="lineno">  186</span>    <span class="keyword">const</span> <span class="keywordtype">int</span> type = m_notationMark ? -1 : currentModifierType();</div>
+<div class="line"><a id="l00187" name="l00187"></a><span class="lineno">  187</span>    <span class="keywordflow">if</span> (type &gt;= 0)</div>
+<div class="line"><a id="l00188" name="l00188"></a><span class="lineno">  188</span>        backendModifier().type = <span class="keyword">static_cast&lt;</span><span class="keywordtype">unsigned</span><span class="keyword">&gt;</span>(type);</div>
+<div class="line"><a id="l00189" name="l00189"></a><span class="lineno">  189</span>    storeTypedChance();</div>
+<div class="line"><a id="l00190" name="l00190"></a><span class="lineno">  190</span>}</div>
 </div>
-<div class="line"><a id="l00186" name="l00186"></a><span class="lineno">  186</span> </div>
-<div class="foldopen" id="foldopen00187" data-start="{" data-end="}">
-<div class="line"><a id="l00187" name="l00187"></a><span class="lineno"><a class="line" href="classModifiers.html#a236532091cbc41fd513c6e22106eea26">  187</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classModifiers.html#a236532091cbc41fd513c6e22106eea26">Modifiers::saveModifierToBackend</a>()</div>
-<div class="line"><a id="l00188" name="l00188"></a><span class="lineno">  188</span>{</div>
-<div class="line"><a id="l00189" name="l00189"></a><span class="lineno">  189</span>    <span class="comment">// Default ON is stored only when the user edits it. The box shows one</span></div>
-<div class="line"><a id="l00190" name="l00190"></a><span class="lineno">  190</span>    <span class="comment">// decimal of a percent, so writing it back unedited would round a chance</span></div>
-<div class="line"><a id="l00191" name="l00191"></a><span class="lineno">  191</span>    <span class="comment">// such as 0.0004 to 0.</span></div>
-<div class="line"><a id="l00192" name="l00192"></a><span class="lineno">  192</span>    <span class="keyword">const</span> <span class="keywordtype">int</span> type = m_notationMark ? -1 : currentModifierType();</div>
-<div class="line"><a id="l00193" name="l00193"></a><span class="lineno">  193</span>    <span class="keywordflow">if</span> (type &gt;= 0)</div>
-<div class="line"><a id="l00194" name="l00194"></a><span class="lineno">  194</span>        backendModifier().type = <span class="keyword">static_cast&lt;</span><span class="keywordtype">unsigned</span><span class="keyword">&gt;</span>(type);</div>
-<div class="line"><a id="l00195" name="l00195"></a><span class="lineno">  195</span>    storeTypedChance();</div>
-<div class="line"><a id="l00196" name="l00196"></a><span class="lineno">  196</span>}</div>
-</div>
-<div class="line"><a id="l00197" name="l00197"></a><span class="lineno">  197</span> </div>
-<div class="line"><a id="l00198" name="l00198"></a><span class="lineno">  198</span><span class="comment">// Stores the number typed in the Default ON box, if any. Returns whether</span></div>
-<div class="line"><a id="l00199" name="l00199"></a><span class="lineno">  199</span><span class="comment">// the stored chance changed.</span></div>
-<div class="line"><a id="l00200" name="l00200"></a><span class="lineno">  200</span><span class="keywordtype">bool</span> Modifiers::storeTypedChance()</div>
-<div class="line"><a id="l00201" name="l00201"></a><span class="lineno">  201</span>{</div>
-<div class="line"><a id="l00202" name="l00202"></a><span class="lineno">  202</span>    <span class="keywordflow">if</span> (!m_chanceTyped)</div>
-<div class="line"><a id="l00203" name="l00203"></a><span class="lineno">  203</span>        <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00204" name="l00204"></a><span class="lineno">  204</span>    m_chanceTyped = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00205" name="l00205"></a><span class="lineno">  205</span>    <span class="keyword">const</span> QString chance = normalizedChance(ui-&gt;defaultChanceSpin-&gt;value());</div>
-<div class="line"><a id="l00206" name="l00206"></a><span class="lineno">  206</span>    <a class="code hl_struct" href="structModifier.html">Modifier</a>&amp; modifier = backendModifier();</div>
-<div class="line"><a id="l00207" name="l00207"></a><span class="lineno">  207</span>    <span class="keywordflow">if</span> (!modifier.<a class="code hl_variable" href="structModifier.html#acd0f1e1f3655ac998c457b9af61c1cc7">default_on_envelope</a>.isEmpty() || modifier.<a class="code hl_variable" href="structModifier.html#a23451dee4d19a07d4cad2684d77f2351">default_on_chance</a> == chance)</div>
-<div class="line"><a id="l00208" name="l00208"></a><span class="lineno">  208</span>        <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00209" name="l00209"></a><span class="lineno">  209</span>    modifier.<a class="code hl_variable" href="structModifier.html#a23451dee4d19a07d4cad2684d77f2351">default_on_chance</a> = chance;</div>
-<div class="line"><a id="l00210" name="l00210"></a><span class="lineno">  210</span>    modifier.<a class="code hl_variable" href="structModifier.html#a355be97230a320044d6e3dc4835f0eed">usage_metadata_needs_review</a> = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00211" name="l00211"></a><span class="lineno">  211</span>    <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
-<div class="line"><a id="l00212" name="l00212"></a><span class="lineno">  212</span>}</div>
-<div class="line"><a id="l00213" name="l00213"></a><span class="lineno">  213</span> </div>
-<div class="line"><a id="l00214" name="l00214"></a><span class="lineno">  214</span><span class="keywordtype">void</span> Modifiers::updateRow()</div>
-<div class="line"><a id="l00215" name="l00215"></a><span class="lineno">  215</span>{</div>
-<div class="line"><a id="l00216" name="l00216"></a><span class="lineno">  216</span>    <span class="keyword">const</span> <a class="code hl_typedef" href="event__struct_8hpp.html#a35e30b2f3c9ddb956df7a0f4e41036c8">Modifier</a>&amp; modifier = backendModifier();</div>
-<div class="line"><a id="l00217" name="l00217"></a><span class="lineno">  217</span> </div>
-<div class="line"><a id="l00218" name="l00218"></a><span class="lineno">  218</span>    ui-&gt;orderLabel-&gt;setText(QStringLiteral(<span class="stringliteral">&quot;%1.&quot;</span>).arg(m_modifierIndex + 1));</div>
-<div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span>    ui-&gt;moveUpButton-&gt;setEnabled(m_modifierIndex &gt; 0);</div>
-<div class="line"><a id="l00220" name="l00220"></a><span class="lineno">  220</span>    ui-&gt;moveDownButton-&gt;setEnabled(</div>
-<div class="line"><a id="l00221" name="l00221"></a><span class="lineno">  221</span>        m_modifierIndex + 1 &lt; backendModifierList().size());</div>
-<div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span> </div>
-<div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span>    {</div>
-<div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span>        <span class="keyword">const</span> QSignalBlocker blocker(ui-&gt;modifierType);</div>
-<div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span>        <span class="keywordflow">if</span> (m_notationMark) {</div>
-<div class="line"><a id="l00226" name="l00226"></a><span class="lineno">  226</span>            QStringList usedElsewhere;</div>
-<div class="line"><a id="l00227" name="l00227"></a><span class="lineno">  227</span>            <span class="keyword">const</span> QList&lt;Modifier&gt;&amp; marks = backendModifierList();</div>
-<div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span>            <span class="keywordflow">for</span> (<span class="keywordtype">int</span> index = 0; index &lt; marks.size(); ++index) {</div>
-<div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span>                <span class="keywordflow">if</span> (index != m_modifierIndex)</div>
-<div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span>                    usedElsewhere.append(marks[index].notation_mark);</div>
-<div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span>            }</div>
-<div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span>            <a class="code hl_function" href="namespaceNoteModifierSelection.html#a3347674a3ce061842f0d8520688b99c0">NoteModifierSelection::setMarksInUse</a>(ui-&gt;modifierType,</div>
-<div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span>                                                 usedElsewhere);</div>
-<div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span>            ui-&gt;modifierType-&gt;setCurrentIndex(</div>
-<div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span>                ui-&gt;modifierType-&gt;findData(modifier.<a class="code hl_variable" href="structModifier.html#ad4dfda98ad56fbe8bfa0fd252a0d4ca6">notation_mark</a>));</div>
-<div class="line"><a id="l00236" name="l00236"></a><span class="lineno">  236</span>        } <span class="keywordflow">else</span> {</div>
-<div class="line"><a id="l00237" name="l00237"></a><span class="lineno">  237</span>            ui-&gt;modifierType-&gt;setCurrentIndex(</div>
-<div class="line"><a id="l00238" name="l00238"></a><span class="lineno">  238</span>                ui-&gt;modifierType-&gt;findData(<span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(modifier.<a class="code hl_variable" href="structModifier.html#a5beaf1109d53a2ef62dd2e627edf5ef0">type</a>)));</div>
-<div class="line"><a id="l00239" name="l00239"></a><span class="lineno">  239</span>        }</div>
-<div class="line"><a id="l00240" name="l00240"></a><span class="lineno">  240</span>    }</div>
-<div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span> </div>
-<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span>    <span class="comment">// A number typed but not yet stored is kept, not overwritten.</span></div>
-<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span>    storeTypedChance();</div>
-<div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span>    <span class="keywordtype">bool</span> validChance = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00245" name="l00245"></a><span class="lineno">  245</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> chance = modifier.<a class="code hl_variable" href="structModifier.html#a23451dee4d19a07d4cad2684d77f2351">default_on_chance</a>.toDouble(&amp;validChance);</div>
-<div class="line"><a id="l00246" name="l00246"></a><span class="lineno">  246</span>    {</div>
-<div class="line"><a id="l00247" name="l00247"></a><span class="lineno">  247</span>        <span class="keyword">const</span> QSignalBlocker blocker(ui-&gt;defaultChanceSpin);</div>
-<div class="line"><a id="l00248" name="l00248"></a><span class="lineno">  248</span>        ui-&gt;defaultChanceSpin-&gt;setValue(</div>
-<div class="line"><a id="l00249" name="l00249"></a><span class="lineno">  249</span>            validChance ? chance * 100.0 : 100.0);</div>
-<div class="line"><a id="l00250" name="l00250"></a><span class="lineno">  250</span>    }</div>
-<div class="line"><a id="l00251" name="l00251"></a><span class="lineno">  251</span>    <span class="keyword">const</span> <span class="keywordtype">bool</span> hasEnvelope =</div>
-<div class="line"><a id="l00252" name="l00252"></a><span class="lineno">  252</span>        !modifier.<a class="code hl_variable" href="structModifier.html#acd0f1e1f3655ac998c457b9af61c1cc7">default_on_envelope</a>.trimmed().isEmpty();</div>
-<div class="line"><a id="l00253" name="l00253"></a><span class="lineno">  253</span>    ui-&gt;defaultChanceSpin-&gt;setVisible(!hasEnvelope);</div>
-<div class="line"><a id="l00254" name="l00254"></a><span class="lineno">  254</span>    m_defaultEnvelopeButton-&gt;setText(</div>
-<div class="line"><a id="l00255" name="l00255"></a><span class="lineno">  255</span>        hasEnvelope ? tr(<span class="stringliteral">&quot;Edit envelope...&quot;</span>) : tr(<span class="stringliteral">&quot;Envelope...&quot;</span>));</div>
-<div class="line"><a id="l00256" name="l00256"></a><span class="lineno">  256</span>    m_defaultNumberButton-&gt;setVisible(hasEnvelope);</div>
-<div class="line"><a id="l00257" name="l00257"></a><span class="lineno">  257</span> </div>
-<div class="line"><a id="l00258" name="l00258"></a><span class="lineno">  258</span>    updateRulesButton();</div>
-<div class="line"><a id="l00259" name="l00259"></a><span class="lineno">  259</span> </div>
-<div class="line"><a id="l00260" name="l00260"></a><span class="lineno">  260</span>    <span class="keyword">const</span> QString chanceTip = m_notationMark</div>
-<div class="line"><a id="l00261" name="l00261"></a><span class="lineno">  261</span>        ? tr(<span class="stringliteral">&quot;The chance of this mark. Exceptions can change it.&quot;</span>)</div>
-<div class="line"><a id="l00262" name="l00262"></a><span class="lineno">  262</span>        : tr(<span class="stringliteral">&quot;The chance of this modifier. Exceptions can change it.&quot;</span>)</div>
-<div class="line"><a id="l00263" name="l00263"></a><span class="lineno">  263</span>            + (modifier.applyhow_flag</div>
-<div class="line"><a id="l00264" name="l00264"></a><span class="lineno">  264</span>                   ? tr(<span class="stringliteral">&quot; Each partial then also uses its own Probability.&quot;</span>)</div>
-<div class="line"><a id="l00265" name="l00265"></a><span class="lineno">  265</span>                   : QString());</div>
-<div class="line"><a id="l00266" name="l00266"></a><span class="lineno">  266</span>    ui-&gt;defaultChanceLabel-&gt;setToolTip(chanceTip);</div>
-<div class="line"><a id="l00267" name="l00267"></a><span class="lineno">  267</span>    ui-&gt;defaultChanceSpin-&gt;setToolTip(chanceTip);</div>
-<div class="line"><a id="l00268" name="l00268"></a><span class="lineno">  268</span> </div>
-<div class="line"><a id="l00269" name="l00269"></a><span class="lineno">  269</span>    <span class="keywordflow">if</span> (m_notationMark)</div>
-<div class="line"><a id="l00270" name="l00270"></a><span class="lineno">  270</span>        <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00271" name="l00271"></a><span class="lineno">  271</span>    ui-&gt;parametersButton-&gt;setText(tr(<span class="stringliteral">&quot;Parameters...&quot;</span>));</div>
-<div class="line"><a id="l00272" name="l00272"></a><span class="lineno">  272</span>    ui-&gt;parametersButton-&gt;setToolTip(</div>
-<div class="line"><a id="l00273" name="l00273"></a><span class="lineno">  273</span>        tr(<span class="stringliteral">&quot;Edit Apply To, Magnitude, Rate, Width, Detune, and partial &quot;</span></div>
-<div class="line"><a id="l00274" name="l00274"></a><span class="lineno">  274</span>           <span class="stringliteral">&quot;values for %1.&quot;</span>)</div>
-<div class="line"><a id="l00275" name="l00275"></a><span class="lineno">  275</span>            .arg(<a class="code hl_function" href="namespaceModifierUiPolicy.html#a7e185311b007290101ebf367c4611052">ModifierUiPolicy::displayName</a>(modifier)));</div>
+<div class="line"><a id="l00191" name="l00191"></a><span class="lineno">  191</span> </div>
+<div class="line"><a id="l00192" name="l00192"></a><span class="lineno">  192</span><span class="comment">// Stores the number typed in the Default ON box, if any. Returns whether</span></div>
+<div class="line"><a id="l00193" name="l00193"></a><span class="lineno">  193</span><span class="comment">// the stored chance changed.</span></div>
+<div class="line"><a id="l00194" name="l00194"></a><span class="lineno">  194</span><span class="keywordtype">bool</span> Modifiers::storeTypedChance()</div>
+<div class="line"><a id="l00195" name="l00195"></a><span class="lineno">  195</span>{</div>
+<div class="line"><a id="l00196" name="l00196"></a><span class="lineno">  196</span>    <span class="keywordflow">if</span> (!m_chanceTyped)</div>
+<div class="line"><a id="l00197" name="l00197"></a><span class="lineno">  197</span>        <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00198" name="l00198"></a><span class="lineno">  198</span>    m_chanceTyped = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00199" name="l00199"></a><span class="lineno">  199</span>    <span class="keyword">const</span> QString chance = normalizedChance(ui-&gt;defaultChanceSpin-&gt;value());</div>
+<div class="line"><a id="l00200" name="l00200"></a><span class="lineno">  200</span>    <a class="code hl_struct" href="structModifier.html">Modifier</a>&amp; modifier = backendModifier();</div>
+<div class="line"><a id="l00201" name="l00201"></a><span class="lineno">  201</span>    <span class="keywordflow">if</span> (!modifier.<a class="code hl_variable" href="structModifier.html#acd0f1e1f3655ac998c457b9af61c1cc7">default_on_envelope</a>.isEmpty() || modifier.<a class="code hl_variable" href="structModifier.html#a23451dee4d19a07d4cad2684d77f2351">default_on_chance</a> == chance)</div>
+<div class="line"><a id="l00202" name="l00202"></a><span class="lineno">  202</span>        <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00203" name="l00203"></a><span class="lineno">  203</span>    modifier.<a class="code hl_variable" href="structModifier.html#a23451dee4d19a07d4cad2684d77f2351">default_on_chance</a> = chance;</div>
+<div class="line"><a id="l00204" name="l00204"></a><span class="lineno">  204</span>    modifier.<a class="code hl_variable" href="structModifier.html#a355be97230a320044d6e3dc4835f0eed">usage_metadata_needs_review</a> = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00205" name="l00205"></a><span class="lineno">  205</span>    <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00206" name="l00206"></a><span class="lineno">  206</span>}</div>
+<div class="line"><a id="l00207" name="l00207"></a><span class="lineno">  207</span> </div>
+<div class="line"><a id="l00208" name="l00208"></a><span class="lineno">  208</span><span class="keywordtype">void</span> Modifiers::updateRow()</div>
+<div class="line"><a id="l00209" name="l00209"></a><span class="lineno">  209</span>{</div>
+<div class="line"><a id="l00210" name="l00210"></a><span class="lineno">  210</span>    <span class="keyword">const</span> <a class="code hl_typedef" href="event__struct_8hpp.html#a35e30b2f3c9ddb956df7a0f4e41036c8">Modifier</a>&amp; modifier = backendModifier();</div>
+<div class="line"><a id="l00211" name="l00211"></a><span class="lineno">  211</span> </div>
+<div class="line"><a id="l00212" name="l00212"></a><span class="lineno">  212</span>    ui-&gt;orderLabel-&gt;setText(QStringLiteral(<span class="stringliteral">&quot;%1.&quot;</span>).arg(m_modifierIndex + 1));</div>
+<div class="line"><a id="l00213" name="l00213"></a><span class="lineno">  213</span>    ui-&gt;moveUpButton-&gt;setEnabled(m_modifierIndex &gt; 0);</div>
+<div class="line"><a id="l00214" name="l00214"></a><span class="lineno">  214</span>    ui-&gt;moveDownButton-&gt;setEnabled(</div>
+<div class="line"><a id="l00215" name="l00215"></a><span class="lineno">  215</span>        m_modifierIndex + 1 &lt; backendModifierList().size());</div>
+<div class="line"><a id="l00216" name="l00216"></a><span class="lineno">  216</span> </div>
+<div class="line"><a id="l00217" name="l00217"></a><span class="lineno">  217</span>    {</div>
+<div class="line"><a id="l00218" name="l00218"></a><span class="lineno">  218</span>        <span class="keyword">const</span> QSignalBlocker blocker(ui-&gt;modifierType);</div>
+<div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span>        <span class="keywordflow">if</span> (m_notationMark) {</div>
+<div class="line"><a id="l00220" name="l00220"></a><span class="lineno">  220</span>            QStringList usedElsewhere;</div>
+<div class="line"><a id="l00221" name="l00221"></a><span class="lineno">  221</span>            <span class="keyword">const</span> QList&lt;Modifier&gt;&amp; marks = backendModifierList();</div>
+<div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span>            <span class="keywordflow">for</span> (<span class="keywordtype">int</span> index = 0; index &lt; marks.size(); ++index) {</div>
+<div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span>                <span class="keywordflow">if</span> (index != m_modifierIndex)</div>
+<div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span>                    usedElsewhere.append(marks[index].notation_mark);</div>
+<div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span>            }</div>
+<div class="line"><a id="l00226" name="l00226"></a><span class="lineno">  226</span>            <a class="code hl_function" href="namespaceNoteModifierSelection.html#a3347674a3ce061842f0d8520688b99c0">NoteModifierSelection::setMarksInUse</a>(ui-&gt;modifierType,</div>
+<div class="line"><a id="l00227" name="l00227"></a><span class="lineno">  227</span>                                                 usedElsewhere);</div>
+<div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span>            ui-&gt;modifierType-&gt;setCurrentIndex(</div>
+<div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span>                ui-&gt;modifierType-&gt;findData(modifier.<a class="code hl_variable" href="structModifier.html#ad4dfda98ad56fbe8bfa0fd252a0d4ca6">notation_mark</a>));</div>
+<div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span>        } <span class="keywordflow">else</span> {</div>
+<div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span>            ui-&gt;modifierType-&gt;setCurrentIndex(</div>
+<div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span>                ui-&gt;modifierType-&gt;findData(<span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(modifier.<a class="code hl_variable" href="structModifier.html#a5beaf1109d53a2ef62dd2e627edf5ef0">type</a>)));</div>
+<div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span>        }</div>
+<div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span>    }</div>
+<div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span> </div>
+<div class="line"><a id="l00236" name="l00236"></a><span class="lineno">  236</span>    <span class="comment">// A number typed but not yet stored is kept, not overwritten.</span></div>
+<div class="line"><a id="l00237" name="l00237"></a><span class="lineno">  237</span>    storeTypedChance();</div>
+<div class="line"><a id="l00238" name="l00238"></a><span class="lineno">  238</span>    <span class="keywordtype">bool</span> validChance = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00239" name="l00239"></a><span class="lineno">  239</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> chance = modifier.<a class="code hl_variable" href="structModifier.html#a23451dee4d19a07d4cad2684d77f2351">default_on_chance</a>.toDouble(&amp;validChance);</div>
+<div class="line"><a id="l00240" name="l00240"></a><span class="lineno">  240</span>    {</div>
+<div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span>        <span class="keyword">const</span> QSignalBlocker blocker(ui-&gt;defaultChanceSpin);</div>
+<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span>        ui-&gt;defaultChanceSpin-&gt;setValue(</div>
+<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span>            validChance ? chance * 100.0 : 100.0);</div>
+<div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span>    }</div>
+<div class="line"><a id="l00245" name="l00245"></a><span class="lineno">  245</span>    <span class="keyword">const</span> <span class="keywordtype">bool</span> hasEnvelope =</div>
+<div class="line"><a id="l00246" name="l00246"></a><span class="lineno">  246</span>        !modifier.<a class="code hl_variable" href="structModifier.html#acd0f1e1f3655ac998c457b9af61c1cc7">default_on_envelope</a>.trimmed().isEmpty();</div>
+<div class="line"><a id="l00247" name="l00247"></a><span class="lineno">  247</span>    ui-&gt;defaultChanceSpin-&gt;setVisible(!hasEnvelope);</div>
+<div class="line"><a id="l00248" name="l00248"></a><span class="lineno">  248</span>    m_defaultEnvelopeButton-&gt;setText(</div>
+<div class="line"><a id="l00249" name="l00249"></a><span class="lineno">  249</span>        hasEnvelope ? tr(<span class="stringliteral">&quot;Edit envelope...&quot;</span>) : tr(<span class="stringliteral">&quot;Envelope...&quot;</span>));</div>
+<div class="line"><a id="l00250" name="l00250"></a><span class="lineno">  250</span>    m_defaultNumberButton-&gt;setVisible(hasEnvelope);</div>
+<div class="line"><a id="l00251" name="l00251"></a><span class="lineno">  251</span> </div>
+<div class="line"><a id="l00252" name="l00252"></a><span class="lineno">  252</span>    updateRulesButton();</div>
+<div class="line"><a id="l00253" name="l00253"></a><span class="lineno">  253</span> </div>
+<div class="line"><a id="l00254" name="l00254"></a><span class="lineno">  254</span>    <span class="keyword">const</span> QString chanceTip = m_notationMark</div>
+<div class="line"><a id="l00255" name="l00255"></a><span class="lineno">  255</span>        ? tr(<span class="stringliteral">&quot;The chance of this mark. Exceptions can change it.&quot;</span>)</div>
+<div class="line"><a id="l00256" name="l00256"></a><span class="lineno">  256</span>        : tr(<span class="stringliteral">&quot;The chance of this modifier. Exceptions can change it.&quot;</span>)</div>
+<div class="line"><a id="l00257" name="l00257"></a><span class="lineno">  257</span>            + (modifier.applyhow_flag</div>
+<div class="line"><a id="l00258" name="l00258"></a><span class="lineno">  258</span>                   ? tr(<span class="stringliteral">&quot; Each partial then also uses its own Probability.&quot;</span>)</div>
+<div class="line"><a id="l00259" name="l00259"></a><span class="lineno">  259</span>                   : QString());</div>
+<div class="line"><a id="l00260" name="l00260"></a><span class="lineno">  260</span>    ui-&gt;defaultChanceLabel-&gt;setToolTip(chanceTip);</div>
+<div class="line"><a id="l00261" name="l00261"></a><span class="lineno">  261</span>    ui-&gt;defaultChanceSpin-&gt;setToolTip(chanceTip);</div>
+<div class="line"><a id="l00262" name="l00262"></a><span class="lineno">  262</span> </div>
+<div class="line"><a id="l00263" name="l00263"></a><span class="lineno">  263</span>    <span class="keywordflow">if</span> (m_notationMark)</div>
+<div class="line"><a id="l00264" name="l00264"></a><span class="lineno">  264</span>        <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00265" name="l00265"></a><span class="lineno">  265</span>    ui-&gt;parametersButton-&gt;setText(tr(<span class="stringliteral">&quot;Parameters...&quot;</span>));</div>
+<div class="line"><a id="l00266" name="l00266"></a><span class="lineno">  266</span>    ui-&gt;parametersButton-&gt;setToolTip(</div>
+<div class="line"><a id="l00267" name="l00267"></a><span class="lineno">  267</span>        tr(<span class="stringliteral">&quot;Edit Apply To, Magnitude, Rate, Width, Detune, and partial &quot;</span></div>
+<div class="line"><a id="l00268" name="l00268"></a><span class="lineno">  268</span>           <span class="stringliteral">&quot;values for %1.&quot;</span>)</div>
+<div class="line"><a id="l00269" name="l00269"></a><span class="lineno">  269</span>            .arg(<a class="code hl_function" href="namespaceModifierUiPolicy.html#a7e185311b007290101ebf367c4611052">ModifierUiPolicy::displayName</a>(modifier)));</div>
+<div class="line"><a id="l00270" name="l00270"></a><span class="lineno">  270</span>}</div>
+<div class="line"><a id="l00271" name="l00271"></a><span class="lineno">  271</span> </div>
+<div class="foldopen" id="foldopen00272" data-start="{" data-end="}">
+<div class="line"><a id="l00272" name="l00272"></a><span class="lineno"><a class="line" href="classModifiers.html#a57f1be0f79a6623222bc20608ce1e85e">  272</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classModifiers.html#a57f1be0f79a6623222bc20608ce1e85e">Modifiers::setOverallChance</a>(std::optional&lt;double&gt; chance)</div>
+<div class="line"><a id="l00273" name="l00273"></a><span class="lineno">  273</span>{</div>
+<div class="line"><a id="l00274" name="l00274"></a><span class="lineno">  274</span>    m_overallChance = chance;</div>
+<div class="line"><a id="l00275" name="l00275"></a><span class="lineno">  275</span>    updateRulesButton();</div>
 <div class="line"><a id="l00276" name="l00276"></a><span class="lineno">  276</span>}</div>
-<div class="line"><a id="l00277" name="l00277"></a><span class="lineno">  277</span> </div>
-<div class="foldopen" id="foldopen00278" data-start="{" data-end="}">
-<div class="line"><a id="l00278" name="l00278"></a><span class="lineno"><a class="line" href="classModifiers.html#a57f1be0f79a6623222bc20608ce1e85e">  278</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classModifiers.html#a57f1be0f79a6623222bc20608ce1e85e">Modifiers::setOverallChance</a>(std::optional&lt;double&gt; chance)</div>
-<div class="line"><a id="l00279" name="l00279"></a><span class="lineno">  279</span>{</div>
-<div class="line"><a id="l00280" name="l00280"></a><span class="lineno">  280</span>    m_overallChance = chance;</div>
-<div class="line"><a id="l00281" name="l00281"></a><span class="lineno">  281</span>    updateRulesButton();</div>
-<div class="line"><a id="l00282" name="l00282"></a><span class="lineno">  282</span>}</div>
 </div>
-<div class="line"><a id="l00283" name="l00283"></a><span class="lineno">  283</span> </div>
-<div class="line"><a id="l00284" name="l00284"></a><span class="lineno">  284</span><span class="keywordtype">void</span> Modifiers::updateRulesButton()</div>
-<div class="line"><a id="l00285" name="l00285"></a><span class="lineno">  285</span>{</div>
-<div class="line"><a id="l00286" name="l00286"></a><span class="lineno">  286</span>    <span class="keyword">const</span> <span class="keywordtype">int</span> ruleCount = backendModifier().<a class="code hl_variable" href="structModifier.html#a20f048a6b8ebff8e2fd5a621677cc9ac">rules</a>.size();</div>
-<div class="line"><a id="l00287" name="l00287"></a><span class="lineno">  287</span>    <span class="keyword">const</span> QList&lt;Modifier&gt;&amp; rows = backendModifierList();</div>
-<div class="line"><a id="l00288" name="l00288"></a><span class="lineno">  288</span>    <span class="keyword">const</span> QList&lt;int&gt; contradicting =</div>
-<div class="line"><a id="l00289" name="l00289"></a><span class="lineno">  289</span>        <a class="code hl_function" href="ModifierUsageQtAdapter_8cpp.html#a3a2cd3fd5355cff1ac2dd0372e8e0a50">earlierContradictingMarks</a>(rows, m_modifierIndex);</div>
-<div class="line"><a id="l00290" name="l00290"></a><span class="lineno">  290</span>    <span class="comment">// Short, so the row still fits in a narrow window.</span></div>
-<div class="line"><a id="l00291" name="l00291"></a><span class="lineno">  291</span>    QString text = tr(<span class="stringliteral">&quot;No exceptions&quot;</span>);</div>
-<div class="line"><a id="l00292" name="l00292"></a><span class="lineno">  292</span>    <span class="keywordflow">if</span> (ruleCount &gt; 0)</div>
-<div class="line"><a id="l00293" name="l00293"></a><span class="lineno">  293</span>        text = tr(<span class="stringliteral">&quot;%1 exception%2&quot;</span>)</div>
-<div class="line"><a id="l00294" name="l00294"></a><span class="lineno">  294</span>                   .arg(ruleCount)</div>
-<div class="line"><a id="l00295" name="l00295"></a><span class="lineno">  295</span>                   .arg(ruleCount == 1 ? QString() : QStringLiteral(<span class="stringliteral">&quot;s&quot;</span>));</div>
-<div class="line"><a id="l00296" name="l00296"></a><span class="lineno">  296</span>    <span class="keywordflow">else</span> <span class="keywordflow">if</span> (contradicting.size() == 1)</div>
-<div class="line"><a id="l00297" name="l00297"></a><span class="lineno">  297</span>        text = tr(<span class="stringliteral">&quot;Not with row %1&quot;</span>).arg(contradicting.first() + 1);</div>
-<div class="line"><a id="l00298" name="l00298"></a><span class="lineno">  298</span>    <span class="keywordflow">else</span> <span class="keywordflow">if</span> (!contradicting.isEmpty())</div>
-<div class="line"><a id="l00299" name="l00299"></a><span class="lineno">  299</span>        text = tr(<span class="stringliteral">&quot;Not with %1 rows&quot;</span>).arg(contradicting.size());</div>
-<div class="line"><a id="l00300" name="l00300"></a><span class="lineno">  300</span>    QString tip = m_notationMark</div>
-<div class="line"><a id="l00301" name="l00301"></a><span class="lineno">  301</span>        ? tr(<span class="stringliteral">&quot;Make this mark&#39;s chance depend on marks earlier in the list, &quot;</span></div>
-<div class="line"><a id="l00302" name="l00302"></a><span class="lineno">  302</span>             <span class="stringliteral">&quot;for example no tenuto when staccato is ON.&quot;</span>)</div>
-<div class="line"><a id="l00303" name="l00303"></a><span class="lineno">  303</span>        : tr(<span class="stringliteral">&quot;Make this modifier&#39;s chance depend on modifiers earlier in the &quot;</span></div>
-<div class="line"><a id="l00304" name="l00304"></a><span class="lineno">  304</span>             <span class="stringliteral">&quot;list, for example no VIBRATO when TREMOLO is ON.&quot;</span>);</div>
-<div class="line"><a id="l00305" name="l00305"></a><span class="lineno">  305</span>    QStringList reasons;</div>
-<div class="line"><a id="l00306" name="l00306"></a><span class="lineno">  306</span>    <span class="keywordflow">if</span> (!contradicting.isEmpty()) {</div>
-<div class="line"><a id="l00307" name="l00307"></a><span class="lineno">  307</span>        QStringList names;</div>
-<div class="line"><a id="l00308" name="l00308"></a><span class="lineno">  308</span>        for (const int row : contradicting)</div>
-<div class="line"><a id="l00309" name="l00309"></a><span class="lineno">  309</span>            names.append(rows[row].notation_mark);</div>
-<div class="line"><a id="l00310" name="l00310"></a><span class="lineno">  310</span>        reasons &lt;&lt; tr(<span class="stringliteral">&quot;This mark is OFF when %1 is ON. They cannot share a &quot;</span></div>
-<div class="line"><a id="l00311" name="l00311"></a><span class="lineno">  311</span>                      <span class="stringliteral">&quot;note, and whichever is listed higher stays.&quot;</span>)</div>
-<div class="line"><a id="l00312" name="l00312"></a><span class="lineno">  312</span>                       .arg(names.join(tr(<span class="stringliteral">&quot; or &quot;</span>)));</div>
-<div class="line"><a id="l00313" name="l00313"></a><span class="lineno">  313</span>    }</div>
-<div class="line"><a id="l00314" name="l00314"></a><span class="lineno">  314</span>    if ((ruleCount &gt; 0 || !contradicting.isEmpty()) &amp;&amp; m_overallChance) {</div>
-<div class="line"><a id="l00315" name="l00315"></a><span class="lineno">  315</span>        const QString chance =</div>
-<div class="line"><a id="l00316" name="l00316"></a><span class="lineno">  316</span>            QString::number(std::round(*m_overallChance * 1000.0) / 10.0);</div>
-<div class="line"><a id="l00317" name="l00317"></a><span class="lineno">  317</span>        text += tr(<span class="stringliteral">&quot; → %1%&quot;</span>).arg(chance);</div>
-<div class="line"><a id="l00318" name="l00318"></a><span class="lineno">  318</span>        reasons &lt;&lt; (ruleCount &gt; 0</div>
-<div class="line"><a id="l00319" name="l00319"></a><span class="lineno">  319</span>            ? tr(<span class="stringliteral">&quot;With its exceptions, this row is ON %1% of the time.&quot;</span>)</div>
-<div class="line"><a id="l00320" name="l00320"></a><span class="lineno">  320</span>            : tr(<span class="stringliteral">&quot;Overall, this mark is ON %1% of the time.&quot;</span>)).arg(chance);</div>
-<div class="line"><a id="l00321" name="l00321"></a><span class="lineno">  321</span>    }</div>
-<div class="line"><a id="l00322" name="l00322"></a><span class="lineno">  322</span>    if (!reasons.isEmpty())</div>
-<div class="line"><a id="l00323" name="l00323"></a><span class="lineno">  323</span>        tip = reasons.join(QLatin1Char(<span class="charliteral">&#39; &#39;</span>));</div>
-<div class="line"><a id="l00324" name="l00324"></a><span class="lineno">  324</span>    ui-&gt;rulesButton-&gt;setText(text);</div>
-<div class="line"><a id="l00325" name="l00325"></a><span class="lineno">  325</span>    ui-&gt;rulesButton-&gt;setToolTip(tip);</div>
-<div class="line"><a id="l00326" name="l00326"></a><span class="lineno">  326</span>}</div>
-<div class="line"><a id="l00327" name="l00327"></a><span class="lineno">  327</span> </div>
-<div class="line"><a id="l00328" name="l00328"></a><span class="lineno">  328</span><span class="keywordtype">void</span> Modifiers::openParameters()</div>
-<div class="line"><a id="l00329" name="l00329"></a><span class="lineno">  329</span>{</div>
-<div class="line"><a id="l00330" name="l00330"></a><span class="lineno">  330</span>    ModifierDetailsDialog dialog(</div>
-<div class="line"><a id="l00331" name="l00331"></a><span class="lineno">  331</span>        backendModifier(), m_eventType, m_eventIndex, <span class="keyword">this</span>);</div>
-<div class="line"><a id="l00332" name="l00332"></a><span class="lineno">  332</span>    <span class="keywordflow">if</span> (dialog.exec() != QDialog::Accepted)</div>
-<div class="line"><a id="l00333" name="l00333"></a><span class="lineno">  333</span>        <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00334" name="l00334"></a><span class="lineno">  334</span> </div>
-<div class="line"><a id="l00335" name="l00335"></a><span class="lineno">  335</span>    backendModifier() = dialog.resultModifier();</div>
-<div class="line"><a id="l00336" name="l00336"></a><span class="lineno">  336</span>    updateRow();</div>
-<div class="line"><a id="l00337" name="l00337"></a><span class="lineno">  337</span>    emit <a class="code hl_signal" href="classModifiers.html#a6799ccd3dbd1981d5db0a24105c6d352">dataChanged</a>();</div>
-<div class="line"><a id="l00338" name="l00338"></a><span class="lineno">  338</span>}</div>
-<div class="line"><a id="l00339" name="l00339"></a><span class="lineno">  339</span> </div>
-<div class="line"><a id="l00340" name="l00340"></a><span class="lineno">  340</span><span class="keywordtype">void</span> Modifiers::openDefaultOnEnvelope()</div>
-<div class="line"><a id="l00341" name="l00341"></a><span class="lineno">  341</span>{</div>
-<div class="line"><a id="l00342" name="l00342"></a><span class="lineno">  342</span>    <span class="comment">// Notes have no partials, so CMOD refuses CURRENT_PARTIAL_NUM in a mark&#39;s</span></div>
-<div class="line"><a id="l00343" name="l00343"></a><span class="lineno">  343</span>    <span class="comment">// envelope.</span></div>
-<div class="line"><a id="l00344" name="l00344"></a><span class="lineno">  344</span>    QList&lt;CMODFunction&gt; excluded;</div>
-<div class="line"><a id="l00345" name="l00345"></a><span class="lineno">  345</span>    <span class="keywordflow">if</span> (m_notationMark)</div>
-<div class="line"><a id="l00346" name="l00346"></a><span class="lineno">  346</span>        excluded &lt;&lt; <a class="code hl_enumvalue" href="lassie_8hpp.html#a3b22db4d0c717ee8d4c739478f654744ad632109f9108dfdfbe501a71f7c02ced">CMODFunction::function_staticCURRENT_PARTIAL_NUM</a>;</div>
-<div class="line"><a id="l00347" name="l00347"></a><span class="lineno">  347</span>    FunctionGenerator generator(<span class="keyword">this</span>, <a class="code hl_enumvalue" href="lassie_8hpp.html#ae2c60d9441531af374b18eeaf728ed99a88c6970440f324a18a254750a321b65e">FunctionReturnType::functionReturnENV</a>,</div>
-<div class="line"><a id="l00348" name="l00348"></a><span class="lineno">  348</span>                                backendModifier().default_on_envelope, excluded);</div>
-<div class="line"><a id="l00349" name="l00349"></a><span class="lineno">  349</span>    <span class="keywordflow">if</span> (generator.exec() != QDialog::Accepted)</div>
-<div class="line"><a id="l00350" name="l00350"></a><span class="lineno">  350</span>        <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00351" name="l00351"></a><span class="lineno">  351</span>    <span class="keyword">const</span> QString envelope = generator.getResultString().trimmed();</div>
-<div class="line"><a id="l00352" name="l00352"></a><span class="lineno">  352</span>    <span class="keywordflow">if</span> (envelope.isEmpty())</div>
-<div class="line"><a id="l00353" name="l00353"></a><span class="lineno">  353</span>        <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00277" name="l00277"></a><span class="lineno">  277</span> </div>
+<div class="line"><a id="l00278" name="l00278"></a><span class="lineno">  278</span><span class="keywordtype">void</span> Modifiers::updateRulesButton()</div>
+<div class="line"><a id="l00279" name="l00279"></a><span class="lineno">  279</span>{</div>
+<div class="line"><a id="l00280" name="l00280"></a><span class="lineno">  280</span>    <span class="keyword">const</span> <span class="keywordtype">int</span> ruleCount = backendModifier().<a class="code hl_variable" href="structModifier.html#a20f048a6b8ebff8e2fd5a621677cc9ac">rules</a>.size();</div>
+<div class="line"><a id="l00281" name="l00281"></a><span class="lineno">  281</span>    <span class="keyword">const</span> QList&lt;Modifier&gt;&amp; rows = backendModifierList();</div>
+<div class="line"><a id="l00282" name="l00282"></a><span class="lineno">  282</span>    <span class="keyword">const</span> QList&lt;int&gt; contradicting =</div>
+<div class="line"><a id="l00283" name="l00283"></a><span class="lineno">  283</span>        <a class="code hl_function" href="ModifierUsageQtAdapter_8cpp.html#a3a2cd3fd5355cff1ac2dd0372e8e0a50">earlierContradictingMarks</a>(rows, m_modifierIndex);</div>
+<div class="line"><a id="l00284" name="l00284"></a><span class="lineno">  284</span>    <span class="comment">// Short, so the row still fits in a narrow window.</span></div>
+<div class="line"><a id="l00285" name="l00285"></a><span class="lineno">  285</span>    QString text = tr(<span class="stringliteral">&quot;No exceptions&quot;</span>);</div>
+<div class="line"><a id="l00286" name="l00286"></a><span class="lineno">  286</span>    <span class="keywordflow">if</span> (ruleCount &gt; 0)</div>
+<div class="line"><a id="l00287" name="l00287"></a><span class="lineno">  287</span>        text = tr(<span class="stringliteral">&quot;%1 exception%2&quot;</span>)</div>
+<div class="line"><a id="l00288" name="l00288"></a><span class="lineno">  288</span>                   .arg(ruleCount)</div>
+<div class="line"><a id="l00289" name="l00289"></a><span class="lineno">  289</span>                   .arg(ruleCount == 1 ? QString() : QStringLiteral(<span class="stringliteral">&quot;s&quot;</span>));</div>
+<div class="line"><a id="l00290" name="l00290"></a><span class="lineno">  290</span>    <span class="keywordflow">else</span> <span class="keywordflow">if</span> (contradicting.size() == 1)</div>
+<div class="line"><a id="l00291" name="l00291"></a><span class="lineno">  291</span>        text = tr(<span class="stringliteral">&quot;Not with row %1&quot;</span>).arg(contradicting.first() + 1);</div>
+<div class="line"><a id="l00292" name="l00292"></a><span class="lineno">  292</span>    <span class="keywordflow">else</span> <span class="keywordflow">if</span> (!contradicting.isEmpty())</div>
+<div class="line"><a id="l00293" name="l00293"></a><span class="lineno">  293</span>        text = tr(<span class="stringliteral">&quot;Not with %1 rows&quot;</span>).arg(contradicting.size());</div>
+<div class="line"><a id="l00294" name="l00294"></a><span class="lineno">  294</span>    QString tip = m_notationMark</div>
+<div class="line"><a id="l00295" name="l00295"></a><span class="lineno">  295</span>        ? tr(<span class="stringliteral">&quot;Make this mark&#39;s chance depend on marks earlier in the list, &quot;</span></div>
+<div class="line"><a id="l00296" name="l00296"></a><span class="lineno">  296</span>             <span class="stringliteral">&quot;for example no tenuto when staccato is ON.&quot;</span>)</div>
+<div class="line"><a id="l00297" name="l00297"></a><span class="lineno">  297</span>        : tr(<span class="stringliteral">&quot;Make this modifier&#39;s chance depend on modifiers earlier in the &quot;</span></div>
+<div class="line"><a id="l00298" name="l00298"></a><span class="lineno">  298</span>             <span class="stringliteral">&quot;list, for example no VIBRATO when TREMOLO is ON.&quot;</span>);</div>
+<div class="line"><a id="l00299" name="l00299"></a><span class="lineno">  299</span>    QStringList reasons;</div>
+<div class="line"><a id="l00300" name="l00300"></a><span class="lineno">  300</span>    <span class="keywordflow">if</span> (!contradicting.isEmpty()) {</div>
+<div class="line"><a id="l00301" name="l00301"></a><span class="lineno">  301</span>        QStringList names;</div>
+<div class="line"><a id="l00302" name="l00302"></a><span class="lineno">  302</span>        for (const int row : contradicting)</div>
+<div class="line"><a id="l00303" name="l00303"></a><span class="lineno">  303</span>            names.append(rows[row].notation_mark);</div>
+<div class="line"><a id="l00304" name="l00304"></a><span class="lineno">  304</span>        reasons &lt;&lt; tr(<span class="stringliteral">&quot;This mark is OFF when %1 is ON. They cannot share a &quot;</span></div>
+<div class="line"><a id="l00305" name="l00305"></a><span class="lineno">  305</span>                      <span class="stringliteral">&quot;note, and whichever is listed higher stays.&quot;</span>)</div>
+<div class="line"><a id="l00306" name="l00306"></a><span class="lineno">  306</span>                       .arg(names.join(tr(<span class="stringliteral">&quot; or &quot;</span>)));</div>
+<div class="line"><a id="l00307" name="l00307"></a><span class="lineno">  307</span>    }</div>
+<div class="line"><a id="l00308" name="l00308"></a><span class="lineno">  308</span>    if ((ruleCount &gt; 0 || !contradicting.isEmpty()) &amp;&amp; m_overallChance) {</div>
+<div class="line"><a id="l00309" name="l00309"></a><span class="lineno">  309</span>        const QString chance =</div>
+<div class="line"><a id="l00310" name="l00310"></a><span class="lineno">  310</span>            QString::number(std::round(*m_overallChance * 1000.0) / 10.0);</div>
+<div class="line"><a id="l00311" name="l00311"></a><span class="lineno">  311</span>        text += tr(<span class="stringliteral">&quot; → %1%&quot;</span>).arg(chance);</div>
+<div class="line"><a id="l00312" name="l00312"></a><span class="lineno">  312</span>        reasons &lt;&lt; (ruleCount &gt; 0</div>
+<div class="line"><a id="l00313" name="l00313"></a><span class="lineno">  313</span>            ? tr(<span class="stringliteral">&quot;With its exceptions, this row is ON %1% of the time.&quot;</span>)</div>
+<div class="line"><a id="l00314" name="l00314"></a><span class="lineno">  314</span>            : tr(<span class="stringliteral">&quot;Overall, this mark is ON %1% of the time.&quot;</span>)).arg(chance);</div>
+<div class="line"><a id="l00315" name="l00315"></a><span class="lineno">  315</span>    }</div>
+<div class="line"><a id="l00316" name="l00316"></a><span class="lineno">  316</span>    if (!reasons.isEmpty())</div>
+<div class="line"><a id="l00317" name="l00317"></a><span class="lineno">  317</span>        tip = reasons.join(QLatin1Char(<span class="charliteral">&#39; &#39;</span>));</div>
+<div class="line"><a id="l00318" name="l00318"></a><span class="lineno">  318</span>    ui-&gt;rulesButton-&gt;setText(text);</div>
+<div class="line"><a id="l00319" name="l00319"></a><span class="lineno">  319</span>    ui-&gt;rulesButton-&gt;setToolTip(tip);</div>
+<div class="line"><a id="l00320" name="l00320"></a><span class="lineno">  320</span>}</div>
+<div class="line"><a id="l00321" name="l00321"></a><span class="lineno">  321</span> </div>
+<div class="line"><a id="l00322" name="l00322"></a><span class="lineno">  322</span><span class="keywordtype">void</span> Modifiers::openParameters()</div>
+<div class="line"><a id="l00323" name="l00323"></a><span class="lineno">  323</span>{</div>
+<div class="line"><a id="l00324" name="l00324"></a><span class="lineno">  324</span>    ModifierDetailsDialog dialog(</div>
+<div class="line"><a id="l00325" name="l00325"></a><span class="lineno">  325</span>        backendModifier(), m_eventType, m_eventIndex, <span class="keyword">this</span>);</div>
+<div class="line"><a id="l00326" name="l00326"></a><span class="lineno">  326</span>    <span class="keywordflow">if</span> (dialog.exec() != QDialog::Accepted)</div>
+<div class="line"><a id="l00327" name="l00327"></a><span class="lineno">  327</span>        <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00328" name="l00328"></a><span class="lineno">  328</span> </div>
+<div class="line"><a id="l00329" name="l00329"></a><span class="lineno">  329</span>    backendModifier() = dialog.resultModifier();</div>
+<div class="line"><a id="l00330" name="l00330"></a><span class="lineno">  330</span>    updateRow();</div>
+<div class="line"><a id="l00331" name="l00331"></a><span class="lineno">  331</span>    emit <a class="code hl_signal" href="classModifiers.html#a6799ccd3dbd1981d5db0a24105c6d352">dataChanged</a>();</div>
+<div class="line"><a id="l00332" name="l00332"></a><span class="lineno">  332</span>}</div>
+<div class="line"><a id="l00333" name="l00333"></a><span class="lineno">  333</span> </div>
+<div class="line"><a id="l00334" name="l00334"></a><span class="lineno">  334</span><span class="keywordtype">void</span> Modifiers::openDefaultOnEnvelope()</div>
+<div class="line"><a id="l00335" name="l00335"></a><span class="lineno">  335</span>{</div>
+<div class="line"><a id="l00336" name="l00336"></a><span class="lineno">  336</span>    <span class="comment">// Notes have no partials, so CMOD refuses CURRENT_PARTIAL_NUM in a mark&#39;s</span></div>
+<div class="line"><a id="l00337" name="l00337"></a><span class="lineno">  337</span>    <span class="comment">// envelope.</span></div>
+<div class="line"><a id="l00338" name="l00338"></a><span class="lineno">  338</span>    QList&lt;CMODFunction&gt; excluded;</div>
+<div class="line"><a id="l00339" name="l00339"></a><span class="lineno">  339</span>    <span class="keywordflow">if</span> (m_notationMark)</div>
+<div class="line"><a id="l00340" name="l00340"></a><span class="lineno">  340</span>        excluded &lt;&lt; <a class="code hl_enumvalue" href="lassie_8hpp.html#a3b22db4d0c717ee8d4c739478f654744ad632109f9108dfdfbe501a71f7c02ced">CMODFunction::function_staticCURRENT_PARTIAL_NUM</a>;</div>
+<div class="line"><a id="l00341" name="l00341"></a><span class="lineno">  341</span>    FunctionGenerator generator(<span class="keyword">this</span>, <a class="code hl_enumvalue" href="lassie_8hpp.html#ae2c60d9441531af374b18eeaf728ed99a88c6970440f324a18a254750a321b65e">FunctionReturnType::functionReturnENV</a>,</div>
+<div class="line"><a id="l00342" name="l00342"></a><span class="lineno">  342</span>                                backendModifier().default_on_envelope, excluded);</div>
+<div class="line"><a id="l00343" name="l00343"></a><span class="lineno">  343</span>    <span class="keywordflow">if</span> (generator.exec() != QDialog::Accepted)</div>
+<div class="line"><a id="l00344" name="l00344"></a><span class="lineno">  344</span>        <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00345" name="l00345"></a><span class="lineno">  345</span>    <span class="keyword">const</span> QString envelope = generator.getResultString().trimmed();</div>
+<div class="line"><a id="l00346" name="l00346"></a><span class="lineno">  346</span>    <span class="keywordflow">if</span> (envelope.isEmpty())</div>
+<div class="line"><a id="l00347" name="l00347"></a><span class="lineno">  347</span>        <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00348" name="l00348"></a><span class="lineno">  348</span> </div>
+<div class="line"><a id="l00349" name="l00349"></a><span class="lineno">  349</span>    backendModifier().default_on_envelope = envelope;</div>
+<div class="line"><a id="l00350" name="l00350"></a><span class="lineno">  350</span>    backendModifier().usage_metadata_needs_review = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00351" name="l00351"></a><span class="lineno">  351</span>    updateRow();</div>
+<div class="line"><a id="l00352" name="l00352"></a><span class="lineno">  352</span>    emit <a class="code hl_signal" href="classModifiers.html#a6799ccd3dbd1981d5db0a24105c6d352">dataChanged</a>();</div>
+<div class="line"><a id="l00353" name="l00353"></a><span class="lineno">  353</span>}</div>
 <div class="line"><a id="l00354" name="l00354"></a><span class="lineno">  354</span> </div>
-<div class="line"><a id="l00355" name="l00355"></a><span class="lineno">  355</span>    backendModifier().default_on_envelope = envelope;</div>
-<div class="line"><a id="l00356" name="l00356"></a><span class="lineno">  356</span>    backendModifier().usage_metadata_needs_review = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00357" name="l00357"></a><span class="lineno">  357</span>    updateRow();</div>
-<div class="line"><a id="l00358" name="l00358"></a><span class="lineno">  358</span>    emit <a class="code hl_signal" href="classModifiers.html#a6799ccd3dbd1981d5db0a24105c6d352">dataChanged</a>();</div>
-<div class="line"><a id="l00359" name="l00359"></a><span class="lineno">  359</span>}</div>
-<div class="line"><a id="l00360" name="l00360"></a><span class="lineno">  360</span> </div>
-<div class="line"><a id="l00361" name="l00361"></a><span class="lineno">  361</span><span class="keywordtype">void</span> Modifiers::useDefaultOnNumber()</div>
-<div class="line"><a id="l00362" name="l00362"></a><span class="lineno">  362</span>{</div>
-<div class="line"><a id="l00363" name="l00363"></a><span class="lineno">  363</span>    backendModifier().default_on_envelope.clear();</div>
-<div class="line"><a id="l00364" name="l00364"></a><span class="lineno">  364</span>    updateRow();</div>
-<div class="line"><a id="l00365" name="l00365"></a><span class="lineno">  365</span>    emit <a class="code hl_signal" href="classModifiers.html#a6799ccd3dbd1981d5db0a24105c6d352">dataChanged</a>();</div>
-<div class="line"><a id="l00366" name="l00366"></a><span class="lineno">  366</span>}</div>
-<div class="line"><a id="l00367" name="l00367"></a><span class="lineno">  367</span> </div>
-<div class="line"><a id="l00368" name="l00368"></a><span class="lineno">  368</span><span class="keywordtype">void</span> Modifiers::openRules()</div>
-<div class="line"><a id="l00369" name="l00369"></a><span class="lineno">  369</span>{</div>
-<div class="line"><a id="l00370" name="l00370"></a><span class="lineno">  370</span>    QList&lt;Modifier&gt; earlier;</div>
-<div class="line"><a id="l00371" name="l00371"></a><span class="lineno">  371</span>    <span class="keyword">const</span> QList&lt;Modifier&gt;&amp; modifiers = backendModifierList();</div>
-<div class="line"><a id="l00372" name="l00372"></a><span class="lineno">  372</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> index = 0; index &lt; m_modifierIndex; ++index)</div>
-<div class="line"><a id="l00373" name="l00373"></a><span class="lineno">  373</span>        earlier.append(modifiers[index]);</div>
-<div class="line"><a id="l00374" name="l00374"></a><span class="lineno">  374</span> </div>
-<div class="line"><a id="l00375" name="l00375"></a><span class="lineno">  375</span>    ModifierRulesDialog dialog(backendModifier(), earlier, <span class="keyword">this</span>);</div>
-<div class="line"><a id="l00376" name="l00376"></a><span class="lineno">  376</span>    <span class="keywordflow">if</span> (dialog.exec() != QDialog::Accepted)</div>
-<div class="line"><a id="l00377" name="l00377"></a><span class="lineno">  377</span>        <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00355" name="l00355"></a><span class="lineno">  355</span><span class="keywordtype">void</span> Modifiers::useDefaultOnNumber()</div>
+<div class="line"><a id="l00356" name="l00356"></a><span class="lineno">  356</span>{</div>
+<div class="line"><a id="l00357" name="l00357"></a><span class="lineno">  357</span>    backendModifier().default_on_envelope.clear();</div>
+<div class="line"><a id="l00358" name="l00358"></a><span class="lineno">  358</span>    updateRow();</div>
+<div class="line"><a id="l00359" name="l00359"></a><span class="lineno">  359</span>    emit <a class="code hl_signal" href="classModifiers.html#a6799ccd3dbd1981d5db0a24105c6d352">dataChanged</a>();</div>
+<div class="line"><a id="l00360" name="l00360"></a><span class="lineno">  360</span>}</div>
+<div class="line"><a id="l00361" name="l00361"></a><span class="lineno">  361</span> </div>
+<div class="line"><a id="l00362" name="l00362"></a><span class="lineno">  362</span><span class="keywordtype">void</span> Modifiers::openRules()</div>
+<div class="line"><a id="l00363" name="l00363"></a><span class="lineno">  363</span>{</div>
+<div class="line"><a id="l00364" name="l00364"></a><span class="lineno">  364</span>    QList&lt;Modifier&gt; earlier;</div>
+<div class="line"><a id="l00365" name="l00365"></a><span class="lineno">  365</span>    <span class="keyword">const</span> QList&lt;Modifier&gt;&amp; modifiers = backendModifierList();</div>
+<div class="line"><a id="l00366" name="l00366"></a><span class="lineno">  366</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> index = 0; index &lt; m_modifierIndex; ++index)</div>
+<div class="line"><a id="l00367" name="l00367"></a><span class="lineno">  367</span>        earlier.append(modifiers[index]);</div>
+<div class="line"><a id="l00368" name="l00368"></a><span class="lineno">  368</span> </div>
+<div class="line"><a id="l00369" name="l00369"></a><span class="lineno">  369</span>    ModifierRulesDialog dialog(backendModifier(), earlier, <span class="keyword">this</span>);</div>
+<div class="line"><a id="l00370" name="l00370"></a><span class="lineno">  370</span>    <span class="keywordflow">if</span> (dialog.exec() != QDialog::Accepted)</div>
+<div class="line"><a id="l00371" name="l00371"></a><span class="lineno">  371</span>        <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00372" name="l00372"></a><span class="lineno">  372</span> </div>
+<div class="line"><a id="l00373" name="l00373"></a><span class="lineno">  373</span>    backendModifier().rules = dialog.resultRules();</div>
+<div class="line"><a id="l00374" name="l00374"></a><span class="lineno">  374</span>    backendModifier().usage_metadata_needs_review = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00375" name="l00375"></a><span class="lineno">  375</span>    updateRow();</div>
+<div class="line"><a id="l00376" name="l00376"></a><span class="lineno">  376</span>    emit <a class="code hl_signal" href="classModifiers.html#a6799ccd3dbd1981d5db0a24105c6d352">dataChanged</a>();</div>
+<div class="line"><a id="l00377" name="l00377"></a><span class="lineno">  377</span>}</div>
 <div class="line"><a id="l00378" name="l00378"></a><span class="lineno">  378</span> </div>
-<div class="line"><a id="l00379" name="l00379"></a><span class="lineno">  379</span>    backendModifier().rules = dialog.resultRules();</div>
-<div class="line"><a id="l00380" name="l00380"></a><span class="lineno">  380</span>    backendModifier().usage_metadata_needs_review = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00381" name="l00381"></a><span class="lineno">  381</span>    updateRow();</div>
-<div class="line"><a id="l00382" name="l00382"></a><span class="lineno">  382</span>    emit <a class="code hl_signal" href="classModifiers.html#a6799ccd3dbd1981d5db0a24105c6d352">dataChanged</a>();</div>
-<div class="line"><a id="l00383" name="l00383"></a><span class="lineno">  383</span>}</div>
-<div class="line"><a id="l00384" name="l00384"></a><span class="lineno">  384</span> </div>
-<div class="foldopen" id="foldopen00385" data-start="{" data-end="}">
-<div class="line"><a id="l00385" name="l00385"></a><span class="lineno"><a class="line" href="classModifiers.html#a10549cf0f4dcc61df2321aa23a0fdb64">  385</a></span><a class="code hl_function" href="classModifiers.html#a10549cf0f4dcc61df2321aa23a0fdb64">Modifiers::~Modifiers</a>()</div>
-<div class="line"><a id="l00386" name="l00386"></a><span class="lineno">  386</span>{</div>
-<div class="line"><a id="l00387" name="l00387"></a><span class="lineno">  387</span>    <span class="keyword">delete</span> ui;</div>
-<div class="line"><a id="l00388" name="l00388"></a><span class="lineno">  388</span>}</div>
+<div class="foldopen" id="foldopen00379" data-start="{" data-end="}">
+<div class="line"><a id="l00379" name="l00379"></a><span class="lineno"><a class="line" href="classModifiers.html#a10549cf0f4dcc61df2321aa23a0fdb64">  379</a></span><a class="code hl_function" href="classModifiers.html#a10549cf0f4dcc61df2321aa23a0fdb64">Modifiers::~Modifiers</a>()</div>
+<div class="line"><a id="l00380" name="l00380"></a><span class="lineno">  380</span>{</div>
+<div class="line"><a id="l00381" name="l00381"></a><span class="lineno">  381</span>    <span class="keyword">delete</span> ui;</div>
+<div class="line"><a id="l00382" name="l00382"></a><span class="lineno">  382</span>}</div>
 </div>
 <div class="ttc" id="aFunctionGenerator_8hpp_html"><div class="ttname"><a href="FunctionGenerator_8hpp.html">FunctionGenerator.hpp</a></div></div>
 <div class="ttc" id="aModifierDetailsDialog_8hpp_html"><div class="ttname"><a href="ModifierDetailsDialog_8hpp.html">ModifierDetailsDialog.hpp</a></div></div>
@@ -488,13 +480,12 @@ $(function() {
 <div class="ttc" id="aModifiers_8hpp_html"><div class="ttname"><a href="Modifiers_8hpp.html">Modifiers.hpp</a></div></div>
 <div class="ttc" id="aNoteModifierSelection_8hpp_html"><div class="ttname"><a href="NoteModifierSelection_8hpp.html">NoteModifierSelection.hpp</a></div></div>
 <div class="ttc" id="aclassInst_html_a730b7c5af1b0c9ed3804c8c028aadb76"><div class="ttname"><a href="classInst.html#a730b7c5af1b0c9ed3804c8c028aadb76">Inst::get_project_manager</a></div><div class="ttdeci">static ProjectManager * get_project_manager()</div><div class="ttdef"><b>Definition</b> <a href="inst_8hpp_source.html#l00036">inst.hpp:36</a></div></div>
-<div class="ttc" id="aclassModifiers_html_a10549cf0f4dcc61df2321aa23a0fdb64"><div class="ttname"><a href="classModifiers.html#a10549cf0f4dcc61df2321aa23a0fdb64">Modifiers::~Modifiers</a></div><div class="ttdeci">~Modifiers() override</div><div class="ttdef"><b>Definition</b> <a href="#l00385">Modifiers.cpp:385</a></div></div>
-<div class="ttc" id="aclassModifiers_html_a236532091cbc41fd513c6e22106eea26"><div class="ttname"><a href="classModifiers.html#a236532091cbc41fd513c6e22106eea26">Modifiers::saveModifierToBackend</a></div><div class="ttdeci">void saveModifierToBackend()</div><div class="ttdef"><b>Definition</b> <a href="#l00187">Modifiers.cpp:187</a></div></div>
-<div class="ttc" id="aclassModifiers_html_a57f1be0f79a6623222bc20608ce1e85e"><div class="ttname"><a href="classModifiers.html#a57f1be0f79a6623222bc20608ce1e85e">Modifiers::setOverallChance</a></div><div class="ttdeci">void setOverallChance(std::optional&lt; double &gt; chance)</div><div class="ttdef"><b>Definition</b> <a href="#l00278">Modifiers.cpp:278</a></div></div>
+<div class="ttc" id="aclassModifiers_html_a10549cf0f4dcc61df2321aa23a0fdb64"><div class="ttname"><a href="classModifiers.html#a10549cf0f4dcc61df2321aa23a0fdb64">Modifiers::~Modifiers</a></div><div class="ttdeci">~Modifiers() override</div><div class="ttdef"><b>Definition</b> <a href="#l00379">Modifiers.cpp:379</a></div></div>
+<div class="ttc" id="aclassModifiers_html_a236532091cbc41fd513c6e22106eea26"><div class="ttname"><a href="classModifiers.html#a236532091cbc41fd513c6e22106eea26">Modifiers::saveModifierToBackend</a></div><div class="ttdeci">void saveModifierToBackend()</div><div class="ttdef"><b>Definition</b> <a href="#l00181">Modifiers.cpp:181</a></div></div>
+<div class="ttc" id="aclassModifiers_html_a57f1be0f79a6623222bc20608ce1e85e"><div class="ttname"><a href="classModifiers.html#a57f1be0f79a6623222bc20608ce1e85e">Modifiers::setOverallChance</a></div><div class="ttdeci">void setOverallChance(std::optional&lt; double &gt; chance)</div><div class="ttdef"><b>Definition</b> <a href="#l00272">Modifiers.cpp:272</a></div></div>
 <div class="ttc" id="aclassModifiers_html_a6799ccd3dbd1981d5db0a24105c6d352"><div class="ttname"><a href="classModifiers.html#a6799ccd3dbd1981d5db0a24105c6d352">Modifiers::dataChanged</a></div><div class="ttdeci">void dataChanged()</div></div>
 <div class="ttc" id="aclassModifiers_html_a78873145b6b742751fa7157e3cef8698"><div class="ttname"><a href="classModifiers.html#a78873145b6b742751fa7157e3cef8698">Modifiers::Modifiers</a></div><div class="ttdeci">Modifiers(Eventtype eventType, unsigned eventIndex, int modifierIndex, bool notationMark, QWidget *parent=nullptr)</div><div class="ttdef"><b>Definition</b> <a href="#l00035">Modifiers.cpp:35</a></div></div>
-<div class="ttc" id="aclassModifiers_html_a83d36e2d464fcc755798239dd377e7df"><div class="ttname"><a href="classModifiers.html#a83d36e2d464fcc755798239dd377e7df">Modifiers::refresh</a></div><div class="ttdeci">void refresh()</div><div class="ttdef"><b>Definition</b> <a href="#l00182">Modifiers.cpp:182</a></div></div>
-<div class="ttc" id="aclassModifiers_html_aef599aec7ea255ca3923b6ba13eb41db"><div class="ttname"><a href="classModifiers.html#aef599aec7ea255ca3923b6ba13eb41db">Modifiers::setModifierIndex</a></div><div class="ttdeci">void setModifierIndex(int modifierIndex)</div><div class="ttdef"><b>Definition</b> <a href="#l00176">Modifiers.cpp:176</a></div></div>
+<div class="ttc" id="aclassModifiers_html_a83d36e2d464fcc755798239dd377e7df"><div class="ttname"><a href="classModifiers.html#a83d36e2d464fcc755798239dd377e7df">Modifiers::refresh</a></div><div class="ttdeci">void refresh()</div><div class="ttdef"><b>Definition</b> <a href="#l00176">Modifiers.cpp:176</a></div></div>
 <div class="ttc" id="aclassProjectManager_html_a48bad9d94ff6de5ff8bc8c473db36639"><div class="ttname"><a href="classProjectManager.html#a48bad9d94ff6de5ff8bc8c473db36639">ProjectManager::bottomevents</a></div><div class="ttdeci">QList&lt; BottomEvent &gt; &amp; bottomevents()</div><div class="ttdef"><b>Definition</b> <a href="project__struct_8hpp_source.html#l00193">project_struct.hpp:193</a></div></div>
 <div class="ttc" id="aclassProjectManager_html_a490f88c635ce3806608462afd13fd163"><div class="ttname"><a href="classProjectManager.html#a490f88c635ce3806608462afd13fd163">ProjectManager::highevents</a></div><div class="ttdeci">QList&lt; HEvent &gt; &amp; highevents()</div><div class="ttdef"><b>Definition</b> <a href="project__struct_8hpp_source.html#l00190">project_struct.hpp:190</a></div></div>
 <div class="ttc" id="aclassProjectManager_html_aa0f7ca3b2943123ef1e497434ece1363"><div class="ttname"><a href="classProjectManager.html#aa0f7ca3b2943123ef1e497434ece1363">ProjectManager::topevent</a></div><div class="ttdeci">HEvent &amp; topevent()</div><div class="ttdef"><b>Definition</b> <a href="project__struct_8hpp_source.html#l00189">project_struct.hpp:189</a></div></div>

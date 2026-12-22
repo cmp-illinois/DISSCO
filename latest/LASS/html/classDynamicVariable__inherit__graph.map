@@ -1,21 +1,19 @@
 <map id="DynamicVariable" name="DynamicVariable">
-<area shape="rect" id="Node000001" title=" " alt="" coords="5,109,138,137"/>
-<area shape="rect" id="Node000002" href="$classConstant.html" title=" " alt="" coords="244,5,323,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="100,98,139,69,185,43,246,25,241,28,187,48,142,74,103,102"/>
-<area shape="rect" id="Node000003" href="$classDynamicVariableSequence.html" title=" " alt="" coords="186,57,381,85"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="145,103,226,84,222,87,147,107"/>
-<area shape="rect" id="Node000004" href="$classEnvelope.html" title=" " alt="" coords="243,109,324,137"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="153,121,245,122,240,125,154,126"/>
-<area shape="rect" id="Node000006" href="$classInterpolator.html" title=" " alt="" coords="235,161,332,189"/>
-<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="146,139,237,162,232,165,146,144"/>
-<area shape="rect" id="Node000010" href="$classSampledVariable.html" title=" " alt="" coords="218,213,349,241"/>
-<area shape="poly" id="edge9_Node000001_Node000010" title=" " alt="" coords="102,144,142,172,187,198,221,213,216,213,185,203,139,177,101,149"/>
-<area shape="rect" id="Node000005" href="$classProbabilityEnvelope.html" title="Envelope subclass with probability&#45;distribution semantics." alt="" coords="440,83,592,110"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="339,114,443,104,437,106,340,119"/>
-<area shape="rect" id="Node000007" href="$classCubicSplineInterpolator.html" title=" " alt="" coords="430,135,603,162"/>
-<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="347,165,432,158,426,159,348,171"/>
-<area shape="rect" id="Node000008" href="$classExponentialInterpolator.html" title=" " alt="" coords="429,187,603,214"/>
-<area shape="poly" id="edge7_Node000006_Node000008" title=" " alt="" coords="347,179,431,191,426,191,347,185"/>
-<area shape="rect" id="Node000009" href="$classLinearInterpolator.html" title=" " alt="" coords="448,239,585,266"/>
-<area shape="poly" id="edge8_Node000006_Node000009" title=" " alt="" coords="347,188,382,199,430,223,466,238,461,238,428,228,380,204,347,193"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,84,138,112"/>
+<area shape="rect" id="Node000002" href="$classConstant.html" title=" " alt="" coords="212,5,291,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="116,75,185,43,217,32,212,35,187,48,118,79"/>
+<area shape="rect" id="Node000003" href="$classEnvelope.html" title=" " alt="" coords="211,57,292,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="152,83,213,76,208,78,154,88"/>
+<area shape="rect" id="Node000005" href="$classInterpolator.html" title=" " alt="" coords="203,109,300,137"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="153,107,205,115,200,117,153,112"/>
+<area shape="rect" id="Node000009" href="$classSampledVariable.html" title=" " alt="" coords="186,161,317,189"/>
+<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="118,116,187,146,217,161,212,161,185,151,117,121"/>
+<area shape="rect" id="Node000004" href="$classProbabilityEnvelope.html" title="Envelope subclass with probability&#45;distribution semantics." alt="" coords="376,31,528,58"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="306,61,379,54,373,55,308,66"/>
+<area shape="rect" id="Node000006" href="$classCubicSplineInterpolator.html" title=" " alt="" coords="366,83,539,110"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="315,112,368,107,362,109,316,117"/>
+<area shape="rect" id="Node000007" href="$classExponentialInterpolator.html" title=" " alt="" coords="365,135,539,162"/>
+<area shape="poly" id="edge6_Node000005_Node000007" title=" " alt="" coords="316,129,367,137,362,138,316,134"/>
+<area shape="rect" id="Node000008" href="$classLinearInterpolator.html" title=" " alt="" coords="384,187,521,214"/>
+<area shape="poly" id="edge7_Node000005_Node000008" title=" " alt="" coords="303,141,318,147,366,171,402,186,397,186,364,176,316,152,302,146"/>
 </map>

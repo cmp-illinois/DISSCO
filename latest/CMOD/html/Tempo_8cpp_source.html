@@ -331,124 +331,112 @@ $(function() {
 <div class="line"><a id="l00226" name="l00226"></a><span class="lineno">  226</span> </div>
 <div class="line"><a id="l00227" name="l00227"></a><span class="lineno">  227</span><span class="comment">//----------------------------------------------------------------------------//</span></div>
 <div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span> </div>
-<div class="foldopen" id="foldopen00229" data-start="{" data-end="}">
-<div class="line"><a id="l00229" name="l00229"></a><span class="lineno"><a class="line" href="classTempo.html#af2bd0f79324f6f878a8a3aec1251f9b1">  229</a></span><a class="code hl_typedef" href="Rational_8h.html#acdd197d51ff7a1b7bc065f2cb82716df">Ratio</a> <a class="code hl_function" href="classTempo.html#af2bd0f79324f6f878a8a3aec1251f9b1">Tempo::getTempoBeatsPerBar</a>(<span class="keywordtype">void</span>) {</div>
-<div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span>  <span class="keywordflow">return</span> timeSignatureBeatsPerBar * (timeSignatureBeat / tempoBeat);</div>
-<div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span>}</div>
+<div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span><span class="comment">//----------------------------------------------------------------------------//</span></div>
+<div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span> </div>
+<div class="foldopen" id="foldopen00231" data-start="{" data-end="}">
+<div class="line"><a id="l00231" name="l00231"></a><span class="lineno"><a class="line" href="classTempo.html#ac7bd9f9822b8ffe5c2d0386883cae6b3">  231</a></span><a class="code hl_typedef" href="Rational_8h.html#acdd197d51ff7a1b7bc065f2cb82716df">Ratio</a> <a class="code hl_function" href="classTempo.html#ac7bd9f9822b8ffe5c2d0386883cae6b3">Tempo::getTimeSignatureBeatsPerMinute</a>(<span class="keywordtype">void</span>) {</div>
+<div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span>  <span class="keywordflow">return</span> tempoBeatsPerMinute * (tempoBeat / timeSignatureBeat);</div>
+<div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span>}</div>
 </div>
-<div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span> </div>
-<div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span><span class="comment">//----------------------------------------------------------------------------//</span></div>
 <div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span> </div>
-<div class="foldopen" id="foldopen00235" data-start="{" data-end="}">
-<div class="line"><a id="l00235" name="l00235"></a><span class="lineno"><a class="line" href="classTempo.html#ac7bd9f9822b8ffe5c2d0386883cae6b3">  235</a></span><a class="code hl_typedef" href="Rational_8h.html#acdd197d51ff7a1b7bc065f2cb82716df">Ratio</a> <a class="code hl_function" href="classTempo.html#ac7bd9f9822b8ffe5c2d0386883cae6b3">Tempo::getTimeSignatureBeatsPerMinute</a>(<span class="keywordtype">void</span>) {</div>
-<div class="line"><a id="l00236" name="l00236"></a><span class="lineno">  236</span>  <span class="keywordflow">return</span> tempoBeatsPerMinute * (tempoBeat / timeSignatureBeat);</div>
-<div class="line"><a id="l00237" name="l00237"></a><span class="lineno">  237</span>}</div>
+<div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span><span class="comment">//----------------------------------------------------------------------------//</span></div>
+<div class="line"><a id="l00236" name="l00236"></a><span class="lineno">  236</span> </div>
+<div class="foldopen" id="foldopen00237" data-start="{" data-end="}">
+<div class="line"><a id="l00237" name="l00237"></a><span class="lineno"><a class="line" href="classTempo.html#aa91c36908082625ddd546a219af1b472">  237</a></span><span class="keywordtype">string</span> <a class="code hl_function" href="classTempo.html#aa91c36908082625ddd546a219af1b472">Tempo::getTimeSignature</a>(<span class="keywordtype">void</span>)</div>
+<div class="line"><a id="l00238" name="l00238"></a><span class="lineno">  238</span>{</div>
+<div class="line"><a id="l00239" name="l00239"></a><span class="lineno">  239</span>  <span class="keywordtype">int</span> n = timeSignatureBeatsPerBar.<a class="code hl_function" href="classRational.html#afa8ea1d64a7227105e294e5bca4b9518">Num</a>();</div>
+<div class="line"><a id="l00240" name="l00240"></a><span class="lineno">  240</span>  <span class="keywordtype">int</span> d = timeSignatureBeat.Den();</div>
+<div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span>  stringstream oss; oss &lt;&lt; n &lt;&lt; <span class="stringliteral">&quot;/&quot;</span> &lt;&lt; d;</div>
+<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span>  <span class="keywordflow">return</span> oss.str();</div>
+<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span>}</div>
 </div>
-<div class="line"><a id="l00238" name="l00238"></a><span class="lineno">  238</span> </div>
-<div class="line"><a id="l00239" name="l00239"></a><span class="lineno">  239</span><span class="comment">//----------------------------------------------------------------------------//</span></div>
-<div class="line"><a id="l00240" name="l00240"></a><span class="lineno">  240</span> </div>
-<div class="foldopen" id="foldopen00241" data-start="{" data-end="}">
-<div class="line"><a id="l00241" name="l00241"></a><span class="lineno"><a class="line" href="classTempo.html#aa91c36908082625ddd546a219af1b472">  241</a></span><span class="keywordtype">string</span> <a class="code hl_function" href="classTempo.html#aa91c36908082625ddd546a219af1b472">Tempo::getTimeSignature</a>(<span class="keywordtype">void</span>)</div>
-<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span>{</div>
-<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span>  <span class="keywordtype">int</span> n = timeSignatureBeatsPerBar.<a class="code hl_function" href="classRational.html#afa8ea1d64a7227105e294e5bca4b9518">Num</a>();</div>
-<div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span>  <span class="keywordtype">int</span> d = timeSignatureBeat.Den();</div>
-<div class="line"><a id="l00245" name="l00245"></a><span class="lineno">  245</span>  stringstream oss; oss &lt;&lt; n &lt;&lt; <span class="stringliteral">&quot;/&quot;</span> &lt;&lt; d;</div>
-<div class="line"><a id="l00246" name="l00246"></a><span class="lineno">  246</span>  <span class="keywordflow">return</span> oss.str();</div>
-<div class="line"><a id="l00247" name="l00247"></a><span class="lineno">  247</span>}</div>
-</div>
+<div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span> </div>
+<div class="line"><a id="l00245" name="l00245"></a><span class="lineno">  245</span><span class="comment">//----------------------------------------------------------------------------//</span></div>
+<div class="line"><a id="l00246" name="l00246"></a><span class="lineno">  246</span> </div>
+<div class="line"><a id="l00247" name="l00247"></a><span class="lineno">  247</span><span class="comment">//----------------------------------------------------------------------------//</span></div>
 <div class="line"><a id="l00248" name="l00248"></a><span class="lineno">  248</span> </div>
-<div class="line"><a id="l00249" name="l00249"></a><span class="lineno">  249</span><span class="comment">//----------------------------------------------------------------------------//</span></div>
-<div class="line"><a id="l00250" name="l00250"></a><span class="lineno">  250</span> </div>
-<div class="foldopen" id="foldopen00251" data-start="{" data-end="}">
-<div class="line"><a id="l00251" name="l00251"></a><span class="lineno"><a class="line" href="classTempo.html#adecf63339fce80aa55b7c69d9b997f8d">  251</a></span><a class="code hl_typedef" href="Rational_8h.html#acdd197d51ff7a1b7bc065f2cb82716df">Ratio</a> <a class="code hl_function" href="classTempo.html#adecf63339fce80aa55b7c69d9b997f8d">Tempo::getTempoBeatDurationInSeconds</a>(<span class="keywordtype">void</span>) {</div>
-<div class="line"><a id="l00252" name="l00252"></a><span class="lineno">  252</span>  <span class="keywordflow">return</span> <a class="code hl_typedef" href="Rational_8h.html#acdd197d51ff7a1b7bc065f2cb82716df">Ratio</a>(60) / tempoBeatsPerMinute;</div>
-<div class="line"><a id="l00253" name="l00253"></a><span class="lineno">  253</span>}</div>
+<div class="foldopen" id="foldopen00249" data-start="{" data-end="}">
+<div class="line"><a id="l00249" name="l00249"></a><span class="lineno"><a class="line" href="classTempo.html#ade906f53101b477bb1187014e9fa6710">  249</a></span><a class="code hl_typedef" href="Rational_8h.html#acdd197d51ff7a1b7bc065f2cb82716df">Ratio</a> <a class="code hl_function" href="classTempo.html#ade906f53101b477bb1187014e9fa6710">Tempo::getTimeSignatureBeatDurationInSeconds</a>(<span class="keywordtype">void</span>) {</div>
+<div class="line"><a id="l00250" name="l00250"></a><span class="lineno">  250</span>  <span class="keywordflow">return</span> <a class="code hl_typedef" href="Rational_8h.html#acdd197d51ff7a1b7bc065f2cb82716df">Ratio</a>(60) / (tempoBeatsPerMinute * (tempoBeat / timeSignatureBeat));</div>
+<div class="line"><a id="l00251" name="l00251"></a><span class="lineno">  251</span>}</div>
 </div>
+<div class="line"><a id="l00252" name="l00252"></a><span class="lineno">  252</span> </div>
+<div class="line"><a id="l00253" name="l00253"></a><span class="lineno">  253</span><span class="comment">//----------------------------------------------------------------------------//</span></div>
 <div class="line"><a id="l00254" name="l00254"></a><span class="lineno">  254</span> </div>
-<div class="line"><a id="l00255" name="l00255"></a><span class="lineno">  255</span><span class="comment">//----------------------------------------------------------------------------//</span></div>
-<div class="line"><a id="l00256" name="l00256"></a><span class="lineno">  256</span> </div>
-<div class="foldopen" id="foldopen00257" data-start="{" data-end="}">
-<div class="line"><a id="l00257" name="l00257"></a><span class="lineno"><a class="line" href="classTempo.html#ade906f53101b477bb1187014e9fa6710">  257</a></span><a class="code hl_typedef" href="Rational_8h.html#acdd197d51ff7a1b7bc065f2cb82716df">Ratio</a> <a class="code hl_function" href="classTempo.html#ade906f53101b477bb1187014e9fa6710">Tempo::getTimeSignatureBeatDurationInSeconds</a>(<span class="keywordtype">void</span>) {</div>
-<div class="line"><a id="l00258" name="l00258"></a><span class="lineno">  258</span>  <span class="keywordflow">return</span> <a class="code hl_typedef" href="Rational_8h.html#acdd197d51ff7a1b7bc065f2cb82716df">Ratio</a>(60) / (tempoBeatsPerMinute * (tempoBeat / timeSignatureBeat));</div>
+<div class="foldopen" id="foldopen00255" data-start="{" data-end="}">
+<div class="line"><a id="l00255" name="l00255"></a><span class="lineno"><a class="line" href="classTempo.html#ab5d0132cf5d0cf02876d2cb435828f00">  255</a></span><a class="code hl_typedef" href="Rational_8h.html#acdd197d51ff7a1b7bc065f2cb82716df">Ratio</a> <a class="code hl_function" href="classTempo.html#ab5d0132cf5d0cf02876d2cb435828f00">Tempo::getEDUPerTimeSignatureBeat</a>(<span class="keywordtype">void</span>) {</div>
+<div class="line"><a id="l00256" name="l00256"></a><span class="lineno">  256</span><span class="comment">//cout &lt;&lt; &quot;   Ratio Tempo::getEDUPerTimeSignatureBeat - </span></div>
+<div class="line"><a id="l00257" name="l00257"></a><span class="lineno">  257</span><span class="comment">// EDUPerTimeSignatureBeat=&quot; &lt;&lt; EDUPerTimeSignatureBeat.toPrettyString() &lt;&lt; endl;</span></div>
+<div class="line"><a id="l00258" name="l00258"></a><span class="lineno">  258</span>  <span class="keywordflow">return</span> EDUPerTimeSignatureBeat;</div>
 <div class="line"><a id="l00259" name="l00259"></a><span class="lineno">  259</span>}</div>
 </div>
 <div class="line"><a id="l00260" name="l00260"></a><span class="lineno">  260</span> </div>
 <div class="line"><a id="l00261" name="l00261"></a><span class="lineno">  261</span><span class="comment">//----------------------------------------------------------------------------//</span></div>
 <div class="line"><a id="l00262" name="l00262"></a><span class="lineno">  262</span> </div>
 <div class="foldopen" id="foldopen00263" data-start="{" data-end="}">
-<div class="line"><a id="l00263" name="l00263"></a><span class="lineno"><a class="line" href="classTempo.html#ab5d0132cf5d0cf02876d2cb435828f00">  263</a></span><a class="code hl_typedef" href="Rational_8h.html#acdd197d51ff7a1b7bc065f2cb82716df">Ratio</a> <a class="code hl_function" href="classTempo.html#ab5d0132cf5d0cf02876d2cb435828f00">Tempo::getEDUPerTimeSignatureBeat</a>(<span class="keywordtype">void</span>) {</div>
-<div class="line"><a id="l00264" name="l00264"></a><span class="lineno">  264</span><span class="comment">//cout &lt;&lt; &quot;   Ratio Tempo::getEDUPerTimeSignatureBeat - </span></div>
-<div class="line"><a id="l00265" name="l00265"></a><span class="lineno">  265</span><span class="comment">// EDUPerTimeSignatureBeat=&quot; &lt;&lt; EDUPerTimeSignatureBeat.toPrettyString() &lt;&lt; endl;</span></div>
-<div class="line"><a id="l00266" name="l00266"></a><span class="lineno">  266</span>  <span class="keywordflow">return</span> EDUPerTimeSignatureBeat;</div>
-<div class="line"><a id="l00267" name="l00267"></a><span class="lineno">  267</span>}</div>
+<div class="line"><a id="l00263" name="l00263"></a><span class="lineno"><a class="line" href="classTempo.html#afac4c7dcaa0f5a8ee76d6f8a70cc2e36">  263</a></span><a class="code hl_typedef" href="Rational_8h.html#acdd197d51ff7a1b7bc065f2cb82716df">Ratio</a> <a class="code hl_function" href="classTempo.html#afac4c7dcaa0f5a8ee76d6f8a70cc2e36">Tempo::getEDUPerBar</a>(<span class="keywordtype">void</span>) {</div>
+<div class="line"><a id="l00264" name="l00264"></a><span class="lineno">  264</span>  <span class="keywordflow">return</span> EDUPerTimeSignatureBeat * timeSignatureBeatsPerBar;</div>
+<div class="line"><a id="l00265" name="l00265"></a><span class="lineno">  265</span>}</div>
 </div>
+<div class="line"><a id="l00266" name="l00266"></a><span class="lineno">  266</span> </div>
+<div class="line"><a id="l00267" name="l00267"></a><span class="lineno">  267</span><span class="comment">//----------------------------------------------------------------------------//</span></div>
 <div class="line"><a id="l00268" name="l00268"></a><span class="lineno">  268</span> </div>
-<div class="line"><a id="l00269" name="l00269"></a><span class="lineno">  269</span><span class="comment">//----------------------------------------------------------------------------//</span></div>
-<div class="line"><a id="l00270" name="l00270"></a><span class="lineno">  270</span> </div>
-<div class="foldopen" id="foldopen00271" data-start="{" data-end="}">
-<div class="line"><a id="l00271" name="l00271"></a><span class="lineno"><a class="line" href="classTempo.html#afac4c7dcaa0f5a8ee76d6f8a70cc2e36">  271</a></span><a class="code hl_typedef" href="Rational_8h.html#acdd197d51ff7a1b7bc065f2cb82716df">Ratio</a> <a class="code hl_function" href="classTempo.html#afac4c7dcaa0f5a8ee76d6f8a70cc2e36">Tempo::getEDUPerBar</a>(<span class="keywordtype">void</span>) {</div>
-<div class="line"><a id="l00272" name="l00272"></a><span class="lineno">  272</span>  <span class="keywordflow">return</span> EDUPerTimeSignatureBeat * timeSignatureBeatsPerBar;</div>
-<div class="line"><a id="l00273" name="l00273"></a><span class="lineno">  273</span>}</div>
+<div class="foldopen" id="foldopen00269" data-start="{" data-end="}">
+<div class="line"><a id="l00269" name="l00269"></a><span class="lineno"><a class="line" href="classTempo.html#aabcddeb4bdd3c7a2aa9df91b67c61125">  269</a></span><a class="code hl_typedef" href="Rational_8h.html#acdd197d51ff7a1b7bc065f2cb82716df">Ratio</a> <a class="code hl_function" href="classTempo.html#aabcddeb4bdd3c7a2aa9df91b67c61125">Tempo::getEDUPerTempoBeat</a>(<span class="keywordtype">void</span>) {</div>
+<div class="line"><a id="l00270" name="l00270"></a><span class="lineno">  270</span>  <span class="keywordflow">return</span> EDUPerTimeSignatureBeat * (tempoBeat / timeSignatureBeat);</div>
+<div class="line"><a id="l00271" name="l00271"></a><span class="lineno">  271</span>}</div>
 </div>
+<div class="line"><a id="l00272" name="l00272"></a><span class="lineno">  272</span> </div>
+<div class="line"><a id="l00273" name="l00273"></a><span class="lineno">  273</span><span class="comment">//----------------------------------------------------------------------------//</span></div>
 <div class="line"><a id="l00274" name="l00274"></a><span class="lineno">  274</span> </div>
-<div class="line"><a id="l00275" name="l00275"></a><span class="lineno">  275</span><span class="comment">//----------------------------------------------------------------------------//</span></div>
-<div class="line"><a id="l00276" name="l00276"></a><span class="lineno">  276</span> </div>
-<div class="foldopen" id="foldopen00277" data-start="{" data-end="}">
-<div class="line"><a id="l00277" name="l00277"></a><span class="lineno"><a class="line" href="classTempo.html#aabcddeb4bdd3c7a2aa9df91b67c61125">  277</a></span><a class="code hl_typedef" href="Rational_8h.html#acdd197d51ff7a1b7bc065f2cb82716df">Ratio</a> <a class="code hl_function" href="classTempo.html#aabcddeb4bdd3c7a2aa9df91b67c61125">Tempo::getEDUPerTempoBeat</a>(<span class="keywordtype">void</span>) {</div>
-<div class="line"><a id="l00278" name="l00278"></a><span class="lineno">  278</span>  <span class="keywordflow">return</span> EDUPerTimeSignatureBeat * (tempoBeat / timeSignatureBeat);</div>
-<div class="line"><a id="l00279" name="l00279"></a><span class="lineno">  279</span>}</div>
+<div class="foldopen" id="foldopen00275" data-start="{" data-end="}">
+<div class="line"><a id="l00275" name="l00275"></a><span class="lineno"><a class="line" href="classTempo.html#a38d180ff752c1ea099184c5cc8eb7085">  275</a></span><a class="code hl_typedef" href="Rational_8h.html#acdd197d51ff7a1b7bc065f2cb82716df">Ratio</a> <a class="code hl_function" href="classTempo.html#a38d180ff752c1ea099184c5cc8eb7085">Tempo::getEDUPerSecond</a>(<span class="keywordtype">void</span>) {</div>
+<div class="line"><a id="l00276" name="l00276"></a><span class="lineno">  276</span><span class="comment">/*</span></div>
+<div class="line"><a id="l00277" name="l00277"></a><span class="lineno">  277</span><span class="comment">  cout &lt;&lt; &quot;Ratio Tempo::getEDUPerSecond - EDUPerTimeSignatureBeat=&quot;</span></div>
+<div class="line"><a id="l00278" name="l00278"></a><span class="lineno">  278</span><span class="comment">       &lt;&lt; EDUPerTimeSignatureBeat.toPrettyString() &lt;&lt; &quot; TimeSignatureBeatsPerMinute=&quot;</span></div>
+<div class="line"><a id="l00279" name="l00279"></a><span class="lineno">  279</span><span class="comment">       &lt;&lt; getTimeSignatureBeatsPerMinute().toPrettyString() &lt;&lt; endl;</span></div>
+<div class="line"><a id="l00280" name="l00280"></a><span class="lineno">  280</span><span class="comment">  cout &lt;&lt; &quot;        string:&quot; &lt;&lt; getEDUPerTimeSignatureBeat().toPrettyString() &lt;&lt; endl;</span></div>
+<div class="line"><a id="l00281" name="l00281"></a><span class="lineno">  281</span><span class="comment">*/</span></div>
+<div class="line"><a id="l00282" name="l00282"></a><span class="lineno">  282</span>  <span class="keywordflow">return</span> EDUPerTimeSignatureBeat *</div>
+<div class="line"><a id="l00283" name="l00283"></a><span class="lineno">  283</span>    <a class="code hl_function" href="classTempo.html#ac7bd9f9822b8ffe5c2d0386883cae6b3">getTimeSignatureBeatsPerMinute</a>() / <a class="code hl_typedef" href="Rational_8h.html#acdd197d51ff7a1b7bc065f2cb82716df">Ratio</a>(60);</div>
+<div class="line"><a id="l00284" name="l00284"></a><span class="lineno">  284</span>}</div>
 </div>
-<div class="line"><a id="l00280" name="l00280"></a><span class="lineno">  280</span> </div>
-<div class="line"><a id="l00281" name="l00281"></a><span class="lineno">  281</span><span class="comment">//----------------------------------------------------------------------------//</span></div>
-<div class="line"><a id="l00282" name="l00282"></a><span class="lineno">  282</span> </div>
-<div class="foldopen" id="foldopen00283" data-start="{" data-end="}">
-<div class="line"><a id="l00283" name="l00283"></a><span class="lineno"><a class="line" href="classTempo.html#a38d180ff752c1ea099184c5cc8eb7085">  283</a></span><a class="code hl_typedef" href="Rational_8h.html#acdd197d51ff7a1b7bc065f2cb82716df">Ratio</a> <a class="code hl_function" href="classTempo.html#a38d180ff752c1ea099184c5cc8eb7085">Tempo::getEDUPerSecond</a>(<span class="keywordtype">void</span>) {</div>
-<div class="line"><a id="l00284" name="l00284"></a><span class="lineno">  284</span><span class="comment">/*</span></div>
-<div class="line"><a id="l00285" name="l00285"></a><span class="lineno">  285</span><span class="comment">  cout &lt;&lt; &quot;Ratio Tempo::getEDUPerSecond - EDUPerTimeSignatureBeat=&quot;</span></div>
-<div class="line"><a id="l00286" name="l00286"></a><span class="lineno">  286</span><span class="comment">       &lt;&lt; EDUPerTimeSignatureBeat.toPrettyString() &lt;&lt; &quot; TimeSignatureBeatsPerMinute=&quot;</span></div>
-<div class="line"><a id="l00287" name="l00287"></a><span class="lineno">  287</span><span class="comment">       &lt;&lt; getTimeSignatureBeatsPerMinute().toPrettyString() &lt;&lt; endl;</span></div>
-<div class="line"><a id="l00288" name="l00288"></a><span class="lineno">  288</span><span class="comment">  cout &lt;&lt; &quot;        string:&quot; &lt;&lt; getEDUPerTimeSignatureBeat().toPrettyString() &lt;&lt; endl;</span></div>
-<div class="line"><a id="l00289" name="l00289"></a><span class="lineno">  289</span><span class="comment">*/</span></div>
-<div class="line"><a id="l00290" name="l00290"></a><span class="lineno">  290</span>  <span class="keywordflow">return</span> EDUPerTimeSignatureBeat *</div>
-<div class="line"><a id="l00291" name="l00291"></a><span class="lineno">  291</span>    <a class="code hl_function" href="classTempo.html#ac7bd9f9822b8ffe5c2d0386883cae6b3">getTimeSignatureBeatsPerMinute</a>() / <a class="code hl_typedef" href="Rational_8h.html#acdd197d51ff7a1b7bc065f2cb82716df">Ratio</a>(60);</div>
-<div class="line"><a id="l00292" name="l00292"></a><span class="lineno">  292</span>}</div>
+<div class="line"><a id="l00285" name="l00285"></a><span class="lineno">  285</span> </div>
+<div class="line"><a id="l00286" name="l00286"></a><span class="lineno">  286</span><span class="comment">//----------------------------------------------------------------------------//</span></div>
+<div class="line"><a id="l00287" name="l00287"></a><span class="lineno">  287</span> </div>
+<div class="foldopen" id="foldopen00288" data-start="{" data-end="}">
+<div class="line"><a id="l00288" name="l00288"></a><span class="lineno"><a class="line" href="classTempo.html#a6a0807777376060e9c4d2e8f4e96ee7f">  288</a></span><a class="code hl_typedef" href="Rational_8h.html#acdd197d51ff7a1b7bc065f2cb82716df">Ratio</a> <a class="code hl_function" href="classTempo.html#a6a0807777376060e9c4d2e8f4e96ee7f">Tempo::getEDUDurationInSeconds</a>(<span class="keywordtype">void</span>) {</div>
+<div class="line"><a id="l00289" name="l00289"></a><span class="lineno">  289</span>  <span class="keywordflow">return</span> <a class="code hl_function" href="classTempo.html#ade906f53101b477bb1187014e9fa6710">getTimeSignatureBeatDurationInSeconds</a>() / EDUPerTimeSignatureBeat;</div>
+<div class="line"><a id="l00290" name="l00290"></a><span class="lineno">  290</span>}</div>
 </div>
+<div class="line"><a id="l00291" name="l00291"></a><span class="lineno">  291</span> </div>
+<div class="line"><a id="l00292" name="l00292"></a><span class="lineno">  292</span><span class="comment">//----------------------------------------------------------------------------//</span></div>
 <div class="line"><a id="l00293" name="l00293"></a><span class="lineno">  293</span> </div>
-<div class="line"><a id="l00294" name="l00294"></a><span class="lineno">  294</span><span class="comment">//----------------------------------------------------------------------------//</span></div>
-<div class="line"><a id="l00295" name="l00295"></a><span class="lineno">  295</span> </div>
-<div class="foldopen" id="foldopen00296" data-start="{" data-end="}">
-<div class="line"><a id="l00296" name="l00296"></a><span class="lineno"><a class="line" href="classTempo.html#a6a0807777376060e9c4d2e8f4e96ee7f">  296</a></span><a class="code hl_typedef" href="Rational_8h.html#acdd197d51ff7a1b7bc065f2cb82716df">Ratio</a> <a class="code hl_function" href="classTempo.html#a6a0807777376060e9c4d2e8f4e96ee7f">Tempo::getEDUDurationInSeconds</a>(<span class="keywordtype">void</span>) {</div>
-<div class="line"><a id="l00297" name="l00297"></a><span class="lineno">  297</span>  <span class="keywordflow">return</span> <a class="code hl_function" href="classTempo.html#ade906f53101b477bb1187014e9fa6710">getTimeSignatureBeatDurationInSeconds</a>() / EDUPerTimeSignatureBeat;</div>
-<div class="line"><a id="l00298" name="l00298"></a><span class="lineno">  298</span>}</div>
+<div class="foldopen" id="foldopen00294" data-start="{" data-end="}">
+<div class="line"><a id="l00294" name="l00294"></a><span class="lineno"><a class="line" href="classTempo.html#a63eea3938e6da73ef5350aa0ac7da12a">  294</a></span><span class="keywordtype">float</span> <a class="code hl_function" href="classTempo.html#a63eea3938e6da73ef5350aa0ac7da12a">Tempo::calculateSecondsFromEDUs</a>(<span class="keywordtype">int</span> edus) {</div>
+<div class="line"><a id="l00295" name="l00295"></a><span class="lineno">  295</span>  <span class="keywordflow">return</span> (<span class="keywordtype">float</span>(edus) * <a class="code hl_function" href="classTempo.html#ade906f53101b477bb1187014e9fa6710">getTimeSignatureBeatDurationInSeconds</a>().To&lt;float&gt;()) / EDUPerTimeSignatureBeat.<a class="code hl_function" href="classRational.html#a977d0a0644375119c82afce254679882">To</a>&lt;<span class="keywordtype">int</span>&gt;();</div>
+<div class="line"><a id="l00296" name="l00296"></a><span class="lineno">  296</span>}</div>
 </div>
+<div class="line"><a id="l00297" name="l00297"></a><span class="lineno">  297</span> </div>
+<div class="line"><a id="l00298" name="l00298"></a><span class="lineno">  298</span><span class="comment">//----------------------------------------------------------------------------//</span></div>
 <div class="line"><a id="l00299" name="l00299"></a><span class="lineno">  299</span> </div>
-<div class="line"><a id="l00300" name="l00300"></a><span class="lineno">  300</span><span class="comment">//----------------------------------------------------------------------------//</span></div>
-<div class="line"><a id="l00301" name="l00301"></a><span class="lineno">  301</span> </div>
-<div class="foldopen" id="foldopen00302" data-start="{" data-end="}">
-<div class="line"><a id="l00302" name="l00302"></a><span class="lineno"><a class="line" href="classTempo.html#a63eea3938e6da73ef5350aa0ac7da12a">  302</a></span><span class="keywordtype">float</span> <a class="code hl_function" href="classTempo.html#a63eea3938e6da73ef5350aa0ac7da12a">Tempo::calculateSecondsFromEDUs</a>(<span class="keywordtype">int</span> edus) {</div>
-<div class="line"><a id="l00303" name="l00303"></a><span class="lineno">  303</span>  <span class="keywordflow">return</span> (<span class="keywordtype">float</span>(edus) * <a class="code hl_function" href="classTempo.html#ade906f53101b477bb1187014e9fa6710">getTimeSignatureBeatDurationInSeconds</a>().To&lt;float&gt;()) / EDUPerTimeSignatureBeat.<a class="code hl_function" href="classRational.html#a977d0a0644375119c82afce254679882">To</a>&lt;<span class="keywordtype">int</span>&gt;();</div>
-<div class="line"><a id="l00304" name="l00304"></a><span class="lineno">  304</span>}</div>
+<div class="foldopen" id="foldopen00300" data-start="{" data-end="}">
+<div class="line"><a id="l00300" name="l00300"></a><span class="lineno"><a class="line" href="classTempo.html#a3122d6fb16d6e52a94564b27c96d505e">  300</a></span><span class="keywordtype">int</span> <a class="code hl_function" href="classTempo.html#a3122d6fb16d6e52a94564b27c96d505e">Tempo::convertSecondsToEDUs</a>(<span class="keywordtype">float</span> seconds) {</div>
+<div class="line"><a id="l00301" name="l00301"></a><span class="lineno">  301</span>  <span class="comment">// EDUs count time-signature beats, so the tempo beat (which may be a</span></div>
+<div class="line"><a id="l00302" name="l00302"></a><span class="lineno">  302</span>  <span class="comment">// different note value, e.g. quarter = 60 in 6/8) is converted first</span></div>
+<div class="line"><a id="l00303" name="l00303"></a><span class="lineno">  303</span>  <span class="keywordtype">float</span> edus = seconds * <a class="code hl_function" href="classTempo.html#a38d180ff752c1ea099184c5cc8eb7085">getEDUPerSecond</a>().<a class="code hl_function" href="classRational.html#a977d0a0644375119c82afce254679882">To</a>&lt;<span class="keywordtype">float</span>&gt;();</div>
+<div class="line"><a id="l00304" name="l00304"></a><span class="lineno">  304</span>  <span class="keywordflow">return</span> <span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(lround(edus));</div>
+<div class="line"><a id="l00305" name="l00305"></a><span class="lineno">  305</span>}</div>
 </div>
-<div class="line"><a id="l00305" name="l00305"></a><span class="lineno">  305</span> </div>
-<div class="line"><a id="l00306" name="l00306"></a><span class="lineno">  306</span><span class="comment">//----------------------------------------------------------------------------//</span></div>
-<div class="line"><a id="l00307" name="l00307"></a><span class="lineno">  307</span> </div>
-<div class="foldopen" id="foldopen00308" data-start="{" data-end="}">
-<div class="line"><a id="l00308" name="l00308"></a><span class="lineno"><a class="line" href="classTempo.html#a3122d6fb16d6e52a94564b27c96d505e">  308</a></span><span class="keywordtype">int</span> <a class="code hl_function" href="classTempo.html#a3122d6fb16d6e52a94564b27c96d505e">Tempo::convertSecondsToEDUs</a>(<span class="keywordtype">float</span> seconds) {</div>
-<div class="line"><a id="l00309" name="l00309"></a><span class="lineno">  309</span>  <span class="comment">// EDUs count time-signature beats, so the tempo beat (which may be a</span></div>
-<div class="line"><a id="l00310" name="l00310"></a><span class="lineno">  310</span>  <span class="comment">// different note value, e.g. quarter = 60 in 6/8) is converted first</span></div>
-<div class="line"><a id="l00311" name="l00311"></a><span class="lineno">  311</span>  <span class="keywordtype">float</span> edus = seconds * <a class="code hl_function" href="classTempo.html#a38d180ff752c1ea099184c5cc8eb7085">getEDUPerSecond</a>().<a class="code hl_function" href="classRational.html#a977d0a0644375119c82afce254679882">To</a>&lt;<span class="keywordtype">float</span>&gt;();</div>
-<div class="line"><a id="l00312" name="l00312"></a><span class="lineno">  312</span>  <span class="keywordflow">return</span> <span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(lround(edus));</div>
+<div class="line"><a id="l00306" name="l00306"></a><span class="lineno">  306</span> </div>
+<div class="line"><a id="l00307" name="l00307"></a><span class="lineno">  307</span><span class="comment">//----------------------------------------------------------------------------//</span></div>
+<div class="line"><a id="l00308" name="l00308"></a><span class="lineno">  308</span> </div>
+<div class="foldopen" id="foldopen00309" data-start="{" data-end="}">
+<div class="line"><a id="l00309" name="l00309"></a><span class="lineno"><a class="line" href="classTempo.html#a34883b5a49197cc97db0b6516744b0ba">  309</a></span><span class="keywordtype">bool</span> <a class="code hl_function" href="classTempo.html#a34883b5a49197cc97db0b6516744b0ba">Tempo::isWholeEDUs</a>(<span class="keywordtype">float</span> seconds) {</div>
+<div class="line"><a id="l00310" name="l00310"></a><span class="lineno">  310</span>  <span class="comment">// Seconds are floats, so a time on an EDU can miss it by a tiny amount</span></div>
+<div class="line"><a id="l00311" name="l00311"></a><span class="lineno">  311</span>  <span class="keywordtype">double</span> edus = seconds * <a class="code hl_function" href="classTempo.html#a38d180ff752c1ea099184c5cc8eb7085">getEDUPerSecond</a>().<a class="code hl_function" href="classRational.html#a977d0a0644375119c82afce254679882">To</a>&lt;<span class="keywordtype">double</span>&gt;();</div>
+<div class="line"><a id="l00312" name="l00312"></a><span class="lineno">  312</span>  <span class="keywordflow">return</span> fabs(edus - round(edus)) &lt; 0.01;</div>
 <div class="line"><a id="l00313" name="l00313"></a><span class="lineno">  313</span>}</div>
-</div>
-<div class="line"><a id="l00314" name="l00314"></a><span class="lineno">  314</span> </div>
-<div class="line"><a id="l00315" name="l00315"></a><span class="lineno">  315</span><span class="comment">//----------------------------------------------------------------------------//</span></div>
-<div class="line"><a id="l00316" name="l00316"></a><span class="lineno">  316</span> </div>
-<div class="foldopen" id="foldopen00317" data-start="{" data-end="}">
-<div class="line"><a id="l00317" name="l00317"></a><span class="lineno"><a class="line" href="classTempo.html#a34883b5a49197cc97db0b6516744b0ba">  317</a></span><span class="keywordtype">bool</span> <a class="code hl_function" href="classTempo.html#a34883b5a49197cc97db0b6516744b0ba">Tempo::isWholeEDUs</a>(<span class="keywordtype">float</span> seconds) {</div>
-<div class="line"><a id="l00318" name="l00318"></a><span class="lineno">  318</span>  <span class="comment">// Seconds are floats, so a time on an EDU can miss it by a tiny amount</span></div>
-<div class="line"><a id="l00319" name="l00319"></a><span class="lineno">  319</span>  <span class="keywordtype">double</span> edus = seconds * <a class="code hl_function" href="classTempo.html#a38d180ff752c1ea099184c5cc8eb7085">getEDUPerSecond</a>().<a class="code hl_function" href="classRational.html#a977d0a0644375119c82afce254679882">To</a>&lt;<span class="keywordtype">double</span>&gt;();</div>
-<div class="line"><a id="l00320" name="l00320"></a><span class="lineno">  320</span>  <span class="keywordflow">return</span> fabs(edus - round(edus)) &lt; 0.01;</div>
-<div class="line"><a id="l00321" name="l00321"></a><span class="lineno">  321</span>}</div>
 </div>
 <div class="ttc" id="aRational_8h_html_acdd197d51ff7a1b7bc065f2cb82716df"><div class="ttname"><a href="Rational_8h.html#acdd197d51ff7a1b7bc065f2cb82716df">Ratio</a></div><div class="ttdeci">Rational&lt; int &gt; Ratio</div><div class="ttdef"><b>Definition</b> <a href="Rational_8h_source.html#l00620">Rational.h:620</a></div></div>
 <div class="ttc" id="aTempo_8h_html"><div class="ttname"><a href="Tempo_8h.html">Tempo.h</a></div><div class="ttdoc">Tempo + time-signature representation for CMOD events.</div></div>
@@ -458,28 +446,26 @@ $(function() {
 <div class="ttc" id="aclassTempo_html_a06d9f7a146ab0ae3e522b0c4ea84d210"><div class="ttname"><a href="classTempo.html#a06d9f7a146ab0ae3e522b0c4ea84d210">Tempo::setTimeSignature</a></div><div class="ttdeci">void setTimeSignature(string newTimeSignature)</div><div class="ttdef"><b>Definition</b> <a href="#l00157">Tempo.cpp:157</a></div></div>
 <div class="ttc" id="aclassTempo_html_a0ff89fd2c19ec539b54bf45f8a40aaf8"><div class="ttname"><a href="classTempo.html#a0ff89fd2c19ec539b54bf45f8a40aaf8">Tempo::getTempoBeat</a></div><div class="ttdeci">Ratio getTempoBeat(void)</div><div class="ttdef"><b>Definition</b> <a href="#l00223">Tempo.cpp:223</a></div></div>
 <div class="ttc" id="aclassTempo_html_a2b417b27e0d06d06544a2fd6a659e1f5"><div class="ttname"><a href="classTempo.html#a2b417b27e0d06d06544a2fd6a659e1f5">Tempo::setEDUPerTimeSignatureBeat</a></div><div class="ttdeci">void setEDUPerTimeSignatureBeat(Ratio newEDUPerTimeSignatureBeat)</div><div class="ttdef"><b>Definition</b> <a href="#l00183">Tempo.cpp:183</a></div></div>
-<div class="ttc" id="aclassTempo_html_a3122d6fb16d6e52a94564b27c96d505e"><div class="ttname"><a href="classTempo.html#a3122d6fb16d6e52a94564b27c96d505e">Tempo::convertSecondsToEDUs</a></div><div class="ttdeci">int convertSecondsToEDUs(float seconds)</div><div class="ttdef"><b>Definition</b> <a href="#l00308">Tempo.cpp:308</a></div></div>
-<div class="ttc" id="aclassTempo_html_a34883b5a49197cc97db0b6516744b0ba"><div class="ttname"><a href="classTempo.html#a34883b5a49197cc97db0b6516744b0ba">Tempo::isWholeEDUs</a></div><div class="ttdeci">bool isWholeEDUs(float seconds)</div><div class="ttdef"><b>Definition</b> <a href="#l00317">Tempo.cpp:317</a></div></div>
-<div class="ttc" id="aclassTempo_html_a38d180ff752c1ea099184c5cc8eb7085"><div class="ttname"><a href="classTempo.html#a38d180ff752c1ea099184c5cc8eb7085">Tempo::getEDUPerSecond</a></div><div class="ttdeci">Ratio getEDUPerSecond(void)</div><div class="ttdef"><b>Definition</b> <a href="#l00283">Tempo.cpp:283</a></div></div>
+<div class="ttc" id="aclassTempo_html_a3122d6fb16d6e52a94564b27c96d505e"><div class="ttname"><a href="classTempo.html#a3122d6fb16d6e52a94564b27c96d505e">Tempo::convertSecondsToEDUs</a></div><div class="ttdeci">int convertSecondsToEDUs(float seconds)</div><div class="ttdef"><b>Definition</b> <a href="#l00300">Tempo.cpp:300</a></div></div>
+<div class="ttc" id="aclassTempo_html_a34883b5a49197cc97db0b6516744b0ba"><div class="ttname"><a href="classTempo.html#a34883b5a49197cc97db0b6516744b0ba">Tempo::isWholeEDUs</a></div><div class="ttdeci">bool isWholeEDUs(float seconds)</div><div class="ttdef"><b>Definition</b> <a href="#l00309">Tempo.cpp:309</a></div></div>
+<div class="ttc" id="aclassTempo_html_a38d180ff752c1ea099184c5cc8eb7085"><div class="ttname"><a href="classTempo.html#a38d180ff752c1ea099184c5cc8eb7085">Tempo::getEDUPerSecond</a></div><div class="ttdeci">Ratio getEDUPerSecond(void)</div><div class="ttdef"><b>Definition</b> <a href="#l00275">Tempo.cpp:275</a></div></div>
 <div class="ttc" id="aclassTempo_html_a3e796235c481d2c820420567a3d75026"><div class="ttname"><a href="classTempo.html#a3e796235c481d2c820420567a3d75026">Tempo::Tempo</a></div><div class="ttdeci">Tempo()</div><div class="ttdef"><b>Definition</b> <a href="#l00041">Tempo.cpp:41</a></div></div>
 <div class="ttc" id="aclassTempo_html_a60d4ee0160d54aab74d066de3e2205e4"><div class="ttname"><a href="classTempo.html#a60d4ee0160d54aab74d066de3e2205e4">Tempo::getRootExactAncestor</a></div><div class="ttdeci">const Event * getRootExactAncestor() const</div><div class="ttdef"><b>Definition</b> <a href="#l00199">Tempo.cpp:199</a></div></div>
-<div class="ttc" id="aclassTempo_html_a63eea3938e6da73ef5350aa0ac7da12a"><div class="ttname"><a href="classTempo.html#a63eea3938e6da73ef5350aa0ac7da12a">Tempo::calculateSecondsFromEDUs</a></div><div class="ttdeci">float calculateSecondsFromEDUs(int edus)</div><div class="ttdef"><b>Definition</b> <a href="#l00302">Tempo.cpp:302</a></div></div>
+<div class="ttc" id="aclassTempo_html_a63eea3938e6da73ef5350aa0ac7da12a"><div class="ttname"><a href="classTempo.html#a63eea3938e6da73ef5350aa0ac7da12a">Tempo::calculateSecondsFromEDUs</a></div><div class="ttdeci">float calculateSecondsFromEDUs(int edus)</div><div class="ttdef"><b>Definition</b> <a href="#l00294">Tempo.cpp:294</a></div></div>
 <div class="ttc" id="aclassTempo_html_a677ca44118602a0549d64dd49de01a99"><div class="ttname"><a href="classTempo.html#a677ca44118602a0549d64dd49de01a99">Tempo::setRootExactAncestor</a></div><div class="ttdeci">void setRootExactAncestor(const Event *root_exact_ancestor)</div><div class="ttdef"><b>Definition</b> <a href="#l00193">Tempo.cpp:193</a></div></div>
-<div class="ttc" id="aclassTempo_html_a6a0807777376060e9c4d2e8f4e96ee7f"><div class="ttname"><a href="classTempo.html#a6a0807777376060e9c4d2e8f4e96ee7f">Tempo::getEDUDurationInSeconds</a></div><div class="ttdeci">Ratio getEDUDurationInSeconds(void)</div><div class="ttdef"><b>Definition</b> <a href="#l00296">Tempo.cpp:296</a></div></div>
+<div class="ttc" id="aclassTempo_html_a6a0807777376060e9c4d2e8f4e96ee7f"><div class="ttname"><a href="classTempo.html#a6a0807777376060e9c4d2e8f4e96ee7f">Tempo::getEDUDurationInSeconds</a></div><div class="ttdeci">Ratio getEDUDurationInSeconds(void)</div><div class="ttdef"><b>Definition</b> <a href="#l00288">Tempo.cpp:288</a></div></div>
 <div class="ttc" id="aclassTempo_html_a94f456adbe3677ad512acac8386c45dc"><div class="ttname"><a href="classTempo.html#a94f456adbe3677ad512acac8386c45dc">Tempo::getTimeSignatureBeat</a></div><div class="ttdeci">Ratio getTimeSignatureBeat(void)</div><div class="ttdef"><b>Definition</b> <a href="#l00211">Tempo.cpp:211</a></div></div>
 <div class="ttc" id="aclassTempo_html_a9ce4848db195436377dde76b9f7b794e"><div class="ttname"><a href="classTempo.html#a9ce4848db195436377dde76b9f7b794e">Tempo::getTimeSignatureBeatsPerBar</a></div><div class="ttdeci">Ratio getTimeSignatureBeatsPerBar(void)</div><div class="ttdef"><b>Definition</b> <a href="#l00205">Tempo.cpp:205</a></div></div>
-<div class="ttc" id="aclassTempo_html_aa91c36908082625ddd546a219af1b472"><div class="ttname"><a href="classTempo.html#aa91c36908082625ddd546a219af1b472">Tempo::getTimeSignature</a></div><div class="ttdeci">string getTimeSignature(void)</div><div class="ttdef"><b>Definition</b> <a href="#l00241">Tempo.cpp:241</a></div></div>
-<div class="ttc" id="aclassTempo_html_aabcddeb4bdd3c7a2aa9df91b67c61125"><div class="ttname"><a href="classTempo.html#aabcddeb4bdd3c7a2aa9df91b67c61125">Tempo::getEDUPerTempoBeat</a></div><div class="ttdeci">Ratio getEDUPerTempoBeat(void)</div><div class="ttdef"><b>Definition</b> <a href="#l00277">Tempo.cpp:277</a></div></div>
+<div class="ttc" id="aclassTempo_html_aa91c36908082625ddd546a219af1b472"><div class="ttname"><a href="classTempo.html#aa91c36908082625ddd546a219af1b472">Tempo::getTimeSignature</a></div><div class="ttdeci">string getTimeSignature(void)</div><div class="ttdef"><b>Definition</b> <a href="#l00237">Tempo.cpp:237</a></div></div>
+<div class="ttc" id="aclassTempo_html_aabcddeb4bdd3c7a2aa9df91b67c61125"><div class="ttname"><a href="classTempo.html#aabcddeb4bdd3c7a2aa9df91b67c61125">Tempo::getEDUPerTempoBeat</a></div><div class="ttdeci">Ratio getEDUPerTempoBeat(void)</div><div class="ttdef"><b>Definition</b> <a href="#l00269">Tempo.cpp:269</a></div></div>
 <div class="ttc" id="aclassTempo_html_aae19b8ae92d7551768ba8b15d051efa6"><div class="ttname"><a href="classTempo.html#aae19b8ae92d7551768ba8b15d051efa6">Tempo::getTempoBeatsPerMinute</a></div><div class="ttdeci">Ratio getTempoBeatsPerMinute(void)</div><div class="ttdef"><b>Definition</b> <a href="#l00217">Tempo.cpp:217</a></div></div>
-<div class="ttc" id="aclassTempo_html_ab5d0132cf5d0cf02876d2cb435828f00"><div class="ttname"><a href="classTempo.html#ab5d0132cf5d0cf02876d2cb435828f00">Tempo::getEDUPerTimeSignatureBeat</a></div><div class="ttdeci">Ratio getEDUPerTimeSignatureBeat(void)</div><div class="ttdef"><b>Definition</b> <a href="#l00263">Tempo.cpp:263</a></div></div>
+<div class="ttc" id="aclassTempo_html_ab5d0132cf5d0cf02876d2cb435828f00"><div class="ttname"><a href="classTempo.html#ab5d0132cf5d0cf02876d2cb435828f00">Tempo::getEDUPerTimeSignatureBeat</a></div><div class="ttdeci">Ratio getEDUPerTimeSignatureBeat(void)</div><div class="ttdef"><b>Definition</b> <a href="#l00255">Tempo.cpp:255</a></div></div>
 <div class="ttc" id="aclassTempo_html_abb51f2dd58137562a9278e2eb1ae7983"><div class="ttname"><a href="classTempo.html#abb51f2dd58137562a9278e2eb1ae7983">Tempo::setTempo</a></div><div class="ttdeci">void setTempo(string newTempo)</div><div class="ttdef"><b>Definition</b> <a href="#l00079">Tempo.cpp:79</a></div></div>
 <div class="ttc" id="aclassTempo_html_ac45512c78a773fc2ff58050dcba25614"><div class="ttname"><a href="classTempo.html#ac45512c78a773fc2ff58050dcba25614">Tempo::getStartTime</a></div><div class="ttdeci">float getStartTime(void)</div><div class="ttdef"><b>Definition</b> <a href="#l00071">Tempo.cpp:71</a></div></div>
-<div class="ttc" id="aclassTempo_html_ac7bd9f9822b8ffe5c2d0386883cae6b3"><div class="ttname"><a href="classTempo.html#ac7bd9f9822b8ffe5c2d0386883cae6b3">Tempo::getTimeSignatureBeatsPerMinute</a></div><div class="ttdeci">Ratio getTimeSignatureBeatsPerMinute(void)</div><div class="ttdef"><b>Definition</b> <a href="#l00235">Tempo.cpp:235</a></div></div>
-<div class="ttc" id="aclassTempo_html_ade906f53101b477bb1187014e9fa6710"><div class="ttname"><a href="classTempo.html#ade906f53101b477bb1187014e9fa6710">Tempo::getTimeSignatureBeatDurationInSeconds</a></div><div class="ttdeci">Ratio getTimeSignatureBeatDurationInSeconds(void)</div><div class="ttdef"><b>Definition</b> <a href="#l00257">Tempo.cpp:257</a></div></div>
-<div class="ttc" id="aclassTempo_html_adecf63339fce80aa55b7c69d9b997f8d"><div class="ttname"><a href="classTempo.html#adecf63339fce80aa55b7c69d9b997f8d">Tempo::getTempoBeatDurationInSeconds</a></div><div class="ttdeci">Ratio getTempoBeatDurationInSeconds(void)</div><div class="ttdef"><b>Definition</b> <a href="#l00251">Tempo.cpp:251</a></div></div>
-<div class="ttc" id="aclassTempo_html_af2bd0f79324f6f878a8a3aec1251f9b1"><div class="ttname"><a href="classTempo.html#af2bd0f79324f6f878a8a3aec1251f9b1">Tempo::getTempoBeatsPerBar</a></div><div class="ttdeci">Ratio getTempoBeatsPerBar(void)</div><div class="ttdef"><b>Definition</b> <a href="#l00229">Tempo.cpp:229</a></div></div>
+<div class="ttc" id="aclassTempo_html_ac7bd9f9822b8ffe5c2d0386883cae6b3"><div class="ttname"><a href="classTempo.html#ac7bd9f9822b8ffe5c2d0386883cae6b3">Tempo::getTimeSignatureBeatsPerMinute</a></div><div class="ttdeci">Ratio getTimeSignatureBeatsPerMinute(void)</div><div class="ttdef"><b>Definition</b> <a href="#l00231">Tempo.cpp:231</a></div></div>
+<div class="ttc" id="aclassTempo_html_ade906f53101b477bb1187014e9fa6710"><div class="ttname"><a href="classTempo.html#ade906f53101b477bb1187014e9fa6710">Tempo::getTimeSignatureBeatDurationInSeconds</a></div><div class="ttdeci">Ratio getTimeSignatureBeatDurationInSeconds(void)</div><div class="ttdef"><b>Definition</b> <a href="#l00249">Tempo.cpp:249</a></div></div>
 <div class="ttc" id="aclassTempo_html_af5e179e65285982a11c09a1d80bcdfcf"><div class="ttname"><a href="classTempo.html#af5e179e65285982a11c09a1d80bcdfcf">Tempo::isTempoSameAs</a></div><div class="ttdeci">bool isTempoSameAs(Tempo &amp;other)</div><div class="ttdef"><b>Definition</b> <a href="#l00060">Tempo.cpp:60</a></div></div>
-<div class="ttc" id="aclassTempo_html_afac4c7dcaa0f5a8ee76d6f8a70cc2e36"><div class="ttname"><a href="classTempo.html#afac4c7dcaa0f5a8ee76d6f8a70cc2e36">Tempo::getEDUPerBar</a></div><div class="ttdeci">Ratio getEDUPerBar(void)</div><div class="ttdef"><b>Definition</b> <a href="#l00271">Tempo.cpp:271</a></div></div>
+<div class="ttc" id="aclassTempo_html_afac4c7dcaa0f5a8ee76d6f8a70cc2e36"><div class="ttname"><a href="classTempo.html#afac4c7dcaa0f5a8ee76d6f8a70cc2e36">Tempo::getEDUPerBar</a></div><div class="ttdeci">Ratio getEDUPerBar(void)</div><div class="ttdef"><b>Definition</b> <a href="#l00263">Tempo.cpp:263</a></div></div>
 <div class="ttc" id="aclassTempo_html_afc23c35e715468cbba44a654199f865c"><div class="ttname"><a href="classTempo.html#afc23c35e715468cbba44a654199f865c">Tempo::setStartTime</a></div><div class="ttdeci">void setStartTime(float newStartTime)</div><div class="ttdef"><b>Definition</b> <a href="#l00075">Tempo.cpp:75</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
 <!-- start footer part -->

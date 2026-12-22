@@ -126,8 +126,6 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a7ebfa0511e6d8baef6a20541ebeaa502" id="r_a7ebfa0511e6d8baef6a20541ebeaa502"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classIterator.html">Iterator</a>&lt; <a class="el" href="Types_8h.html#af51a0a23512330487bbef4e87cec7a7e">m_value_type</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7ebfa0511e6d8baef6a20541ebeaa502">valueIterator</a> () override</td></tr>
 <tr class="memitem:a1ebdf9979385a91ae9abfe082a52f0e3" id="r_a1ebdf9979385a91ae9abfe082a52f0e3"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1ebdf9979385a91ae9abfe082a52f0e3">scale</a> (<a class="el" href="Types_8h.html#af51a0a23512330487bbef4e87cec7a7e">m_value_type</a> factor) override</td></tr>
 <tr class="memitem:a4a894ac45212a7af94624a66ea9ae049" id="r_a4a894ac45212a7af94624a66ea9ae049"><td class="memItemLeft" align="right" valign="top"><a class="el" href="Types_8h.html#af51a0a23512330487bbef4e87cec7a7e">m_value_type</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4a894ac45212a7af94624a66ea9ae049">getMaxValue</a> () override</td></tr>
-<tr class="memitem:a4652d418e45858a825bde1a7d222d175" id="r_a4652d418e45858a825bde1a7d222d175"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4652d418e45858a825bde1a7d222d175">xml_print</a> (ofstream &amp;xmlOutput, list&lt; <a class="el" href="classDynamicVariable.html">DynamicVariable</a> * &gt; &amp;dynObjs) override</td></tr>
-<tr class="memitem:a73f3cb47a3064108fd0bb0eef0ef100f" id="r_a73f3cb47a3064108fd0bb0eef0ef100f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a73f3cb47a3064108fd0bb0eef0ef100f">xml_print</a> (ofstream &amp;xmlOutput) override</td></tr>
 <tr class="memitem:a477a22e7a869de986006e492eca832e5" id="r_a477a22e7a869de986006e492eca832e5"><td class="memItemLeft" align="right" valign="top">const std::vector&lt; <a class="el" href="structSampledVariable_1_1Run.html">Run</a> &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a477a22e7a869de986006e492eca832e5">runs</a> () const</td></tr>
 <tr class="memdesc:a477a22e7a869de986006e492eca832e5"><td class="mdescLeft">&#160;</td><td class="mdescRight">The runs, in entry order (read-only; shared between copies).  <br /></td></tr>
 <tr class="inherit_header pub_methods_classDynamicVariable"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_classDynamicVariable')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Member Functions inherited from <a class="el" href="classDynamicVariable.html">DynamicVariable</a></td></tr>
@@ -143,8 +141,6 @@ Public Member Functions</h2></td></tr>
 Static Public Member Functions</h2></td></tr>
 <tr class="memitem:a96b6b60eaa4b00c259352cb119cb0688" id="r_a96b6b60eaa4b00c259352cb119cb0688"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a96b6b60eaa4b00c259352cb119cb0688">canRepresent</a> (<a class="el" href="Types_8h.html#a49c1579ca4315701997c706bf4da7924">m_sample_count_type</a> n)</td></tr>
 <tr class="memdesc:a96b6b60eaa4b00c259352cb119cb0688"><td class="mdescLeft">&#160;</td><td class="mdescRight">True when N entries can be represented exactly.  <br /></td></tr>
-<tr class="inherit_header pub_static_methods_classDynamicVariable"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_static_methods_classDynamicVariable')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Static Public Member Functions inherited from <a class="el" href="classDynamicVariable.html">DynamicVariable</a></td></tr>
-<tr class="memitem:afcd9e37f0d36f06d24293476606ca6ce inherit pub_static_methods_classDynamicVariable" id="r_afcd9e37f0d36f06d24293476606ca6ce"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="classDynamicVariable.html">DynamicVariable</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classDynamicVariable.html#afcd9e37f0d36f06d24293476606ca6ce">create_dv_from_xml</a> (<a class="el" href="classXmlReader_1_1xmltag.html">XmlReader::xmltag</a> *dvtag)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
 Static Public Attributes</h2></td></tr>
@@ -502,17 +498,15 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classSampledVariable_a477a22e7a869de986006e492eca832e5_icgraph.png" border="0" usemap="#aclassSampledVariable_a477a22e7a869de986006e492eca832e5_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassSampledVariable_a477a22e7a869de986006e492eca832e5_icgraph" id="aclassSampledVariable_a477a22e7a869de986006e492eca832e5_icgraph">
-<area shape="rect" title="The runs, in entry order (read&#45;only; shared between copies)." alt="" coords="591,109,758,137"/>
+<area shape="rect" title="The runs, in entry order (read&#45;only; shared between copies)." alt="" coords="591,84,758,112"/>
 <area shape="rect" href="classSampledVariable.html#a688170e4f510139e2355f06fa2c3eb96" title="Append the entry for the next relative time float(s) / float(N)." alt="" coords="329,5,516,33"/>
-<area shape="poly" title=" " alt="" coords="638,100,594,74,542,48,505,36,504,31,544,43,597,69,644,100"/>
+<area shape="poly" title=" " alt="" coords="624,77,542,48,497,36,497,31,544,43,630,77"/>
 <area shape="rect" href="classSampledVariable.html#a80b1a136c4055b4046914c6532896394" title="Value of entry s, by walking the runs (for tests and export)." alt="" coords="318,57,528,85"/>
-<area shape="poly" title=" " alt="" coords="586,106,494,88,494,83,592,105"/>
+<area shape="poly" title=" " alt="" coords="572,88,528,85,528,80,578,87"/>
 <area shape="rect" href="classSampledVariable.html#a4a894ac45212a7af94624a66ea9ae049" title=" " alt="" coords="311,109,535,137"/>
-<area shape="poly" title=" " alt="" coords="573,124,536,126,535,121,578,123"/>
+<area shape="poly" title=" " alt="" coords="573,108,536,114,535,109,578,107"/>
 <area shape="rect" href="classSampledVariable_1_1SampledVariableIterator.html#a488820be1db13de8dc676fc602ce5f1e" title=" " alt="" coords="303,162,543,223"/>
-<area shape="poly" title=" " alt="" coords="610,141,538,164,537,158,605,142"/>
-<area shape="rect" href="classSampledVariable.html#a73f3cb47a3064108fd0bb0eef0ef100f" title=" " alt="" coords="341,248,505,292"/>
-<area shape="poly" title=" " alt="" coords="653,147,605,195,576,218,544,238,506,254,505,249,542,233,573,213,602,191,648,149"/>
+<area shape="poly" title=" " alt="" coords="625,117,544,151,510,164,509,159,542,146,620,118"/>
 <area shape="rect" href="classSampledVariable.html#a014969d3976241c53ffa3626900c4c83" title="The same as calling append(value) count times." alt="" coords="5,5,255,33"/>
 <area shape="poly" title=" " alt="" coords="311,20,256,22,254,17,316,18"/>
 <area shape="rect" href="classSampledVariable_1_1SampledVariableIterator.html#acf30910ca095bfb6210a00c2c47ffd1f" title=" " alt="" coords="32,170,228,215"/>
@@ -594,96 +588,6 @@ Here is the call graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="229,33,281,30,276,31,229,38"/>
 <area shape="rect" href="classDynamicVariable.html#ae748c97f7a5831e8138bcc5a6f1cdd76" title=" " alt="" coords="277,57,529,85"/>
 <area shape="poly" title=" " alt="" coords="229,53,264,59,258,59,229,58"/>
-</map>
-</div>
-
-</div>
-</div>
-<a id="a73f3cb47a3064108fd0bb0eef0ef100f" name="a73f3cb47a3064108fd0bb0eef0ef100f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a73f3cb47a3064108fd0bb0eef0ef100f">&#9670;&#160;</a></span>xml_print() <span class="overload">[1/2]</span></h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">void SampledVariable::xml_print </td>
-          <td>(</td>
-          <td class="paramtype">ofstream &amp;</td>          <td class="paramname"><span class="paramname"><em>xmlOutput</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-<dl class="deprecated"><dt><b><a class="el" href="deprecated.html#_deprecated000008">Deprecated</a></b></dt><dd>This outputs an XML representation of the object to STDOUT </dd></dl>
-
-<p>Implements <a class="el" href="classDynamicVariable.html#ad10b4fb4cf70352913efdd7ad8f2ae05">DynamicVariable</a>.</p>
-
-<p class="definition">Definition at line <a class="el" href="SampledVariable_8cpp_source.html#l00236">236</a> of file <a class="el" href="SampledVariable_8cpp_source.html">SampledVariable.cpp</a>.</p>
-<div class="dynheader">
-Here is the call graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><img src="classSampledVariable_a73f3cb47a3064108fd0bb0eef0ef100f_cgraph.png" border="0" usemap="#aclassSampledVariable_a73f3cb47a3064108fd0bb0eef0ef100f_cgraph" loading="lazy" alt=""/></div>
-<map name="aclassSampledVariable_a73f3cb47a3064108fd0bb0eef0ef100f_cgraph" id="aclassSampledVariable_a73f3cb47a3064108fd0bb0eef0ef100f_cgraph">
-<area shape="rect" title=" " alt="" coords="5,92,170,137"/>
-<area shape="rect" href="classDynamicVariable.html#a9adada96b46fbf15b7cecc60b266f4e5" title=" " alt="" coords="245,5,443,50"/>
-<area shape="poly" title=" " alt="" coords="140,89,217,60,243,54,239,56,219,65,143,94"/>
-<area shape="rect" href="classDynamicVariable.html#ad535d26db2fb71e8e9fd05f142d9d844" title=" " alt="" coords="235,74,452,102"/>
-<area shape="poly" title=" " alt="" coords="169,103,222,100,218,102,171,108"/>
-<area shape="rect" href="classDynamicVariable.html#ae748c97f7a5831e8138bcc5a6f1cdd76" title=" " alt="" coords="218,126,470,154"/>
-<area shape="poly" title=" " alt="" coords="170,120,205,125,200,126,170,125"/>
-<area shape="rect" href="classSampledVariable.html#a477a22e7a869de986006e492eca832e5" title="The runs, in entry order (read&#45;only; shared between copies)." alt="" coords="260,178,428,206"/>
-<area shape="poly" title=" " alt="" coords="142,135,218,162,253,174,248,174,217,168,141,140"/>
-</map>
-</div>
-
-</div>
-</div>
-<a id="a4652d418e45858a825bde1a7d222d175" name="a4652d418e45858a825bde1a7d222d175"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4652d418e45858a825bde1a7d222d175">&#9670;&#160;</a></span>xml_print() <span class="overload">[2/2]</span></h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">void SampledVariable::xml_print </td>
-          <td>(</td>
-          <td class="paramtype">ofstream &amp;</td>          <td class="paramname"><span class="paramname"><em>xmlOutput</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">list&lt; <a class="el" href="classDynamicVariable.html">DynamicVariable</a> * &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>dynObjs</em></span>&#160;)</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-<dl class="deprecated"><dt><b><a class="el" href="deprecated.html#_deprecated000007">Deprecated</a></b></dt><dd>This outputs an XML representation of the object to STDOUT </dd></dl>
-
-<p>Implements <a class="el" href="classDynamicVariable.html#a7ad63e518153d03875fa9209d927b029">DynamicVariable</a>.</p>
-
-<p class="definition">Definition at line <a class="el" href="SampledVariable_8cpp_source.html#l00261">261</a> of file <a class="el" href="SampledVariable_8cpp_source.html">SampledVariable.cpp</a>.</p>
-<div class="dynheader">
-Here is the call graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><img src="classSampledVariable_a4652d418e45858a825bde1a7d222d175_cgraph.png" border="0" usemap="#aclassSampledVariable_a4652d418e45858a825bde1a7d222d175_cgraph" loading="lazy" alt=""/></div>
-<map name="aclassSampledVariable_a4652d418e45858a825bde1a7d222d175_cgraph" id="aclassSampledVariable_a4652d418e45858a825bde1a7d222d175_cgraph">
-<area shape="rect" title=" " alt="" coords="5,5,170,50"/>
-<area shape="rect" href="classDynamicVariable.html#a9adada96b46fbf15b7cecc60b266f4e5" title=" " alt="" coords="218,5,416,50"/>
-<area shape="poly" title=" " alt="" coords="170,25,205,27,199,28,170,30"/>
 </map>
 </div>
 

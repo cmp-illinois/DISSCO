@@ -1,6 +1,5 @@
 var searchData=
 [
-  ['inputbuffer_0',['inputbuffer',['../classXmlReader.html#a6c56bd17a886ce59e50eb76858716c29',1,'XmlReader']]],
-  ['intertype_1',['interType',['../structenvelope__segment.html#aac5fe4106fab37797d81c3c868756a11',1,'envelope_segment::interType'],['../structenv__seg.html#ad18fc8dbc65e44b49c8b672ea9c5f625',1,'env_seg::interType']]],
-  ['isclosing_2',['isClosing',['../classXmlReader_1_1xmltag.html#a9c466260f04451b00118a8fc58e79f6e',1,'XmlReader::xmltag']]]
+  ['length_0',['length',['../structSampledVariable_1_1Run.html#addb9eecb016084187b023b3ab5d18859',1,'SampledVariable::Run::length'],['../structenvelope__segment.html#a7e60e59ec3173222172cdeac7321f0bd',1,'envelope_segment::length'],['../structenv__seg.html#aa6111d33f65ca3b48e38adf41b569802',1,'env_seg::length']]],
+  ['lengthtype_1',['lengthType',['../structenvelope__segment.html#a238d646696aac8ca4370ca4c88c5d856',1,'envelope_segment::lengthType'],['../structenv__seg.html#acb0a3283e9eb9772649720fda75d99a9',1,'env_seg::lengthType']]]
 ];
