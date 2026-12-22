@@ -9,9 +9,10 @@ var searchData=
   ['addsegment_6',['addSegment',['../classDynamicVariableSequence.html#ae48d0de0999d36c7eb8264879622e940',1,'DynamicVariableSequence::addSegment()'],['../classEnvelope.html#ae43fec7d141f35a28cc029bbf84ddbea',1,'Envelope::addSegment()']]],
   ['addtoshape_7',['AddToShape',['../classDynamicVariableSequence.html#aa6e6daf827591f75c9ed0a38c8d79e61',1,'DynamicVariableSequence::AddToShape(vector&lt; xy_point &gt; xyPoints, vector&lt; envelope_segment &gt; segments)'],['../classDynamicVariableSequence.html#aeafc9abe627f68fb4994c29b771533cf',1,'DynamicVariableSequence::AddToShape(DynamicVariableSequence *shape)']]],
   ['addtoshape_8',['addToShape',['../classEnvelope.html#a4050bd9aee0956dc8cebb2c313535cea',1,'Envelope::addToShape(vector&lt; envelope_segment &gt; segs)'],['../classEnvelope.html#a511340c489e608bd6fc97f6003b0bb31',1,'Envelope::addToShape(Envelope *shape)']]],
-  ['allpassfilter_9',['AllPassFilter',['../classAllPassFilter.html#abaf8df071c2a36a28c0d3368f0d81a5b',1,'AllPassFilter::AllPassFilter(float gain, long delay)'],['../classAllPassFilter.html#a3b1ede560e39873b86d30745b0967bab',1,'AllPassFilter::AllPassFilter()']]],
-  ['amplitudetrackingenabled_10',['amplitudeTrackingEnabled',['../classTrack.html#a236fff68869b1f2b464faeea7a3cb6dc',1,'Track']]],
-  ['append_11',['append',['../classInterpolatorIterator.html#a8d213e1d9fa707ef532fe17b8b16caa8',1,'InterpolatorIterator::append()'],['../classSampledVariable.html#a688170e4f510139e2355f06fa2c3eb96',1,'SampledVariable::append(m_value_type value)']]],
-  ['appendrepeated_12',['appendRepeated',['../classSampledVariable.html#a014969d3976241c53ffa3626900c4c83',1,'SampledVariable']]],
-  ['auxfind_13',['auxfind',['../classXmlReader_1_1xmltagset.html#a8d9c775e373d51793507238993db7fdb',1,'XmlReader::xmltagset']]]
+  ['allpassfadesout_9',['allPassFadesOut',['../classReverb.html#ab7a76f2c2a2e66f06555312f0366dd77',1,'Reverb']]],
+  ['allpassfilter_10',['AllPassFilter',['../classAllPassFilter.html#abaf8df071c2a36a28c0d3368f0d81a5b',1,'AllPassFilter::AllPassFilter(float gain, long delay)'],['../classAllPassFilter.html#a3b1ede560e39873b86d30745b0967bab',1,'AllPassFilter::AllPassFilter()']]],
+  ['amplitudetrackingenabled_11',['amplitudeTrackingEnabled',['../classTrack.html#a236fff68869b1f2b464faeea7a3cb6dc',1,'Track']]],
+  ['append_12',['append',['../classInterpolatorIterator.html#a8d213e1d9fa707ef532fe17b8b16caa8',1,'InterpolatorIterator::append()'],['../classSampledVariable.html#a688170e4f510139e2355f06fa2c3eb96',1,'SampledVariable::append(m_value_type value)']]],
+  ['appendrepeated_13',['appendRepeated',['../classSampledVariable.html#a014969d3976241c53ffa3626900c4c83',1,'SampledVariable']]],
+  ['auxfind_14',['auxfind',['../classXmlReader_1_1xmltagset.html#a8d9c775e373d51793507238993db7fdb',1,'XmlReader::xmltagset']]]
 ];
