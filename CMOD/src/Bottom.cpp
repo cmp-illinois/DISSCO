@@ -1321,6 +1321,24 @@ void Bottom::applyFilter(Sound* s){
                     "Choose LPF, HPF, BPF, NF, PBEQF, LSF, or HSF, or remove the filter if it is not needed.");
   }
 
+  // Bug fix: a filter only works between 0 Hz and half the sample rate, with a
+  // band width above 0. Other settings gave silence or another filter than the
+  // one asked for, without a message. -- Tony Chai, 2026
+  const double halfSampleRate = utilities->getSamplingRate() / 2.0;
+  if (!(frequency > 0 && frequency < halfSampleRate)) {
+    throw CmodError(CmodError::Kind::Project,
+                    "The filter's Frequency is " + to_string(frequency) + " Hz.",
+                    "Bottom '" + name + "' / Filter / Frequency",
+                    "Use a frequency above 0 and below " + to_string(halfSampleRate)
+                    + " Hz (half the project's Sample Rate).");
+  }
+  if (!(bandWidth > 0)) {
+    throw CmodError(CmodError::Kind::Project,
+                    "The filter's Band Width is " + to_string(bandWidth) + " octaves.",
+                    "Bottom '" + name + "' / Filter / BandWidth",
+                    "Use a band width above 0, such as 1.");
+  }
+
   /**
    *Usage:(From Mert Bay's BiQuadFilter.cpp)
   **/

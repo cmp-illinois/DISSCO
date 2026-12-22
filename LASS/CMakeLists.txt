@@ -111,6 +111,15 @@ if(BUILD_TESTING)
     target_compile_features(LassEnvelopeTests PRIVATE cxx_std_20)
     add_test(NAME LASS.Envelopes COMMAND LassEnvelopeTests)
 
+    # Plays sine waves through each filter type (MakeFilter in LASSIE) and
+    # compares their loudness with the published design. -- Tony Chai, 2026
+    add_executable(LassFilterTests
+        tests/LassFilterTests.cpp
+    )
+    target_link_libraries(LassFilterTests PRIVATE LASS)
+    target_compile_features(LassFilterTests PRIVATE cxx_std_20)
+    add_test(NAME LASS.Filters COMMAND LassFilterTests)
+
     # Tag every test registered in this folder (including future ones) with
     # the "LASS" label, so CI can run and report each part of DISSCO as its
     # own step (ctest -L '^LASS$'). -- Tony Chai, 2026

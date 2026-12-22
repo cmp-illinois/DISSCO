@@ -362,6 +362,75 @@ void testValueIteratorMatchesGetValue()
     }
 }
 
+// A Spline segment starts and ends exactly at its points, never jumps, and
+// plays the same shape that getValue() reads. (These hold whatever curve is
+// drawn between the points.)
+void testSplineSegmentsGoThroughTheirPoints()
+{
+    const int rate = 10000;
+    const std::vector<xy_point> points = {{0, 0}, {0.2f, 1}, {0.5f, 0.2f}, {0.6f, 0.2f}, {1, 0.8f}};
+    Envelope played = makeEnvelope(points, CUBIC_SPLINE);
+    Envelope looked = makeEnvelope(points, CUBIC_SPLINE);
+    const std::vector<double> samples = playSamples(played, 1, rate, rate);
+    require(samples.size() == static_cast<std::size_t>(rate),
+            "1 s at " + std::to_string(rate) + " Hz should give that many samples, got "
+                + std::to_string(samples.size()));
+    for (const xy_point& point : points) {
+        const std::size_t sample = std::min<std::size_t>(samples.size() - 1,
+                                                         static_cast<std::size_t>(point.x * rate));
+        expectNear(samples[sample], point.y, "played value at " + text(point.x) + " s", 0.005);
+        expectNear(looked.getValue(point.x, 1), point.y, "getValue at " + text(point.x) + " s", 0.005);
+    }
+    double largestStep = 0.0, largestMismatch = 0.0;
+    for (std::size_t k = 1; k < samples.size(); ++k) {
+        largestStep = std::max(largestStep, std::abs(samples[k] - samples[k - 1]));
+        const double read = looked.getValue(static_cast<m_value_type>(static_cast<double>(k) / rate), 1);
+        largestMismatch = std::max(largestMismatch, std::abs(samples[k] - read));
+    }
+    expect(largestStep < 0.005, "the curve should be smooth, but jumps by " + text(largestStep));
+    expect(largestMismatch < 0.02, "playback and getValue should agree, but differ by up to "
+                                       + text(largestMismatch));
+}
+
+// Linear, Exponential and Spline segments can follow each other in any order:
+// each starts where the one before it ended.
+void testMixedSegmentTypesJoinUp()
+{
+    const std::vector<xy_point> points = {{0, 0.1f}, {0.25f, 1}, {0.5f, 0.3f}, {0.75f, 0.9f}, {1, 0.2f}};
+    const interpolation_type types[] = {LINEAR, EXPONENTIAL, CUBIC_SPLINE};
+    const int rate = 10000;
+    for (int first = 0; first < 3; ++first)
+        for (int step = 1; step < 3; ++step) {
+            std::vector<envelope_segment> segments(4);
+            std::string order;
+            for (int i = 0; i < 4; ++i) {
+                const int type = (first + i * step) % 3;
+                segments[i].interType = types[type];
+                segments[i].lengthType = FLEXIBLE;
+                order += type == 0 ? "linear " : type == 1 ? "exponential " : "spline ";
+            }
+            Envelope mixed(points, segments);
+            const std::vector<double> samples = playSamples(mixed, 1, rate, rate);
+            require(samples.size() == static_cast<std::size_t>(rate), order + ": too few samples");
+            for (const xy_point& point : points) {
+                const std::size_t sample = std::min<std::size_t>(samples.size() - 1,
+                                                                 static_cast<std::size_t>(point.x * rate));
+                expectNear(samples[sample], point.y, order + "at " + text(point.x) + " s", 0.01);
+            }
+        }
+}
+
+// A Spline segment shorter than one sample gives its start value once and lets
+// the envelope go on, like the other types.
+void testSplineShorterThanASampleLetsTheEnvelopeGoOn()
+{
+    Envelope shortStart = makeEnvelope({{0, 0}, {0.001f, 1}, {1, 1}}, CUBIC_SPLINE);
+    const std::vector<double> samples = playSamples(shortStart, 1, 100, 100);
+    require(samples.size() == 100, "expected 100 samples, got " + std::to_string(samples.size()));
+    for (int k : {2, 50, 99})
+        expectNear(samples[k], 1.0, "sample " + std::to_string(k) + ", after the short segment");
+}
+
 // A copy of a playback iterator continues from the same place as the
 // original, and the two then play independently (and both can be destroyed).
 void testCopiedIteratorContinuesIndependently()
@@ -639,6 +708,9 @@ int main()
     runTest("testGpuMemoryBudgetFitsTheCard", testGpuMemoryBudgetFitsTheCard, failedTests);
     runTest("testValueIteratorPlaysTheShapeSampleBySample", testValueIteratorPlaysTheShapeSampleBySample, failedTests);
     runTest("testValueIteratorMatchesGetValue", testValueIteratorMatchesGetValue, failedTests);
+    runTest("testSplineSegmentsGoThroughTheirPoints", testSplineSegmentsGoThroughTheirPoints, failedTests);
+    runTest("testMixedSegmentTypesJoinUp", testMixedSegmentTypesJoinUp, failedTests);
+    runTest("testSplineShorterThanASampleLetsTheEnvelopeGoOn", testSplineShorterThanASampleLetsTheEnvelopeGoOn, failedTests);
     runTest("testCopiedIteratorContinuesIndependently", testCopiedIteratorContinuesIndependently, failedTests);
     runTest("testScaleMultipliesEveryPoint", testScaleMultipliesEveryPoint, failedTests);
     runTest("testMaxValueOfANegativeEnvelope", testMaxValueOfANegativeEnvelope, failedTests);
