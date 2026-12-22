@@ -1,9 +1,7 @@
 #include "Select.hpp"
 #include "../inst.hpp"
 
-using enum FunctionReturnType;
-
-Select::Select(int selectIndex, QWidget *parent)
+Select::Select(int selectIndex, FunctionReturnType entryType, QWidget *parent)
     : QFrame(parent),
       m_selectIndex(selectIndex)
 {
@@ -12,7 +10,7 @@ Select::Select(int selectIndex, QWidget *parent)
     m_mainLayout->setSpacing(0);
     setFrameShape(QFrame::NoFrame);
 
-    m_row = new FunctionEntryRow("Value:", selectIndex, functionReturnMakeListFun, true, false, this);
+    m_row = new FunctionEntryRow("Value:", selectIndex, entryType, true, false, this);
 
     connect(m_row, &FunctionEntryRow::deleteRequested, this,
             [this](FunctionEntryRow*){ emit deleteRequested(this); });

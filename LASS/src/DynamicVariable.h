@@ -31,7 +31,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #include "Types.h"
 #include "Iterator.h"
-#include "XmlReader.h"
 
 //----------------------------------------------------------------------------//
 
@@ -114,28 +113,6 @@ public:
     **/
     m_sample_count_type getSampleCount();
 
-    /**
-    *	\deprecated
-    *	This outputs an XML representation of the object to STDOUT
-    **/
-    virtual void xml_print( ofstream& xmlOutput, list<DynamicVariable*>& dynObjs ) = 0;
-
-    /**
-    *	\deprecated
-    *	This outputs an XML representation of the object to STDOUT
-    **/
-    virtual void xml_print( ofstream& xmlOutput ) = 0;
-
-
-    //static DynamicVariable* create_dv_from_xml(XmlReader::xmltag *dvtag, hash_map<long,DynamicVariable*> *dvHash);
-
-    /**
-    *	\deprecated
-    *	This create a DynamicVariable from xml
-    *	\param dvtag Some xml
-    *	\return A DynamicVariable
-    **/
-    static DynamicVariable* create_dv_from_xml(XmlReader::xmltag *dvtag);
 
 private:
     

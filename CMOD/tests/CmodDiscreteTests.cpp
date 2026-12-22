@@ -29,6 +29,7 @@
 #include <iostream>
 #include <iterator>
 #include <map>
+#include <optional>
 #include <set>
 #include <sstream>
 #include <stdexcept>
@@ -129,6 +130,7 @@ struct DiscreteSpec {
     std::string maxChildDuration = "100000";
     std::vector<std::vector<ChildType>> layers = {{{"s1"}}};
     bool bottom = false;             // the Discrete event makes sounds itself
+    std::string loudness = "45";     // of the sounds, in sones
 };
 
 std::string eventXml(const std::string& type, const std::string& name, const std::string& children,
@@ -166,7 +168,8 @@ std::string eventXml(const std::string& type, const std::string& name, const std
     if (type == "4")
         xml += "<ExtraInfo><FrequencyInfo><FrequencyFlag>2</FrequencyFlag><FrequencyContinuumFlag>0"
                "</FrequencyContinuumFlag><FrequencyEntry1>440</FrequencyEntry1><FrequencyEntry2/>"
-               "</FrequencyInfo><Loudness>45</Loudness><Phase>0</Phase><Spatialization/><Reverb/>"
+               "</FrequencyInfo><Loudness>" + spec.loudness + "</Loudness><Phase>0</Phase>"
+               "<Spatialization/><Reverb/>"
                "<Filter/><ModifierUsage samplingScope=\"per-sound\" version=\"1\"/><Modifiers/>"
                "</ExtraInfo>";
     else
@@ -449,6 +452,62 @@ void testTutorialExample()
     expectNoOverlap(copies, "tutorial example");
 }
 
+// While a sound is built, PREVIOUS_CHILD_END_TIME is where the sound placed
+// before it ended, in EDU, and 0 for the first one. The loudness reports it:
+// 1 sone more than a tenth of that end time.
+void testPreviousChildEndTime()
+{
+    DiscreteSpec spec;
+    spec.bottom = true;
+    spec.children = "3";
+    spec.lengthEDU = 600;
+    spec.attacks = sieve({0, 60, 120, 180});
+    spec.durations = sieve({60});
+    spec.loudness = "1 + <Fun><Name>PREVIOUS_CHILD_END_TIME</Name></Fun> / 10";
+    const CmodRun run = runCmod(spec);
+    require(run.exitCode == 0, "previous end time: cmod failed:\n" + lastLines(run.output));
+
+    // Where each sound ended, in the order cmod placed them, and what each
+    // sound was then told about the one before it. Copies start at a
+    // "+-sParent" section.
+    std::vector<std::vector<int>> ends, previous;
+    std::istringstream lines(run.particel);
+    std::string line, section;
+    int start = 0;
+    while (std::getline(lines, line)) {
+        if (const auto dash = line.find("+-"); dash != std::string::npos)
+            section = line.substr(dash + 2, line.find_last_not_of(" \r") - dash - 1);
+        const auto numberAfter = [&line](const std::string& key) -> std::optional<double> {
+            const auto at = line.find(". " + key + ": ");
+            if (at == std::string::npos)
+                return std::nullopt;
+            return std::stod(line.substr(at + key.size() + 4));
+        };
+        if (line.find("+-sParent") != std::string::npos) {
+            ends.emplace_back();
+            previous.emplace_back();
+        } else if (section == "EDU" && !ends.empty()) {
+            if (const auto placedAt = numberAfter("Start"))
+                start = static_cast<int>(*placedAt);
+            else if (const auto length = numberAfter("Duration"))
+                ends.back().push_back(start + static_cast<int>(*length));
+        } else if (!previous.empty()) {
+            if (const auto loudness = numberAfter("Loudness"))
+                previous.back().push_back(static_cast<int>(std::lround((*loudness - 1) * 10)));
+        }
+    }
+    require(static_cast<int>(ends.size()) == spec.copies, "expected one section for each copy");
+    for (std::size_t copy = 0; copy < ends.size(); ++copy) {
+        const std::vector<int>& placed = ends[copy];
+        require(placed.size() == 3 && previous[copy].size() == 3,
+                "expected 3 placements and 3 sounds, got " + std::to_string(placed.size())
+                    + " and " + std::to_string(previous[copy].size()));
+        const std::vector<int> wanted = {0, placed[0], placed[1]};
+        expect(previous[copy] == wanted, "previous end times: expected " + listText(wanted)
+                                             + ", got " + listText(previous[copy]));
+    }
+}
+
 // Children use only the sieves' values, and all of them come up.
 void testChildrenUseTheSieves()
 {
@@ -638,7 +697,8 @@ void testEnvelopesChooseStartsAndDurations()
 // When children don't fit
 
 // Four children only fit if none gets the long duration. cmod must start over
-// when one does, and keep nothing from the failed try.
+// when one does, and keep nothing from the failed try: the weight is read
+// again for a new first child, which has no child before it.
 void testRetriesUntilTheChildrenFit()
 {
     DiscreteSpec spec;
@@ -647,6 +707,7 @@ void testRetriesUntilTheChildrenFit()
     spec.lengthEDU = 240;
     spec.attacks = sieve(every(60, 4));
     spec.durations = sieve({60, 120}, {9, 1});
+    spec.layers[0][0].weight = "1 - <Fun><Name>PREVIOUS_CHILD_END_TIME</Name></Fun>";
     for (const bool bottom : {false, true}) {
         const std::string what = bottom ? "sounds" : "events";
         spec.bottom = bottom;
@@ -757,6 +818,7 @@ int main(int argc, char** argv)
 
     std::vector<std::string> failedTests;
     runTest("testTutorialExample", testTutorialExample, failedTests);
+    runTest("testPreviousChildEndTime", testPreviousChildEndTime, failedTests);
     runTest("testChildrenUseTheSieves", testChildrenUseTheSieves, failedTests);
     runTest("testOneLayerNeverOverlaps", testOneLayerNeverOverlaps, failedTests);
     runTest("testLayersMayOverlap", testLayersMayOverlap, failedTests);

@@ -63,9 +63,6 @@ struct PieceHelper {
   ///Ensures a path has a backslash on the end.
   static string getFixedPath(string path);
 
-  ///Determines the name of the project in the given directory.
-  static string getProjectName(string path);
-
   ///Converts a seed string into a seed number.
   static std::uint64_t getSeedNumber(string seed);
 

@@ -34,10 +34,11 @@ public:
     QString xmlName() const override { return QStringLiteral("Stochos"); }
     QString displayName() const override { return QStringLiteral("Stochos"); }
     QList<FunctionReturnType> supportedReturnTypes() const override {
+        // Not functionReturnENV: Stochos gives a number, and CMOD refuses it
+        // in a field that needs an envelope (Utilities::getEnvelope).
         return {
             FunctionReturnType::functionReturnInt,
             FunctionReturnType::functionReturnFloat,
-            FunctionReturnType::functionReturnENV,
             FunctionReturnType::functionReturnMakeListFun,
         };
     }

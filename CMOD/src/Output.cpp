@@ -43,24 +43,11 @@ OutputNode::~OutputNode()
 
 //----------------------------------------------------------------------------//
 
-bool OutputNode::isBottom(void) {
-  return (nodeName[0] == 'B' && nodeName[1] == '/');
-}
-
 
 //----------------------------------------------------------------------------//
 
-bool OutputNode::isNote(void) {
-  return (nodeName == "Note");
-}
-
 
 //----------------------------------------------------------------------------//
-
-bool OutputNode::isBuildPhase(void) {
-  string n = nodeName;
-  return (n == "Sweep" || n == "Continuum" || n == "Discrete");
-}
 
 
 //----------------------------------------------------------------------------//
@@ -73,64 +60,13 @@ void OutputNode::addProperty(string name, string value, string units)
 }
 
 
-//----------------------------------------------------------------------------//
-// find "name" in all properties and return its value
-string OutputNode::getProperty(string name) {
-  for(unsigned int i = 0; i < propertyNames.size(); i++)
-    if(sanitize(propertyNames[i]) == sanitize(name))
-      return propertyValues[i];
-  return "";
-}
-
 
 //----------------------------------------------------------------------------//
 
-string OutputNode::getXML(void) {
-  string s;
-  s += "<";
-  s += sanitize(nodeName);
-  s += ">\n";
-
-  for(unsigned i = 0; i < propertyNames.size(); i++) {
-    s += "<";
-    s += sanitize(propertyNames[i]);
-    s += ">";
-
-    s += propertyValues[i];
-
-    s += "</";
-    s += sanitize(propertyNames[i]);
-    s += ">\n";
-  }
-
-  for(unsigned i = 0; i < subNodes.size(); i++) {
-    if(subNodes[i]->isBuildPhase())
-      continue;
-    s += subNodes[i]->getXML();
-  }
-
-  s += "</";
-  s += sanitize(nodeName);
-  s += ">\n";
-  return s;
-}
-
 //----------------------------------------------------------------------------//
-
-string OutputNode::findAndReplace(string in, string needle, string replace) {
-  while(in.find(needle) != string::npos)
-    in.replace(in.find(needle), needle.length(), replace);
-  return in;
-}
 
 
 //----------------------------------------------------------------------------//
-
-string OutputNode::sanitize(string name) {
-  name = findAndReplace(name, " ", "");
-  name = findAndReplace(name, "/", "_");
-  return name;
-}
 
 
 //----------------------------------------------------------------------------//

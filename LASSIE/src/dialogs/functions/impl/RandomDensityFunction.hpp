@@ -9,8 +9,9 @@ class RandomDensityFunction : public MultiEntryFunction {
 public:
     explicit RandomDensityFunction(QWidget* parent = nullptr)
         : MultiEntryFunction({
+              // The number of an envelope in the library, not an envelope
               { tr("Envelope Id:"), "Envelope",
-                FunctionReturnType::functionReturnENV, {} },
+                FunctionReturnType::functionReturnInt, {} },
               { tr("Start Time:"),  "Low",
                 FunctionReturnType::functionReturnFloat, {} },
               { tr("End Time:"),    "High",

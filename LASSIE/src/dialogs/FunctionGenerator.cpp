@@ -183,6 +183,7 @@ FunctionWidget* FunctionGenerator::ensureRegisteredWidget(CMODFunction id)
         return *it;
     FunctionWidget* w = FunctionRegistry::instance().create(id);
     if (!w) return nullptr;
+    w->setReturnType(m_returnType);
     const int pageIndex = ui->functionStackedWidget->addWidget(w);
     m_registeredWidgets.insert(id, w);
     m_registeredPageIndex.insert(id, pageIndex);

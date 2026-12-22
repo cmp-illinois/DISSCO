@@ -245,7 +245,8 @@ int main(int argc, char *argv[])
     // DETUNE only applies to whole sounds. -- Tony Chai, 2026
     if (qEnvironmentVariableIsSet("DISSCO_TEST_DETUNE_SOUND_ONLY"))
         return runDetuneSoundOnlyTest();
-    // The Note page offers the marks CMOD prints (needs the registry).
+    // The Note page and a notation Bottom's mark list offer the marks CMOD
+    // prints (needs the registry).
     if (qEnvironmentVariableIsSet("DISSCO_TEST_NOTATION_MARKS"))
         return runNotationMarksTest();
 #endif

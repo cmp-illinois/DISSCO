@@ -238,26 +238,6 @@ void PaletteViewController::objectActivated(const QModelIndex &index){
     }
 }
 
-void PaletteViewController::insertEvent(IEvent* event, const QString& type)
-{
-    if (eventsByType.contains(type)) {
-        eventsByType[type].push_back(event);
-    }
-
-    // Adds items to tree view to be continued here later
-    // QStandardItem* folder = new QStandardItem("Folder");
-    // QStandardItem* name = new QStandardItem("Top");
-    // model->appendRow({folder, name});
-}
-
-void PaletteViewController::removeEvent(IEvent* event, const QString& type)
-{
-    if (eventsByType.contains(type)) {
-        auto& events = eventsByType[type];
-        events.erase(std::remove(events.begin(), events.end(), event), events.end());
-    }
-}
-
 QString PaletteViewController::selectedType() const {
     QModelIndex proxyIndex = treeView->currentIndex();
     if (!proxyIndex.isValid())

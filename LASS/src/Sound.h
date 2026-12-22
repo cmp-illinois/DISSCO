@@ -29,7 +29,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 //----------------------------------------------------------------------------//
 #include "StandardHeaders.h"
 
-#include "XmlReader.h"
 #include "Types.h"
 #include "Partial.h"
 #include "MultiTrack.h"
@@ -246,16 +245,6 @@ public:
     *	\param newReverbObj The Reverb object
     **/
     void use_reverb(Reverb *newReverbObj);
-
-    /**
-    *	\deprecated
-    *   This outputs an XML representation of the object to STDOUT
-    **/
-    void xml_print( ofstream& xmlOutput, list<Reverb*>& revObjs, list<DynamicVariable*>& dynObjs );
-    /**
-    *	\deprecated
-    **/
-    void xml_read(XmlReader::xmltag* soundtag, DISSCO_HASHMAP<m_xml_id_type, Reverb *>* reverbHash, DISSCO_HASHMAP<m_xml_id_type, DynamicVariable *>* dvHash);
 
     /**
      *  This returns the total duration of the sound.  If there is no reverb

@@ -46,19 +46,17 @@ void Random::Seed(std::uint64_t n) { // Allow seed to be changed multiple times 
 
 //----------------------------------------------------------------------------//
 
-void Random::SeedBySystemTime() {
+double Random::Rand() {
 
-  if (seed == 0){
-  // Get the current system time and seed it
-  Seed(static_cast<std::uint64_t>(time(NULL)));
-  }
+  return generator.nextDouble();
 }
 
 //----------------------------------------------------------------------------//
 
-double Random::Rand() {
+double Random::RandPrecise() {
 
-  return generator.nextDouble();
+  // 3.0: LASS's generator already fills every digit.
+  return Rand();
 }
 
 //----------------------------------------------------------------------------//
@@ -67,40 +65,6 @@ double Random::Rand(double low, double high) {
 
   return Rand() * (high - low) + low;
 }
-
-//----------------------------------------------------------------------------//
-
-double Random::Rand(double low, double high, Random::distribution_type
- distribution) {
-  double randNum = Rand();
-
-  switch (distribution) {
-    case RAND_FLAT:
-      return Rand(low, high);
-      break;
-    case RAND_TRIANGLE:
-      return  (Rand(low, high) + Rand(low, high)) * 0.5 * (high - low) + low;
-      break;
-    case RAND_SIGN:
-
-      if (randNum <= 0.5)
-        return Rand(low, high);
-      else
-        return Rand(low, high)*-1.0;
-    
-      break;
-    default:
-      return 0.0;
-  }
-}
-
-//----------------------------------------------------------------------------//
-
-double Random::Rand(Random::distribution_type distribution) {
-
-        return Rand(0.0,1.0,distribution);
-}
-
 
 //----------------------------------------------------------------------------//
 
@@ -156,27 +120,6 @@ int Random::RandOrderInt(int low, int high, int id) {
 
 //----------------------------------------------------------------------------//
 
-float Random::ChooseFromList(float array[], int size) {
-
-  return array[RandInt(0, size-1)];
-}
-
-//----------------------------------------------------------------------------//
-
-double Random::ChooseFromList(double array[], int size) {
-
-  return array[RandInt(0, size-1)];
-}
-
-//----------------------------------------------------------------------------//
-
-int Random::ChooseFromList(int array[], int size) {
-
-  return array[RandInt(0, size-1)];
-}
-
-//----------------------------------------------------------------------------//
-
 int Random::ChooseFromProb(vector<double> probs) {
   double randomNumber = Rand();
 
@@ -191,20 +134,6 @@ int Random::ChooseFromProb(vector<double> probs) {
                       + " entries cannot select random value " + std::to_string(randomNumber) + ".",
                   "Random selection -> cumulative probabilities",
                   "Report this problem with the project and seed to the DISSCO developers.");
-}
-
-//----------------------------------------------------------------------------//
-
-void Random::AssignProb(list<double> &myProbList) {
-  double len = static_cast<double>(myProbList.size());
-  double prob = 0.0;
-
-  list<double>::iterator iter = myProbList.begin();
-  while (iter != myProbList.end()) {
-    prob += (1 / len);
-    *iter = prob;
-    iter++;
-  }
 }
 
 //----------------------------------------------------------------------------//

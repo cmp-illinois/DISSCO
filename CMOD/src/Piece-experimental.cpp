@@ -122,36 +122,6 @@ static string shellQuote(const string& argument) {
 
 //----------------------------------------------------------------------------//
 
-string PieceHelper::getProjectName(string path) {
-  string dir = string(path);
-  vector<string> files = vector<string>();
-  getDirectoryList(dir, files);
-  string g = "";
-  for(unsigned int i = 0; i < files.size(); i++) {
-    string f = files[i];
-    if(f.length() >= 5 && f.substr(f.length() - 3, 3) == "dat") {
-      g = f.erase(f.length() - 4);
-      break;
-    }
-  }
-
-  if(g == "") {
-    cout << endl;
-    cout << "=========================================================" << endl;
-    cout << "Warning: there is no CMOD project file in this directory." << endl;
-    cout << "=========================================================" << endl;
-    cout << "Files in '" << path << "':" << endl;
-
-    for(unsigned int i = 0; i < files.size(); i++)
-      cout << files[i] << endl;
-    cout << "=========================================================" << endl;
-    cout << endl;
-  }
-
-  return g;
-
-}
-
 
 //----------------------------------------------------------------------------//
 

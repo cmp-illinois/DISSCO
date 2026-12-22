@@ -1,0 +1,168 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<ProjectRoot>
+ <ProjectConfiguration>
+  <Title>roundtrip_notation_marks</Title>
+  <FileFlag>THMLBsnv</FileFlag>
+  <TopEvent>0</TopEvent>
+  <PieceStartTime>0</PieceStartTime>
+  <Duration>4</Duration>
+  <Synthesis>False</Synthesis>
+  <Score>True</Score>
+  <GrandStaff>False</GrandStaff>
+  <NumberOfStaff>1</NumberOfStaff>
+  <NumberOfChannels>2</NumberOfChannels>
+  <SampleRate>44100</SampleRate>
+  <SampleSize>24</SampleSize>
+  <NumberOfThreads>1</NumberOfThreads>
+  <OutputParticel>True</OutputParticel>
+  <Seed>apple</Seed>
+ </ProjectConfiguration>
+ <EnvelopeLibrary>
+2
+Envelope 1
+3
+0.000     0.000     LINEAR              FLEXIBLE    0.500
+0.500     1.000     LINEAR              FLEXIBLE    0.500
+1.000     0.000
+Envelope 2
+2
+0.000     1.000     LINEAR              FLEXIBLE    1.000
+1.000     1.000
+    </EnvelopeLibrary>
+ <MarkovModelLibrary>
+0
+</MarkovModelLibrary>
+ <Events>
+  <Event orderInPalette="-1">
+   <EventType>0</EventType>
+   <Name>0</Name>
+   <MaxChildDuration>4</MaxChildDuration>
+   <EDUPerBeat>60</EDUPerBeat>
+   <TimeSignature>
+    <Entry1>4</Entry1>
+    <Entry2>4</Entry2>
+   </TimeSignature>
+   <Tempo>
+    <MethodFlag>0</MethodFlag>
+    <Prefix>0</Prefix>
+    <NoteValue>2</NoteValue>
+    <FractionEntry1/>
+    <FractionEntry2/>
+    <ValueEntry>60</ValueEntry>
+   </Tempo>
+   <NumberOfChildren>
+    <MethodFlag>0</MethodFlag>
+    <Entry1>4</Entry1>
+    <Entry2/>
+    <Entry3/>
+   </NumberOfChildren>
+   <ChildEventDefinition>
+    <Entry1><Fun><Name>CURRENT_CHILD_NUM</Name></Fun></Entry1>
+    <Entry2>0</Entry2>
+    <Entry3>1</Entry3>
+    <AttackSieve/>
+    <DurationSieve/>
+    <DefinitionFlag>0</DefinitionFlag>
+    <StartTypeFlag>2</StartTypeFlag>
+    <DurationTypeFlag>2</DurationTypeFlag>
+   </ChildEventDefinition>
+   <Layers>
+    <Layer>
+     <ByLayer/>
+     <DiscretePackages>
+      <Package>
+       <EventName>n1</EventName>
+       <EventType>4</EventType>
+       <Weight>1</Weight>
+       <AttackEnvelope/>
+       <AttackEnvelopeScale>1</AttackEnvelopeScale>
+       <DurationEnvelope/>
+       <DurationEnvelopeScale>1</DurationEnvelopeScale>
+      </Package>
+     </DiscretePackages>
+    </Layer>
+   </Layers>
+   <Spatialization/>
+   <Reverb/>
+   <Filter/>
+   <Modifiers/>
+  </Event>
+  <Event orderInPalette="0">
+   <EventType>4</EventType>
+   <Name>n1</Name>
+   <MaxChildDuration>1</MaxChildDuration>
+   <EDUPerBeat>60</EDUPerBeat>
+   <TimeSignature>
+    <Entry1>4</Entry1>
+    <Entry2>4</Entry2>
+   </TimeSignature>
+   <Tempo>
+    <MethodFlag>0</MethodFlag>
+    <Prefix>0</Prefix>
+    <NoteValue>2</NoteValue>
+    <FractionEntry1/>
+    <FractionEntry2/>
+    <ValueEntry>60</ValueEntry>
+   </Tempo>
+   <NumberOfChildren>
+    <MethodFlag>0</MethodFlag>
+    <Entry1>4</Entry1>
+    <Entry2/>
+    <Entry3/>
+   </NumberOfChildren>
+   <ChildEventDefinition>
+    <Entry1><Fun><Name>CURRENT_CHILD_NUM</Name></Fun> * 0.25</Entry1>
+    <Entry2>0</Entry2>
+    <Entry3>0.25</Entry3>
+    <AttackSieve/>
+    <DurationSieve/>
+    <DefinitionFlag>0</DefinitionFlag>
+    <StartTypeFlag>2</StartTypeFlag>
+    <DurationTypeFlag>2</DurationTypeFlag>
+   </ChildEventDefinition>
+   <Layers>
+    <Layer>
+     <ByLayer/>
+     <DiscretePackages>
+      <Package>
+       <EventName>no1</EventName>
+       <EventType>12</EventType>
+       <Weight>1</Weight>
+       <AttackEnvelope/>
+       <AttackEnvelopeScale>1</AttackEnvelopeScale>
+       <DurationEnvelope/>
+       <DurationEnvelopeScale>1</DurationEnvelopeScale>
+      </Package>
+     </DiscretePackages>
+    </Layer>
+   </Layers>
+   <Spatialization/>
+   <Reverb/>
+   <Filter/>
+   <ExtraInfo>
+    <FrequencyInfo>
+     <FrequencyFlag>0</FrequencyFlag>
+     <FrequencyContinuumFlag>0</FrequencyContinuumFlag>
+     <FrequencyEntry1><Fun><Name>RandomInt</Name><LowBound>48</LowBound><HighBound>72</HighBound></Fun></FrequencyEntry1>
+     <FrequencyEntry2/>
+    </FrequencyInfo>
+    <Loudness>45</Loudness>
+    <Phase>0</Phase>
+    <Spatialization/>
+    <Reverb/>
+    <Filter/>
+    <ModifierUsage samplingScope="per-sound" version="1"/>
+    <Modifiers><Modifier><Type>0</Type><ApplyHow>0</ApplyHow><Amplitude>0.5</Amplitude><Rate>6</Rate><Width/><DetuneSpread/><DetuneDirection/><DetuneVelocity/><PartialResultString/><Usage id="22222222-2222-2222-2222-222222222222" defaultOn="0.25"><Exceptions/></Usage></Modifier></Modifiers>
+    <NotationMarks samplingScope="per-bottom"><Mark><Name>accent</Name><Usage id="33333333-3333-3333-3333-333333333333"><DefaultOn><Fun><Name>EnvLib</Name><Env>1</Env><Scale>1</Scale></Fun></DefaultOn><Exceptions/></Usage></Mark><Mark><Name>staccato</Name><Usage id="44444444-4444-4444-4444-444444444444" defaultOn="0.0004"><Exceptions/></Usage></Mark><Mark><Name>tenuto</Name><Usage id="55555555-5555-5555-5555-555555555555" defaultOn="1"><Exceptions><Exception onChance="0"><When modifierId="44444444-4444-4444-4444-444444444444" state="on"/></Exception></Exceptions></Usage></Mark></NotationMarks>
+   </ExtraInfo>
+  </Event>
+  <Event orderInPalette="1">
+   <EventType>12</EventType>
+   <Name>no1</Name>
+   <NoteInfo>
+    <Staffs>1</Staffs>
+    <Modifiers/>
+   </NoteInfo>
+  </Event>
+ </Events>
+</ProjectRoot>

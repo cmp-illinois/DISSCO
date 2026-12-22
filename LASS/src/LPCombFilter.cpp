@@ -253,55 +253,6 @@ void LPCombFilter::reset()
 }
 
 //----------------------------------------------------------------------------//
-void LPCombFilter::xml_print( ofstream& xmlOutput )
-{
-
-	xmlOutput << "\t<LPCombFilter>" << endl;
-
-	xmlOutput << "\t\t<g value=\"" << g << "\" />" << endl;
-	xmlOutput << "\t\t<D value=\"" << D << "\" />" << endl;
-	xmlOutput << "\t\t<lpf_g value=\"" << lpf_g << "\" />" << endl;
-	//lpf->xml_print();
-
-	xmlOutput << "\t</LPCombFilter>" << endl;
-
-}
-
-//----------------------------------------------------------------------------//
-LPCombFilter::LPCombFilter()
-{
-}
-void LPCombFilter::set_g(float new_g)
-{
-	g = new_g;
-}
-void LPCombFilter::set_D(long new_D)
-{
-	D = new_D;
-
-	// initialize x_hist queue
-	x_hist = new Filter::hist_queue<m_sample_type>(D);
-	for(long i=0; i<D; i++)
-		x_hist->enqueue(0.0);
-}
-void LPCombFilter::set_lpf_g(float new_lpf_g)
-{
-	lpf_g = new_lpf_g;
-
-	// create the lowpass-feedback filter
-	lpf = new LowPassFilter(lpf_g);
-}
-
-void LPCombFilter::xml_read(XmlReader::xmltag *lptag)
-{
-	char *value;
-	if((value = lptag->findChildParamValue("g", "value")) != 0)
-		set_g(static_cast<float>(atof(value)));
-	if((value = lptag->findChildParamValue("D", "value")) != 0)
-		set_D(atoi(value));
-	if((value = lptag->findChildParamValue("lpf_g","value")) != 0)
-		set_lpf_g(static_cast<float>(atof(value)));
-}
 
 
 //----------------------------------------------------------------------------//

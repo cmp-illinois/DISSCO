@@ -87,12 +87,6 @@ class Sieve {
     **/
     ~Sieve();
 
-    /**
-    *  Returns the Sieve file name
-    *  \return name of the Sieve file
-    **/
-    std::string getFileName();
-
     /** UNDER CONSTRUCTION
     *  Build constructs the sieve: an expression specifying a list of integers
     *  \param minVal smallest value allowed on list
@@ -160,10 +154,6 @@ class Sieve {
      *   random number.
      **/
     int ChooseL();
-
-    void print_eList();
-
-    void print_wList();
 
 //---------------------------------------------------------------------------//
 

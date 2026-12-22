@@ -5,7 +5,8 @@
 // that a Start Time can't use the child's type. -- Tony Chai, 2026
 //
 // Also checks that a note Bottom ("n...") ignores its unused modifier
-// settings, which LASSIE hides, and which score marks its notes print.
+// settings, which LASSIE hides, and which score marks its notes print:
+// those checked on the Note object and those its mark table draws.
 //
 // Usage (ctest passes this): CmodEventFunctionsTests <cmod>
 //
@@ -19,6 +20,7 @@
 // stand-in "lilypond" that only fails is put first on PATH, so the tests
 // don't depend on LilyPond being installed.
 
+#include <algorithm>
 #include <cctype>
 #include <chrono>
 #include <cmath>
@@ -27,11 +29,14 @@
 #include <fstream>
 #include <iostream>
 #include <iterator>
+#include <map>
 #include <sstream>
 #include <stdexcept>
 #include <string>
 #include <utility>
 #include <vector>
+
+#include <NotationMarks.hpp>
 
 #ifndef _WIN32
 #include <sys/wait.h>
@@ -108,6 +113,7 @@ struct EventSpec {
     std::vector<std::vector<Choice>> layers;
     std::string frequency = "440";    // Bottom only, in Hz
     std::string samplingScope = "per-sound"; // Bottom only: Modifier Usage
+    std::string notationMarks;        // Bottom only: <NotationMarks> XML, if any
 };
 
 std::string eventXml(const EventSpec& event)
@@ -148,7 +154,8 @@ std::string eventXml(const EventSpec& event)
                                            + "</P></Partials>"}})
             + "</Spatialization><Reverb/><Filter/>"
                "<ModifierUsage samplingScope=\""
-            + event.samplingScope + "\" version=\"1\"/><Modifiers/></ExtraInfo>";
+            + event.samplingScope + "\" version=\"1\"/><Modifiers/>" + event.notationMarks
+            + "</ExtraInfo>";
     } else {
         xml += "<Modifiers/>";
     }
@@ -446,6 +453,12 @@ CmodRun runCmod(const std::string& project)
 #endif
     std::string command = "\"" + cmodProgram.string() + "\" \"" + projectFile.string()
         + "\" > \"" + log.string() + "\" 2>&1" + noInput;
+#ifdef __linux__
+    // A wrong number can make cmod write a score of many gigabytes. With a
+    // limit of 4 GB it stops with an error, and the test says what failed;
+    // without one the whole CI machine ran out of memory.
+    command = "ulimit -v 4000000; " + command;
+#endif
     CmodRun run;
 #ifdef _WIN32
     command = "\"" + command + "\""; // cmd.exe strips one outer pair of quotes
@@ -960,6 +973,19 @@ EventSpec topOfNoteBottoms(const std::string& bottoms, const std::string& bottom
     return top;
 }
 
+// A frequency in Hz gives the note the nearest pitch: 440 Hz is A4, 57
+// semitones above C0. The pitch used to come from a value that was never set.
+void testNotePitchFromHertz()
+{
+    const CmodRun run = composeScore(projectXml({topOfNoteBottoms("8"), noteBottom("n1")}, 1,
+                                                "0", noteXml("no0"), true));
+    const ReportNode report = parseParticel(run.particel);
+    std::vector<double> pitches;
+    for (const ReportNode* note : findAll(report, "Note"))
+        pitches.push_back(number(note->property("Pitch Number")));
+    expectValues(pitches, std::vector<double>(8, 57), "pitch numbers of 8 notes at 440 Hz");
+}
+
 // The marks checked on a Note object are printed on every note made from
 // it. A name DISSCO can't print (+8va, -8va, a typo) is left out with one
 // warning per name; "null", an old checkbox meaning "no mark", is ignored.
@@ -984,6 +1010,530 @@ void testNoteObjectMarks()
                    + std::to_string(occurrences(run.output, warning)));
     }
     expect(run.output.find("\"null\"") == std::string::npos, "null must not be warned about");
+}
+
+// One row of a note Bottom's mark table, as LASSIE writes it. defaultOn is a
+// chance ("0.5") or, when it starts with "<", a Default ON envelope.
+// exceptions is the XML inside <Exceptions>.
+std::string markXml(const std::string& name, const std::string& defaultOn,
+                    const std::string& exceptions = "")
+{
+    const bool envelope = !defaultOn.empty() && defaultOn[0] == '<';
+    return "<Mark><Name>" + name + "</Name><Usage id=\"" + name + "-id\""
+        + (envelope ? std::string(">") + "<DefaultOn>" + defaultOn + "</DefaultOn>"
+                    : " defaultOn=\"" + defaultOn + "\">")
+        + "<Exceptions>" + exceptions + "</Exceptions></Usage></Mark>";
+}
+
+std::string marksXml(const std::string& scope, const std::vector<std::string>& marks)
+{
+    std::string xml = "<NotationMarks samplingScope=\"" + scope + "\">";
+    for (const std::string& mark : marks)
+        xml += mark;
+    return xml + "</NotationMarks>";
+}
+
+// 20 note Bottoms, one per second, each printing 4 sixteenth notes (15 EDU
+// each) that use the Note object "no0" with the given marks checked.
+std::string markTableProject(const std::string& notationMarks,
+                             const std::vector<std::string>& noteObjectMarks = {})
+{
+    EventSpec bottom = noteBottom("n1");
+    bottom.children = "4";
+    bottom.start = childNum + " * 0.25";
+    bottom.duration = "0.25";
+    bottom.notationMarks = notationMarks;
+    return projectXml({topOfNoteBottoms("20"), bottom}, 1, "0",
+                      noteXml("no0", noteObjectMarks), true);
+}
+
+// The marks of every note, grouped by the Bottom that printed it.
+std::vector<std::vector<std::string>> marksByBottom(const CmodRun& run)
+{
+    std::vector<std::vector<std::string>> result;
+    const ReportNode report = parseParticel(run.particel);
+    for (const ReportNode* bottom : findAll(report, "n1")) {
+        std::vector<std::string> marks;
+        for (const ReportNode* note : findAll(*bottom, "Note"))
+            marks.push_back(note->property("Marks"));
+        result.push_back(marks);
+    }
+    require(result.size() == 20, "expected 20 'n1' Bottoms in the particel, found "
+                                     + std::to_string(result.size()));
+    for (const auto& marks : result)
+        require(marks.size() == 4, "expected 4 notes in each 'n1' Bottom");
+    return result;
+}
+
+// Per note, each note draws its own marks: at 50%, some Bottoms mix notes
+// with and without the mark, and the particel and score agree.
+void testMarkTablePerNote()
+{
+    const CmodRun run =
+        composeScore(markTableProject(marksXml("per-note", {markXml("accent", "0.5")})));
+    int accented = 0;
+    bool mixed = false;
+    for (const auto& marks : marksByBottom(run)) {
+        int inBottom = 0;
+        for (const std::string& mark : marks) {
+            expect(mark == "accent" || mark == "none", "unexpected marks: " + mark);
+            inBottom += mark == "accent";
+        }
+        accented += inBottom;
+        mixed = mixed || (inBottom > 0 && inBottom < 4);
+    }
+    expect(accented > 10 && accented < 70,
+           "accent at 50% on 80 notes: expected about 40, got " + std::to_string(accented));
+    expect(mixed, "per note: some Bottom should have notes with and without accent");
+    expect(occurrences(run.score, "\\accent") == accented,
+           "the score should print \\accent once for each accented note in the particel");
+}
+
+// Once per Bottom, every note of a Bottom shares one draw.
+void testMarkTablePerBottom()
+{
+    const CmodRun run =
+        composeScore(markTableProject(marksXml("per-bottom", {markXml("accent", "0.5")})));
+    int accentedBottoms = 0;
+    for (const auto& marks : marksByBottom(run)) {
+        for (const std::string& mark : marks)
+            expect(mark == marks.front(), "once per Bottom: notes of one Bottom differ");
+        accentedBottoms += marks.front() == "accent";
+    }
+    expect(accentedBottoms > 0 && accentedBottoms < 20,
+           "accent at 50% on 20 Bottoms: expected some with and some without, got "
+               + std::to_string(accentedBottoms) + " with");
+}
+
+// An exception makes two marks exclusive: tenuto is ON unless staccato is.
+void testMarkTableExceptions()
+{
+    const std::string whenStaccato =
+        "<Exception onChance=\"0\"><When modifierId=\"staccato-id\" state=\"on\"/></Exception>";
+    const CmodRun run = composeScore(markTableProject(marksXml(
+        "per-note", {markXml("staccato", "0.5"), markXml("tenuto", "1", whenStaccato)})));
+    int staccato = 0;
+    for (const auto& marks : marksByBottom(run)) {
+        for (const std::string& mark : marks) {
+            expect(mark == "staccato" || mark == "tenuto",
+                   "each note should have exactly one of staccato and tenuto, got " + mark);
+            staccato += mark == "staccato";
+        }
+    }
+    expect(staccato > 0 && staccato < 80, "both staccato and tenuto should occur");
+}
+
+// A Default ON envelope is read on the parent's timeline (#230): Envelope 1
+// rises from 0 at the start of the 30-second piece to 1 in its middle.
+void testMarkTableEnvelope()
+{
+    const std::string rising = fun("EnvLib", {{"Env", "1"}, {"Scale", "1"}});
+    const CmodRun run =
+        composeScore(markTableProject(marksXml("per-bottom", {markXml("accent", rising)})));
+    const auto marks = marksByBottom(run);
+    expect(marks[0].front() == "none", "the Bottom at 0 seconds (chance 0) has no accent");
+    expect(marks[15].front() == "accent", "the Bottom at 15 seconds (chance 1) has an accent");
+}
+
+// A function inside the envelope that changes over time follows the parent's
+// timeline too. Here the scaling factor is a Stochos that gives Envelope 1's
+// value: 0 at the start of the piece, 1 in its middle. Read inside the
+// one-second Bottom instead, the notes at 0, 25, 50 and 75% would have
+// chances of 0, 50, 100 and 50% in every Bottom.
+void testMarkTableEnvelopeWithTimedScale()
+{
+    const std::string rising = fun("EnvLib", {{"Env", "1"}, {"Scale", "1"}});
+    const std::string timed = fun("Stochos", {{"Method", "FUNCTIONS"},
+                                              {"Envelopes", "<Envelope>" + rising + "</Envelope>"},
+                                              {"Offset", "0"}});
+    const CmodRun run = composeScore(markTableProject(marksXml(
+        "per-note", {markXml("accent", fun("EnvLib", {{"Env", "2"}, {"Scale", timed}}))})));
+    const auto marks = marksByBottom(run);
+    int early = 0;
+    int middle = 0;
+    for (int second = 0; second < 2; ++second) {
+        for (int note = 0; note < 4; ++note) {
+            early += marks[second][note] == "accent";       // 0 to 2 seconds
+            middle += marks[14 + second][note] == "accent"; // 14 to 16 seconds
+        }
+    }
+    expect(early <= 3, "in the first 2 seconds the chance is at most 12%: expected few of 8 "
+                       "notes with an accent, got " + std::to_string(early));
+    expect(middle >= 6, "from 14 to 16 seconds the chance is over 93%: expected most of 8 "
+                        "notes with an accent, got " + std::to_string(middle));
+}
+
+// Once per Bottom, the envelope is read once, at the Bottom's start. Here it
+// would give 50% for the first note, 100% for the second and 150% (an error)
+// for the third if it were read again for each note.
+void testMarkTablePerBottomEnvelopeReadOnce()
+{
+    const std::string growing =
+        fun("EnvLib", {{"Env", "2"}, {"Scale", "0.5 + 0.5 * " + childNum}});
+    const CmodRun run =
+        composeScore(markTableProject(marksXml("per-bottom", {markXml("accent", growing)})));
+    for (const auto& marks : marksByBottom(run)) {
+        for (const std::string& mark : marks)
+            expect(mark == marks.front(), "once per Bottom: notes of one Bottom differ");
+    }
+}
+
+// CURRENT_TYPE in a mark's envelope is the type of the note being built:
+// here accent is ON for type 1 (Note object no1) and OFF for type 0.
+void testMarkTableCurrentType()
+{
+    EventSpec bottom = noteBottom("n1");
+    bottom.children = "4";
+    bottom.start = childNum + " * 0.25";
+    bottom.duration = "0.25";
+    bottom.type = fun("Select", {{"List", "0, 1, 0, 1"}, {"Index", childNum}});
+    bottom.layers = {{{"no0", 12}, {"no1", 12}}};
+    bottom.notationMarks = marksXml(
+        "per-note",
+        {markXml("accent", fun("EnvLib", {{"Env", "2"}, {"Scale", fun("CURRENT_TYPE")}}))});
+    const CmodRun run = composeScore(projectXml({topOfNoteBottoms("20"), bottom}, 1, "0",
+                                                noteXml("no0") + noteXml("no1"), true));
+    const std::vector<std::string> expected = {"none", "accent", "none", "accent"};
+    for (const auto& marks : marksByBottom(run)) {
+        expect(marks == expected, "types 0, 1, 0, 1: expected marks {none, accent, none, accent}, got "
+                                      + listText(marks));
+    }
+}
+
+// PREVIOUS_CHILD_END_TIME in a mark's envelope is where the note before this
+// one ended, not where the Bottom's last note ends.
+void testMarkTablePreviousChildEndTime()
+{
+    EventSpec bottom = noteBottom("n1");
+    bottom.children = "2";
+    bottom.start = childNum + " * 0.5";
+    bottom.duration = "0.5";
+    // The first note follows nothing (0, a chance of 0%); the second follows
+    // a note that ended at 0.5 (a chance of 100%).
+    bottom.notationMarks = marksXml(
+        "per-note",
+        {markXml("accent", fun("EnvLib", {{"Env", "2"},
+                                          {"Scale", "2 * " + fun("PREVIOUS_CHILD_END_TIME")}}))});
+    const CmodRun run = composeScore(
+        projectXml({topOfNoteBottoms("20"), bottom}, 1, "0", noteXml("no0"), true));
+    const ReportNode report = parseParticel(run.particel);
+    const std::vector<const ReportNode*> bottoms = findAll(report, "n1");
+    require(bottoms.size() == 20, "expected 20 'n1' Bottoms in the particel, found "
+                                      + std::to_string(bottoms.size()));
+    for (const ReportNode* node : bottoms) {
+        std::vector<std::string> marks;
+        for (const ReportNode* note : findAll(*node, "Note"))
+            marks.push_back(note->property("Marks"));
+        expect(marks == std::vector<std::string>({"none", "accent"}),
+               "previous ends 0 and 0.5: expected marks {none, accent}, got " + listText(marks));
+    }
+}
+
+// The names in a "Marks" property, e.g. "accent, staccato".
+std::vector<std::string> namesIn(std::string marks)
+{
+    std::vector<std::string> names;
+    marks += ", ";
+    for (std::size_t end; (end = marks.find(", ")) != std::string::npos;) {
+        names.push_back(marks.substr(0, end));
+        marks.erase(0, end + 2);
+    }
+    return names;
+}
+
+// Which marks contradict each other. Marks of different kinds combine, and so
+// do staccato and tenuto (together they are the portato sign).
+void testConflictingMarks()
+{
+    using dissco::notation_marks::conflict;
+    const std::vector<std::vector<std::string>> onlyOne = {
+        {"accent", "marcato"},
+        {"staccato", "staccatissimo", "portato"},
+        {"tenuto", "staccatissimo", "portato"},
+        {"prall", "prallup", "pralldown", "upprall", "downprall", "prallprall", "lineprall",
+         "prallmordent", "mordent", "upmordent", "downmordent", "trill", "turn", "reverseturn"},
+        {"shortfermata", "fermata", "longfermata", "verylongfermata"},
+        {"upbow", "downbow", "snappizzicato"},
+        {"open", "halfopen", "stopped"},
+        {"lheel", "rheel", "ltoe", "rtoe"},
+    };
+    for (const auto& a : dissco::notation_marks::kMarks) {
+        for (const auto& b : dissco::notation_marks::kMarks) {
+            const bool expected = a.name != b.name
+                && std::any_of(onlyOne.begin(), onlyOne.end(), [&](const auto& group) {
+                       return std::find(group.begin(), group.end(), a.name) != group.end()
+                           && std::find(group.begin(), group.end(), b.name) != group.end();
+                   });
+            expect(conflict(a.name, b.name) == expected,
+                   std::string(a.name) + " and " + std::string(b.name)
+                       + (expected ? " should" : " should not") + " exclude each other");
+        }
+    }
+}
+
+// Marks that contradict each other are never drawn for the same note: the one
+// listed first stays, even where the other one is at 100%. An exception does
+// not change that.
+void testMarkTableConflicts()
+{
+    const std::string whenAccent =
+        "<Exception onChance=\"1\"><When modifierId=\"accent-id\" state=\"on\"/></Exception>";
+    const CmodRun run = composeScore(markTableProject(marksXml(
+        "per-note", {markXml("accent", "0.5"), markXml("marcato", "1", whenAccent)})));
+    int accented = 0;
+    for (const auto& marks : marksByBottom(run)) {
+        for (const std::string& mark : marks) {
+            expect(mark == "accent" || mark == "marcato",
+                   "each note should have exactly one of accent and marcato, got " + mark);
+            accented += mark == "accent";
+        }
+    }
+    expect(accented > 10 && accented < 70,
+           "accent at 50% on 80 notes: expected about 40, got " + std::to_string(accented));
+}
+
+// The marks checked on the Note object all stay, even two that contradict
+// each other; a drawn mark that contradicts one of them is left out.
+void testCheckedMarksStay()
+{
+    const CmodRun run = composeScore(markTableProject(
+        marksXml("per-note", {markXml("snappizzicato", "1"), markXml("accent", "1")}),
+        {"upbow", "downbow"}));
+    for (const auto& marks : marksByBottom(run)) {
+        for (const std::string& mark : marks)
+            expect(mark == "upbow, downbow, accent",
+                   "expected \"upbow, downbow, accent\", got " + mark);
+    }
+}
+
+// One selection decides a whole table, so its random number must be fine
+// enough for every row. With all 39 marks at 50%, the last row must be ON for
+// about half of the notes too, not for all or none of them. No note may have
+// two marks that contradict each other.
+void testMarkTableLongList()
+{
+    std::vector<std::string> rows;
+    for (const auto& mark : dissco::notation_marks::kMarks)
+        rows.push_back(markXml(std::string(mark.name), "0.5"));
+    const CmodRun run = composeScore(markTableProject(marksXml("per-note", rows)));
+
+    std::map<std::string, int> notesWith;
+    for (const auto& marks : marksByBottom(run)) {
+        for (const std::string& noteMarks : marks) {
+            const std::vector<std::string> names = namesIn(noteMarks);
+            for (const std::string& name : names) {
+                ++notesWith[name];
+                for (const std::string& other : names)
+                    expect(!dissco::notation_marks::conflict(name, other),
+                           name + " and " + other + " are on the same note");
+            }
+        }
+    }
+    for (const auto& mark : dissco::notation_marks::kMarks) {
+        if (mark.exclusive != dissco::notation_marks::Exclusive::None)
+            continue; // less often, as an earlier mark may exclude it
+        const std::string name(mark.name);
+        expect(notesWith[name] > 15 && notesWith[name] < 65,
+               name + " at 50% on 80 notes: expected about 40, got "
+                   + std::to_string(notesWith[name]));
+    }
+}
+
+// Marks checked on the Note object print on every note, together with the
+// drawn ones; a mark in both prints once.
+void testMarkTableMergesNoteObjectMarks()
+{
+    const CmodRun run = composeScore(markTableProject(
+        marksXml("per-note", {markXml("accent", "1"), markXml("staccato", "1")}), {"accent"}));
+    for (const auto& marks : marksByBottom(run)) {
+        for (const std::string& mark : marks)
+            expect(mark == "accent, staccato", "expected \"accent, staccato\", got " + mark);
+    }
+    expect(occurrences(run.score, "\\accent") == 80,
+           "accent on 80 notes, from the Note object and the table: expected 80 \\accent, found "
+               + std::to_string(occurrences(run.score, "\\accent")));
+}
+
+// The note values of the score's one staff in order, with their marks and
+// ties, e.g. "<a'\\accent>1~ <a'>4". All its notes have the dynamic mf, which is
+// left out.
+std::string valuesIn(const std::string& score)
+{
+    std::istringstream words(score.substr(score.find("\\time")));
+    std::string values;
+    bool inChord = false;
+    for (std::string word; words >> word;) {
+        const bool starts = word[0] == '<' && word != "<<";
+        if (starts || inChord)
+            values += (values.empty() ? "" : " ") + word;
+        else if (word[0] == '~')
+            values += word;
+        inChord = (starts || inChord) && word.find('>') == std::string::npos;
+    }
+    if (const std::size_t dynamic = values.find("\\mf"); dynamic != std::string::npos)
+        values.erase(dynamic, 3);
+    return values;
+}
+
+// A note Bottom with one note, as long as the Bottom, that draws all of `marks`.
+EventSpec markedNote(const std::string& name, const std::string& frequency,
+                     const std::vector<std::string>& marks)
+{
+    EventSpec bottom = noteBottom(name);
+    bottom.frequency = frequency;
+    std::vector<std::string> rows;
+    for (const std::string& mark : marks)
+        rows.push_back(markXml(mark, "1"));
+    bottom.notationMarks = marksXml("per-note", rows);
+    return bottom;
+}
+
+// Of a note written as tied values, the first carries the marks of its attack
+// and the last those of its end (how long it is held, fermata).
+void testMarksOnTiedNotes()
+{
+    EventSpec top;
+    top.duration = "5.5";
+    top.layers = {{{"n1", 4}}};
+    const CmodRun run = composeScore(projectXml(
+        {top, markedNote("n1", "440", {"accent", "staccato", "trill", "fermata"})}, 1, "0",
+        noteXml("no0"), true));
+    const std::string expected =
+        "<a'\\trill\\accent>1~ <a'>4~ <a'\\fermata\\staccato>8";
+    expect(valuesIn(run.score) == expected,
+           "a note of 5.5 beats: expected " + expected + ", got " + valuesIn(run.score));
+}
+
+// Pitches written as one chord share its marks, so the rule holds for the
+// chord: one of two drawn marks that contradict each other, and all checked
+// ones. Each pitch's end marks are where that pitch ends.
+void testMarksOnChords()
+{
+    EventSpec top;
+    top.children = "2";
+    top.type = childNum;
+    top.layers = {{{"n1", 4}, {"n2", 4}}};
+    const EventSpec low = markedNote("n1", "220", {"upbow", "staccato"});
+    EventSpec high = markedNote("n2", "440", {"downbow", "accent", "staccatissimo"});
+
+    const std::string drawn = valuesIn(
+        composeScore(projectXml({top, low, high}, 1, "0", noteXml("no0"), true)).score);
+    expect(drawn == "<a\\staccato\\upbow a'\\accent>4",
+           "drawn marks that contradict each other in one chord: got " + drawn);
+
+    high.layers = {{{"no1", 12}}};
+    const std::string checked = valuesIn(composeScore(projectXml(
+        {top, low, high}, 1, "0", noteXml("no0", {"open"}) + noteXml("no1", {"stopped"}),
+        true)).score);
+    expect(checked == "<a\\staccato\\upbow\\open a'\\accent\\stopped>4",
+           "checked marks that contradict each other in one chord: got " + checked);
+
+    top.duration = "1 + " + childNum;
+    const std::string overlapping = valuesIn(
+        composeScore(projectXml({top, low, high}, 1, "0", noteXml("no0") + noteXml("no1"),
+                                true)).score);
+    expect(overlapping == "<a\\staccato\\upbow a'\\accent^~>4 <a'\\staccatissimo>4",
+           "the upper pitch ends one beat later: got " + overlapping);
+}
+
+// In one chord the list decides too, not the order of the pitches: the first
+// pitch draws only marcato (row 2), the second also accent (row 1).
+void testChordKeepsTheHigherRow()
+{
+    EventSpec top;
+    top.layers = {{{"n1", 4}}};
+    EventSpec bottom = noteBottom("n1");
+    bottom.children = "2";
+    bottom.frequency = "440 * (1 + " + childNum + ")";
+    bottom.notationMarks = marksXml(
+        "per-note", {markXml("accent", fun("EnvLib", {{"Env", "2"}, {"Scale", childNum}})),
+                     markXml("marcato", "1")});
+    const std::string values = valuesIn(
+        composeScore(projectXml({top, bottom}, 1, "0", noteXml("no0"), true)).score);
+    expect(values == "<a' a''\\accent>4",
+           "accent is listed above marcato, so the chord keeps it: got " + values);
+}
+
+// Without a mark table (or with an empty one) a Bottom draws no random
+// numbers for marks, so a project written before mark tables existed gives
+// the same score. Random pitches make any extra draw visible.
+void testNoMarkTableDrawsNothing()
+{
+    const auto randomPitches = [](const std::string& notationMarks) {
+        EventSpec bottom = noteBottom("n1");
+        bottom.children = "4";
+        bottom.start = childNum + " * 0.25";
+        bottom.duration = "0.25";
+        bottom.frequency = fun("RandomInt", {{"Low", "200"}, {"High", "900"}});
+        bottom.notationMarks = notationMarks;
+        return projectXml({topOfNoteBottoms("5"), bottom}, 1, "0", noteXml("no0"), true);
+    };
+    const CmodRun without = composeScore(randomPitches(""));
+    const CmodRun empty = composeScore(randomPitches(marksXml("per-note", {})));
+    expect(without.score == empty.score && without.particel == empty.particel,
+           "an empty mark table must not change the piece");
+    const CmodRun withMark = composeScore(randomPitches(marksXml("per-note", {markXml("accent", "0")})));
+    expect(withMark.score.find("\\accent") == std::string::npos, "accent at 0% must never print");
+}
+
+// With Score printing off, LASSIE hides the mark table, so CMOD ignores it:
+// a table it would refuse doesn't stop the run, and no random numbers are
+// drawn for it (the random pitches stay the same).
+void testMarkTableIgnoredWithoutScore()
+{
+    const auto randomPitches = [](const std::string& notationMarks) {
+        EventSpec bottom = noteBottom("n1");
+        bottom.children = "4";
+        bottom.start = childNum + " * 0.25";
+        bottom.duration = "0.25";
+        bottom.frequency = fun("RandomInt", {{"Low", "200"}, {"High", "900"}});
+        bottom.notationMarks = notationMarks;
+        return projectXml({topOfNoteBottoms("5"), bottom}, 1, "0", noteXml("no0"));
+    };
+    const CmodRun without = runCmod(randomPitches(""));
+    require(without.exitCode == 0 && !without.particel.empty(),
+            "a note Bottom without Score printing must compose");
+    const CmodRun refused = runCmod(randomPitches(
+        marksXml("per-note", {markXml("accent", "0.5"), markXml("+8va", "1.5")})));
+    expect(refused.exitCode == 0, "a hidden mark table must not stop the run:\n" + refused.output);
+    const CmodRun valid = runCmod(randomPitches(marksXml("per-note", {markXml("accent", "0.5")})));
+    expect(valid.particel == without.particel,
+           "a hidden mark table must not draw random numbers or add marks");
+}
+
+// Bad mark tables stop cmod with a message that names the problem.
+void testMarkTableErrors()
+{
+    const std::string rejected = "Invalid score mark settings";
+    expectCmodError(markTableProject(marksXml("per-note", {markXml("+8va", "1")})),
+                    "mark '+8va' is not a score mark DISSCO can print", "a mark CMOD can't print");
+    expectCmodError(markTableProject(marksXml("per-note", {markXml("accent", "1"),
+                                                           markXml("accent", "1")})),
+                    "listed more than once", "the same mark twice");
+    expectCmodError(markTableProject(marksXml("per-sound", {markXml("accent", "1")})),
+                    rejected, "the sound modifiers' scope name");
+    expectCmodError(markTableProject(marksXml("per-note", {markXml("accent", "1.5")})),
+                    rejected, "a Default ON above 100%");
+    expectCmodError(
+        markTableProject(marksXml(
+            "per-note",
+            {markXml("accent",
+                     fun("EnvLib", {{"Env", "2"}, {"Scale", fun("CURRENT_PARTIAL_NUM")}}))})),
+        "CURRENT_PARTIAL_NUM can't be used in a note Bottom", "CURRENT_PARTIAL_NUM for a note");
+    // The number of children is read while the event is being made.
+    EventSpec counting = noteBottom("n1");
+    counting.children = fun("CURRENT_PARTIAL_NUM");
+    expectCmodError(projectXml({topOfNoteBottoms("1"), counting}, 1, "0", noteXml("no0"), true),
+                    "CURRENT_PARTIAL_NUM can't be used in a note Bottom",
+                    "CURRENT_PARTIAL_NUM as a note Bottom's number of children");
+
+    // A sound Bottom keeps a mark table it was given as a note Bottom, but
+    // doesn't use it.
+    EventSpec top;
+    top.layers = {{{"s1", 4}}};
+    EventSpec sound = soundEvent("s1");
+    sound.notationMarks = marksXml("per-note", {markXml("+8va", "1")});
+    compose(projectXml({top, sound}));
 }
 
 // Runs one test and reports it by name; a failure stops only that test.
@@ -1035,7 +1585,32 @@ int main(int argc, char** argv)
     runTest("comparison next to a function", testComparisonNextToFunction, failedTests);
     runTest("note Bottom ignores its modifier settings", testNoteBottomIgnoresModifierSettings,
             failedTests);
+    runTest("note pitch from a frequency in Hz", testNotePitchFromHertz, failedTests);
     runTest("Note object marks", testNoteObjectMarks, failedTests);
+    runTest("mark table, per note", testMarkTablePerNote, failedTests);
+    runTest("mark table, once per Bottom", testMarkTablePerBottom, failedTests);
+    runTest("mark table exceptions", testMarkTableExceptions, failedTests);
+    runTest("mark table Default ON envelope", testMarkTableEnvelope, failedTests);
+    runTest("mark table envelope with a timed scale", testMarkTableEnvelopeWithTimedScale,
+            failedTests);
+    runTest("mark table envelope, once per Bottom", testMarkTablePerBottomEnvelopeReadOnce,
+            failedTests);
+    runTest("mark table reads the note's CURRENT_TYPE", testMarkTableCurrentType, failedTests);
+    runTest("mark table reads the previous note's end time", testMarkTablePreviousChildEndTime,
+            failedTests);
+    runTest("marks that contradict each other", testConflictingMarks, failedTests);
+    runTest("mark table leaves out contradicting marks", testMarkTableConflicts, failedTests);
+    runTest("marks checked on the Note object stay", testCheckedMarksStay, failedTests);
+    runTest("marks on tied notes", testMarksOnTiedNotes, failedTests);
+    runTest("marks on chords", testMarksOnChords, failedTests);
+    runTest("a chord keeps the higher row's mark", testChordKeepsTheHigherRow, failedTests);
+    runTest("mark table with all 39 marks", testMarkTableLongList, failedTests);
+    runTest("mark table with Note object marks", testMarkTableMergesNoteObjectMarks,
+            failedTests);
+    runTest("no mark table draws nothing", testNoMarkTableDrawsNothing, failedTests);
+    runTest("mark table ignored without a score", testMarkTableIgnoredWithoutScore,
+            failedTests);
+    runTest("mark table errors", testMarkTableErrors, failedTests);
 
     fs::remove_all(fakeLilyPond);
 

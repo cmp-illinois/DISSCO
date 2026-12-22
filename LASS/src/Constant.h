@@ -32,7 +32,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "Types.h"
 #include "DynamicVariable.h"
 #include "Iterator.h"
-#include "XmlReader.h"
 
 //----------------------------------------------------------------------------//
 
@@ -86,24 +85,6 @@ public:
     *   \return an m_value_type
     **/
     m_value_type getMaxValue();
-
-    /**
-    *	\deprecated
-    *   This outputs an XML representation of the object to STDOUT
-    **/
-    void xml_print( ofstream& xmlOutput, list<DynamicVariable*>& dynObjs );
-    /**
-    *	\deprecated
-    **/
-    void xml_print( ofstream& xmlOutput );
-
-    /**
-    *	\deprecated
-    *   This sets the duration, sampling rate, and value if they
-    *   they are contained in the xml.
-    *   \param xml The xml to read 
-    **/
-    void xml_read(XmlReader::xmltag *xml);
 private:
     
     m_value_type value_;

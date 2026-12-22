@@ -24,6 +24,7 @@ struct CompiledEntry {
     ModifierId id;
     double defaultOnChance = 1.0;
     std::vector<CompiledRule> rules;
+    std::vector<std::size_t> neverWith;
 };
 
 bool validProbability(double probability)
@@ -48,6 +49,10 @@ double resolvedProbability(const std::vector<CompiledEntry>& entries,
                            const std::vector<double>* defaultOnChances = nullptr)
 {
     const CompiledEntry& entry = entries[entryIndex];
+    for (const std::size_t earlier : entry.neverWith) {
+        if (decisions[earlier])
+            return 0.0;
+    }
     for (const CompiledRule& rule : entry.rules) {
         const bool matches = std::all_of(
             rule.when.begin(), rule.when.end(),
@@ -61,9 +66,29 @@ double resolvedProbability(const std::vector<CompiledEntry>& entries,
                             : entry.defaultOnChance;
 }
 
-bool rulesCanOverlap(const CompiledRule& lhs, const CompiledRule& rhs)
+// Whether the two modifiers are never ON together.
+bool neverTogether(const std::vector<CompiledEntry>& entries,
+                   std::size_t a, std::size_t b)
+{
+    const auto& excluded = entries[std::max(a, b)].neverWith;
+    return std::find(excluded.begin(), excluded.end(), std::min(a, b))
+        != excluded.end();
+}
+
+// entries holds at least every modifier the rules depend on.
+bool rulesCanOverlap(const CompiledRule& lhs, const CompiledRule& rhs,
+                     const std::vector<CompiledEntry>& entries)
 {
     for (const CompiledPredicate& leftPredicate : lhs.when) {
+        const bool excluded = leftPredicate.requiredOn && std::any_of(
+            rhs.when.begin(), rhs.when.end(),
+            [&](const CompiledPredicate& candidate) {
+                return candidate.requiredOn
+                    && neverTogether(entries, leftPredicate.modifierIndex,
+                                     candidate.modifierIndex);
+            });
+        if (excluded)
+            return false;
         const auto right = std::find_if(
             rhs.when.begin(), rhs.when.end(),
             [&leftPredicate](const CompiledPredicate& candidate) {
@@ -384,6 +409,22 @@ CompileResult compile(Config config, CompileOptions options)
             }
         }
 
+        for (const ModifierId& excludedId : sourceEntry.neverWith) {
+            const auto excluded = indexById.find(excludedId);
+            if (excluded == indexById.end() || excluded->second >= entryIndex) {
+                addDiagnostic(
+                    result.diagnostics,
+                    excluded == indexById.end()
+                        ? DiagnosticCode::MissingReference
+                        : DiagnosticCode::ForwardReference,
+                    sourceEntry.id,
+                    "Modifier '" + sourceEntry.id + "' can exclude only earlier "
+                        "modifiers, not '" + excludedId + "'.");
+                continue;
+            }
+            compiledEntry.neverWith.push_back(excluded->second);
+        }
+
         for (std::size_t left = 0; left < compiledEntry.rules.size(); ++left) {
             for (std::size_t right = left + 1;
                  right < compiledEntry.rules.size();
@@ -391,7 +432,7 @@ CompileResult compile(Config config, CompileOptions options)
                 const CompiledRule& lhs = compiledEntry.rules[left];
                 const CompiledRule& rhs = compiledEntry.rules[right];
                 if (lhs.when.size() == rhs.when.size()
-                    && rulesCanOverlap(lhs, rhs)) {
+                    && rulesCanOverlap(lhs, rhs, compiledEntries)) {
                     addDiagnostic(
                         result.diagnostics,
                         DiagnosticCode::AmbiguousRules,

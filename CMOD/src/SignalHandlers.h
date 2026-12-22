@@ -71,13 +71,4 @@ inline char* __cxa_demangle(const char*,
 // Custom signal handler to print stack trace on segfault and then exit.
 void segfaultHandler(int signal);
 
-// Can be used to detect Ctrl+C during output generation.
-void interruptHandler(int signal);
-
-// Can be used for unexpected termination handling.
-void terminateHandler();
-
-// Can be used with assert or invalid-input handling.
-void abortHandler();
-
 #endif

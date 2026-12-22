@@ -71,11 +71,6 @@ MakeEnvelopeRow::MakeEnvelopeRow(int index, QWidget* parent)
 
 MakeEnvelopeRow::~MakeEnvelopeRow() {}
 
-void MakeEnvelopeRow::setIndex(int index) {
-    m_index = index;
-    setLabel(QString("Point %1:").arg(index + 1));
-}
-
 QString MakeEnvelopeRow::getX() const { return m_xEdit->text(); }
 QString MakeEnvelopeRow::getY() const { return m_yEdit->text(); }
 QString MakeEnvelopeRow::getType() const { return m_typeCombo->currentText(); }

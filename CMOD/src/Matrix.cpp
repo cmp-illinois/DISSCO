@@ -313,7 +313,6 @@ MatPoint Matrix::choose() {
 	       << prevPt.normprob << ", %prob:"
 	       << (chosenPt.normprob-prevPt.normprob) << endl;
 	  cout << "  " << endl;
-//        printMatrix(true);
 	  int sever; cin >> sever;
 */
         }
@@ -538,49 +537,3 @@ void Matrix::removeSweepConflicts(MatPoint &chosenPt) {
 }
 
 //----------------------------------------------------------------------------//
-
-void Matrix::printMatrix(bool normalized) {
-  if (normalized) {
-    cout << "$$$$$$$$$$$$$$$$$    NORMALIZED MATRIX      "
-         << "$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$" << endl;
-  } else {
-    cout << "&&&&&&&&&&&&&&&&&    UN-NORMALIZED MATRIX   "
-         << "&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&" << endl;
-  }
-
-  for (unsigned type = 0; type < matr.size(); type++) {
-    printf("Type %-2i", type);
-
-    //print out a header row of possible start times
-    for (unsigned attNum = 0; attNum < matr[type].size(); attNum++) {
-      printf("%7i  ", matr[type][attNum][0].stime);
-    }
-    cout << endl;
-
-    // print the left column as a possible dur value, followed by probs
-    for (unsigned durNum = 0; durNum < matr[type][0].size(); durNum++) {
-      printf("%5i  ", matr[type][0][durNum].dur);
-
-      // print the probs
-      for (unsigned attNum = 0; attNum < matr[type].size(); attNum++) {
-        if (normalized) {
-          printf("%6.5f  ", matr[type][attNum][durNum].normprob);
-        } else {
-          printf("%6.5f  ", matr[type][attNum][durNum].attdurprob);
-        }
-      }
-      cout << endl;
-    }
-
-  }
-
-  if (normalized) {
-    cout << "&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&"
-         << "&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&" << endl;
-  } else {
-    cout << "$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$"
-         << "$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$" << endl;
-  }
-
-
-}

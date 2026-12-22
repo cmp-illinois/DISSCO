@@ -26,16 +26,7 @@ QList<CMODFunction> FunctionRegistry::functionsFor(FunctionReturnType returnType
     return result;
 }
 
-QString FunctionRegistry::xmlName(CMODFunction id) const {
-    const auto it = m_entries.find(id);
-    return it == m_entries.end() ? QString() : it->xmlName;
-}
-
 QString FunctionRegistry::displayName(CMODFunction id) const {
     const auto it = m_entries.find(id);
     return it == m_entries.end() ? QString() : it->displayName;
-}
-
-bool FunctionRegistry::isRegistered(CMODFunction id) const {
-    return m_entries.contains(id);
 }

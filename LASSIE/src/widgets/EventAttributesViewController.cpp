@@ -12,6 +12,8 @@
 #include "../widgets/Modifiers.hpp"
 #include "../widgets/ModifierUiPolicy.hpp"
 #include "NoteModifierSelection.hpp"
+
+#include <NotationMarks.hpp>
 #include "../ui/ui_Modifiers.h"
 
 #include <QMessageBox>
@@ -23,7 +25,9 @@
 #include <QTimer>
 #include <QMetaObject>
 
+#include <algorithm>
 #include <functional>
+#include <optional>
 
 using enum FunctionReturnType;
 
@@ -285,10 +289,15 @@ void EventAttributesViewController::onEventDeleted(Eventtype type, int deletedIn
         clearView();
     } else if (m_curreventindex > deletedIndex) {
         --m_curreventindex;
-        // Keep the LayerBox widgets pointing at the right (now-shifted) event
+        // Keep every row widget pointing at the right (now-shifted) event,
+        // or a later save writes its values into the next event.
         for (LayerBox* box : m_layerBoxes) {
             box->setEventIndex(m_curreventindex);
         }
+        for (Modifiers* modifier : m_modifiers)
+            modifier->setEventIndex(static_cast<unsigned>(m_curreventindex));
+        for (Partials* partial : m_partials)
+            partial->setEventIndex(static_cast<unsigned>(m_curreventindex));
     }
 }
 
@@ -417,7 +426,8 @@ bool EventAttributesViewController::saveCurrentShownEventData() {
         extra_info.spa = ui->spaEntry->text();
         extra_info.reverb = ui->revEntry->text();
         extra_info.filter = ui->filEntry->text();
-        extra_info.modifier_sampling_scope =
+        (m_rowsShowNotationMarks ? extra_info.notation_mark_sampling_scope
+                                 : extra_info.modifier_sampling_scope) =
             ui->modifierSamplingScopeCombo->currentIndex() == 1
             ? ModifierSamplingScope::PerBottom
             : ModifierSamplingScope::PerSound;
@@ -633,9 +643,11 @@ void EventAttributesViewController::showCurrentEventData() {
                 ui->loudnessContainer->setVisible(false);
                 ui->phaseContainer->setVisible(false);
             }
-            // Modifier Usage visibility is applied after the event data and
-            // rows have been loaded; sampling scope remains Bottom-only.
-            ui->modifierUsageControls->setVisible(false);
+            // Shown after the event data and rows have been loaded, where
+            // they apply; the sampling scope is Bottom-only.
+            ui->modifierSamplingScopeLabel->setVisible(false);
+            ui->modifierSamplingScopeCombo->setVisible(false);
+            ui->modifierNoticeLabel->setVisible(false);
             fixStackedWidgetLayout(ui->standardPage);
             break;
         case sound:
@@ -706,15 +718,6 @@ void EventAttributesViewController::showCurrentEventData() {
             ui->spaEntry->setText(extra_info.spa);
             ui->revEntry->setText(extra_info.reverb);
             ui->filEntry->setText(extra_info.filter);
-            {
-                const QSignalBlocker scopeBlocker(
-                    ui->modifierSamplingScopeCombo);
-                ui->modifierSamplingScopeCombo->setCurrentIndex(
-                    extra_info.modifier_sampling_scope
-                            == ModifierSamplingScope::PerBottom
-                        ? 1
-                        : 0);
-            }
 
             rebuildModifierRows();
             
@@ -1100,15 +1103,20 @@ void EventAttributesViewController::BSContinuumButtonClicked() {
 void EventAttributesViewController::insertFunctionString(FunctionButton button) {
     QLineEdit* target = nullptr;
     FunctionGenerator* gen = nullptr;
+    // Notes have no partials, so CMOD refuses CURRENT_PARTIAL_NUM anywhere in
+    // a notation Bottom.
+    QList<CMODFunction> excluded;
+    if (currentIsNotationBottom())
+        excluded << CMODFunction::function_staticCURRENT_PARTIAL_NUM;
 
     switch (button) {
     case maxChildDurFunButton:
         target = ui->maxChildDurEntry;
-        gen = new FunctionGenerator(nullptr, functionReturnFloat, target->text());
+        gen = new FunctionGenerator(nullptr, functionReturnFloat, target->text(), excluded);
         break;
     case unitsPerSecondFunButton:
         target = ui->unitsPerSecondEntry;
-        gen = new FunctionGenerator(nullptr, functionReturnInt, target->text());
+        gen = new FunctionGenerator(nullptr, functionReturnInt, target->text(), excluded);
         break;
     // case unitsPerBarFunButton:
     //     target = ui->unitsPerBarEntry;
@@ -1116,88 +1124,88 @@ void EventAttributesViewController::insertFunctionString(FunctionButton button) 
     //     break;
     case numOfChildFunButton1:
         target = ui->childCountEntry1;
-        gen = new FunctionGenerator(nullptr, functionReturnNumOfChildren, target->text());
+        gen = new FunctionGenerator(nullptr, functionReturnNumOfChildren, target->text(), excluded);
         break;
     case numOfChildFunButton2:
         target = ui->childCountEntry2;
-        gen = new FunctionGenerator(nullptr, functionReturnInt, target->text());
+        gen = new FunctionGenerator(nullptr, functionReturnInt, target->text(), excluded);
         break;
     case numOfChildFunButton3:
         target = ui->childCountEntry3;
-        gen = new FunctionGenerator(nullptr, functionReturnInt, target->text());
+        gen = new FunctionGenerator(nullptr, functionReturnInt, target->text(), excluded);
         break;
     case childEventDefStartTimeFunButton:
         target = ui->childDefEntry1;
         // The child's type is chosen after its start time, so the Start Time
         // can't use CURRENT_TYPE or CURRENT_LAYER (CMOD gives an error).
         // -- Tony Chai, 2026
-        gen = new FunctionGenerator(nullptr, functionReturnFloat, target->text(),
-                                    {CMODFunction::function_staticCURRENT_TYPE,
-                                     CMODFunction::function_staticCURRENT_LAYER});
+        excluded << CMODFunction::function_staticCURRENT_TYPE
+                 << CMODFunction::function_staticCURRENT_LAYER;
+        gen = new FunctionGenerator(nullptr, functionReturnFloat, target->text(), excluded);
         break;
     case childEventDefChildTypeFunButton:
         target = ui->childDefEntry2;
-        gen = new FunctionGenerator(nullptr, functionReturnInt, target->text());
+        gen = new FunctionGenerator(nullptr, functionReturnInt, target->text(), excluded);
         break;
     case childEventDefDurationFunButton:
         target = ui->childDefEntry3;
-        gen = new FunctionGenerator(nullptr, functionReturnFloat, target->text());
+        gen = new FunctionGenerator(nullptr, functionReturnFloat, target->text(), excluded);
         break;
     case childEventDefAttackSieveFunButton:
         target = ui->attackSieveEntry;
-        gen = new FunctionGenerator(nullptr, functionReturnSIV, target->text());
+        gen = new FunctionGenerator(nullptr, functionReturnSIV, target->text(), excluded);
         break;
     case childEventDefDurationSieveFunButton:
         target = ui->durationSieveEntry;
-        gen = new FunctionGenerator(nullptr, functionReturnSIV, target->text());
+        gen = new FunctionGenerator(nullptr, functionReturnSIV, target->text(), excluded);
         break;
     case sieveBuilderFunButton:
         target = ui->sieveBuilderEntry;
-        gen = new FunctionGenerator(nullptr, functionReturnSIV, target->text());
+        gen = new FunctionGenerator(nullptr, functionReturnSIV, target->text(), excluded);
         break;
     case envBuilderFunButton:
         target = ui->envBuilderEntry;
-        gen = new FunctionGenerator(nullptr, functionReturnENV, target->text());
+        gen = new FunctionGenerator(nullptr, functionReturnENV, target->text(), excluded);
         break;
     case attributesSpaFunButton:
         target = ui->spaEntry;
-        gen = new FunctionGenerator(nullptr, functionReturnSPA, target->text());
+        gen = new FunctionGenerator(nullptr, functionReturnSPA, target->text(), excluded);
         break;
     case attributesRevFunButton:
         target = ui->revEntry;
-        gen = new FunctionGenerator(nullptr, functionReturnREV, target->text());
+        gen = new FunctionGenerator(nullptr, functionReturnREV, target->text(), excluded);
         break;
     case attributesFilFunButton:
         target = ui->filEntry;
-        gen = new FunctionGenerator(nullptr, functionReturnFIL, target->text());
+        gen = new FunctionGenerator(nullptr, functionReturnFIL, target->text(), excluded);
         break;
     case attributesFilBuilderFunButton:
         target = ui->filBuilderEntry;
-        gen = new FunctionGenerator(nullptr, functionReturnFIL, target->text());
+        gen = new FunctionGenerator(nullptr, functionReturnFIL, target->text(), excluded);
         break;
     case BSLoudnessFunButton:
         target = ui->loudnessEntry;
-        gen = new FunctionGenerator(nullptr, functionReturnFloat, target->text());
+        gen = new FunctionGenerator(nullptr, functionReturnFloat, target->text(), excluded);
         break;
     case BSPhaseFunButton:
         target = ui->phaseEntry;
-        gen = new FunctionGenerator(nullptr, functionReturnFloat, target->text());
+        gen = new FunctionGenerator(nullptr, functionReturnFloat, target->text(), excluded);
         break;
     case BSWellTemperedFunButton:
         target = ui->wellTemperedEntry;
-        gen = new FunctionGenerator(nullptr, functionReturnFloat, target->text());
+        gen = new FunctionGenerator(nullptr, functionReturnFloat, target->text(), excluded);
         break;
     case BSFunFreq1FunButton:
         target = ui->funFreqEntry1;
-        gen = new FunctionGenerator(nullptr, functionReturnFloat, target->text());
+        gen = new FunctionGenerator(nullptr, functionReturnFloat, target->text(), excluded);
         break;
     case BSFunFreq2FunButton:
         target = ui->funFreqEntry2;
-        gen = new FunctionGenerator(nullptr, functionReturnPartialNum, target->text());
+        gen = new FunctionGenerator(nullptr, functionReturnPartialNum, target->text(), excluded);
         break;
     case BSContinuumFunButton:
         target = ui->continuumFreqEntry;
-        gen = new FunctionGenerator(nullptr, functionReturnFloat, target->text());
+        gen = new FunctionGenerator(nullptr, functionReturnFloat, target->text(), excluded);
         break;
     // case spectrumDeviationFunButton:
     //     target = ui->spectrumDeviationEntry;
@@ -1337,10 +1345,50 @@ QList<Modifier>* EventAttributesViewController::currentModifierList()
     if (m_curreventtype == bottom
         && m_curreventindex >= 0
         && m_curreventindex < projectManager->bottomevents().size()) {
-        return &projectManager->bottomevents()[m_curreventindex]
-                    .extra_info.modifiers;
+        ExtraInfo& extraInfo =
+            projectManager->bottomevents()[m_curreventindex].extra_info;
+        return currentIsNotationBottom() ? &extraInfo.notation_marks
+                                         : &extraInfo.modifiers;
     }
     return nullptr;
+}
+
+ModifierSamplingScope* EventAttributesViewController::currentSamplingScope()
+{
+    ExtraInfo* extraInfo = currentBottomExtraInfo();
+    if (!extraInfo)
+        return nullptr;
+    return currentIsNotationBottom() ? &extraInfo->notation_mark_sampling_scope
+                                     : &extraInfo->modifier_sampling_scope;
+}
+
+// The Bottom's sampling scope: for its sound modifiers, or for its score
+// marks on a notation Bottom, worded for sounds or notes.
+void EventAttributesViewController::showSamplingScope()
+{
+    const ModifierSamplingScope* scope = currentSamplingScope();
+    if (!scope)
+        return;
+    const QSignalBlocker blocker(ui->modifierSamplingScopeCombo);
+    if (m_rowsShowNotationMarks) {
+        ui->modifierSamplingScopeCombo->setItemText(0, tr("Per note"));
+        ui->modifierSamplingScopeCombo->setToolTip(
+            tr("Per note: each note gets its own random choice of marks. "
+               "Once per Bottom event: all its notes share one choice."));
+    } else {
+        ui->modifierSamplingScopeCombo->setItemText(0, tr("Per sound"));
+        ui->modifierSamplingScopeCombo->setToolTip(
+            tr("Per sound: each sound gets its own random choice of "
+               "modifiers. Once per Bottom event: all its sounds share one "
+               "choice."));
+    }
+    // A scope CMOD can't read shows as no choice, so that choosing either
+    // one counts as a change.
+    const ExtraInfo* extraInfo = currentBottomExtraInfo();
+    const bool unreadable = m_rowsShowNotationMarks && extraInfo
+        && extraInfo->unreadable_mark_scope;
+    ui->modifierSamplingScopeCombo->setCurrentIndex(
+        unreadable ? -1 : *scope == ModifierSamplingScope::PerBottom ? 1 : 0);
 }
 
 ExtraInfo* EventAttributesViewController::currentBottomExtraInfo()
@@ -1364,6 +1412,8 @@ void EventAttributesViewController::rebuildModifierRows()
     }
     m_modifiers.clear();
 
+    m_rowsShowNotationMarks = currentIsNotationBottom();
+    showSamplingScope();
     QList<Modifier>* modifiers = currentModifierList();
     if (modifiers) {
         for (int index = 0; index < modifiers->size(); ++index)
@@ -1374,105 +1424,57 @@ void EventAttributesViewController::rebuildModifierRows()
     fixStackedWidgetLayout(ui->standardPage);
 }
 
-void EventAttributesViewController::updateModifierUsageSummary()
+// Shows what is wrong with the list, if anything, and each row's overall
+// chance.
+void EventAttributesViewController::updateModifierNotice()
 {
-    QList<Modifier>* modifiers = currentModifierList();
-    const int modifierCount = modifiers ? modifiers->size() : 0;
-    int ruleCount = 0;
-    if (modifiers) {
-        for (const Modifier& modifier : *modifiers)
-            ruleCount += modifier.rules.size();
-    }
-
+    const QList<Modifier>* modifiers = currentModifierList();
     const ExtraInfo* extraInfo = currentBottomExtraInfo();
-    bool hasMissingUsageMetadata = false;
-    if (modifiers) {
-        for (const Modifier& modifier : *modifiers) {
-            hasMissingUsageMetadata = hasMissingUsageMetadata
-                || modifier.usage_metadata_needs_review;
-        }
-    }
-    QString importNotice;
-    if (extraInfo && extraInfo->modifier_usage_needs_review) {
-        importNotice =
-            tr("Compatibility import needs review: this Bottom had no "
-               "supported Modifier Usage marker. Effect parameters and any "
-               "Usage data were kept, but legacy group selection cannot be "
-               "converted exactly. Review this list before synthesis.\n");
-    } else if (hasMissingUsageMetadata) {
-        importNotice =
-            tr("Compatibility import needs review: one or more modifiers had "
-               "missing or invalid Usage metadata. Review their stable IDs "
-               "and default chances before synthesis.\n");
-    }
-    const auto showSummary = [this, &importNotice](const QString& text) {
-        ui->modifierUsageSummaryLabel->setText(importNotice + text);
-    };
+    QStringList notices;
+    ModifierUsageAnalysis analysis;
+    if (modifiers && !modifiers->isEmpty()) {
+        const bool unreadableScope = m_rowsShowNotationMarks && extraInfo
+            && extraInfo->unreadable_mark_scope;
+        const bool olderFormat = !m_rowsShowNotationMarks && extraInfo
+            && extraInfo->modifier_usage_needs_review;
+        const bool missingChance = !m_rowsShowNotationMarks
+            && std::any_of(modifiers->cbegin(), modifiers->cend(),
+                           [](const Modifier& modifier) {
+                               return modifier.usage_metadata_needs_review;
+                           });
+        if (olderFormat)
+            notices << tr("These modifiers come from an older version of "
+                          "DISSCO. Check each chance before you run the project.");
+        else if (missingChance)
+            notices << tr("Some modifiers had no valid chance. Check each "
+                          "Default ON before you run the project.");
 
-    const QString scopeDescription = !extraInfo
-        ? tr("sampling scope is chosen on each Bottom event")
-        : extraInfo->modifier_sampling_scope
-                  == ModifierSamplingScope::PerBottom
-            ? tr("one selection is shared by the whole Bottom event")
-            : tr("each generated sound receives its own selection");
-
-    if (!modifiers || modifiers->isEmpty()) {
-        showSummary(tr("No modifiers yet. Add one below."));
-        return;
+        const ModifierSamplingScope* scope = currentSamplingScope();
+        analysis = analyzeModifierUsage(
+            *modifiers, scope ? *scope : ModifierSamplingScope::PerSound,
+            m_rowsShowNotationMarks);
+        if (unreadableScope)
+            notices << tr("Choose a sampling scope.");
+        else if (!analysis.isValid())
+            notices << analysis.diagnostics.constFirst();
     }
-
-    const ModifierSamplingScope scope = extraInfo
-        ? extraInfo->modifier_sampling_scope
-        : ModifierSamplingScope::PerSound;
-    const ModifierUsageAnalysis analysis =
-        analyzeModifierUsage(*modifiers, scope);
-    if (!analysis.isValid()) {
-        showSummary(
-            tr("Configuration needs attention: %1")
-                .arg(analysis.diagnostics.constFirst()));
-        return;
+    const bool noticeVisible = modifierListVisible() && !notices.isEmpty();
+    ui->modifierNoticeLabel->setText(notices.join(QLatin1Char('\n')));
+    if (ui->modifierNoticeLabel->isHidden() == noticeVisible) {
+        ui->modifierNoticeLabel->setVisible(noticeVisible);
+        resizeToPage();
     }
 
-    QStringList usages;
-    bool hasPartialModifier = false;
-    for (int index = 0; index < modifiers->size(); ++index) {
-        hasPartialModifier =
-            hasPartialModifier || modifiers->at(index).applyhow_flag;
-        if (!analysis.overall_usage_available
-            || index >= analysis.overall_on_chances.size()) {
-            continue;
-        }
-        usages.append(
-            tr("%1. %2: %3%")
-                .arg(index + 1)
-                .arg(ModifierUiPolicy::displayName(
-                    static_cast<int>(modifiers->at(index).type)))
-                .arg(analysis.overall_on_chances[index] * 100.0,
-                     0, 'f', 1));
+    // With an envelope the chance changes over time, and long lists would
+    // take too long to calculate.
+    const bool chancesKnown = analysis.isValid()
+        && analysis.overall_usage_available && !analysis.has_default_on_envelope;
+    for (qsizetype index = 0; index < m_modifiers.size(); ++index) {
+        std::optional<double> chance;
+        if (chancesKnown && index < analysis.overall_on_chances.size())
+            chance = analysis.overall_on_chances[index];
+        m_modifiers[index]->setOverallChance(chance);
     }
-
-    const QString overallDescription = analysis.has_default_on_envelope
-        ? tr("changes over time, because a Default ON uses an envelope")
-        : analysis.overall_usage_available
-        ? usages.join(QStringLiteral(" | "))
-        : tr("not calculated above %1 modifiers; CMOD direct sampling "
-             "remains linear")
-              .arg(modifierUsageExactPreviewLimit);
-
-    QString summary =
-        tr("Default ON is the fallback when no exception matches.\n"
-           "%1 modifier(s), %2 exception(s). Selection follows the numbered "
-           "order; %3.\n"
-           "Estimated overall selection: %4")
-            .arg(modifierCount)
-            .arg(ruleCount)
-            .arg(scopeDescription)
-            .arg(overallDescription);
-    if (hasPartialModifier) {
-        summary += tr("\nA PARTIAL modifier that is selected still uses its "
-                      "per-partial Probability Envelope.");
-    }
-    showSummary(summary);
 }
 
 bool EventAttributesViewController::soundOnlyFieldsVisible() const
@@ -1492,12 +1494,16 @@ void EventAttributesViewController::refreshSoundOnlyFields()
     if (!m_hasCurrentEvent || m_curreventtype > bottom)
         return;
     updateModifierUsageUi();
-    // The modifier summary is the page's only word-wrapped label, so hiding
-    // or showing it changes whether the page height depends on its width.
-    // This view's layout caches that answer. Once pending layout work has
-    // run, drop the cache and resize, as ProjectView::showAttributes does
-    // after showing an event; otherwise the scroll area keeps the old height
-    // (blank gaps, or a cut-off page bottom).
+    resizeToPage();
+}
+
+// The modifier notice is the page's only word-wrapped label, so hiding or
+// showing it changes whether the page height depends on its width. This
+// view's layout caches that answer and the last page's height. Once pending
+// layout work has run, drop the cache and resize; otherwise the scroll area
+// keeps the old height (blank gaps, or a cut-off page bottom).
+void EventAttributesViewController::resizeToPage()
+{
     QTimer::singleShot(0, this, [this]() {
         ui->stackedWidget->updateGeometry();
         if (layout()) {
@@ -1510,6 +1516,13 @@ void EventAttributesViewController::refreshSoundOnlyFields()
 
 void EventAttributesViewController::updateModifierUsageUi()
 {
+    // A Bottom renamed between "s..." and "n..." switches lists.
+    if (m_hasCurrentEvent && m_curreventtype == bottom
+        && currentIsNotationBottom() != m_rowsShowNotationMarks) {
+        rebuildModifierRows();
+        return;
+    }
+
     // Hide, never clear: the values stay in the project and come back when
     // the fields apply again.
     const bool soundOnlyVisible = soundOnlyFieldsVisible();
@@ -1521,24 +1534,31 @@ void EventAttributesViewController::updateModifierUsageUi()
                             static_cast<QWidget*>(ui->attributesStandardRevButton),
                             static_cast<QWidget*>(ui->filLabel),
                             static_cast<QWidget*>(ui->filEntry),
-                            static_cast<QWidget*>(ui->attributesStandardFilButton),
-                            static_cast<QWidget*>(ui->modifiersLabel),
-                            static_cast<QWidget*>(ui->addModifierButton)}) {
+                            static_cast<QWidget*>(ui->attributesStandardFilButton)}) {
         widget->setVisible(soundOnlyVisible);
     }
+    const bool listVisible = modifierListVisible();
+    ui->modifiersLabel->setVisible(listVisible);
+    ui->addModifierButton->setVisible(listVisible);
     for (Modifiers* row : m_modifiers)
-        row->setVisible(soundOnlyVisible);
+        row->setVisible(listVisible);
 
-    ui->modifierUsageControls->setVisible(
-        soundOnlyVisible
-        && ModifierUiPolicy::usageSummaryVisible(m_curreventtype));
     const QList<Modifier>* modifiers = currentModifierList();
-    const bool showSamplingScope = ModifierUiPolicy::samplingScopeVisible(
-        m_curreventtype, modifiers ? modifiers->size() : 0);
+    const bool showSamplingScope = listVisible
+        && ModifierUiPolicy::samplingScopeVisible(
+            m_curreventtype, modifiers ? modifiers->size() : 0);
     ui->modifierSamplingScopeLabel->setVisible(showSamplingScope);
     ui->modifierSamplingScopeCombo->setVisible(showSamplingScope);
+    const bool allMarksUsed = m_rowsShowNotationMarks && modifiers
+        && modifiers->size()
+               >= static_cast<qsizetype>(dissco::notation_marks::kMarks.size());
+    ui->addModifierButton->setEnabled(!allMarksUsed);
+    ui->addModifierButton->setToolTip(
+        allMarksUsed ? tr("Every score mark is already in the list.")
+        : m_rowsShowNotationMarks ? tr("Add a score mark to the list.")
+                                  : QString());
 
-    updateModifierUsageSummary();
+    updateModifierNotice();
     applyNotationBottomState();
     if (ui->stackedWidget->currentWidget() == ui->standardPage)
         fixStackedWidgetLayout(ui->standardPage);
@@ -1554,16 +1574,29 @@ bool EventAttributesViewController::currentIsNotationBottom() const
         || m_curreventindex >= projectManager->bottomevents().size()) {
         return false;
     }
-    // CMOD builds a note (not a sound) for Bottom names starting with 'n'.
-    return projectManager->bottomevents()[m_curreventindex]
-        .event.name.trimmed().startsWith(QLatin1Char('n'));
+    return ModifierUiPolicy::isNotationBottom(
+        bottom, projectManager->bottomevents()[m_curreventindex].event.name);
+}
+
+bool EventAttributesViewController::notationMarksVisible() const
+{
+    return currentIsNotationBottom()
+        && Inst::get_project_manager()->score();
+}
+
+// On a notation Bottom the Modifiers area lists its score marks.
+bool EventAttributesViewController::modifierListVisible() const
+{
+    return m_rowsShowNotationMarks ? notationMarksVisible()
+                                   : soundOnlyFieldsVisible();
 }
 
 void EventAttributesViewController::applyNotationBottomState()
 {
     // A notation Bottom produces score notes only: CMOD ignores carrier
-    // phase, spatialization, reverb and sound modifiers for it. Gray them
-    // out (values are kept) instead of letting them look effective.
+    // phase, spatialization and reverb for it. Gray them out (values are
+    // kept) instead of letting them look effective. Its Modifiers area lists
+    // score marks, which do apply.
     const bool notation = currentIsNotationBottom();
     const QString unusedTip =
         notation ? tr("Not used by notation Bottoms (names starting with 'n').")
@@ -1573,34 +1606,24 @@ void EventAttributesViewController::applyNotationBottomState()
         ui->phaseLabel, ui->phaseEntry, ui->BSPhaseButton,
         ui->spaLabel, ui->spaEntry, ui->attributesStandardSpaButton,
         ui->revLabel, ui->revEntry, ui->attributesStandardRevButton,
-        ui->modifierUsageControls, ui->modifiersLabel, ui->addModifierButton,
     };
     for (QWidget* widget : unusedWidgets) {
         widget->setEnabled(!notation);
         widget->setToolTip(unusedTip);
     }
-    for (Modifiers* modifier : m_modifiers) {
-        modifier->setEnabled(!notation);
-        modifier->setToolTip(unusedTip);
-    }
-
-    if (notation) {
-        ui->modifierUsageSummaryLabel->setText(
-            tr("Notation Bottoms do not use modifiers. Use the playing "
-               "techniques in the Note object instead."));
-    }
 }
 
 void EventAttributesViewController::modifierSamplingScopeChanged(int index)
 {
-    ExtraInfo* extraInfo = currentBottomExtraInfo();
-    if (!extraInfo)
+    ModifierSamplingScope* scope = currentSamplingScope();
+    if (!scope)
         return;
 
-    extraInfo->modifier_sampling_scope =
-        index == 1 ? ModifierSamplingScope::PerBottom
-                   : ModifierSamplingScope::PerSound;
-    updateModifierUsageSummary();
+    *scope = index == 1 ? ModifierSamplingScope::PerBottom
+                        : ModifierSamplingScope::PerSound;
+    if (currentIsNotationBottom())
+        currentBottomExtraInfo()->unreadable_mark_scope.reset();
+    updateModifierNotice();
     MUtilities::modified();
 }
 
@@ -1765,15 +1788,25 @@ void EventAttributesViewController::moveModifierRow(Modifiers* row, int offset)
 }
 
 void EventAttributesViewController::addModifiersUI(int modifierIndex) {
-    Modifiers* mod = new Modifiers(m_curreventtype, m_curreventindex, modifierIndex, this);
+    Modifiers* mod = new Modifiers(m_curreventtype, m_curreventindex, modifierIndex,
+                                   m_rowsShowNotationMarks, this);
     connect(mod, &Modifiers::deleteRequested,
             this, &EventAttributesViewController::deleteModifierRow);
     connect(mod, &Modifiers::moveUpRequested, this,
             [this](Modifiers* row) { moveModifierRow(row, -1); });
     connect(mod, &Modifiers::moveDownRequested, this,
             [this](Modifiers* row) { moveModifierRow(row, 1); });
-    connect(mod, &Modifiers::dataChanged, this, [this]() {
-        updateModifierUsageSummary();
+    connect(mod, &Modifiers::dataChanged, this, [this, mod]() {
+        // A mark chosen in one row is no longer free in the others. The
+        // changed row is left alone: refreshing it while the user types
+        // would reformat the number under the cursor.
+        if (m_rowsShowNotationMarks) {
+            for (Modifiers* row : m_modifiers) {
+                if (row != mod)
+                    row->refresh();
+            }
+        }
+        updateModifierNotice();
         MUtilities::modified();
     });
 
@@ -1788,7 +1821,24 @@ void EventAttributesViewController::addModifierButtonClicked() {
     if (!modifiers)
         return;
 
-    modifiers->append(Modifier());
+    Modifier added;
+    if (m_rowsShowNotationMarks) {
+        // A new score mark row starts with the first mark not yet listed.
+        QStringList used;
+        for (const Modifier& mark : *modifiers)
+            used.append(mark.notation_mark);
+        for (const auto& mark : dissco::notation_marks::kMarks) {
+            const QString name = QString::fromUtf8(
+                mark.name.data(), static_cast<qsizetype>(mark.name.size()));
+            if (!used.contains(name)) {
+                added.notation_mark = name;
+                break;
+            }
+        }
+        if (added.notation_mark.isEmpty())
+            return;
+    }
+    modifiers->append(added);
     // Rebuild every row (not just add one for the new modifier) so
     // pre-existing rows re-check their move-up/move-down button state
     // against the new list size -- otherwise the previously-last row stays

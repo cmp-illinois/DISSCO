@@ -29,7 +29,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 //----------------------------------------------------------------------------//
 #include "StandardHeaders.h"
 
-#include "XmlReader.h"
 #include "Types.h"
 #include "ParameterLib.h"
 #include "Track.h"
@@ -294,15 +293,6 @@ public:
 	**/
 	void use_reverb(Reverb *newReverbObj);
     
-	/**
-	*	\deprecated
-	*   This outputs an XML representation of the object to STDOUT
-	**/
-	void xml_print( ofstream& xmlOutput, list<Reverb*>& revObjs, list<DynamicVariable*>& dynObjs );
-	/**
-	* \deprecated
-	**/
-	void xml_read( XmlReader::xmltag* partialtag, DISSCO_HASHMAP<m_xml_id_type, Reverb *>* reverbHash, DISSCO_HASHMAP<m_xml_id_type, DynamicVariable *> *dvHash);
 
 	/**
 	 *  This returns the total length (in seconds) of the partial.  
@@ -314,12 +304,6 @@ public:
 	m_time_type getTotalDuration(m_time_type dryDuration);
 
 private:
-
-	/**
-	 * \deprecated
-	 *  Auxillary function to assist in loading dv's from XML
-	 **/
-	void auxLoadParam(enum PartialDynamicParam param,XmlReader::xmltag *tag, DISSCO_HASHMAP<m_xml_id_type, DynamicVariable *> *dvHash);
         
 	/**
 	 * This is phase-modulation. It basically does an inline 

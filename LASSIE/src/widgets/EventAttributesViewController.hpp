@@ -80,6 +80,9 @@ public:
     // Re-apply which sound-only fields (spatialization, reverb, filter,
     // modifiers) are shown, e.g. after Sound Synthesis is turned on or off.
     void refreshSoundOnlyFields();
+    // Fits this view to the page it shows, after a page or a field on it is
+    // shown or hidden.
+    void resizeToPage();
 
     // Rebuild all visible LayerBox widgets from the backend. Call after the
     // backend's discrete_packages have been mutated externally.
@@ -173,6 +176,8 @@ private:
     // index of event in QList in ProjectManager
     int m_curreventindex = -1;
     bool m_hasCurrentEvent = false;
+    // True while the modifier rows show a notation Bottom's score marks.
+    bool m_rowsShowNotationMarks = false;
     // class LayerBox*              m_modifiers;             // head of doubly-linked modifiers
     QList<Modifiers*>               m_modifiers;  
     QList<Partials*>                m_partials;   
@@ -195,7 +200,11 @@ private:
     bool currentIsNotationBottom() const;
     void applyNotationBottomState();
     bool soundOnlyFieldsVisible() const;
-    void updateModifierUsageSummary();
+    bool notationMarksVisible() const;
+    bool modifierListVisible() const;
+    ModifierSamplingScope* currentSamplingScope();
+    void showSamplingScope();
+    void updateModifierNotice();
     void deleteModifierRow(Modifiers* row);
     void moveModifierRow(Modifiers* row, int offset);
     bool modifierOrderIsValid(const QList<Modifier>& modifiers,

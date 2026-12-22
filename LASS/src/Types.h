@@ -54,9 +54,6 @@ typedef float m_value_type;
 /// Specifies a rate for playback.
 typedef unsigned int m_rate_type;
 
-/// Signed, pointer-width identifier used by the legacy LASS XML format.
-typedef std::intptr_t m_xml_id_type;
-
 /**
 *  This is used in EnvelopeEntry to specify whether the entry
 *  should be played for a fixed amount of time or a percentage of total time.
