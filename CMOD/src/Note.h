@@ -242,14 +242,6 @@ class Note {
 
     /**
      *  Assigns the loudness of a note
-     *  \param dynamicNum The index into the noteDynamicMark array
-     *  \param dynamicNames The names of the dynamics ( mf, f, ppp ...)
-     *  \note: not in use; vector<string> dynamicNames not available yet
-     **/
-    void setLoudnessMark(int dynamicNum, std::vector<std::string> dynamicNames);
-
-    /**
-     *  Assigns the loudness of a note
      *  \param sones the loudness of the note in Sones (0-256)
      *  \note this translates sones into "ff", "mf" , "pp", etc.
      **/
