@@ -40,57 +40,71 @@ inline constexpr std::string_view heading(Group group)
     return {};
 }
 
+// Marks that contradict each other: a player can follow only one of them on
+// a note. Marks of different kinds combine (accent with staccato).
+enum class Exclusive {
+    None,      // combines with every other mark
+    Force,     // how hard the note is attacked
+    Length,    // how long it is held; staccato with tenuto is one sign
+    Ornament,
+    Fermata,
+    Bow,       // drawn up, drawn down or plucked
+    Opening,   // open or stopped (brass, hi-hat)
+    Pedal,     // which part of which foot plays it
+};
+
 struct Mark {
     std::string_view name;
     Group group;
+    Exclusive exclusive;
 };
 
 // In the manual's sections and order. The manual also lists marks DISSCO
 // has never offered (thumb, haydnturn, the Henze fermatas and others).
 inline constexpr std::array<Mark, 39> kMarks{{
-    {"accent", Group::Articulation},
-    {"espressivo", Group::Articulation},
-    {"marcato", Group::Articulation},
-    {"portato", Group::Articulation},
-    {"staccatissimo", Group::Articulation},
-    {"staccato", Group::Articulation},
-    {"tenuto", Group::Articulation},
+    {"accent", Group::Articulation, Exclusive::Force},
+    {"espressivo", Group::Articulation, Exclusive::None},
+    {"marcato", Group::Articulation, Exclusive::Force},
+    {"portato", Group::Articulation, Exclusive::Length},
+    {"staccatissimo", Group::Articulation, Exclusive::Length},
+    {"staccato", Group::Articulation, Exclusive::Length},
+    {"tenuto", Group::Articulation, Exclusive::Length},
 
-    {"prall", Group::Ornament},
-    {"prallup", Group::Ornament},
-    {"pralldown", Group::Ornament},
-    {"upprall", Group::Ornament},
-    {"downprall", Group::Ornament},
-    {"prallprall", Group::Ornament},
-    {"lineprall", Group::Ornament},
-    {"prallmordent", Group::Ornament},
-    {"mordent", Group::Ornament},
-    {"upmordent", Group::Ornament},
-    {"downmordent", Group::Ornament},
-    {"trill", Group::Ornament},
-    {"turn", Group::Ornament},
-    {"reverseturn", Group::Ornament},
+    {"prall", Group::Ornament, Exclusive::Ornament},
+    {"prallup", Group::Ornament, Exclusive::Ornament},
+    {"pralldown", Group::Ornament, Exclusive::Ornament},
+    {"upprall", Group::Ornament, Exclusive::Ornament},
+    {"downprall", Group::Ornament, Exclusive::Ornament},
+    {"prallprall", Group::Ornament, Exclusive::Ornament},
+    {"lineprall", Group::Ornament, Exclusive::Ornament},
+    {"prallmordent", Group::Ornament, Exclusive::Ornament},
+    {"mordent", Group::Ornament, Exclusive::Ornament},
+    {"upmordent", Group::Ornament, Exclusive::Ornament},
+    {"downmordent", Group::Ornament, Exclusive::Ornament},
+    {"trill", Group::Ornament, Exclusive::Ornament},
+    {"turn", Group::Ornament, Exclusive::Ornament},
+    {"reverseturn", Group::Ornament, Exclusive::Ornament},
 
-    {"shortfermata", Group::Fermata},
-    {"fermata", Group::Fermata},
-    {"longfermata", Group::Fermata},
-    {"verylongfermata", Group::Fermata},
+    {"shortfermata", Group::Fermata, Exclusive::Fermata},
+    {"fermata", Group::Fermata, Exclusive::Fermata},
+    {"longfermata", Group::Fermata, Exclusive::Fermata},
+    {"verylongfermata", Group::Fermata, Exclusive::Fermata},
 
-    {"upbow", Group::InstrumentSpecific},
-    {"downbow", Group::InstrumentSpecific},
-    {"flageolet", Group::InstrumentSpecific},
-    {"open", Group::InstrumentSpecific},
-    {"halfopen", Group::InstrumentSpecific},
-    {"lheel", Group::InstrumentSpecific},
-    {"rheel", Group::InstrumentSpecific},
-    {"ltoe", Group::InstrumentSpecific},
-    {"rtoe", Group::InstrumentSpecific},
-    {"snappizzicato", Group::InstrumentSpecific},
-    {"stopped", Group::InstrumentSpecific},
+    {"upbow", Group::InstrumentSpecific, Exclusive::Bow},
+    {"downbow", Group::InstrumentSpecific, Exclusive::Bow},
+    {"flageolet", Group::InstrumentSpecific, Exclusive::None},
+    {"open", Group::InstrumentSpecific, Exclusive::Opening},
+    {"halfopen", Group::InstrumentSpecific, Exclusive::Opening},
+    {"lheel", Group::InstrumentSpecific, Exclusive::Pedal},
+    {"rheel", Group::InstrumentSpecific, Exclusive::Pedal},
+    {"ltoe", Group::InstrumentSpecific, Exclusive::Pedal},
+    {"rtoe", Group::InstrumentSpecific, Exclusive::Pedal},
+    {"snappizzicato", Group::InstrumentSpecific, Exclusive::Bow},
+    {"stopped", Group::InstrumentSpecific, Exclusive::Opening},
 
-    {"segno", Group::RepeatSign},
-    {"coda", Group::RepeatSign},
-    {"varcoda", Group::RepeatSign},
+    {"segno", Group::RepeatSign, Exclusive::None},
+    {"coda", Group::RepeatSign, Exclusive::None},
+    {"varcoda", Group::RepeatSign, Exclusive::None},
 }};
 
 inline constexpr bool isPrintable(std::string_view name)
@@ -100,6 +114,33 @@ inline constexpr bool isPrintable(std::string_view name)
             return true;
     }
     return false;
+}
+
+inline constexpr Exclusive exclusiveKind(std::string_view name)
+{
+    for (const Mark& mark : kMarks) {
+        if (mark.name == name)
+            return mark.exclusive;
+    }
+    return Exclusive::None;
+}
+
+// Whether the two marks cannot be drawn for the same note.
+inline constexpr bool conflict(std::string_view a, std::string_view b)
+{
+    const Exclusive kind = exclusiveKind(a);
+    if (a == b || kind == Exclusive::None || kind != exclusiveKind(b))
+        return false;
+    return !((a == "staccato" && b == "tenuto")
+             || (a == "tenuto" && b == "staccato"));
+}
+
+// Of a note written as several tied values, whether the last one carries the
+// mark: it says how the note ends. The other marks say how it starts.
+inline constexpr bool belongsToNoteEnd(std::string_view name)
+{
+    const Exclusive kind = exclusiveKind(name);
+    return kind == Exclusive::Length || kind == Exclusive::Fermata;
 }
 
 } // namespace dissco::notation_marks

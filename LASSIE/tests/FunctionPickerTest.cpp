@@ -5,9 +5,15 @@
 #include "FunctionPickerTest.hpp"
 
 #include "../src/dialogs/FunctionGenerator.hpp"
+#include "../src/dialogs/functions/impl/RandomDensityFunction.hpp"
+#include "../src/dialogs/functions/impl/SelectFunction.hpp"
+#include "../src/widgets/Select.hpp"
 
+#include <QApplication>
 #include <QComboBox>
+#include <QPushButton>
 #include <QStringList>
+#include <QTimer>
 
 #include <iostream>
 
@@ -44,6 +50,21 @@ QString chosen(FunctionGenerator& picker)
 {
     QComboBox* box = menuBox(picker);
     return box ? box->currentText() : QString();
+}
+
+// The names listed by the picker that this button opens.
+QStringList menuOpenedBy(QPushButton* button)
+{
+    QStringList names;
+    QTimer::singleShot(0, button, [&names]() {
+        auto* opened = qobject_cast<FunctionGenerator*>(QApplication::activeModalWidget());
+        if (opened) {
+            names = menu(*opened);
+            opened->reject();
+        }
+    });
+    button->click();
+    return names;
 }
 
 const QString expDecay = QStringLiteral("EXP_DECAY: e^(-x)");
@@ -106,6 +127,65 @@ int runFunctionPickerTest()
         FunctionGenerator later(nullptr, FunctionReturnType::functionReturnFloat);
         check(menu(later).contains("CURRENT_TYPE"),
               "after the Start Time picker closes, other pickers list CURRENT_TYPE again");
+    }
+
+    // An envelope field offers exactly the functions CMOD builds an envelope
+    // from (Utilities::getEnvelope). Stochos gives a number, so it is offered
+    // for numbers, e.g. inside an envelope, but not as the envelope itself.
+    {
+        FunctionGenerator envelope(nullptr, FunctionReturnType::functionReturnENV);
+        QStringList names = menu(envelope);
+        names.removeAll(QString());
+        names.sort();
+        check(names == QStringList({"EnvLib", "MakeEnvelope", "ReadENVFile", "Select"}),
+              "envelope picker lists EnvLib, MakeEnvelope, ReadENVFile and Select, got: "
+                  + names.join(", "));
+        FunctionGenerator number(nullptr, FunctionReturnType::functionReturnFloat);
+        check(menu(number).contains("Stochos"),
+              "a number inside an envelope can still use Stochos");
+    }
+
+    // Every entry of a Select in an envelope field must be an envelope, so
+    // an entry's function buttons offer only those; in a number field they
+    // still offer numbers.
+    for (const auto type : {FunctionReturnType::functionReturnENV,
+                            FunctionReturnType::functionReturnFloat}) {
+        const bool envelope = type == FunctionReturnType::functionReturnENV;
+        FunctionGenerator picker(nullptr, type, "<Fun><Name>Select</Name><List>1, 2</List>"
+                                                "<Index>0</Index></Fun>");
+        auto* entry = picker.findChild<Select*>();
+        if (!entry) {
+            check(false, "a Select opens with its entries");
+            continue;
+        }
+        entry->setValText("1.5"); // makes it the entry Insert Function fills
+        QList<QPushButton*> buttons;
+        for (QPushButton* button : picker.findChildren<QPushButton*>())
+            if ((button->text() == "fn" && entry->isAncestorOf(button))
+                || (button->text() == "Insert Function"
+                    && button->parentWidget() == picker.findChild<SelectFunction*>()))
+                buttons << button;
+        check(buttons.size() == 2, QString("a Select entry has 2 function buttons, found %1")
+                                       .arg(buttons.size()));
+        for (QPushButton* button : buttons) {
+            const QStringList offered = menuOpenedBy(button);
+            check(offered.contains("EnvLib") && offered.contains("Stochos") != envelope,
+                  QString("a Select entry in %1 field offers the right functions, got: %2")
+                      .arg(envelope ? "an envelope" : "a number", offered.join(", ")));
+        }
+    }
+
+    // RandomDensity's Envelope Id is the number of an envelope in the
+    // library, so its button offers numbers.
+    {
+        FunctionGenerator picker(nullptr, FunctionReturnType::functionReturnFloat);
+        QComboBox* box = menuBox(picker);
+        box->setCurrentIndex(box->findText("RandomDensity"));
+        auto* page = picker.findChild<RandomDensityFunction*>();
+        auto* button = page ? page->findChild<QPushButton*>() : nullptr;
+        const QStringList offered = button ? menuOpenedBy(button) : QStringList();
+        check(offered.contains("RandomInt") && offered.contains("Stochos"),
+              "RandomDensity's Envelope Id offers numbers, got: " + offered.join(", "));
     }
 
     // Fields saved with the old names still open on the renamed function.

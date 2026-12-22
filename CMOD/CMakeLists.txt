@@ -103,6 +103,7 @@ if(BUILD_TESTING)
     add_executable(CmodEventFunctionsTests
         tests/CmodEventFunctionsTests.cpp
     )
+    target_link_libraries(CmodEventFunctionsTests PRIVATE DISSCO::NotationMarks)
     target_compile_features(CmodEventFunctionsTests PRIVATE cxx_std_20)
     add_dependencies(CmodEventFunctionsTests CMOD)
     add_test(NAME CMOD.EventFunctions
@@ -175,6 +176,12 @@ if(BUILD_TESTING)
     # own step (ctest -L '^CMOD$'). -- Tony Chai, 2026
     get_property(_cmod_tests DIRECTORY PROPERTY TESTS)
     set_tests_properties(${_cmod_tests} PROPERTIES LABELS CMOD)
+
+    # On Linux, fill new memory with 0x55 instead of whatever was there, so
+    # that using a value that was never set fails in every run rather than
+    # once in a while. Other systems ignore this setting.
+    set_tests_properties(${_cmod_tests} PROPERTIES ENVIRONMENT
+        "GLIBC_TUNABLES=glibc.malloc.perturb=170:glibc.malloc.tcache_count=0")
 endif()
 
 add_executable(CMOD ${CMOD_SRC})

@@ -25,6 +25,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #include "Random.h"
 #include "CmodError.h"
+#include <limits>
 
 //----------------------------------------------------------------------------//
 
@@ -53,6 +54,21 @@ void Random::SeedBySystemTime() {
 double Random::Rand() {
 
   return (double)rand() / ((double)RAND_MAX + 1.0);
+}
+
+//----------------------------------------------------------------------------//
+
+double Random::RandPrecise() {
+
+  // Each rand() fills in the digits below the ones before it.
+  const double steps = (double)RAND_MAX + 1.0;
+  double value = 0.0;
+  double step = 1.0;
+  while (step > std::numeric_limits<double>::epsilon() / 2) {
+    step /= steps;
+    value += rand() * step;
+  }
+  return std::min(value, std::nextafter(1.0, 0.0)); // rounding can reach 1
 }
 
 //----------------------------------------------------------------------------//

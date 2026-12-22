@@ -27,6 +27,7 @@
 #include "Bottom.h"
 #include "CmodError.h"
 #include "ModifierUsage.hpp"
+#include "NotationMarks.hpp"
 #include "Random.h"
 #include "Output.h"
 #include <algorithm>
@@ -46,15 +47,54 @@
 
 static int test=0;
 
+// The selection rules of one list: a Bottom's sound modifiers, or a notation
+// Bottom's score marks. Both use the same Default ON, exceptions and
+// sampling scope.
 struct Bottom::ModifierUsageRuntime {
   std::optional<dissco::modifier_usage::Program> program;
   std::vector<dissco::modifier_usage::ModifierId> modifierIds;
   dissco::modifier_usage::SamplingScope scope =
       dissco::modifier_usage::SamplingScope::PerSound;
-  // Parallel to modifierIds: the fixed Default ON chance, and the Default ON
-  // envelope expression (empty when Default ON is a fixed number).
+  // Parallel to modifierIds: the fixed Default ON chance, the Default ON
+  // envelope expression (empty when Default ON is a fixed number), and how
+  // error messages name the entry ("modifier 'id'", "mark 'accent'").
   std::vector<double> defaultOnChances;
   std::vector<string> defaultOnEnvelopes;
+  std::vector<string> labels;
+  // Once per Bottom event: the first selection, which every later sound or
+  // note of this Bottom reuses.
+  std::optional<vector<string>> perBottomOnIds;
+
+  // Compiles config into program. Any problem is a project error with the
+  // given title, context and suggestion.
+  void compile(dissco::modifier_usage::Config config,
+               const vector<string>& adapterDiagnostics,
+               const string& errorTitle, const string& context,
+               const string& suggestion) {
+    using namespace dissco::modifier_usage;
+    scope = config.scope;
+    for (const Entry& entry : config.orderedModifiers) {
+      defaultOnChances.push_back(entry.defaultOnChance);
+    }
+
+    CompileOptions compileOptions;
+    compileOptions.overallUsageMode = OverallUsageMode::Skip;
+    CompileResult compiled =
+        dissco::modifier_usage::compile(std::move(config), compileOptions);
+    string diagnostics;
+    for (const string& diagnostic : adapterDiagnostics) {
+      diagnostics += diagnostic + " ";
+    }
+    for (const Diagnostic& diagnostic : compiled.diagnostics) {
+      diagnostics += diagnostic.message + " ";
+    }
+
+    if (!diagnostics.empty() || !compiled.program.has_value()) {
+      throw CmodError(CmodError::Kind::Project, errorTitle + ": " + diagnostics,
+                      context, suggestion);
+    }
+    program.emplace(std::move(*compiled.program));
+  }
 };
 
 namespace {
@@ -144,6 +184,70 @@ bool isUnavailable(const string& value) {
       && std::tolower(static_cast<unsigned char>(value[first + 2])) == 'a';
 }
 
+// One <Usage> element, shared by sound modifiers and score marks: its
+// Default ON (a chance, or an envelope read at every selection) and its
+// exceptions. label names the entry in diagnostics ("modifier 'id'").
+struct ParsedUsage {
+  dissco::modifier_usage::Entry entry;
+  string defaultOnEnvelope;
+};
+
+ParsedUsage parseUsage(pugi::xml_node usageElement,
+                       const dissco::modifier_usage::ModifierId& id,
+                       const string& label, vector<string>& diagnostics) {
+  using namespace dissco::modifier_usage;
+  ParsedUsage parsed;
+  Entry& entry = parsed.entry;
+  entry.id = id;
+  const pugi::xml_node defaultOnEnvelope = usageElement.child("DefaultOn");
+  if (defaultOnEnvelope
+      && defaultOnEnvelope.first_child().type() == pugi::node_element) {
+    // Default ON is an envelope, read at every selection. The compiled
+    // chance is only a valid placeholder; selection always overrides it.
+    parsed.defaultOnEnvelope = XMLTC(defaultOnEnvelope);
+    entry.defaultOnChance = 1.0;
+  } else if (!parseStrictDouble(usageElement.attribute("defaultOn").value(),
+                                entry.defaultOnChance)) {
+    entry.defaultOnChance = std::numeric_limits<double>::quiet_NaN();
+    diagnostics.push_back(label + " has an invalid defaultOn value.");
+  }
+
+  pugi::xml_node exceptionsElement = usageElement.child("Exceptions");
+  for (auto exceptionElement = exceptionsElement.child("Exception");
+       exceptionElement;
+       exceptionElement = exceptionElement.next_sibling("Exception")) {
+    Rule rule;
+    if (!parseStrictDouble(exceptionElement.attribute("onChance").value(),
+                           rule.onChance)) {
+      rule.onChance = std::numeric_limits<double>::quiet_NaN();
+      diagnostics.push_back(
+          label + " has an exception with an invalid onChance value.");
+    }
+
+    for (auto whenElement = exceptionElement.child("When");
+         whenElement;
+         whenElement = whenElement.next_sibling("When")) {
+      Predicate predicate;
+      predicate.modifierId = whenElement.attribute("modifierId").value();
+      const string state = whenElement.attribute("state").value();
+      if (state == "on") {
+        predicate.requiredOn = true;
+      } else if (state == "off") {
+        predicate.requiredOn = false;
+      } else {
+        diagnostics.push_back(
+            label + " has a condition whose state is not 'on' or 'off'.");
+      }
+      if (predicate.modifierId.empty()) {
+        diagnostics.push_back(label + " has a condition with no modifierId.");
+      }
+      rule.when.push_back(std::move(predicate));
+    }
+    entry.rules.push_back(std::move(rule));
+  }
+  return parsed;
+}
+
 } // namespace
 
 
@@ -217,8 +321,13 @@ Bottom::Bottom(pugi::xml_node _element,
   // A note Bottom ("n...") never builds a sound, so its modifiers are unused
   // and LASSIE hides them; do not reject settings the user cannot see.
   // Checking draws no random numbers, so skipping it leaves the piece as is.
+  // Score marks are their own list, used only by note Bottoms and only when
+  // the score is printed. LASSIE hides the list otherwise, so a hidden list
+  // neither stops the run nor draws random numbers.
   if (name.substr(0, 1) != "n") {
     initializeModifierUsage(extraInfo.child("ModifierUsage"));
+  } else if (utilities->getScorePrinting()) {
+    initializeNotationMarks(extraInfo.child("NotationMarks"));
   }
 
 }
@@ -289,10 +398,17 @@ void Bottom::buildChildren(){
 
   //Using the temporary events that were created, construct the actual children.
   //The code below is different from buildchildren in Event class.
+  double lastEndTime = 0.0;
   for (unsigned i = 0; i < childSoundsAndNotes.size(); i++) {
     SoundAndNoteWrapper* thisChild = childSoundsAndNotes[i];
     //Increment the static current child number.
     currChildNum = i;
+    // While a child is built, CURRENT_TYPE is its type and
+    // PREVIOUS_CHILD_END_TIME is where the child before it ended, as when it
+    // was placed; the loop above left both at the last child's values.
+    childType = thisChild->type;
+    previousChildEndTime = lastEndTime;
+    lastEndTime = thisChild->endTime;
     constructChild(thisChild);
     delete thisChild;
   }
@@ -521,9 +637,6 @@ void Bottom::buildNote(SoundAndNoteWrapper* _soundNoteWrapper) {
   pugi::xml_node noteInfo = GNES(GNES(GFEC(_soundNoteWrapper->element)));
   pugi::xml_node staffsInfo = GFEC(noteInfo);
   pugi::xml_node modifiersInfo = GNES(GFEC(noteInfo));
-//set modifiers
-  vector<string> noteMods = applyNoteModifiers(modifiersInfo);
-  newNote->setModifiers(noteMods);
 // set childStaff
   int noteStaff = static_cast<int>(utilities->evaluate(XMLTC(staffsInfo),(void*)this));
   // int noteStaff = applyNoteStaffs(_soundNoteWrapper->element);
@@ -540,6 +653,14 @@ void Bottom::buildNote(SoundAndNoteWrapper* _soundNoteWrapper) {
     notePitch = wellTempPitch;
   }
   newNote->setPitchWellTempered(notePitch);
+
+  // Score marks: the ones checked on the Note object, and the ones this
+  // Bottom's mark table draws for this note.
+  const vector<string> checkedMarks = applyNoteModifiers(modifiersInfo);
+  newNote->setModifiers(checkedMarks, drawNotationMarks());
+  if (utilities->getOutputParticel()) {
+    Output::addProperty("Marks", newNote->markNames());
+  }
 
   // Set notation start and end times in edus from the start of the tempo
   // section. A start or duration given in Seconds or as a Fraction has no
@@ -614,6 +735,11 @@ list<Note> Bottom::getNotes() {
 
 float Bottom::computeBaseFreq() {
 
+  // Bug fix: only Equal Temperament sets wellTempPitch, so for a Continuum or
+  // Fundamental frequency buildNote read a value that was never set. When it
+  // was above 0, the note got that wrong pitch in the score, or cmod hung
+  // writing millions of octave marks.
+  wellTempPitch = 0;
   float baseFreqResult;
   pugi::xml_node freqFlagElement = frequencyElement.child("FrequencyFlag");
   pugi::xml_node continuumFlagElement = frequencyElement.child("FrequencyContinuumFlag");
@@ -1744,12 +1870,13 @@ void Bottom::initializeModifierUsage(pugi::xml_node modifierUsageElement) {
       }
       modifierUsageRuntime->modifierIds.push_back(entry.id);
       modifierUsageRuntime->defaultOnEnvelopes.push_back(string());
+      modifierUsageRuntime->labels.push_back("modifier '" + entry.id + "'");
       config.orderedModifiers.push_back(std::move(entry));
       continue;
     }
 
-    entry.id = usageElement.attribute("id").value();
-    if (useLegacyDefaults && entry.id.empty()) {
+    ModifierId id = usageElement.attribute("id").value();
+    if (useLegacyDefaults && id.empty()) {
       string syntheticId =
           "__legacy_modifier_" + std::to_string(modifierPosition);
       int collisionSuffix = 2;
@@ -1760,98 +1887,203 @@ void Bottom::initializeModifierUsage(pugi::xml_node modifierUsageElement) {
             + std::to_string(collisionSuffix++);
       }
       reservedModifierIds.insert(syntheticId);
-      entry.id = std::move(syntheticId);
+      id = std::move(syntheticId);
     }
+    ParsedUsage parsed = parseUsage(usageElement, id, "modifier '" + id + "'",
+                                    adapterDiagnostics);
+    entry = std::move(parsed.entry);
     modifierUsageRuntime->modifierIds.push_back(entry.id);
-    const pugi::xml_node defaultOnEnvelope = usageElement.child("DefaultOn");
-    if (defaultOnEnvelope
-        && defaultOnEnvelope.first_child().type() == pugi::node_element) {
-      // Default ON is an envelope, read at every selection. The compiled
-      // chance is only a valid placeholder; selection always overrides it.
-      modifierUsageRuntime->defaultOnEnvelopes.push_back(
-          XMLTC(defaultOnEnvelope));
-      entry.defaultOnChance = 1.0;
-    } else {
-      modifierUsageRuntime->defaultOnEnvelopes.push_back(string());
-      if (!parseStrictDouble(usageElement.attribute("defaultOn").value(),
-                             entry.defaultOnChance)) {
-        entry.defaultOnChance = std::numeric_limits<double>::quiet_NaN();
-        adapterDiagnostics.push_back(
-            "modifier '" + entry.id + "' has an invalid defaultOn value.");
-      }
-    }
-
-    pugi::xml_node exceptionsElement = usageElement.child("Exceptions");
-    for (auto exceptionElement = exceptionsElement.child("Exception");
-         exceptionElement;
-         exceptionElement = exceptionElement.next_sibling("Exception")) {
-      Rule rule;
-      if (!parseStrictDouble(exceptionElement.attribute("onChance").value(),
-                             rule.onChance)) {
-        rule.onChance = std::numeric_limits<double>::quiet_NaN();
-        adapterDiagnostics.push_back(
-            "modifier '" + entry.id
-            + "' has an exception with an invalid onChance value.");
-      }
-
-      for (auto whenElement = exceptionElement.child("When");
-           whenElement;
-           whenElement = whenElement.next_sibling("When")) {
-        Predicate predicate;
-        predicate.modifierId =
-            whenElement.attribute("modifierId").value();
-        const string state = whenElement.attribute("state").value();
-        if (state == "on") {
-          predicate.requiredOn = true;
-        } else if (state == "off") {
-          predicate.requiredOn = false;
-        } else {
-          adapterDiagnostics.push_back(
-              "modifier '" + entry.id
-              + "' has a condition whose state is not 'on' or 'off'.");
-        }
-        if (predicate.modifierId.empty()) {
-          adapterDiagnostics.push_back(
-              "modifier '" + entry.id
-              + "' has a condition with no modifierId.");
-        }
-        rule.when.push_back(std::move(predicate));
-      }
-      entry.rules.push_back(std::move(rule));
-    }
+    modifierUsageRuntime->defaultOnEnvelopes.push_back(
+        std::move(parsed.defaultOnEnvelope));
+    modifierUsageRuntime->labels.push_back("modifier '" + entry.id + "'");
     config.orderedModifiers.push_back(std::move(entry));
   }
 
-  modifierUsageRuntime->scope = config.scope;
-  for (const Entry& entry : config.orderedModifiers) {
-    modifierUsageRuntime->defaultOnChances.push_back(entry.defaultOnChance);
+  modifierUsageRuntime->compile(
+      std::move(config), adapterDiagnostics,
+      "Invalid Modifier Usage configuration",
+      "Bottom '" + name + "' / Modifier Usage",
+      "Correct the listed Modifier Usage settings: version 1, per-sound or per-bottom scope, unique IDs, and ON chances between 0 and 1.");
+}
+
+//-----------------------------------------------------------------------------/
+
+void Bottom::initializeNotationMarks(pugi::xml_node notationMarksElement) {
+  using namespace dissco::modifier_usage;
+
+  // A Bottom without score marks draws no random numbers for them, so
+  // projects written before score marks existed compose exactly as before.
+  if (!notationMarksElement.child("Mark")) {
+    return;
   }
 
-  CompileOptions compileOptions;
-  compileOptions.overallUsageMode = OverallUsageMode::Skip;
-  CompileResult compiled = compile(std::move(config), compileOptions);
-  string diagnostics;
-  for (const string& diagnostic : adapterDiagnostics) {
-    diagnostics += diagnostic + " ";
-  }
-  for (const Diagnostic& diagnostic : compiled.diagnostics) {
-    diagnostics += diagnostic.message + " ";
+  vector<string> diagnostics;
+  Config config;
+  const string scope = notationMarksElement.attribute("samplingScope").value();
+  if (scope == "per-note") {
+    config.scope = SamplingScope::PerSound;
+  } else if (scope == "per-bottom") {
+    config.scope = SamplingScope::PerBottom;
+  } else {
+    config.scope = static_cast<SamplingScope>(-1);
+    diagnostics.push_back("samplingScope must be 'per-note' or 'per-bottom'.");
   }
 
-  if (!diagnostics.empty() || !compiled.program.has_value()) {
+  notationMarkRuntime = std::make_unique<ModifierUsageRuntime>();
+  std::unordered_set<string> seenNames;
+  for (auto markElement = notationMarksElement.child("Mark"); markElement;
+       markElement = markElement.next_sibling("Mark")) {
+    const string markName = XMLTC(markElement.child("Name"));
+    const string label = "mark '" + markName + "'";
+    if (!dissco::notation_marks::isPrintable(markName)) {
+      diagnostics.push_back(label + " is not a score mark DISSCO can print.");
+    } else if (!seenNames.insert(markName).second) {
+      diagnostics.push_back(label + " is listed more than once.");
+    }
+    const pugi::xml_node usageElement = markElement.child("Usage");
+    if (!usageElement) {
+      diagnostics.push_back(label + " has no <Usage> settings.");
+    }
+    ParsedUsage parsed = parseUsage(
+        usageElement, usageElement.attribute("id").value(), label, diagnostics);
+    // Of marks that contradict each other, the first one drawn stays.
+    for (std::size_t earlier = 0; earlier < notationMarkNames.size(); ++earlier) {
+      if (dissco::notation_marks::conflict(notationMarkNames[earlier], markName)) {
+        parsed.entry.neverWith.push_back(notationMarkRuntime->modifierIds[earlier]);
+      }
+    }
+    notationMarkRuntime->modifierIds.push_back(parsed.entry.id);
+    notationMarkRuntime->defaultOnEnvelopes.push_back(
+        std::move(parsed.defaultOnEnvelope));
+    notationMarkRuntime->labels.push_back(label);
+    notationMarkNames.push_back(markName);
+    config.orderedModifiers.push_back(std::move(parsed.entry));
+  }
+
+  notationMarkRuntime->compile(
+      std::move(config), diagnostics, "Invalid score mark settings",
+      "Bottom '" + name + "' / Score marks",
+      "Correct the listed score marks: each mark once, a per-note or per-bottom scope, and ON chances between 0 and 1.");
+}
+
+//-----------------------------------------------------------------------------/
+
+vector<string> Bottom::selectUsage(ModifierUsageRuntime& runtime,
+                                   const std::function<double()>& unitRandom,
+                                   const string& field,
+                                   const string& selectionField) {
+  using dissco::modifier_usage::Selection;
+
+  auto runtimeError = [this, &field](const string& message) {
     throw CmodError(CmodError::Kind::Project,
-                    "Invalid Modifier Usage configuration: " + diagnostics,
-                    "Bottom '" + name + "' / Modifier Usage",
-                    "Correct the listed Modifier Usage settings: version 1, per-sound or per-bottom scope, unique IDs, and ON chances between 0 and 1.");
+                    message,
+                    "Bottom '" + name + "' / " + field,
+                    "Correct the named modifier's type, application mode, or required parameters in the Bottom event (including inherited modifiers), then run again.");
+  };
+
+  // Once per Bottom event, the first selection is kept, so its envelopes are
+  // read only once: at the Bottom's start.
+  const bool perBottom =
+      runtime.scope == dissco::modifier_usage::SamplingScope::PerBottom;
+  if (perBottom && runtime.perBottomOnIds) {
+    return *runtime.perBottomOnIds;
   }
-  modifierUsageRuntime->program.emplace(std::move(*compiled.program));
+
+  // A Default ON envelope gives this selection's chance, read on the parent
+  // event's timeline. Without envelopes the compiled chances are used as-is.
+  const vector<string>& defaultOnEnvelopes = runtime.defaultOnEnvelopes;
+  const bool hasDefaultOnEnvelope = std::any_of(
+      defaultOnEnvelopes.begin(), defaultOnEnvelopes.end(),
+      [](const string& envelope) { return !envelope.empty(); });
+  vector<double> defaultOnChances = runtime.defaultOnChances;
+  if (hasDefaultOnEnvelope) {
+    const double position = defaultOnEnvelopePosition(perBottom);
+    // A function inside the envelope that changes over time (MakeEnvelope or
+    // Stochos as its scaling factor) is read at the same position, not at the
+    // child's position inside this Bottom.
+    struct RestoreCheckPoint {
+      double& checkPoint;
+      const double childPosition;
+      ~RestoreCheckPoint() { checkPoint = childPosition; }
+    } restore{checkPoint, checkPoint};
+    checkPoint = position;
+    for (std::size_t index = 0; index < defaultOnEnvelopes.size(); ++index) {
+      if (defaultOnEnvelopes[index].empty()) {
+        continue;
+      }
+      const string& label = runtime.labels[index];
+      Envelope* envelope = static_cast<Envelope*>(utilities->evaluateObject(
+          defaultOnEnvelopes[index], this, eventEnv));
+      if (envelope == NULL) {
+        runtimeError(label + " has an invalid Default ON envelope.");
+      }
+      const double chance =
+          envelope->getValue(static_cast<m_value_type>(position), 1);
+      delete envelope;
+      if (!std::isfinite(chance) || chance < 0.0 || chance > 1.0) {
+        std::ostringstream detail;
+        detail << label << " has a Default ON envelope "
+               << "value of " << chance << " at position " << position
+               << "; Default ON must stay between 0 and 1.";
+        runtimeError(detail.str());
+      }
+      defaultOnChances[index] = chance;
+    }
+  }
+
+  Selection selection;
+  try {
+    selection = hasDefaultOnEnvelope
+        ? runtime.program->select(unitRandom, defaultOnChances)
+        : runtime.program->select(unitRandom);
+  } catch (const CmodError&) {
+    throw;
+  } catch (const std::exception& error) {
+    throw CmodError(CmodError::Kind::Internal,
+                    "Modifier selection failed: " + string(error.what()),
+                    "Bottom '" + name + "' / " + selectionField,
+                    "Report this diagnostic to the DISSCO developers with the project and seed.");
+  }
+  if (perBottom) {
+    runtime.perBottomOnIds = selection.orderedOnIds;
+  }
+  return selection.orderedOnIds;
+}
+
+//-----------------------------------------------------------------------------/
+
+int Bottom::getCurrPartialNum() {
+  requirePartials();
+  return currPartialNum;
+}
+
+//-----------------------------------------------------------------------------/
+
+vector<Note::ScoreMark> Bottom::drawNotationMarks() {
+  vector<Note::ScoreMark> drawn;
+  if (!notationMarkRuntime) {
+    return drawn;
+  }
+  // One number decides the whole list, up to 39 marks, so it needs more
+  // random digits than Rand() has.
+  const vector<string> onIds =
+      selectUsage(*notationMarkRuntime, [] { return Random::RandPrecise(); },
+                  "Score marks", "Score mark selection");
+  for (const string& id : onIds) {
+    const auto& ids = notationMarkRuntime->modifierIds;
+    const auto found = std::find(ids.begin(), ids.end(), id);
+    if (found != ids.end()) {
+      const auto row = found - ids.begin();
+      drawn.push_back({notationMarkNames[row], static_cast<int>(row)});
+    }
+  }
+  return drawn;
 }
 
 //-----------------------------------------------------------------------------/
 
 void Bottom::applyModifierUsage(Sound *s, int numPartials) {
   using dissco::modifier_usage::ModifierId;
-  using dissco::modifier_usage::Selection;
 
   struct RuntimeModifier {
     std::unique_ptr<Modifier> effect;
@@ -2145,60 +2377,14 @@ void Bottom::applyModifierUsage(Sound *s, int numPartials) {
                    + "' has no runtime effect.");
     }
   }
-  // A Default ON envelope gives this selection's chance, read on the parent
-  // event's timeline. Without envelopes the compiled chances are used as-is.
-  const vector<string>& defaultOnEnvelopes =
-      modifierUsageRuntime->defaultOnEnvelopes;
-  const bool hasDefaultOnEnvelope = std::any_of(
-      defaultOnEnvelopes.begin(), defaultOnEnvelopes.end(),
-      [](const string& envelope) { return !envelope.empty(); });
-  vector<double> defaultOnChances = modifierUsageRuntime->defaultOnChances;
-  if (hasDefaultOnEnvelope) {
-    const double position = defaultOnEnvelopePosition();
-    for (std::size_t index = 0; index < defaultOnEnvelopes.size(); ++index) {
-      if (defaultOnEnvelopes[index].empty()) {
-        continue;
-      }
-      const ModifierId& modifierId = modifierUsageRuntime->modifierIds[index];
-      Envelope* envelope = static_cast<Envelope*>(utilities->evaluateObject(
-          defaultOnEnvelopes[index], this, eventEnv));
-      if (envelope == NULL) {
-        runtimeError("modifier '" + modifierId
-                     + "' has an invalid Default ON envelope.");
-      }
-      const double chance =
-          envelope->getValue(static_cast<m_value_type>(position), 1);
-      delete envelope;
-      if (!std::isfinite(chance) || chance < 0.0 || chance > 1.0) {
-        std::ostringstream detail;
-        detail << "modifier '" << modifierId << "' has a Default ON envelope "
-               << "value of " << chance << " at position " << position
-               << "; Default ON must stay between 0 and 1.";
-        runtimeError(detail.str());
-      }
-      defaultOnChances[index] = chance;
-    }
-  }
-
-  Selection selection;
-  try {
-    const auto unitRandom = []() { return Random::Rand(); };
-    selection = hasDefaultOnEnvelope
-        ? modifierUsageRuntime->program->select(unitRandom, defaultOnChances)
-        : modifierUsageRuntime->program->select(unitRandom);
-  } catch (const CmodError&) {
-    throw;
-  } catch (const std::exception& error) {
-    throw CmodError(CmodError::Kind::Internal,
-                    "Modifier selection failed: " + string(error.what()),
-                    "Bottom '" + name + "' / Modifier Usage selection",
-                    "Report this diagnostic to the DISSCO developers with the project and seed.");
-  }
+  const vector<ModifierId> selectedIds = selectUsage(
+      *modifierUsageRuntime, [] { return Random::Rand(); }, "Modifiers",
+      "Modifier Usage selection");
 
   // Selection IDs are already in Program order. A selected PARTIAL logical
   // modifier still uses its existing per-partial Probability envelope as a
   // second-stage gate.
-  for (const ModifierId& selectedId : selection.orderedOnIds) {
+  for (const ModifierId& selectedId : selectedIds) {
     auto found = modifiersById.find(selectedId);
     if (found == modifiersById.end()) {
       runtimeError("selection returned unknown modifier '" + selectedId + "'.");
@@ -2220,16 +2406,13 @@ void Bottom::applyModifierUsage(Sound *s, int numPartials) {
 
 //-----------------------------------------------------------------------------/
 
-double Bottom::defaultOnEnvelopePosition() const {
+double Bottom::defaultOnEnvelopePosition(bool perBottom) const {
   // Sever chose to read Default ON envelopes on the parent event's timeline
-  // in both sampling scopes (#230). checkPoint is the current sound's
-  // position inside this Bottom.
+  // in both sampling scopes (#230). checkPoint is the current sound's or
+  // note's position inside this Bottom.
   if (!hasParentTimeSpan || parentTimeSpan.duration <= 0.0f) {
     return 0.0;
   }
-  const bool perBottom = modifierUsageRuntime
-      && modifierUsageRuntime->scope
-             == dissco::modifier_usage::SamplingScope::PerBottom;
   const double start = perBottom
       ? ts.start
       : ts.start + checkPoint * ts.duration;

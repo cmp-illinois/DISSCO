@@ -722,6 +722,7 @@ bool Event::buildContinuum() {
     rawChildDuration = static_cast<float>(childPt.dur);
     tsChild.durationEDU = childPt.dur;
     tsChild.duration = childPt.dur * tempo.getEDUDurationInSeconds().To<float>();
+    previousChildEndTime = rawChildStartTime + rawChildDuration;
   } else {
     // Bug fix: CURRENT_TYPE and CURRENT_LAYER here gave the previous child's
     // type, since the type is chosen below. They now give an error in Start
@@ -900,6 +901,7 @@ bool Event::buildSweep() {
     rawChildDuration = static_cast<float>(childPt.dur);
     tsChild.durationEDU = childPt.dur;
     tsChild.duration = childPt.dur * tempo.getEDUDurationInSeconds().To<float>();
+    previousChildEndTime = rawChildStartTime + rawChildDuration;
   } else {
     // get the start time
     // Bug fix: Sweep never read the Start Time field (the line was commented
@@ -1122,6 +1124,18 @@ Event::~Event() {
 //----------------------------------------------------------------------------//
 //Checked
 
+void Event::requirePartials() const {
+  if (type == eventBottom && name.substr(0, 1) == "n") {
+    throw CmodError(CmodError::Kind::Project,
+                    "CURRENT_PARTIAL_NUM can't be used in a note Bottom: notes have no partials.",
+                    "Bottom '" + name + "'",
+                    "Use CURRENT_PARTIAL_NUM only in a sound Bottom ('s...'), or replace it with a number.");
+  }
+}
+
+
+//----------------------------------------------------------------------------//
+
 void Event::tryToRestart(void) {
 
   // Retry random placements, but never change the requested child count.
@@ -1144,6 +1158,9 @@ void Event::tryToRestart(void) {
   //Start over by clearing the event arrays and resetting the for-loop index.
 	// NOTE: SHOULD BE -1
   currChildNum = -1;
+  // The first child has no child before it, whatever the failed try placed
+  previousChildEndTime = 0;
+  childType = 0;
   for (unsigned i = 0; i < temporaryChildEvents.size(); i++)
     delete temporaryChildEvents[i];
   temporaryChildEvents.clear();
@@ -1314,7 +1331,7 @@ void Event::checkEvent(bool buildResult) {
     }
   } else if (childEventType == eventSound || childEventType == eventNote){
     childSoundsAndNotes.push_back(new SoundAndNoteWrapper
-		  (childElement, tsChild, childEventName, childType, tempo));
+		  (childElement, tsChild, childEventName, childType, tempo, previousChildEndTime));
   } else {
     e = new Event( childElement, tsChild, childType, tempo, utilities,
                   spatializationElement, reverberationElement, filterElement,
@@ -1490,6 +1507,7 @@ bool Event::buildDiscrete() {
     durEDU = static_cast<int>(maxChildDur);
   tsChild.startEDU = stimeEDU;
   tsChild.durationEDU = durEDU;
+  previousChildEndTime = stimeEDU + durEDU;
 
   tsChild.start = (float)stimeEDU *
     tempo.getEDUDurationInSeconds().To<float>();

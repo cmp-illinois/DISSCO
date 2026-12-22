@@ -3,6 +3,7 @@
 #include "../dialogs/PartialModifierFormat.hpp"
 
 #include <ModifierUsage.hpp>
+#include <NotationMarks.hpp>
 
 #include <QObject>
 
@@ -126,11 +127,65 @@ void validateEffectParameters(const Modifier& modifier,
     }
 }
 
+// The same checks CMOD makes when it reads a notation Bottom's marks.
+void validateNotationMark(const QList<Modifier>& marks, int index,
+                          QStringList& diagnostics)
+{
+    const QString& name = marks[index].notation_mark;
+    if (name.isEmpty()) {
+        diagnostics.append(
+            QObject::tr("Row %1 has no score mark. Choose one.")
+                .arg(index + 1));
+    } else if (!dissco::notation_marks::isPrintable(utf8(name))) {
+        diagnostics.append(
+            QObject::tr("Row %1 (%2) is not a score mark DISSCO can print.")
+                .arg(index + 1)
+                .arg(name));
+    }
+    const double chance = parseProbability(marks[index].default_on_chance);
+    if (marks[index].default_on_envelope.trimmed().isEmpty()
+        && !(chance >= 0.0 && chance <= 1.0)) {
+        diagnostics.append(
+            QObject::tr("Row %1 (%2) has no valid Default ON chance. "
+                        "Enter a chance from 0% to 100%.")
+                .arg(index + 1)
+                .arg(name));
+    }
+    for (int earlier = 0; earlier < index; ++earlier) {
+        if (marks[earlier].notation_mark == name) {
+            diagnostics.append(
+                QObject::tr("Rows %1 and %2 both use %3. Each mark can "
+                            "appear only once.")
+                    .arg(earlier + 1)
+                    .arg(index + 1)
+                    .arg(name));
+            break;
+        }
+    }
+}
+
 } // namespace
+
+bool marksContradict(const Modifier& a, const Modifier& b)
+{
+    return dissco::notation_marks::conflict(utf8(a.notation_mark),
+                                            utf8(b.notation_mark));
+}
+
+QList<int> earlierContradictingMarks(const QList<Modifier>& marks, int row)
+{
+    QList<int> rows;
+    for (int earlier = 0; earlier < row; ++earlier) {
+        if (marksContradict(marks[earlier], marks[row]))
+            rows.append(earlier);
+    }
+    return rows;
+}
 
 ModifierUsageAnalysis analyzeModifierUsage(
     const QList<Modifier>& modifiers,
-    ModifierSamplingScope scope)
+    ModifierSamplingScope scope,
+    bool notationMarks)
 {
     using namespace dissco::modifier_usage;
 
@@ -146,8 +201,13 @@ ModifierUsageAnalysis analyzeModifierUsage(
          modifierIndex < modifiers.size();
          ++modifierIndex) {
         const Modifier& modifier = modifiers[modifierIndex];
-        validateEffectParameters(
-            modifier, modifierIndex + 1, analysis.diagnostics);
+        if (notationMarks) {
+            validateNotationMark(modifiers, modifierIndex,
+                                 analysis.diagnostics);
+        } else {
+            validateEffectParameters(
+                modifier, modifierIndex + 1, analysis.diagnostics);
+        }
         Entry entry;
         entry.id = utf8(modifier.instance_id);
         // An envelope's chance depends on time; validate the rest of the
@@ -159,16 +219,27 @@ ModifierUsageAnalysis analyzeModifierUsage(
         entry.defaultOnChance = hasEnvelope
             ? 1.0
             : parseProbability(modifier.default_on_chance);
+        for (const int earlier : earlierContradictingMarks(modifiers, modifierIndex))
+            entry.neverWith.push_back(utf8(modifiers[earlier].instance_id));
         entry.rules.reserve(
             static_cast<std::size_t>(modifier.rules.size()));
 
-        for (const ModifierChanceRule& sourceRule : modifier.rules) {
+        for (int ruleIndex = 0; ruleIndex < modifier.rules.size(); ++ruleIndex) {
+            const ModifierChanceRule& sourceRule = modifier.rules[ruleIndex];
             Rule rule;
             rule.onChance = parseProbability(sourceRule.on_chance);
             rule.when.reserve(
                 static_cast<std::size_t>(sourceRule.conditions.size()));
             for (const ModifierCondition& condition
                  : sourceRule.conditions) {
+                if (condition.unreadable_state) {
+                    analysis.diagnostics.append(
+                        QObject::tr("Row %1: exception %2 has a condition "
+                                    "that is neither ON nor OFF. Edit or "
+                                    "remove that exception.")
+                            .arg(modifierIndex + 1)
+                            .arg(ruleIndex + 1));
+                }
                 rule.when.push_back(Predicate{
                     utf8(condition.modifier_id),
                     condition.required_on

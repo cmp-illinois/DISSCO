@@ -229,17 +229,13 @@ namespace QtParser {
             condition.modifier_id =
                 attributes.value(QStringLiteral("modifierId")).toString().trimmed();
 
-            bool validState = false;
-            bool requiredOn = true;
-            validState = parseModifierState(
-                attributes.value(QStringLiteral("state")).toString(),
-                requiredOn);
-            condition.required_on = requiredOn;
-
-            // Malformed predicates are ignored rather than being silently
-            // interpreted as an OFF dependency.
-            if (!condition.modifier_id.isEmpty() && validState)
-                rule.conditions.append(condition);
+            // A malformed condition is kept as written, not guessed or left
+            // out: either would change when the exception applies.
+            const QString state =
+                attributes.value(QStringLiteral("state")).toString();
+            if (!parseModifierState(state, condition.required_on))
+                condition.unreadable_state = state;
+            rule.conditions.append(condition);
             r.skipCurrentElement();
         }
         return rule;
@@ -263,6 +259,11 @@ namespace QtParser {
         modifier.default_on_envelope.clear();
         while (r.readNextStartElement()) {
             if (r.name() == QStringView(u"DefaultOn")) {
+                // number: the fixed chance kept for "Use number".
+                const QString number =
+                    r.attributes().value(QStringLiteral("number")).toString();
+                if (!hasDefaultOn && !number.isEmpty())
+                    modifier.default_on_chance = number;
                 modifier.default_on_envelope = readInner(r).trimmed();
                 continue;
             }
@@ -449,6 +450,45 @@ namespace QtParser {
         consumeRest(r);
     }
 
+    inline void parseNotationMarks(QXmlStreamReader& r, ExtraInfo& info) {
+        // r at <NotationMarks samplingScope="per-note|per-bottom">.
+        const QString scope =
+            r.attributes().value(QStringLiteral("samplingScope")).toString();
+        if (scope == QStringLiteral("per-bottom"))
+            info.notation_mark_sampling_scope = ModifierSamplingScope::PerBottom;
+        else if (scope != QStringLiteral("per-note"))
+            info.unreadable_mark_scope = scope;
+        while (r.readNextStartElement()) {
+            if (r.name() != QStringView(u"Mark")) {
+                r.skipCurrentElement();
+                continue;
+            }
+            Modifier mark;
+            // CMOD refuses a mark without a chance. Its chance stays empty,
+            // so it is reported and saved as it was, rather than getting the
+            // 100% a new mark starts with.
+            mark.default_on_chance.clear();
+            while (r.readNextStartElement()) {
+                if (r.name() == QStringView(u"Name")) {
+                    mark.notation_mark = readInner(r).trimmed();
+                } else if (r.name() == QStringView(u"Usage")) {
+                    const bool hasDefaultOn =
+                        r.attributes().hasAttribute(QStringLiteral("defaultOn"));
+                    parseModifierUsage(r, mark);
+                    if (mark.default_on_envelope.isEmpty()) {
+                        if (!hasDefaultOn)
+                            mark.default_on_chance.clear();
+                    } else if (mark.default_on_chance.isEmpty()) {
+                        mark.default_on_chance = QStringLiteral("1"); // for "Use number"
+                    }
+                } else {
+                    r.skipCurrentElement();
+                }
+            }
+            info.notation_marks.append(mark);
+        }
+    }
+
     inline void parseExtraInfo(QXmlStreamReader& r, ExtraInfo& info) {
         // Phase was added after Loudness. Parse by tag rather than position so
         // projects written before <Phase> existed keep all following fields
@@ -511,6 +551,8 @@ namespace QtParser {
                 r.skipCurrentElement();
             } else if (tag == QStringLiteral("Modifiers")) {
                 parseModifiers(r, info.modifiers);
+            } else if (tag == QStringLiteral("NotationMarks")) {
+                parseNotationMarks(r, info);
             } else {
                 r.skipCurrentElement();
             }

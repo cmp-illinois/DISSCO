@@ -33,6 +33,8 @@ public:
     void setPartialText(const QString& text) {
         m_row->setText(text);
     }
+    // The attributes view calls this when an earlier event is deleted.
+    void setEventIndex(unsigned eventIndex) { m_eventIndex = eventIndex; }
 
 signals:
     void deleteRequested(Partials* self);

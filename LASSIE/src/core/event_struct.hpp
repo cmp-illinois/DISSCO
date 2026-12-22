@@ -15,6 +15,7 @@
 #include <QUuid>
 
 #include <cmath>
+#include <optional>
 
 typedef enum {
     none,
@@ -228,6 +229,10 @@ inline bool hasCompleteMetadata(const QString& stableId,
 struct ModifierCondition {
     QString modifier_id;
     bool required_on = true;
+    // The state as written in the file when it is neither on nor off. CMOD
+    // refuses it, so it is shown as a problem and saved as it was; dropping
+    // the condition would make its exception apply more often.
+    std::optional<QString> unreadable_state = std::nullopt;
     bool operator==(const ModifierCondition&) const = default;
 };
 
@@ -253,6 +258,10 @@ struct Modifier {
     // or incomplete.
     // The writer always emits Usage and deliberately never serializes this.
     bool usage_metadata_needs_review = false;
+
+    // Set only on a row of a notation Bottom's score mark list: the mark's
+    // name from DISSCO::NotationMarks. Such a row uses only the fields above.
+    QString notation_mark;
 
     unsigned type = 0;
     bool applyhow_flag = false; // false == SOUND, true == PARTIAL
@@ -281,6 +290,15 @@ struct ExtraInfo {
     // Transient import warning. It is true only while an older file without a
     // <ModifierUsage> marker is open and is deliberately never serialized.
     bool modifier_usage_needs_review = false;
+    // Score marks drawn by chance for each note of a notation Bottom (name
+    // starting with "n"). Kept apart from the sound modifiers, so renaming a
+    // Bottom between "s..." and "n..." keeps both lists.
+    QList<Modifier> notation_marks;
+    ModifierSamplingScope notation_mark_sampling_scope =
+        ModifierSamplingScope::PerSound;
+    // The marks' scope as written in the file when it is neither per-note nor
+    // per-bottom. CMOD refuses it; it is kept until the user chooses a scope.
+    std::optional<QString> unreadable_mark_scope = std::nullopt;
     bool operator==(const ExtraInfo&) const = default;
 };
 

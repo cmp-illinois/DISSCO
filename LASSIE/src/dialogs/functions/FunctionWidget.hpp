@@ -57,6 +57,10 @@ public:
     /** Clear all fields back to their default state. */
     virtual void reset() = 0;
 
+    /** The kind of value the picker was opened for, set right after the
+     *  widget is made. For functions whose entries must be of that kind. */
+    virtual void setReturnType(FunctionReturnType) {}
+
     // -----------------------------------------------------------------
     // Shared XML helpers used by populateFromXML implementations.
     //

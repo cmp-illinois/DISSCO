@@ -141,7 +141,7 @@ int runDetuneSoundOnlyTest()
     };
     {
         const ModifierUsageAnalysis analysis = analyzeModifierUsage(
-            {detuneByPartial()}, ModifierSamplingScope::PerSound);
+            {detuneByPartial()}, ModifierSamplingScope::PerSound, false);
         check(mentionsWholeSounds(analysis.diagnostics),
               QStringLiteral("A DETUNE by PARTIAL should be reported; diagnostics: %1")
                   .arg(analysis.diagnostics.join(QStringLiteral(" | "))));
@@ -153,7 +153,7 @@ int runDetuneSoundOnlyTest()
         bySound.detune_direction = QStringLiteral("-1");
         bySound.detune_velocity = QStringLiteral("0.5");
         const ModifierUsageAnalysis analysis = analyzeModifierUsage(
-            {bySound}, ModifierSamplingScope::PerSound);
+            {bySound}, ModifierSamplingScope::PerSound, false);
         check(analysis.isValid(),
               QStringLiteral("A DETUNE by SOUND should pass the check; diagnostics: %1")
                   .arg(analysis.diagnostics.join(QStringLiteral(" | "))));
