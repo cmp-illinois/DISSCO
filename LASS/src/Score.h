@@ -46,7 +46,6 @@ class Utilities;
 //----------------------------------------------------------------------------//
 
 #define MAX_SOUND_OBJECTS 200
-#define MAX_RENDERED_OBJECTS 20
 
 /**
 *	A Score simply consists of a collection of Sounds.
@@ -96,6 +95,12 @@ public:
     **/
     MultiTrack* joinThreadsAndMix();
     
+    /**
+    * Uses this much free memory (in bytes, 0 = unknown) for the warning about
+    * too little memory, instead of what the system reports. For tests.
+    **/
+    void setMemoryAvailable(std::uint64_t _bytes){memoryAvailable_ = _bytes;}
+
     /**
     * Called by the working threads to determine if they need to update the
     * duration of the MultiTrack objects currently in use.
@@ -311,7 +316,20 @@ private:
 
     /** Base seed for private render streams, if set (see setRenderSeed). **/
     std::optional<std::uint64_t> renderSeed_;
-  
+
+    /**
+    * Prints a warning, once, if the sounds that can be in memory together may
+    * not fit in the memory that was free when the score was made.
+    * \param _sampleCount The length of the sound being added, in samples
+    **/
+    void warnIfMemoryIsShort(std::uint64_t _sampleCount);
+
+    /** For warnIfMemoryIsShort: free memory at the start (0 = unknown). **/
+    std::uint64_t memoryAvailable_;
+    /** For warnIfMemoryIsShort: the lengths of the latest sounds. **/
+    std::deque<std::uint64_t> latestSampleCounts_;
+    bool memoryWarned_ = false;
+
     /**
     * mutex to protect vector<Sound*> sounds
     **/

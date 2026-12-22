@@ -12,6 +12,7 @@
 #include "Sound.h"
 #include "Partial.h"
 #include "Score.h"
+#include "RenderMemory.h"
 #include "RenderRandom.h"
 #include "DynamicVariable.h"
 #include "SoundSample.h"
@@ -24,9 +25,11 @@
 #include <cstdlib>
 #include <ctime>
 #include <cstdint>
+#include <deque>
 #include <iostream>
 #include <limits>
 #include <memory>
+#include <sstream>
 #include <stdexcept>
 #include <chrono>
 #include <thread>
@@ -824,6 +827,128 @@ void testMixDoesNotDependOnHowFastSoundsArrive()
 }
 
 // ---------------------------------------------------------------------------
+// How many sounds are in memory at once, and the warning when there may be too
+// little memory for them (RenderMemory.h). -- Tony Chai, 2026
+
+// Every thread must have a place for its sound, or it has nothing to do. With
+// few threads the number stays 20, so those pieces need no more memory.
+void testEveryThreadHasAPlaceForItsSound()
+{
+    for (int threads : {1, 4, 10})
+        expect(render_memory::places(threads) == 20,
+               std::to_string(threads) + " threads: expected 20 places, got "
+                   + std::to_string(render_memory::places(threads)));
+    for (int threads : {11, 20, 21, 32, 64, 256})
+        expect(render_memory::places(threads) > threads,
+               std::to_string(threads) + " threads: expected more places than threads, got "
+                   + std::to_string(render_memory::places(threads)));
+}
+
+// 100 sounds of a million samples, 2 channels, 4 bytes per sample. A finished
+// sound takes 8 MB (2 tracks), and one being rendered 24 MB (6 tracks).
+void testMemoryNeededGrowsWithTheThreads()
+{
+    const std::deque<std::uint64_t> sounds(100, 1000000);
+    auto expectBytes = [](std::uint64_t actual, std::uint64_t expected, const std::string& what) {
+        expect(actual == expected, what + ": expected " + std::to_string(expected)
+                                       + " bytes, got " + std::to_string(actual));
+    };
+    // 20 places: 4 rendering and 16 finished; 64 places: 32 of each.
+    expectBytes(render_memory::bytesNeeded(sounds, 4, 2, false), 224000000, "4 threads");
+    expectBytes(render_memory::bytesNeeded(sounds, 32, 2, false), 1024000000, "32 threads");
+    expectBytes(render_memory::bytesNeeded(sounds, 4, 2, true), 448000000,
+                "4 threads, with amplitude tracks");
+    // Only the latest sounds can be in memory together, and a piece of 3
+    // sounds never needs more than those 3.
+    std::deque<std::uint64_t> longOneFirst(20, 1000000);
+    longOneFirst.push_front(500000000);
+    expectBytes(render_memory::bytesNeeded(longOneFirst, 4, 2, false), 224000000,
+                "a long sound that is already done");
+    expectBytes(render_memory::bytesNeeded({1000000, 1000000, 1000000}, 32, 2, false),
+                72000000, "3 sounds with 32 threads");
+}
+
+// The warning names a thread count that fits, and that is the largest one.
+void testMemoryWarningSuggestsThreadsThatFit()
+{
+    const std::deque<std::uint64_t> sounds(100, 1000000);
+    auto warningFor = [&](int threads, std::uint64_t piece, std::uint64_t available) {
+        return render_memory::warning(sounds, threads, 2, false, piece, available);
+    };
+    // 32 threads need 1024 MB for these sounds (see the test above).
+    expect(warningFor(32, 0, 1024000000).empty(), "enough memory: expected no warning, got \""
+               + warningFor(32, 0, 1024000000) + "\"");
+    expect(warningFor(32, 0, 0).empty(), "unknown memory: expected no warning, got \""
+               + warningFor(32, 0, 0) + "\"");
+    expect(!warningFor(32, 1, 1024000000).empty(),
+           "the piece itself also needs memory: expected a warning, got none");
+
+    // n threads (over 10) need n * 32 MB here: 15 fit in 500 MB, 16 don't.
+    const std::string tooMany = warningFor(32, 0, 500000000);
+    expect(tooMany.find("32 threads") != std::string::npos
+               && tooMany.find("Number of Threads to 15 or less") != std::string::npos,
+           "32 threads with 500 MB: expected a suggestion of 15 threads, got \"" + tooMany + "\"");
+
+    // One thread needs 176 MB, so no thread count helps with 100 MB.
+    for (int threads : {1, 8}) {
+        const std::string noneFit = warningFor(threads, 0, 100000000);
+        expect(noneFit.find("Sample Rate") != std::string::npos
+                   && noneFit.find("Number of Threads") == std::string::npos,
+               std::to_string(threads) + " thread(s) with 100 MB: expected advice other than "
+                   "fewer threads, got \"" + noneFit + "\"");
+    }
+}
+
+// A real Score warns once when memory is short, not at all when there is
+// plenty, and mixes the same audio either way.
+void testScoreWarnsOnceWhenMemoryIsShort()
+{
+    const bool amplitudeTrackingBefore = Track::amplitudeTrackingEnabled();
+    std::string printed;
+    auto mixWith = [&printed](std::uint64_t available) {
+        std::ostringstream captured;
+        std::streambuf* const cerrBefore = std::cerr.rdbuf(captured.rdbuf());
+        Score score(4, 2, 22050);
+        score.setMemoryAvailable(available);
+        for (int k = 0; k < 40; k++) {
+            auto sound = std::make_unique<Sound>(1, static_cast<m_value_type>(220.0));
+            sound->setParam(START_TIME, static_cast<m_value_type>(k * 0.1));
+            sound->setParam(DURATION, static_cast<m_value_type>(0.1));
+            sound->setParam(LOUDNESS, -1.0);
+            score.add(sound.release());  // the Score deletes each sound once rendered
+        }
+        std::unique_ptr<MultiTrack> mixed(score.doneAddingSounds());
+        std::cerr.rdbuf(cerrBefore);
+        printed = captured.str();
+        return mixed;
+    };
+    auto warnings = [&printed] {
+        int count = 0;
+        for (size_t at = printed.find("enough free memory"); at != std::string::npos;
+             at = printed.find("enough free memory", at + 1))
+            count++;
+        return count;
+    };
+    const std::unique_ptr<MultiTrack> plenty = mixWith(1000000000000);
+    expect(warnings() == 0, "plenty of memory: expected no warning, got \"" + printed + "\"");
+    const std::unique_ptr<MultiTrack> little = mixWith(1000);
+    expect(warnings() == 1, "1000 bytes free: expected 1 warning, got "
+                                + std::to_string(warnings()));
+    expectIdenticalMix(*little, *plenty, "little memory vs plenty");
+    Track::setAmplitudeTracking(amplitudeTrackingBefore);
+}
+
+// macOS, Windows and Linux all report their free memory. Anything between
+// 10 MB and 100 TB is believable; a wrong unit would fall outside it.
+void testFreeMemoryIsKnownOnThisSystem()
+{
+    const std::uint64_t available = render_memory::bytesAvailable();
+    expect(available > 10000000 && available < 100000000000000,
+           "expected between 10 MB and 100 TB of free memory, got "
+               + std::to_string(available) + " bytes");
+}
+
+// ---------------------------------------------------------------------------
 // Ring modulation (RING_MOD_AMP = depth, RING_MOD_RATE = Hz), added in #236.
 // At depth m, a partial's amplitude is multiplied by (1 - m) + m*sin(2*pi*rate*t).
 // So a 440 Hz partial ring-modulated at 100 Hz keeps (1 - m) of its 440 Hz
@@ -1429,6 +1554,11 @@ int main()
     runTest("testALongPieceOfShortSoundsMixesExactly", testALongPieceOfShortSoundsMixesExactly, failedTests);
     runTest("testScoreMixesTheSameWayEveryTime", testScoreMixesTheSameWayEveryTime, failedTests);
     runTest("testMixDoesNotDependOnHowFastSoundsArrive", testMixDoesNotDependOnHowFastSoundsArrive, failedTests);
+    runTest("testEveryThreadHasAPlaceForItsSound", testEveryThreadHasAPlaceForItsSound, failedTests);
+    runTest("testMemoryNeededGrowsWithTheThreads", testMemoryNeededGrowsWithTheThreads, failedTests);
+    runTest("testMemoryWarningSuggestsThreadsThatFit", testMemoryWarningSuggestsThreadsThatFit, failedTests);
+    runTest("testScoreWarnsOnceWhenMemoryIsShort", testScoreWarnsOnceWhenMemoryIsShort, failedTests);
+    runTest("testFreeMemoryIsKnownOnThisSystem", testFreeMemoryIsKnownOnThisSystem, failedTests);
     runTest("testRingModulationAtDepthZeroChangesNothing", testRingModulationAtDepthZeroChangesNothing, failedTests);
     runTest("testRingModulationAtFullDepthReplacesThePitchWithSidebands", testRingModulationAtFullDepthReplacesThePitchWithSidebands, failedTests);
     runTest("testRingModulationAtHalfDepthKeepsHalfThePitch", testRingModulationAtHalfDepthKeepsHalfThePitch, failedTests);
