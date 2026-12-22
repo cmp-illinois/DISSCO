@@ -24,22 +24,36 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       REPO: repos/${{ github.repository }}
       RUN_ID: ${{ github.event.workflow_run.id }}
+      BRANCH: ${{ github.event.workflow_run.head_branch }}
+      EVENT: ${{ github.event.workflow_run.event }}
     steps:
       - name: Run the build again if its jobs only lacked a machine
         run: |
-          jobs=$(gh api "$REPO/actions/runs/$RUN_ID/attempts/1/jobs?per_page=100" \
-            --jq '.jobs[] | select(.conclusion != "success" and .conclusion != "skipped") | .id')
-          if [ -z "$jobs" ]; then
+          failed=$(gh api "$REPO/actions/runs/$RUN_ID/attempts/1/jobs?per_page=100" \
+            --jq '.jobs[] | select(.conclusion != "success" and .conclusion != "skipped")
+                  | "\(.id) \(.steps | length)"')
+          if [ -z "$failed" ]; then
             echo "No job failed."
             exit 0
           fi
-          for job in $jobs; do
+          while read -r job steps; do
             no_machine=$(gh api "$REPO/check-runs/$job/annotations" \
               --jq 'any(.[]; .message | startswith("The job was not acquired by Runner"))')
-            if [ "$no_machine" != true ]; then
+            # Test output can add annotations too, so also check that no step ran.
+            if [ "$steps" != 0 ] || [ "$no_machine" != true ]; then
               echo "Job $job failed for another reason, so the build is not run again."
               exit 0
             fi
-          done
+          done <<< "$failed"
+
+          # Things may have changed while this job was in the queue. Running an
+          # old build again would cancel the build of a newer push.
+          attempt=$(gh api "$REPO/actions/runs/$RUN_ID" --jq .run_attempt)
+          newest=$(gh api --method GET "$REPO/actions/workflows/build.yml/runs" \
+            -f branch="$BRANCH" -f event="$EVENT" -f per_page=1 --jq '.workflow_runs[0].id')
+          if [ "$attempt" != 1 ] || [ "$newest" != "$RUN_ID" ]; then
+            echo "The build was already run again, or there is a newer one."
+            exit 0
+          fi
           gh api --method POST "$REPO/actions/runs/$RUN_ID/rerun-failed-jobs"
-          echo "Running the jobs that got no machine again: $jobs"
+          echo "Running the build's unstarted jobs again."
