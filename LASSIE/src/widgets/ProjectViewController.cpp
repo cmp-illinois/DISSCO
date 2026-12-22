@@ -1184,6 +1184,7 @@ void ProjectView::showAttributes(QString eventType, int index) {
 
     mainWindow->ui->eventsScrollArea->widget()->adjustSize();
     mainWindow->ui->eventsScrollArea->updateGeometry();
+    eventAttributesView->resizeToPage();
 }
 
 void ProjectView::deleteEvent(const QString& typeStr, int index)
@@ -1362,6 +1363,7 @@ void ProjectView::insertEventCopy(const PaletteEventCopy& snapshot)
             copy.event.name = newName;
             PVCHelper::renewModifierIds(copy.event.modifiers);
             PVCHelper::renewModifierIds(copy.extra_info.modifiers);
+            PVCHelper::renewModifierIds(copy.extra_info.notation_marks);
         } else {
             copy.name = newName;
             if constexpr (std::is_same_v<Event, HEvent>)

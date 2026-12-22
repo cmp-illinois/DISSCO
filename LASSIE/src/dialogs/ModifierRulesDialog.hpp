@@ -37,12 +37,16 @@ private:
     QString contextKey(const ModifierChanceRule& rule) const;
     bool hasDuplicateContext(const ModifierChanceRule& candidate,
                              int ignoredIndex = -1) const;
+    bool neverBothTrue(const ModifierCondition& a,
+                       const ModifierCondition& b) const;
     bool hasAmbiguousContext(const ModifierChanceRule& candidate,
                              int ignoredIndex = -1) const;
     int selectedRuleIndex() const;
 
     QList<Modifier> m_earlierModifiers;
     QList<ModifierChanceRule> m_rules;
+    // True for a notation Bottom's score marks: the text says "mark".
+    bool m_marks = false;
     QTableWidget* m_table = nullptr;
     QLabel* m_explanation = nullptr;
     QPushButton* m_addButton = nullptr;

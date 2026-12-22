@@ -73,13 +73,11 @@
        <property name="spacing"><number>6</number></property>
        <item>
         <widget class="QLabel" name="defaultChanceLabel">
-         <property name="toolTip"><string>Fallback ON chance used when no conditional exception matches. This is not necessarily the final overall usage.</string></property>
          <property name="text"><string>Default ON:</string></property>
         </widget>
        </item>
        <item>
         <widget class="QDoubleSpinBox" name="defaultChanceSpin">
-         <property name="toolTip"><string>Fallback ON chance used when no conditional exception matches. The exact overall usage is shown below the list.</string></property>
          <property name="minimumSize"><size><width>90</width><height>0</height></size></property>
          <property name="decimals"><number>1</number></property>
          <property name="maximum"><double>100.000000000000000</double></property>
@@ -94,7 +92,6 @@
        <property name="spacing"><number>6</number></property>
        <item>
         <widget class="QPushButton" name="rulesButton">
-         <property name="toolTip"><string>Add exceptions for meaningful states of modifiers evaluated earlier.</string></property>
          <property name="minimumSize"><size><width>110</width><height>0</height></size></property>
          <property name="text"><string>No exceptions</string></property>
         </widget>

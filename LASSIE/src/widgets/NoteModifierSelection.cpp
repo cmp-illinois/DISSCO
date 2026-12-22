@@ -3,10 +3,12 @@
 #include <NotationMarks.hpp>
 
 #include <QCheckBox>
+#include <QComboBox>
 #include <QFont>
 #include <QGridLayout>
 #include <QLabel>
 #include <QSignalBlocker>
+#include <QStandardItemModel>
 #include <QVBoxLayout>
 
 namespace NoteModifierSelection {
@@ -22,6 +24,45 @@ QString groupTitle(dissco::notation_marks::Group group)
 constexpr int kColumns = 4;
 
 } // namespace
+
+void fillMarkChoices(QComboBox* combo)
+{
+    auto* model = new QStandardItemModel(combo);
+    bool first = true;
+    dissco::notation_marks::Group currentGroup{};
+    for (const auto& mark : dissco::notation_marks::kMarks) {
+        if (first || mark.group != currentGroup) {
+            auto* title = new QStandardItem(groupTitle(mark.group));
+            title->setFlags(Qt::NoItemFlags);
+            QFont font = combo->font();
+            font.setBold(true);
+            title->setFont(font);
+            model->appendRow(title);
+            first = false;
+            currentGroup = mark.group;
+        }
+        const QString name = QString::fromUtf8(mark.name.data(),
+                                               static_cast<qsizetype>(mark.name.size()));
+        auto* item = new QStandardItem(name);
+        item->setData(name, Qt::UserRole);
+        model->appendRow(item);
+    }
+    combo->setModel(model);
+}
+
+void setMarksInUse(QComboBox* combo, const QStringList& usedElsewhere)
+{
+    auto* model = qobject_cast<QStandardItemModel*>(combo->model());
+    if (!model)
+        return;
+    for (int row = 0; row < model->rowCount(); ++row) {
+        QStandardItem* item = model->item(row);
+        const QString name = item->data(Qt::UserRole).toString();
+        if (name.isEmpty())
+            continue;  // a group title
+        item->setEnabled(!usedElsewhere.contains(name));
+    }
+}
 
 QList<QCheckBox*> build(QVBoxLayout* layout, QWidget* parent)
 {

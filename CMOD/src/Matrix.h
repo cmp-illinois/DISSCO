@@ -80,6 +80,8 @@ class Matrix {
     vector< vector< vector<MatPoint> > > matr;
     vector<int> typeLayers;
     vector<double> typeProb;
+    // children each type should still get, by its Weight (see recomputeTypeProbs)
+    vector<double> typeOwed;
     set<int> att;
     bool sieveAligned;
     Tempo tempo;

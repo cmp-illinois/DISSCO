@@ -50,6 +50,13 @@ class Random {
     static double Rand();
 
     /**
+    *  Returns a random number in the range [0.0, 1.0) with all the digits a
+    *  double holds. Rand() has as few as 15 random bits (on Windows), too few
+    *  when one number decides many choices. Draws several numbers.
+    **/
+    static double RandPrecise();
+
+    /**
     *  Returns a random number in the range [low, high]
     **/
     static double Rand(double low, double high);

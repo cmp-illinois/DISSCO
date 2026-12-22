@@ -276,6 +276,8 @@ if(BUILD_TESTING)
 
     # Spatialization, reverb, filter and modifiers are hidden with Sound
     # Synthesis off and on note Bottoms ("n..."), and their values are kept.
+    # (With Score on, a note Bottom's Modifiers area lists score marks
+    # instead; LASSIE.NotationMarks checks that.)
     target_sources(LASSIE PRIVATE
         tests/SoundOnlyFieldsTest.cpp
         tests/SoundOnlyFieldsTest.hpp
@@ -289,7 +291,8 @@ if(BUILD_TESTING)
     )
 
     # The Note page offers exactly the score marks CMOD prints, and keeps
-    # what is checked.
+    # what is checked. A notation Bottom's score mark list shows with Score
+    # on, offers each mark once, and is saved apart from sound modifiers.
     target_sources(LASSIE PRIVATE
         tests/NotationMarksTest.cpp
         tests/NotationMarksTest.hpp

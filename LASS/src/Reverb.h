@@ -214,6 +214,24 @@ class Reverb
   float getDecay(void);
 
   /**
+   * Whether an echo with this comb gain and low-pass gain gets quieter each
+   * time it comes back. If not, the reverb never dies out and getDecay() is
+   * not a usable length.
+   **/
+  static bool echoFadesOut(float combGain, float lpGain);
+
+  /**
+   * Whether all six echoes fade out (see echoFadesOut).
+   **/
+  bool echoesFadeOut() const { return echoesFade; }
+
+  /**
+   * Whether the all-pass filter's own echo fades out. It does for every gain
+   * from 0 to 1; from about 1.32 on it grows instead.
+   **/
+  bool allPassFadesOut() const { return allPassFades; }
+
+  /**
    * This returns a pointer to the envelope used for reverb.  This is needed
    * because partial.cpp requires it.
   **/
@@ -234,6 +252,8 @@ class Reverb
   LPCombFilter *lpcfilter[REVERB_NUM_COMB_FILTERS];
   AllPassFilter *apfilter;
   float decay_duration;
+  bool echoesFade = true;
+  bool allPassFades = true;
   Envelope *percentReverb;
 };
 

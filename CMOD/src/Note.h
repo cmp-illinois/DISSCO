@@ -71,13 +71,27 @@ struct NoteType {
 class Note {
   friend class Section;
 
+  public:
+    /**
+     * A score mark on a note: a name from dissco::notation_marks::kMarks.
+     * row is its row (from 0) in the Bottom's list of marks by chance, or
+     * kChecked when the user checked it on the Note object.
+     */
+    struct ScoreMark {
+      std::string name;
+      int row;
+    };
+    static constexpr int kChecked = -1;
+
+  private:
     /**
      * A pitch within a notated chord.
      *
      * Modifiers belong to the individual pitch event, not to the chord that
      * Section may create while laying out simultaneous or overlapping notes.
      * attack_edu records the event's original attack so tied continuation
-     * segments do not repeat its modifiers. tied is true when the pitch
+     * segments do not repeat the modifiers of its start; those of its end
+     * (staccato, fermata) are on its last value. tied is true when the pitch
      * sounds on into the next segment, so its last value here is tied: each
      * pitch keeps its own ties, as the pitches of a chord need not start or
      * end together. pitch_num (semitones, C0 = 0) places a tie written on
@@ -86,7 +100,7 @@ class Note {
     struct ChordTone {
       std::string pitch;
       int pitch_num;
-      std::vector<std::string> modifiers;
+      std::vector<ScoreMark> modifiers;
       int attack_edu;
       bool tied;
     };
@@ -120,8 +134,8 @@ class Note {
     //Dynamic marking (i.e. "ff")
     std::string loudnessMark;
 
-    // Validated LilyPond modifier commands for this individual event.
-    std::vector<std::string> modifiers;
+    // The score marks of this individual event.
+    std::vector<ScoreMark> modifiers;
 
     // Individual pitch events retained when Section groups them as a chord.
     std::vector<ChordTone> chord_tones;
@@ -145,9 +159,9 @@ class Note {
     bool first_notation_fragment;
 
     // Where the pitch (or chord) of the last value written to type_out
-    // starts, and whether it was written with its modifiers
+    // starts, and whether it is the note's first value
     size_t last_pitch_pos;
-    bool last_pitch_modifiers;
+    bool last_pitch_is_first;
 
     void prepareForInsertion();
     void mergePitches(const Note& other, bool prepend_other = false,
@@ -155,8 +169,17 @@ class Note {
     void tieAllPitches();
     void beginNotation();
     void writeNextPitch();
-    void writeEndTie();
-    std::string renderPitch(bool include_modifiers, bool include_ties) const;
+    // Completes the last value written: the ties of the pitches that sound
+    // on, and the marks that belong to the end of those that do not
+    void writeEnd();
+    // The marks printed on one value: those of the pitches attacked on it if
+    // it is the note's first value, those of the pitches ending on it if it
+    // is the last. Each prints once per chord, and a drawn mark is left out
+    // where it contradicts a checked one or one from a higher row
+    std::vector<std::string> marksOnValue(bool first_value, bool last_value) const;
+    bool markIsOnValue(const ChordTone& tone, const ScoreMark& mark,
+                       bool first_value, bool last_value) const;
+    std::string renderPitch(bool first_value, bool last_value) const;
     void rebuildPitchOutput();
     void adjustStartTime(int new_start_time);
     void shiftEDUs(int offset);
@@ -233,12 +256,19 @@ class Note {
     void setLoudnessSones(float sones);
 
     /**
-     *  Attaches score marks (accent, staccato, trill, fermata, ...) to the
-     *  note. Names that are not in dissco::notation_marks::kMarks are left
-     *  out, with one warning per name.
-     *  \param modNames LilyPond mark names to attach to this note
+     *  Sets the note's score marks (accent, staccato, trill, fermata, ...).
+     *  A name listed twice prints once. Names that are not in
+     *  dissco::notation_marks::kMarks are left out, with one warning per
+     *  name. The checked marks all stay; a drawn mark that contradicts one
+     *  of them is left out.
+     *  \param checked LilyPond names of the marks checked on the Note object
+     *  \param drawn the marks the Bottom drew by chance
      **/
-    void setModifiers(std::vector<std::string> modNames);
+    void setModifiers(const std::vector<std::string>& checked,
+                      const std::vector<ScoreMark>& drawn);
+
+    /** The note's score marks, e.g. "accent, staccato", or "none". */
+    std::string markNames() const;
     /**
      * Set or get the staff number of this Note.
     **/
