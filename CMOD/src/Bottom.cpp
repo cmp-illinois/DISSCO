@@ -2053,19 +2053,14 @@ vector<string> Bottom::selectUsage(ModifierUsageRuntime& runtime,
 //-----------------------------------------------------------------------------/
 
 int Bottom::getCurrPartialNum() {
-  if (name.substr(0, 1) == "n") {
-    throw CmodError(CmodError::Kind::Project,
-                    "CURRENT_PARTIAL_NUM can't be used in a note Bottom: notes have no partials.",
-                    "Bottom '" + name + "'",
-                    "Use CURRENT_PARTIAL_NUM only in a sound Bottom ('s...'), or replace it with a number.");
-  }
+  requirePartials();
   return currPartialNum;
 }
 
 //-----------------------------------------------------------------------------/
 
-vector<string> Bottom::drawNotationMarks() {
-  vector<string> drawn;
+vector<Note::ScoreMark> Bottom::drawNotationMarks() {
+  vector<Note::ScoreMark> drawn;
   if (!notationMarkRuntime) {
     return drawn;
   }
@@ -2078,7 +2073,8 @@ vector<string> Bottom::drawNotationMarks() {
     const auto& ids = notationMarkRuntime->modifierIds;
     const auto found = std::find(ids.begin(), ids.end(), id);
     if (found != ids.end()) {
-      drawn.push_back(notationMarkNames[found - ids.begin()]);
+      const auto row = found - ids.begin();
+      drawn.push_back({notationMarkNames[row], static_cast<int>(row)});
     }
   }
   return drawn;

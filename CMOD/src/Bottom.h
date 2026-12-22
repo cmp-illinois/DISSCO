@@ -181,9 +181,7 @@ class Bottom : public Event {
 
 
     /**
-     *  Returns the number of current partial -- overrides Event. A note
-     *  Bottom ("n...") has no partials, so CURRENT_PARTIAL_NUM there is a
-     *  project error.
+     *  Returns the number of current partial -- overrides Event.
      **/
     int getCurrPartialNum();
 
@@ -519,7 +517,7 @@ class Bottom : public Event {
     /** Reads a note Bottom's <NotationMarks> table. */
     void initializeNotationMarks(pugi::xml_node notationMarksElement);
     /** The marks the table turns ON for the current note, in table order. */
-    vector<string> drawNotationMarks();
+    vector<Note::ScoreMark> drawNotationMarks();
     void applyModifierUsage(Sound *s, int numPartials);
 
     /**

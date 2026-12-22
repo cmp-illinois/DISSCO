@@ -7,6 +7,7 @@
 #include <QDialogButtonBox>
 #include <QDoubleSpinBox>
 #include <QFormLayout>
+#include <QHash>
 #include <QHeaderView>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -18,6 +19,8 @@
 #include <QStringList>
 #include <QTableWidget>
 #include <QVBoxLayout>
+
+#include <algorithm>
 
 namespace {
 
@@ -41,7 +44,6 @@ public:
                    bool marks,
                    QWidget* parent)
         : QDialog(parent),
-          m_earlierModifiers(earlierModifiers),
           m_marks(marks)
     {
         setWindowTitle(existing
@@ -66,27 +68,40 @@ public:
         // buttons below it stay on the screen.
         auto* conditions = new QWidget;
         auto* conditionForm = new QFormLayout(conditions);
-        for (int index = 0; index < earlierModifiers.size(); ++index) {
-            const Modifier& modifier = earlierModifiers[index];
+        QList<ModifierCondition> unmatched =
+            existing ? existing->conditions : QList<ModifierCondition>{};
+        const auto addState = [&](const QString& label, QString modifierId) {
             auto* state = new QComboBox(this);
             state->addItem(tr("Any"));
             state->addItem(tr("ON"), true);
             state->addItem(tr("OFF"), false);
-
-            if (existing) {
-                for (const ModifierCondition& condition : existing->conditions) {
-                    if (condition.modifier_id == modifier.instance_id) {
-                        if (!condition.unreadable_state)
-                            state->setCurrentIndex(condition.required_on ? 1 : 2);
-                        break;
-                    }
+            for (qsizetype i = 0; i < unmatched.size(); ++i) {
+                if (unmatched[i].modifier_id != modifierId)
+                    continue;
+                const ModifierCondition condition = unmatched.takeAt(i);
+                if (condition.unreadable_state) {
+                    // Stays as written unless the user chooses another state
+                    state->addItem(tr("\"%1\" (not ON or OFF)")
+                                       .arg(*condition.unreadable_state));
+                    state->setCurrentIndex(3);
+                } else {
+                    state->setCurrentIndex(condition.required_on ? 1 : 2);
                 }
+                m_existing[state] = condition;
+                break;
             }
-
-            conditionForm->addRow(
-                modifierLabel(modifier, index + 1) + QStringLiteral(":"), state);
+            conditionForm->addRow(label + QLatin1Char(':'), state);
             m_stateCombos.append(state);
-        }
+            m_modifierIds.append(modifierId);
+        };
+        for (int index = 0; index < earlierModifiers.size(); ++index)
+            addState(modifierLabel(earlierModifiers[index], index + 1),
+                     earlierModifiers[index].instance_id);
+        // Conditions on a row that is not there (a file written by hand):
+        // leaving them out would make the exception apply more often
+        while (!unmatched.isEmpty())
+            addState(marks ? tr("Missing mark") : tr("Missing modifier"),
+                     unmatched.first().modifier_id);
         auto* scroll = new QScrollArea(this);
         scroll->setFrameShape(QFrame::NoFrame);
         scroll->setWidgetResizable(true);
@@ -136,14 +151,16 @@ public:
         rule.on_chance = m_uneditedChance.isEmpty()
             ? normalizedChance(m_chanceSpin->value())
             : m_uneditedChance;
-        for (int index = 0; index < m_earlierModifiers.size(); ++index) {
-            if (m_stateCombos[index]->currentIndex() == 0)
+        for (int index = 0; index < m_stateCombos.size(); ++index) {
+            const QComboBox* state = m_stateCombos[index];
+            if (state->currentIndex() == 0)
                 continue;
             ModifierCondition condition;
-            condition.modifier_id =
-                m_earlierModifiers[index].instance_id;
-            condition.required_on =
-                m_stateCombos[index]->currentData().toBool();
+            condition.modifier_id = m_modifierIds[index];
+            if (state->currentIndex() == 3)
+                condition = m_existing[state];
+            else
+                condition.required_on = state->currentData().toBool();
             rule.conditions.append(condition);
         }
         return rule;
@@ -165,9 +182,12 @@ protected:
     }
 
 private:
-    QList<Modifier> m_earlierModifiers;
     bool m_marks = false;
+    // One box per condition the exception can have, and the ID of the
+    // modifier it is about.
     QList<QComboBox*> m_stateCombos;
+    QStringList m_modifierIds;
+    QHash<const QComboBox*, ModifierCondition> m_existing;
     QDoubleSpinBox* m_chanceSpin = nullptr;
     // The exception's chance as it was opened; empty once it is edited.
     QString m_uneditedChance;
@@ -436,6 +456,23 @@ bool ModifierRulesDialog::hasDuplicateContext(
     return false;
 }
 
+// Both conditions need a mark ON, and those two marks contradict each other.
+bool ModifierRulesDialog::neverBothTrue(const ModifierCondition& a,
+                                        const ModifierCondition& b) const
+{
+    const auto modifier = [this](const ModifierCondition& condition) {
+        return std::find_if(m_earlierModifiers.cbegin(), m_earlierModifiers.cend(),
+                            [&condition](const Modifier& earlier) {
+                                return earlier.instance_id == condition.modifier_id;
+                            });
+    };
+    const auto first = modifier(a);
+    const auto second = modifier(b);
+    return a.required_on && b.required_on
+        && first != m_earlierModifiers.cend() && second != m_earlierModifiers.cend()
+        && marksContradict(*first, *second);
+}
+
 bool ModifierRulesDialog::hasAmbiguousContext(
     const ModifierChanceRule& candidate,
     int ignoredIndex) const
@@ -452,10 +489,12 @@ bool ModifierRulesDialog::hasAmbiguousContext(
              : candidate.conditions) {
             for (const ModifierCondition& existingCondition
                  : m_rules[index].conditions) {
-                if (candidateCondition.modifier_id
+                const bool oppositeStates = candidateCondition.modifier_id
                         == existingCondition.modifier_id
                     && candidateCondition.required_on
-                        != existingCondition.required_on) {
+                        != existingCondition.required_on;
+                if (oppositeStates
+                    || neverBothTrue(candidateCondition, existingCondition)) {
                     canOverlap = false;
                     break;
                 }

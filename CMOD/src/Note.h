@@ -71,16 +71,19 @@ struct NoteType {
 class Note {
   friend class Section;
 
+  public:
     /**
      * A score mark on a note: a name from dissco::notation_marks::kMarks.
-     * drawn is true when it came from the Bottom's marks by chance, false
-     * when the user checked it on the Note object.
+     * row is its row (from 0) in the Bottom's list of marks by chance, or
+     * kChecked when the user checked it on the Note object.
      */
     struct ScoreMark {
       std::string name;
-      bool drawn;
+      int row;
     };
+    static constexpr int kChecked = -1;
 
+  private:
     /**
      * A pitch within a notated chord.
      *
@@ -172,7 +175,7 @@ class Note {
     // The marks printed on one value: those of the pitches attacked on it if
     // it is the note's first value, those of the pitches ending on it if it
     // is the last. Each prints once per chord, and a drawn mark is left out
-    // where it contradicts another one
+    // where it contradicts a checked one or one from a higher row
     std::vector<std::string> marksOnValue(bool first_value, bool last_value) const;
     bool markIsOnValue(const ChordTone& tone, const ScoreMark& mark,
                        bool first_value, bool last_value) const;
@@ -259,10 +262,10 @@ class Note {
      *  name. The checked marks all stay; a drawn mark that contradicts one
      *  of them is left out.
      *  \param checked LilyPond names of the marks checked on the Note object
-     *  \param drawn names of the marks the Bottom drew by chance
+     *  \param drawn the marks the Bottom drew by chance
      **/
     void setModifiers(const std::vector<std::string>& checked,
-                      const std::vector<std::string>& drawn);
+                      const std::vector<ScoreMark>& drawn);
 
     /** The note's score marks, e.g. "accent, staccato", or "none". */
     std::string markNames() const;

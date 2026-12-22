@@ -1124,6 +1124,18 @@ Event::~Event() {
 //----------------------------------------------------------------------------//
 //Checked
 
+void Event::requirePartials() const {
+  if (type == eventBottom && name.substr(0, 1) == "n") {
+    throw CmodError(CmodError::Kind::Project,
+                    "CURRENT_PARTIAL_NUM can't be used in a note Bottom: notes have no partials.",
+                    "Bottom '" + name + "'",
+                    "Use CURRENT_PARTIAL_NUM only in a sound Bottom ('s...'), or replace it with a number.");
+  }
+}
+
+
+//----------------------------------------------------------------------------//
+
 void Event::tryToRestart(void) {
 
   // Retry random placements, but never change the requested child count.
@@ -1146,6 +1158,9 @@ void Event::tryToRestart(void) {
   //Start over by clearing the event arrays and resetting the for-loop index.
 	// NOTE: SHOULD BE -1
   currChildNum = -1;
+  // The first child has no child before it, whatever the failed try placed
+  previousChildEndTime = 0;
+  childType = 0;
   for (unsigned i = 0; i < temporaryChildEvents.size(); i++)
     delete temporaryChildEvents[i];
   temporaryChildEvents.clear();

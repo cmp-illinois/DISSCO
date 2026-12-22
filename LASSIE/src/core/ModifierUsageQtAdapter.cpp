@@ -132,7 +132,11 @@ void validateNotationMark(const QList<Modifier>& marks, int index,
                           QStringList& diagnostics)
 {
     const QString& name = marks[index].notation_mark;
-    if (!dissco::notation_marks::isPrintable(utf8(name))) {
+    if (name.isEmpty()) {
+        diagnostics.append(
+            QObject::tr("Row %1 has no score mark. Choose one.")
+                .arg(index + 1));
+    } else if (!dissco::notation_marks::isPrintable(utf8(name))) {
         diagnostics.append(
             QObject::tr("Row %1 (%2) is not a score mark DISSCO can print.")
                 .arg(index + 1)
@@ -162,13 +166,17 @@ void validateNotationMark(const QList<Modifier>& marks, int index,
 
 } // namespace
 
+bool marksContradict(const Modifier& a, const Modifier& b)
+{
+    return dissco::notation_marks::conflict(utf8(a.notation_mark),
+                                            utf8(b.notation_mark));
+}
+
 QList<int> earlierContradictingMarks(const QList<Modifier>& marks, int row)
 {
     QList<int> rows;
-    const std::string name = utf8(marks[row].notation_mark);
     for (int earlier = 0; earlier < row; ++earlier) {
-        if (dissco::notation_marks::conflict(
-                utf8(marks[earlier].notation_mark), name))
+        if (marksContradict(marks[earlier], marks[row]))
             rows.append(earlier);
     }
     return rows;
@@ -176,7 +184,8 @@ QList<int> earlierContradictingMarks(const QList<Modifier>& marks, int row)
 
 ModifierUsageAnalysis analyzeModifierUsage(
     const QList<Modifier>& modifiers,
-    ModifierSamplingScope scope)
+    ModifierSamplingScope scope,
+    bool notationMarks)
 {
     using namespace dissco::modifier_usage;
 
@@ -192,12 +201,12 @@ ModifierUsageAnalysis analyzeModifierUsage(
          modifierIndex < modifiers.size();
          ++modifierIndex) {
         const Modifier& modifier = modifiers[modifierIndex];
-        if (modifier.notation_mark.isEmpty()) {
-            validateEffectParameters(
-                modifier, modifierIndex + 1, analysis.diagnostics);
-        } else {
+        if (notationMarks) {
             validateNotationMark(modifiers, modifierIndex,
                                  analysis.diagnostics);
+        } else {
+            validateEffectParameters(
+                modifier, modifierIndex + 1, analysis.diagnostics);
         }
         Entry entry;
         entry.id = utf8(modifier.instance_id);

@@ -365,7 +365,18 @@ protected:
     /**
     *  Returns the number of current partial -- will call to bottom in most cases
     **/
-    virtual int getCurrPartialNum() {return 0;};
+    virtual int getCurrPartialNum() {
+      // While a Bottom is being constructed (its Number of Children), calls
+      // still come here
+      requirePartials();
+      return 0;
+    }
+
+    /**
+    *  Stops with a project error in a note Bottom ("n..."): notes have no
+    *  partials, so CURRENT_PARTIAL_NUM has no value there.
+    **/
+    void requirePartials() const;
 
     /**
     *  Return this events duration in EDU

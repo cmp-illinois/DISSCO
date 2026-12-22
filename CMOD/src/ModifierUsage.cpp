@@ -66,9 +66,29 @@ double resolvedProbability(const std::vector<CompiledEntry>& entries,
                             : entry.defaultOnChance;
 }
 
-bool rulesCanOverlap(const CompiledRule& lhs, const CompiledRule& rhs)
+// Whether the two modifiers are never ON together.
+bool neverTogether(const std::vector<CompiledEntry>& entries,
+                   std::size_t a, std::size_t b)
+{
+    const auto& excluded = entries[std::max(a, b)].neverWith;
+    return std::find(excluded.begin(), excluded.end(), std::min(a, b))
+        != excluded.end();
+}
+
+// entries holds at least every modifier the rules depend on.
+bool rulesCanOverlap(const CompiledRule& lhs, const CompiledRule& rhs,
+                     const std::vector<CompiledEntry>& entries)
 {
     for (const CompiledPredicate& leftPredicate : lhs.when) {
+        const bool excluded = leftPredicate.requiredOn && std::any_of(
+            rhs.when.begin(), rhs.when.end(),
+            [&](const CompiledPredicate& candidate) {
+                return candidate.requiredOn
+                    && neverTogether(entries, leftPredicate.modifierIndex,
+                                     candidate.modifierIndex);
+            });
+        if (excluded)
+            return false;
         const auto right = std::find_if(
             rhs.when.begin(), rhs.when.end(),
             [&leftPredicate](const CompiledPredicate& candidate) {
@@ -412,7 +432,7 @@ CompileResult compile(Config config, CompileOptions options)
                 const CompiledRule& lhs = compiledEntry.rules[left];
                 const CompiledRule& rhs = compiledEntry.rules[right];
                 if (lhs.when.size() == rhs.when.size()
-                    && rulesCanOverlap(lhs, rhs)) {
+                    && rulesCanOverlap(lhs, rhs, compiledEntries)) {
                     addDiagnostic(
                         result.diagnostics,
                         DiagnosticCode::AmbiguousRules,

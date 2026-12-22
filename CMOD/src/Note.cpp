@@ -231,7 +231,7 @@ string Note::markNames() const {
 
 //----------------------------------------------------------------------------//
 
-void Note::setModifiers(const vector<string>& checked, const vector<string>& drawn) {
+void Note::setModifiers(const vector<string>& checked, const vector<ScoreMark>& drawn) {
   modifiers.clear();
   for (const string& name : checked) {
     if (dissco::notation_marks::isPrintable(name)) {
@@ -239,7 +239,7 @@ void Note::setModifiers(const vector<string>& checked, const vector<string>& dra
           modifiers.begin(), modifiers.end(),
           [&name](const ScoreMark& mark) { return mark.name == name; });
       if (!listed)
-        modifiers.push_back({name, false});
+        modifiers.push_back({name, kChecked});
       continue;
     }
     // "null" was a LASSIE checkbox meaning "no mark". Anything else (+8va,
@@ -254,14 +254,15 @@ void Note::setModifiers(const vector<string>& checked, const vector<string>& dra
 
   // Drawn marks never contradict each other (Bottom::initializeNotationMarks)
   const size_t checked_count = modifiers.size();
-  for (const string& name : drawn) {
+  for (const ScoreMark& mark : drawn) {
     const bool left_out = std::any_of(
         modifiers.begin(), modifiers.begin() + checked_count,
-        [&name](const ScoreMark& mark) {
-          return mark.name == name || dissco::notation_marks::conflict(mark.name, name);
+        [&mark](const ScoreMark& checked_mark) {
+          return checked_mark.name == mark.name ||
+                 dissco::notation_marks::conflict(checked_mark.name, mark.name);
         });
     if (!left_out)
-      modifiers.push_back({name, true});
+      modifiers.push_back(mark);
   }
 
   if (chord_tones.size() == 1) {
@@ -345,23 +346,27 @@ bool Note::markIsOnValue(const ChordTone& tone, const ScoreMark& mark,
 }
 
 vector<string> Note::marksOnValue(bool first_value, bool last_value) const {
-  vector<string> marks;
-  // Checked marks first: they all stay
-  for (const bool drawn : {false, true}) {
-    for (const ChordTone& tone : chord_tones) {
-      for (const ScoreMark& mark : tone.modifiers) {
-        if (mark.drawn != drawn || !markIsOnValue(tone, mark, first_value, last_value)) {
-          continue;
-        }
-        const bool left_out = std::any_of(
-            marks.begin(), marks.end(), [&mark](const string& other) {
-              return other == mark.name ||
-                     (mark.drawn && dissco::notation_marks::conflict(other, mark.name));
-            });
-        if (!left_out) {
-          marks.push_back(mark.name);
-        }
+  vector<ScoreMark> candidates;
+  for (const ChordTone& tone : chord_tones) {
+    for (const ScoreMark& mark : tone.modifiers) {
+      if (markIsOnValue(tone, mark, first_value, last_value)) {
+        candidates.push_back(mark);
       }
+    }
+  }
+  // Checked marks first, then the drawn ones from the top of the list down
+  std::stable_sort(candidates.begin(), candidates.end(),
+                   [](const ScoreMark& a, const ScoreMark& b) { return a.row < b.row; });
+
+  vector<string> marks;
+  for (const ScoreMark& mark : candidates) {
+    const bool left_out = std::any_of(
+        marks.begin(), marks.end(), [&mark](const string& other) {
+          return other == mark.name ||
+                 (mark.row != kChecked && dissco::notation_marks::conflict(other, mark.name));
+        });
+    if (!left_out) {
+      marks.push_back(mark.name);
     }
   }
   return marks;

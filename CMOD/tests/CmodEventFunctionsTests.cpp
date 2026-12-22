@@ -1436,6 +1436,24 @@ void testMarksOnChords()
            "the upper pitch ends one beat later: got " + overlapping);
 }
 
+// In one chord the list decides too, not the order of the pitches: the first
+// pitch draws only marcato (row 2), the second also accent (row 1).
+void testChordKeepsTheHigherRow()
+{
+    EventSpec top;
+    top.layers = {{{"n1", 4}}};
+    EventSpec bottom = noteBottom("n1");
+    bottom.children = "2";
+    bottom.frequency = "440 * (1 + " + childNum + ")";
+    bottom.notationMarks = marksXml(
+        "per-note", {markXml("accent", fun("EnvLib", {{"Env", "2"}, {"Scale", childNum}})),
+                     markXml("marcato", "1")});
+    const std::string values = valuesIn(
+        composeScore(projectXml({top, bottom}, 1, "0", noteXml("no0"), true)).score);
+    expect(values == "<a' a''\\accent>4",
+           "accent is listed above marcato, so the chord keeps it: got " + values);
+}
+
 // Without a mark table (or with an empty one) a Bottom draws no random
 // numbers for marks, so a project written before mark tables existed gives
 // the same score. Random pitches make any extra draw visible.
@@ -1502,6 +1520,12 @@ void testMarkTableErrors()
             {markXml("accent",
                      fun("EnvLib", {{"Env", "2"}, {"Scale", fun("CURRENT_PARTIAL_NUM")}}))})),
         "CURRENT_PARTIAL_NUM can't be used in a note Bottom", "CURRENT_PARTIAL_NUM for a note");
+    // The number of children is read while the event is being made.
+    EventSpec counting = noteBottom("n1");
+    counting.children = fun("CURRENT_PARTIAL_NUM");
+    expectCmodError(projectXml({topOfNoteBottoms("1"), counting}, 1, "0", noteXml("no0"), true),
+                    "CURRENT_PARTIAL_NUM can't be used in a note Bottom",
+                    "CURRENT_PARTIAL_NUM as a note Bottom's number of children");
 
     // A sound Bottom keeps a mark table it was given as a note Bottom, but
     // doesn't use it.
@@ -1579,6 +1603,7 @@ int main(int argc, char** argv)
     runTest("marks checked on the Note object stay", testCheckedMarksStay, failedTests);
     runTest("marks on tied notes", testMarksOnTiedNotes, failedTests);
     runTest("marks on chords", testMarksOnChords, failedTests);
+    runTest("a chord keeps the higher row's mark", testChordKeepsTheHigherRow, failedTests);
     runTest("mark table with all 39 marks", testMarkTableLongList, failedTests);
     runTest("mark table with Note object marks", testMarkTableMergesNoteObjectMarks,
             failedTests);

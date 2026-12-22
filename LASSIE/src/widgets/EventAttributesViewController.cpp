@@ -1451,7 +1451,8 @@ void EventAttributesViewController::updateModifierNotice()
 
         const ModifierSamplingScope* scope = currentSamplingScope();
         analysis = analyzeModifierUsage(
-            *modifiers, scope ? *scope : ModifierSamplingScope::PerSound);
+            *modifiers, scope ? *scope : ModifierSamplingScope::PerSound,
+            m_rowsShowNotationMarks);
         if (unreadableScope)
             notices << tr("Choose a sampling scope.");
         else if (!analysis.isValid())

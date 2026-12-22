@@ -697,7 +697,8 @@ void testEnvelopesChooseStartsAndDurations()
 // When children don't fit
 
 // Four children only fit if none gets the long duration. cmod must start over
-// when one does, and keep nothing from the failed try.
+// when one does, and keep nothing from the failed try: the weight is read
+// again for a new first child, which has no child before it.
 void testRetriesUntilTheChildrenFit()
 {
     DiscreteSpec spec;
@@ -706,6 +707,7 @@ void testRetriesUntilTheChildrenFit()
     spec.lengthEDU = 240;
     spec.attacks = sieve(every(60, 4));
     spec.durations = sieve({60, 120}, {9, 1});
+    spec.layers[0][0].weight = "1 - <Fun><Name>PREVIOUS_CHILD_END_TIME</Name></Fun>";
     for (const bool bottom : {false, true}) {
         const std::string what = bottom ? "sounds" : "events";
         spec.bottom = bottom;

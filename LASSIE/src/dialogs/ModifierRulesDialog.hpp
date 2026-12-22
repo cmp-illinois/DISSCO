@@ -37,6 +37,8 @@ private:
     QString contextKey(const ModifierChanceRule& rule) const;
     bool hasDuplicateContext(const ModifierChanceRule& candidate,
                              int ignoredIndex = -1) const;
+    bool neverBothTrue(const ModifierCondition& a,
+                       const ModifierCondition& b) const;
     bool hasAmbiguousContext(const ModifierChanceRule& candidate,
                              int ignoredIndex = -1) const;
     int selectedRuleIndex() const;

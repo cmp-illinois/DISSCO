@@ -23,6 +23,7 @@
 #include <QGridLayout>
 #include <QKeyEvent>
 #include <QLabel>
+#include <QMessageBox>
 #include <QPushButton>
 #include <QScrollArea>
 #include <QStandardItemModel>
@@ -189,6 +190,25 @@ bool runExceptionChanceTest()
         check(quarter.conditions.value(0).required_on && quarter.on_chance == "0.25",
               "Typing 25 in a " + kind + " exception must store 0.25, has: "
                   + quarter.on_chance);
+
+        // Conditions LASSIE can't use (a file written by hand) stay when only
+        // the chance is edited; without them the exception would apply more
+        // often.
+        target.rules[0].conditions << ModifierCondition{"second", true, QString("of")}
+                                   << ModifierCondition{"gone", false};
+        Modifier second = earlier;
+        second.instance_id = "second";
+        ModifierRulesDialog unusable(target, {earlier, second});
+        unusable.show();
+        unusable.findChild<QTableWidget*>()->selectRow(0);
+        clickAndUse<QDialog>(buttonNamed(&unusable, "Edit"), [&](QDialog* editor) {
+            typeInto(editor->findChild<QDoubleSpinBox*>(), "25");
+            editor->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Ok)->click();
+        });
+        const ModifierChanceRule kept = unusable.resultRules().value(0);
+        check(kept.on_chance == "0.25" && kept.conditions == target.rules[0].conditions,
+              "Editing the chance of a " + kind + " exception must keep the conditions "
+              "LASSIE can't use, kept: " + QString::number(kept.conditions.size()) + " of 3");
     }
     return passed;
 }
@@ -235,7 +255,7 @@ bool runMarkWithoutChanceTest(MainWindow& window, const QString& directory)
                       .arg(when, mark.notation_mark, mark.default_on_chance));
         }
         const QStringList problems =
-            analyzeModifierUsage(info.notation_marks, info.notation_mark_sampling_scope)
+            analyzeModifierUsage(info.notation_marks, info.notation_mark_sampling_scope, true)
                 .diagnostics;
         check(problems.value(0) == "Row 4 (trill) has no valid Default ON chance. "
                                    "Enter a chance from 0% to 100%.",
@@ -434,6 +454,36 @@ bool runContradictingMarksTest(MainWindow& window, const QString& directory)
               "The first mark in the list stays, shows: " + texts.join(" / "));
         window.resize(size);
     }
+
+    // "accent is ON" and "marcato is ON" are never both true, so tenuto can
+    // have an exception for each; "accent" and "staccato" can both be ON.
+    for (const bool contradicts : {true, false}) {
+        setMarks({"accent", contradicts ? "marcato" : "staccato", "tenuto"});
+        Modifier target = marks.takeLast();
+        for (const Modifier& earlier : marks) {
+            ModifierChanceRule rule;
+            rule.on_chance = "0.2";
+            rule.conditions << ModifierCondition{earlier.instance_id, true};
+            target.rules << rule;
+        }
+        ModifierRulesDialog dialog(target, marks);
+        dialog.show();
+        QTimer::singleShot(0, &dialog, []() {
+            if (auto* warning = qobject_cast<QMessageBox*>(QApplication::activeModalWidget()))
+                warning->reject();
+        });
+        dialog.findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Ok)->click();
+        check((dialog.result() == QDialog::Accepted) == contradicts,
+              QString("Exceptions for accent ON and for %1 ON must be %2")
+                  .arg(marks[1].notation_mark, contradicts ? "accepted" : "refused"));
+    }
+
+    // A row without a mark is named as such, not as a sound modifier.
+    setMarks({""});
+    const QStringList problems =
+        analyzeModifierUsage(marks, ModifierSamplingScope::PerSound, true).diagnostics;
+    check(problems == QStringList({"Row 1 has no score mark. Choose one."}),
+          "A row without a mark must say so, says: " + problems.join(" / "));
 
     for (const bool contradicts : {true, false}) {
         setMarks({contradicts ? "marcato" : "staccato", "accent"});

@@ -27,10 +27,16 @@ struct ModifierUsageAnalysis {
  * Runtime sampling stays in the shared, Qt-free ModifierUsage module. This
  * adapter is deliberately narrow so the editor preview cannot acquire its own
  * subtly different probability semantics.
+ *
+ * notationMarks says whether the list is a notation Bottom's score marks.
  */
 ModifierUsageAnalysis analyzeModifierUsage(
     const QList<Modifier>& modifiers,
-    ModifierSamplingScope scope);
+    ModifierSamplingScope scope,
+    bool notationMarks);
+
+/** Whether the two score marks contradict each other (accent and marcato). */
+bool marksContradict(const Modifier& a, const Modifier& b);
 
 /**
  * Of a score mark list, the rows before `row` whose mark contradicts that

@@ -388,6 +388,20 @@ void testNeverWith()
                == std::vector<ModifierId>{"A"},
            "neverWith must also hold with chances from envelopes");
 
+    // "A is ON" and "B is ON" can never both match, so two exceptions with
+    // these conditions don't overlap; "A is ON" and "D is ON" can.
+    const auto twoRules = [&config](const char* second) {
+        Config rules = config;
+        rules.orderedModifiers.push_back(
+            Entry{"E", 0.0, {Rule{{Predicate{"A", true}}, 0.2},
+                             Rule{{Predicate{second, true}}, 0.8}}});
+        return rules;
+    };
+    expect(compile(twoRules("B")).program.has_value(),
+           "exceptions for A ON and for B ON must be allowed");
+    expectInvalid(twoRules("D"), DiagnosticCode::AmbiguousRules,
+                  "exceptions for A ON and for D ON");
+
     Config missing = config;
     missing.orderedModifiers[1].neverWith = {"X"};
     expectInvalid(missing, DiagnosticCode::MissingReference, "neverWith an unknown entry");
