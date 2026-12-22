@@ -36,7 +36,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "MultiTrack.h"
 #include "LowPassFilter.h"
 #include "Filter.h"
-#include "XmlReader.h"
 
 //----------------------------------------------------------------------------//
 
@@ -128,42 +127,6 @@ public:
 	 * as deleting the filter and creating a new one.
 	 **/
 	void reset(void);
-
-	/**
-	 *	\deprecated
-         *   This outputs an XML representation of the object to STDOUT
-        **/
-	void xml_print( ofstream& xmlOutput );
-
-	/**
-	 * This constructor is used when recreating the object from an XML
-	 * file when you don't know all the parameters until you've read
-	 * them in.  Don't use this constructor unless you intend to use
-	 * the proper calls to set the gain, delay, and lpf.
-	 **/
-	LPCombFilter();
-
-	/**
-	* This sets the gain.
-	* \param new_g The gain
-	**/
-	void set_g(float new_g);
-	
-	/**
-	* This sets the delay.
-	* \param D The delay
-	**/
-	void set_D(long D);
-
-	/** This sets the low-pass feedback.
-	* \param new_lpf_g
-	**/
-	void set_lpf_g(float new_lpf_g);
-	
-	/**
-	*	\deprecated
-	**/
-	void xml_read( XmlReader::xmltag *lptag);
 
 private:
 

@@ -185,52 +185,8 @@ void AllPassFilter::reset()
 }
 
 //----------------------------------------------------------------------------//
-
-void AllPassFilter::xml_print( ofstream& xmlOutput )
-{
-
-	xmlOutput << "\t<AllPassFilter>" << endl;
-	xmlOutput << "\t\t<g value=\"" << g << "\" />" << endl;
-	//cout << "\t\t<g_sqrd value=\"" << g_sqrd << "\" />" << endl;
-	xmlOutput << "\t\t<D value=\"" << D << "\" />" << endl;
-	xmlOutput << "\t</AllPassFilter>" << endl;
-
-}
 //----------------------------------------------------------------------------//
 
-AllPassFilter::AllPassFilter()
-{
-}
-
-void AllPassFilter::set_g(float gain)
-{
-	g = gain;
-	g_sqrd = g*g;
-}
-void AllPassFilter::set_D(long delay)
-{
-	D = delay;
-
-	// initialize x_hist queue and y_hist queue
-	x_hist = new Filter::hist_queue<m_sample_type>(D);
-	for(long i=0; i<D; i++)
-		x_hist->enqueue(0.0);
-        
-        y_hist = new Filter::hist_queue<m_sample_type>(D);
-        for(long j=0; j<D; j++)
-                y_hist->enqueue(0.0);         
-
-}
-
-void AllPassFilter::xml_read(XmlReader::xmltag *apftag)
-{
-	char *value;
-	if((value = apftag->findChildParamValue("g","value")) != 0)
-		set_g(static_cast<float>(atof(value)));
-	
-	if((value = apftag->findChildParamValue("D","value")) != 0)
-		set_D(atoi(value));
-}
 
 //----------------------------------------------------------------------------//
 

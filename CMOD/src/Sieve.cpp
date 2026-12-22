@@ -49,10 +49,6 @@ Sieve::~Sieve() {
 
 //---------------------------------------------------------------------------//
 
-string Sieve::getFileName() {
-  return fileName;
-}
-
 
 //---------------------------------------------------------------------------//
 
@@ -69,7 +65,6 @@ void Sieve::BuildFromExpr(int minVal, int maxVal,
                     "Sieve -> MODS expression: " + expr,
                     "Widen the range or adjust the moduli and offsets so the sieve contains at least one element.");
   }
-//Sieve::print_eList();
   Sieve::Weights(mp.getMods(), wMethod, wArgVect, mp.getOffsets());
 }
 
@@ -366,7 +361,6 @@ void Sieve::HierarchicWeights(const std::vector<int>& eArgVect,
 /*
 cout << "Sieve::Hierarchic - eList.end=" << eList.end() << " eArgVect.size()="
      << eArgVect.size() << " wArgVect.size=" << wArgVect.size() << endl;
-  print_eList();
 */
 
   while (eIter != eList.end()) {
@@ -486,23 +480,5 @@ void Sieve::NormalizewList() {
 
 //---------------------------------------------------------------------------//
 
-void Sieve::print_eList(){
-  list<int>::iterator iter = eList.begin();
-  while (iter != eList.end()) {
-    cout << *iter << " ";
-    iter++;
-  }
-  cout << endl;
-}
-
 //---------------------------------------------------------------------------//
-
-void Sieve::print_wList(){
-  list<double>::iterator iter = wList.begin();
-  while (iter != wList.end()) {
-    cout << *iter << " ";
-    iter++;
-  }
-  cout << endl;
-}
 

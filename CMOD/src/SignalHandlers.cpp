@@ -65,18 +65,3 @@ void segfaultHandler(int) {
     std::signal(SIGSEGV, SIG_DFL);                          //Reset the signal handler to default and raise it again to properly exit
     std::raise(SIGSEGV);
 }
-
-// Unimplemented
-void interruptHandler(int) {
-    exit(1);
-}
-
-// Unimplemented
-void terminateHandler() {
-    exit(1);
-}
-
-// Unimplemented
-void abortHandler() {
-    exit(1);
-}

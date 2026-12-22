@@ -8,7 +8,6 @@
 //
 //      Edited for use with Reverb Envelopes by Andy Latham, March 2005
 //      April 25, 2005:  Finished updating for reverb envelopes.
-//        I'm not sure if the XML output will work correctly. -AL
 //.
 //
 //----------------------------------------------------------------------------//
@@ -608,107 +607,6 @@ SoundSample *Reverb::constructAmp(SoundSample *wave)
       (*ampWave)[ctr1] = maxAmp;
     }
   return ampWave;
-}
-
-/**
- *   This outputs an XML representation of the object to STDOUT
- *
- **/
-void Reverb::xml_print( ofstream& xmlOutput )
-{
-  int i;
-  Reverb* pnt2rev = this;
-  xmlOutput << "<reverb id=\"" << reinterpret_cast<m_xml_id_type>(pnt2rev) << "\">" << endl;
-  //  I don't know if this next line will work -AL
-  xmlOutput << "\t<percentReverb value=\"" << percentReverb << "\" />" << endl;
-  xmlOutput << "\t<allPassDelay value=\"" << allPassDelay << "\" />" << endl;
-  xmlOutput << "\t<decay_duration value=\"" << decay_duration << "\" />" << endl;
-
-  // XML for each LPCombFilter
-  for( i=0; i<REVERB_NUM_COMB_FILTERS; i++ )
-    {
-      lpcfilter[i]->xml_print( xmlOutput );
-    }
-
-  apfilter->xml_print( xmlOutput );
-  xmlOutput << "</reverb>" << endl;
-}
-
-void Reverb::xml_read(XmlReader::xmltag *reverbtag)
-{
-
-  // Sanity Check
-  if(strcmp("reverb",reverbtag->name))
-    {
-      printf("Not a reverb tag!  This is a %s tag!\n",reverbtag->name);
-      return;
-    }
-
-  char *value;
-  if((value = reverbtag->findChildParamValue("gainDirect","value")) != 0)
-      set_gainDirect(static_cast<float>(atof(value)));
-
-  if((value = reverbtag->findChildParamValue("gainReverb","value")) != 0)
-      set_gainReverb(static_cast<float>(atof(value)));
-
-  if((value = reverbtag->findChildParamValue("allPassDelay","value")) != 0)
-      set_allPassDelay(static_cast<float>(atof(value)));
-
-  if((value = reverbtag->findChildParamValue("decay_duration","value")) != 0)
-      set_decay_duration(static_cast<float>(atof(value)));
-
-  XmlReader::xmltag *childtag;
-  int lpIndex = 0;
-  while((childtag = reverbtag->children->find("LPCombFilter")) != 0)
-  {
-    LPCombFilter* lp = new LPCombFilter();
-    lp->xml_read(childtag);
-    setLPComb(lpIndex, lp);
-    lpIndex++;
-  }
-
-  while((childtag = reverbtag->children->find("AllPassFilter")) != 0)
-  {
-    AllPassFilter* apf = new AllPassFilter();
-    apf->xml_read(childtag);
-    setAllPass(apf);
-  }
-}
-
-void Reverb::set_gainDirect(float new_gainDirect)
-{
-  // new_gainDirect = 0.0;
-  // TODO: unused variable
-  (void) new_gainDirect;
-  gainDirect = 1; //new_gainDirect
-}
-
-void Reverb::set_gainReverb(float new_gainReverb)
-{
-  // new_gainReverb = 0.0;
-  // TODO: unused variable
-  (void) new_gainReverb;
-  gainReverb = 1; //new_gainReverb;
-}
-
-void Reverb::set_allPassDelay(float new_allPassDelay)
-{
-  allPassDelay = new_allPassDelay;
-}
-
-void Reverb::set_decay_duration(float new_decay_duration)
-{
-  decay_duration = new_decay_duration;
-}
-
-void Reverb::setLPComb(int idx, LPCombFilter *f)
-{
-  lpcfilter[idx] = f;
-}
-
-void Reverb::setAllPass(AllPassFilter *f)
-{
-  apfilter = f;
 }
 
 #endif //MOSS_REVERB_CPP

@@ -607,23 +607,6 @@ void Event::modifyChildren(){            //Incomplete
 
 //---------------------------------------------------------------------------//
 
-//----------------------------------------------------------------------------//
-void Event::findLeafChildren(vector<Event*> & leafChildren){
-	if(childEvents.size() == 0){
-		cout << "FOUND A LEAF: " << name << endl;
-		leafChildren.push_back(this);
-	}else{
-		cout << "numchildren: " << childEvents.size()
-                     << "----Non-Leaf----: " << name << endl;
-	}
-	for(unsigned i = 0; i < childEvents.size(); i++){
-		cout << "Before a dereference in findLeafChildren in " << name << endl;
-		if(childEvents[i]!=NULL)
-			childEvents[i]->findLeafChildren(leafChildren);
-		cout << "Finished a dereference line. " << endl;
-	}
-}
-
 
 //-----------------------------------------------------------------------------
 
@@ -1662,7 +1645,6 @@ void Event::buildMatrix(bool discrete) {
     matrix->setDurations(durSiv, parentEDUs);
   }
   matrix->setTypeProbs(typeProbs);
-//matrix->printMatrix(false);
 
   delete attackSiv;
   delete durSiv;

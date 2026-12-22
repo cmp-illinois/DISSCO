@@ -95,12 +95,6 @@ public:
 	 **/
 	void reset(void);
 
-	/**
-	 *	\deprecated
-         *   This outputs an XML representation of the object to STDOUT
-        **/
-	void xml_print();
-
 private:
 
 	/**

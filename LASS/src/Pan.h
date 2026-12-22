@@ -96,11 +96,6 @@ public:
     MultiTrack* spatialize_MultiTrack(MultiTrack& t, int numTracks,
                                       m_sample_count_type sampleCount,
                                       m_rate_type samplingRate);
-
-	/** 
-	* \deprecated
-	**/
-	void xml_print( ofstream& xmlOutput );
 };
 
 

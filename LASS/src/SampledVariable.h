@@ -91,8 +91,6 @@ public:
 	Iterator<m_value_type> valueIterator() override;
 	void scale(m_value_type factor) override;
 	m_value_type getMaxValue() override;
-	void xml_print(ofstream& xmlOutput, list<DynamicVariable*>& dynObjs) override;
-	void xml_print(ofstream& xmlOutput) override;
 
 	struct Run
 	{

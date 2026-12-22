@@ -19,7 +19,6 @@ public:
     ~MakeEnvelopeRow() override;
 
     int     getIndex() const { return m_index; }
-    void    setIndex(int index);
 
     QString getX() const;
     QString getY() const;

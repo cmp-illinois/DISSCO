@@ -23,7 +23,6 @@
 #include "MultiTrack.h"
 #include "LPCombFilter.h"
 #include "AllPassFilter.h"
-#include "XmlReader.h"
 #include "Envelope.h"
 
 //----------------------------------------------------------------------------//
@@ -238,52 +237,6 @@ class Reverb
   **/
   Envelope* getEnvelope(void);
 
-  /**
-   *   This outputs an XML representation of the object to STDOUT
-   *
-   **/
-  void xml_print( ofstream& xmlOutput );
-
-  // These functions are used by the XMLParser to reconstruct a Reverb object
-
-  /**
-   * Used by XML parsing code to reconstruct a Reverb object.  This sets the
-   * reverb's internal member data and, in general, shouldn't be used
-   * anywhere else.
-   **/
-  void set_gainDirect(float new_gainDirect);   //this should be an envelope
-  /**
-   * Used by XML parsing code to reconstruct a Reverb object.  This sets the
-   * reverb's internal member data and, in general, shouldn't be used
-   * anywhere else.
-   **/
-  void set_gainReverb(float new_gainReverb);   //this should also be an envelope
-  /**
-   * Used by XML parsing code to reconstruct a Reverb object.  This sets the
-   * reverb's internal member data and, in general, shouldn't be used
-   * anywhere else.
-   **/
-  void set_allPassDelay(float new_allPassDelay);
-  /**
-   * Used by XML parsing code to reconstruct a Reverb object.  This sets the
-   * reverb's internal member data and, in general, shouldn't be used
-   * anywhere else.
-   **/
-  void set_decay_duration(float new_decay_duration);
-  /**
-   * Used by XML parsing code to reconstruct a Reverb object.  This sets the
-   * reverb's internal member data and, in general, shouldn't be used
-   * anywhere else.
-   **/
-  void setLPComb(int idx, LPCombFilter *f);
-  /**
-   * Used by XML parsing code to reconstruct a Reverb object.  This sets the
-   * reverb's internal member data and, in general, shouldn't be used
-   * anywhere else.
-   **/
-  void setAllPass(AllPassFilter *f);
-  void xml_read( XmlReader::xmltag *reverbtag);
-
  private:
   /**
    * Reconstruct an Amp SoundSample given the Wave SoundSample.  The input
@@ -295,8 +248,6 @@ class Reverb
    **/
   SoundSample *constructAmp(SoundSample *wave);
 
-  float gainDirect; //this line and the next should be envelopes too
-  float gainReverb; 
   float allPassDelay;
   LPCombFilter *lpcfilter[REVERB_NUM_COMB_FILTERS];
   AllPassFilter *apfilter;

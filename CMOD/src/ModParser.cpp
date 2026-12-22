@@ -55,14 +55,6 @@ std::list<int> ModParser::modList(int mod, int min, int max, int offset) {
 
 //----------------------------------------------------------------------------//
 
-std::list<int> ModParser::offsetList(const std::list<int>& l, int offset) {
-  std::list<int> result;
-  for (std::list<int>::const_iterator it = l.begin(); it != l.end(); ++it) {
-    result.push_back(*it + offset);
-  }
-  return result;
-}
-
 
 //----------------------------------------------------------------------------//
 

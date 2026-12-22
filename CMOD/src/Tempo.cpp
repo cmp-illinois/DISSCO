@@ -226,10 +226,6 @@ Ratio Tempo::getTempoBeat(void) {
 
 //----------------------------------------------------------------------------//
 
-Ratio Tempo::getTempoBeatsPerBar(void) {
-  return timeSignatureBeatsPerBar * (timeSignatureBeat / tempoBeat);
-}
-
 //----------------------------------------------------------------------------//
 
 Ratio Tempo::getTimeSignatureBeatsPerMinute(void) {
@@ -247,10 +243,6 @@ string Tempo::getTimeSignature(void)
 }
 
 //----------------------------------------------------------------------------//
-
-Ratio Tempo::getTempoBeatDurationInSeconds(void) {
-  return Ratio(60) / tempoBeatsPerMinute;
-}
 
 //----------------------------------------------------------------------------//
 

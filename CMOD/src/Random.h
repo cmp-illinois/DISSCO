@@ -39,20 +39,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 **/
 class Random {
   public:
-        enum distribution_type {
-                RAND_FLAT,
-                RAND_TRIANGLE,
-                RAND_SIGN
-        };
     /**
     *  Seeds the random number generator
     **/
     static void Seed(unsigned int n);
-
-    /**
-    *  Seeds the random number generator by system time
-    **/
-    static void SeedBySystemTime();
 	
     /**
     *  Returns a random number in the range [0.0, 1.0]
@@ -72,19 +62,6 @@ class Random {
     static double Rand(double low, double high);
 
     /**
-    *  Returns a random number in the range [low, high] based on a
-    *  distribution type
-    **/
-    static double Rand(double low, double high, distribution_type 
-     distribution);
-
-    /**
-    *  Returns a random number in the range [0.00, 1.00] based on a
-    *  distribution type
-    **/
-    static double Rand(distribution_type distribution);
-
-    /**
     *  Returns a random integer in the range [low, high] based on
     *  a flat distribution.
     **/
@@ -101,25 +78,11 @@ class Random {
     static int RandOrderInt(int low, int high, int id);
 
     /**
-    *  Randomly chooses a value from a list.
-    *  There are multiple versions for float, double, and integer lists
-    **/
-    static float ChooseFromList(float array[], int size);
-    static double ChooseFromList(double array[], int size);
-    static int ChooseFromList(int array[], int size);
-
-    /**
     *  Returns an integer value in the range [0, size] given
     *  a list of probabilities representing the probability
     *  of the corresponding index being selected.
     **/
     static int ChooseFromProb(std::vector<double> probs);
-
-    /**
-    *  Assigns probabilities to a list using a linear distribution
-    *  based on index.
-    **/
-    static void AssignProb(std::list<double> &myProbList);
 
     /**
     *  Finds a probability through a comparison of an average situation with

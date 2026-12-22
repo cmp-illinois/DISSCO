@@ -32,7 +32,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "Types.h"
 #include "DynamicVariable.h"
 #include "Iterator.h"
-#include "XmlReader.h"
 
 //----------------------------------------------------------------------------//
 /**
@@ -170,30 +169,13 @@ public:
     m_value_type getMaxValue();
 
     /**
-     *  This function returns the type of interpolator for use in 
-     *	reconstructing envelope parameters for EnvelopeLibrary from a 
-     *  DynamicVariableSequence. Virtual function implemented in 
-     *	InterpolatorTypes.
+     *  This function returns the type of interpolator. Virtual function
+     *  implemented in InterpolatorTypes.
      *  \return Interpolator type
      **/
 
     virtual interpolation_type getType() = 0;
-
-    /**
-    *	\deprecated
-    *   This outputs an XML representation of the object to STDOUT
-    **/
-    void xml_print( ofstream& xmlOutput, list<DynamicVariable*>& dynObjs );
     
-    /**
-    *	\deprecated
-    **/
-    void xml_print( ofstream& xmlOutput );
-
-    /**
-    *	\deprecated
-    **/
-    void xml_read(XmlReader::xmltag* soundtag);
 
 };
 

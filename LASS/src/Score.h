@@ -36,12 +36,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include <thread>
 
 #include "Semaphore.h"
-#include "XmlReader.h"
 #include "Types.h"
 #include "MultiTrack.h"
 #include "Sound.h"
 #include "Reverb.h"
-#include "XmlReader.h"
 
 class Utilities;
 
@@ -206,29 +204,6 @@ public:
 	  * and one whose last sample is just before soundEnd
 	  **/
 	  void checkScoreMultiTrackLength(m_sample_count_type soundEnd);
-  
-    
-//    /** 
-//    *	\deprecated
-//    *	This outputs an XML representation of the object to STDOUT
-//    *
-//    **/
-//    void xml_print( );
-//    /**
-//    *	\deprecated
-//    **/
-//    void xml_print( ofstream& xmlOutput );
-//    /**
-//    *	\deprecated
-//    **/
-//    void xml_print( const char * xmlOutputPath );
-//    /**
-//    *	\deprecated
-//    **/
-//    void xml_read( XmlReader::xmltag *scoretag);
-    
-    DISSCO_HASHMAP<m_xml_id_type, Reverb *>* reverbHash;
-    DISSCO_HASHMAP<m_xml_id_type, DynamicVariable *>* dvHash;
 
 private:
     ClippingManagementMode cmm_;

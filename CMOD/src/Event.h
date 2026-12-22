@@ -284,13 +284,6 @@ protected:
           pugi::xml_node _ancestorModifiers);
 
 
-	/**
-     * NEW FUNCTION 2_23_16 NEEDS TESTING
-	 * Finds and prints (right now) all leaf events
-	 * TO BE USED ONLY AFTER THE BUILD HAS COMPLETED.
-	 */
-    void findLeafChildren(vector<Event*> &leafChildren);
-
     /**
     *   buildChildren. Builds sub-events from parsed information and
     *   information already set for this event.

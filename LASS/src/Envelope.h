@@ -29,7 +29,6 @@
 //----------------------------------------------------------------------------//
 #include "StandardHeaders.h"
 
-#include "XmlReader.h"
 #include "Types.h"
 #include "Interpolator.h"
 #include "Iterator.h"
@@ -312,26 +311,6 @@ public:
    * \note This used to be in CMOD/utility.cpp
    **/
   /*Envelope * FitEnvelopeNew(double checkPoint, int offset);*/
-
-  /**
-   *	\deprecated
-   *   This outputs an XML reference to the envelope and registers it
-   *   for later serialization if it is not already in dynObjs.
-   * \param xmlOutput The stream to write the XML reference to
-   * \param dynObjs The list of dynamic variables to serialize
-   **/
-  void xml_print( ofstream& xmlOutput, list<DynamicVariable*>& dynObjs );
-
-  /**
-   *	\deprecated
-   *	This outputs an XML representation of the object to STDOUT
-   **/
-  void xml_print( ofstream& xmlOutput );
-
-  /**
-   *	\deprecated
-   **/
-  void xml_read(XmlReader::xmltag* soundtag);
 
 private:
   /**

@@ -49,9 +49,6 @@ class ModParser {
         int getIndex();
     };
 
-    // Offsets every element on a list by a number
-    static std::list<int> offsetList(const std::list<int>& l, int offset);
-
     // Produces a list of elements that are divisible by input mod.
     // Range is [minVal, maxVal]
     static std::list<int> modList(int mod, int minVal, int maxVal, int offset = 0);

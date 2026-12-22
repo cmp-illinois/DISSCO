@@ -173,13 +173,6 @@ MultiTrack* Pan::spatialize_MultiTrack(MultiTrack& t, int numTracks,
     return mt;
 }
 
-void Pan::xml_print( ofstream& xmlOutput )
-{
-	xmlOutput << "\t\t<pan>" << endl;
-	
-	xmlOutput << "\t\t</pan>" << endl;
-}
-
 
 
 //----------------------------------------------------------------------------//

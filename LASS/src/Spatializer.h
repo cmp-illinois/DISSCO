@@ -92,11 +92,6 @@ public:
     * This function prints some simple information for debugging purposes.
     **/
     virtual void print(){} //for debugging/verifying multipan clone function. --ming-ching May 6 2013
-
-    /**
-    *	\deprecated
-    **/
-    virtual void xml_print( ofstream& xmlOutput );
     
     
 

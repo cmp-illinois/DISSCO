@@ -209,14 +209,4 @@ void BiQuadFilter::reset()
 }
 
 //----------------------------------------------------------------------------//
-void BiQuadFilter::xml_print()
-{
-
-	cout << "\t\t<BiQuadFilter>" << endl;
-	cout << "\t\t\t<g value=\"" << g << "\" />" << endl;
-	cout << "\t\t</BiQuadFilter>" << endl;
-
-}
-
-//----------------------------------------------------------------------------//
 #endif //__BI_QUAD_FILTER_CPP

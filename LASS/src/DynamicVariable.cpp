@@ -33,7 +33,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "Types.h"
 #include "InterpolatorTypes.h"
 #include "Constant.h"
-#include "DynamicVariableSequence.h"
 #include "Interpolator.h"
 #include "Envelope.h"
 
@@ -72,60 +71,6 @@ m_rate_type DynamicVariable::getSamplingRate()
 m_sample_count_type DynamicVariable::getSampleCount()
 {
     return (m_sample_count_type) (rate_ * duration_);
-}
-
-//----------------------------------------------------------------------------//
-//DynamicVariable* DynamicVariable::create_dv_from_xml(XmlReader::xmltag *dvtag, hash_map<long,DynamicVariable*> dvHash)
-DynamicVariable* DynamicVariable::create_dv_from_xml(XmlReader::xmltag *dvtag)
-{
-	// First look up the dv_type which is always a child tag
-
-	char *value=dvtag->findChildParamValue("dv_type","value");
-
-	DynamicVariable *dv=NULL;
-
-	// Make a new constant
-	if(!strcmp(value,"constant"))
-	{
-		Constant *constdv=new Constant;
-		constdv->xml_read(dvtag);
-		dv=constdv;
-	}
-	// Deprecated; ignoring.
-/*
-	else if(!strcmp(value,"dvs"))
-	{
-		value=dvtag->findChildParamValue("dv_ptr","value");
-		long id=atoi(value);
-	}
-*/
-	else if(!strcmp(value,"envelope"))
-	{
-		Envelope *envdv=new Envelope;
-		envdv->xml_read(dvtag);
-		dv=envdv;
-	}
-	else if(!strcmp(value,"interp"))
-	{
-		int interp_type = atoi(dvtag->findChildParamValue("interp_type","value"));
-		Interpolator *interp=NULL;
-		if(interp_type == EXPONENTIAL)
-			interp = new ExponentialInterpolator;
-		else if(interp_type == LINEAR)
-			interp = new LinearInterpolator;		
-		else if(interp_type == CUBIC_SPLINE)
-			interp = new CubicSplineInterpolator;	
-		interp->xml_read(dvtag);
-		dv=interp;
-	}
-	
-	if(!dv)
-	{
-		printf("[%s:%d] Error creating DV: Unknown type %s\n",__FILE__,__LINE__,value);
-		return new Constant;
-	}
-
-	return dv;
 }
 
 //----------------------------------------------------------------------------//

@@ -132,13 +132,11 @@ class Tempo {
   
   Ratio getTempoBeat(void);
   
-  Ratio getTempoBeatsPerBar(void);
   
   Ratio getTimeSignatureBeatsPerMinute(void);
   
   string getTimeSignature(void);
   
-  Ratio getTempoBeatDurationInSeconds(void);
   
   Ratio getTimeSignatureBeatDurationInSeconds(void) ;
   

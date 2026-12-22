@@ -30,8 +30,6 @@ public:
     Modifiers(Eventtype eventType, unsigned eventIndex, int modifierIndex,
               bool notationMark, QWidget* parent = nullptr);
     ~Modifiers() override;
-
-    void setModifierIndex(int modifierIndex);
     void saveModifierToBackend();
     // Shows the row's stored values again, e.g. after another row of the
     // list changed which marks are still free.
