@@ -120,6 +120,8 @@ struct ModifierSpec {
     std::string detuneSpread;
     std::string detuneDirection;
     std::string detuneVelocity;
+    // How likely a sound gets the modifier: 1 always, 0 never.
+    std::string defaultOn = "1";
     // PARTIAL only: one row per partial, from partial 1:
     // {probability, magnitude, width, rate}.
     std::vector<std::vector<std::string>> partialRows;
@@ -145,7 +147,7 @@ std::string modifierXml(const ModifierSpec& modifier)
         + field("DetuneDirection", modifier.detuneDirection)
         + field("DetuneVelocity", modifier.detuneVelocity)
         + field("PartialResultString", rows)
-        + "<Usage defaultOn=\"1\" id=\"88888888-8888-4888-8888-888888888888\">"
+        + "<Usage defaultOn=\"" + modifier.defaultOn + "\" id=\"88888888-8888-4888-8888-888888888888\">"
           "<Exceptions/></Usage></Modifier>";
 }
 
@@ -441,6 +443,12 @@ void expectUnmodified(const std::vector<double>& wave, const std::string& what)
                                   "but a sample differs by " + std::to_string(largest));
 }
 
+// While it renders a sound, cmod prints "using DETUNE" if the sound is detuned.
+bool saysItUsesDetune(const CmodRun& run)
+{
+    return run.output.find("using DETUNE") != std::string::npos;
+}
+
 // Applied by SOUND (spread 0.5, detuning, linear), DETUNE moves the
 // partials' frequencies, so the sound is no longer the unmodified one.
 void testDetuneBySoundDetunesTheSound()
@@ -458,6 +466,31 @@ void testDetuneBySoundDetunesTheSound()
     expect(run.output.find("DETUNE only applies to whole sounds") == std::string::npos,
            "cmod should not warn about DETUNE by SOUND. Its output ended with:\n"
                + lastLines(run.output));
+    expect(saysItUsesDetune(run), "cmod should say that the sound uses DETUNE. Its output ended "
+                                  "with:\n" + lastLines(run.output));
+}
+
+// A sound without a DETUNE modifier is not reported as using DETUNE.
+void testNoDetuneIsNotReportedAsUsed()
+{
+    const CmodRun run = runCmod(projectXml(std::nullopt), "no-detune");
+    firstSecond(run, "the project without a modifier");
+    expect(!saysItUsesDetune(run), "cmod says \"using DETUNE\" for a project without DETUNE");
+}
+
+// A DETUNE that is in the project but turned off (its chance to be used is 0)
+// leaves the sound alone and is not reported as used.
+void testDetuneThatIsOffIsNotUsedOrReported()
+{
+    ModifierSpec detune;
+    detune.type = "3";
+    detune.detuneSpread = "0.5";
+    detune.detuneDirection = "-1";
+    detune.detuneVelocity = "0.5";
+    detune.defaultOn = "0";
+    const CmodRun run = runCmod(projectXml(detune), "detune-off");
+    expectUnmodified(firstSecond(run, "DETUNE turned off"), "DETUNE turned off");
+    expect(!saysItUsesDetune(run), "cmod says \"using DETUNE\" for a DETUNE that is turned off");
 }
 
 // DETUNE set to PARTIAL (as LASSIE v2.2.2 saved it: spread, direction and
@@ -474,6 +507,7 @@ void testDetuneByPartialIsSkippedWithAWarning()
     expect(run.output.find("DETUNE only applies to whole sounds") != std::string::npos,
            "cmod should warn that DETUNE only applies to whole sounds. Its output ended with:\n"
                + lastLines(run.output));
+    expect(!saysItUsesDetune(run), "cmod says \"using DETUNE\" for a DETUNE that it skipped");
 }
 
 // A DETUNE by PARTIAL from before v2.2.2 (a Detuning envelope in partial 1's
@@ -637,6 +671,8 @@ int main(int argc, char** argv)
     runTest("testRingModWithoutRateIsReported", testRingModWithoutRateIsReported, failedTests);
     runTest("testTypeAfterRingModIsRejected", testTypeAfterRingModIsRejected, failedTests);
     runTest("testDetuneBySoundDetunesTheSound", testDetuneBySoundDetunesTheSound, failedTests);
+    runTest("testNoDetuneIsNotReportedAsUsed", testNoDetuneIsNotReportedAsUsed, failedTests);
+    runTest("testDetuneThatIsOffIsNotUsedOrReported", testDetuneThatIsOffIsNotUsedOrReported, failedTests);
     runTest("testDetuneByPartialIsSkippedWithAWarning", testDetuneByPartialIsSkippedWithAWarning, failedTests);
     runTest("testOldDetuneByPartialProjectStillComposes", testOldDetuneByPartialProjectStillComposes, failedTests);
     runTest("testTransientsBySoundAreSharedByItsPartials", testTransientsBySoundAreSharedByItsPartials, failedTests);
