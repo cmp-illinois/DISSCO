@@ -31,6 +31,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #include "Score.h"
 #include "Types.h"
+#include "RenderMemory.h"
 #include "StageProfiler.h"
 #ifdef LASS_HAVE_CUDA
 #include "../gpu/GpuFastSound.h"
@@ -83,6 +84,11 @@ void Score::add(Sound* _sound){
 
   semEmptySlotsSounds.wait();  // Wait for an empty slot in sounds vector
 
+  // Measured here: once it is in `sounds`, a worker may render and delete it.
+  const m_time_type totalDuration = _sound->getTotalDuration();
+  const std::uint64_t sampleCount =
+    static_cast<std::uint64_t>(std::max(0.0f, totalDuration) * float(samplingRate));
+
   {
     std::lock_guard<std::mutex> lock(mutexSoundVector);
     sounds.push_back(_sound);
@@ -97,7 +103,7 @@ void Score::add(Sound* _sound){
     //update scoreEndTime (computed locally, then published to the mixing thread)
     m_time_type endTime = scoreEndTime.load();
     m_time_type soundEndTime = _sound->getParam(START_TIME) +
-                                     _sound->getTotalDuration();
+                                     totalDuration;
     if (soundEndTime > endTime) {
       endTime = soundEndTime;
       //cout<<"Score End Time Updated: "<< scoreEndTime << "seconds"<<endl;
@@ -108,8 +114,33 @@ void Score::add(Sound* _sound){
     scoreEndTime.store(endTime);
   }
 
+  warnIfMemoryIsShort(sampleCount);
+
   semFullSlotsSounds.post();  // Signal that there is a full slot in sounds vector
 
+}
+
+//------------------------------------------------------------------------------
+void Score::warnIfMemoryIsShort(std::uint64_t _sampleCount){
+  if (memoryWarned_ || memoryAvailable_ == 0)
+    return;
+  latestSampleCounts_.push_back(_sampleCount);
+  const bool gpu = gpuThreadsRunning_.load();
+  const int running = render_memory::threadsRunning(projectThreads_, gpu);
+  if (latestSampleCounts_.size() > static_cast<size_t>(render_memory::places(running)))
+    latestSampleCounts_.pop_front();
+
+  const bool amplitudeTracks = Track::amplitudeTrackingEnabled();
+  const std::uint64_t pieceBytes =
+    static_cast<std::uint64_t>(scoreEndTime.load() * float(samplingRate))
+    * numChannels * sizeof(m_sample_type) * (amplitudeTracks ? 2 : 1);
+  const std::string warning = render_memory::warning(
+    latestSampleCounts_, projectThreads_, numChannels, amplitudeTracks, pieceBytes,
+    memoryAvailable_, gpu);
+  if (!warning.empty()) {
+    cerr << warning << flush;
+    memoryWarned_ = true;
+  }
 }
 
 //------------------------------------------------------------------------------
@@ -129,6 +160,8 @@ void render(ThreadEntry* _threadEntry){
     if (threadEntry.gpuOnly
         && !(lass_gpu::gpuFastRequested() && lass_gpu::lastRenderUsedGpu()))
       return;
+    if (threadEntry.gpuOnly)
+      threadEntry.score->addPlacesForGpuThreads();
 #endif
     // Bug fix: sounds are now taken oldest first and numbered, so they can
     // be mixed in the order the score got them (see compositeRenderedSounds).
@@ -185,9 +218,10 @@ Score::Score(int _numThreads, int _numChannels, int _samplingRate )
     soundObjectsCreated(0),
     doneGettingSoundObjects(false),
     workerThreadsAllJoined(false),
+    projectThreads_(_numThreads),
     semEmptySlotsSounds(MAX_SOUND_OBJECTS),
     semFullSlotsSounds(0),
-    semEmptySlotsRendered(MAX_RENDERED_OBJECTS),
+    semEmptySlotsRendered(render_memory::places(_numThreads)),
     semFullSlotsRendered(0),
     numChannels(_numChannels),
     samplingRate(_samplingRate)
@@ -213,9 +247,9 @@ Score::Score(int _numThreads, int _numChannels, int _samplingRate )
   // more of them at a time. They stop at once without a GPU; none for one
   // thread, which stays one. The sound doesn't depend on the thread count.
   // -- Tony Chai, 2026
-  if (_numThreads > 1)
-    numThreads = 2 * _numThreads;
+  numThreads = render_memory::threadsRunning(_numThreads, true);
 #endif
+  memoryAvailable_ = render_memory::bytesAvailable();
 
   //create threads for sound rendering
   threads = new std::thread[numThreads];
@@ -245,10 +279,20 @@ Score::Score(int _numThreads, int _numChannels, int _samplingRate )
 }
 
 
+void Score::addPlacesForGpuThreads(){
+  if (gpuThreadsRunning_.exchange(true))
+    return;
+  const int before = render_memory::places(projectThreads_);
+  const int now = render_memory::places(render_memory::threadsRunning(projectThreads_, true));
+  for (int i = before; i < now; i++)
+    semEmptySlotsRendered.post();
+}
+
+
 void Score::addRenderedSound(int _soundNumber, m_time_type _startTime,
                              MultiTrack* _renderedSound){
   // The worker reserved this sound's place before rendering it (see render()),
-  // so at most MAX_RENDERED_OBJECTS rendered sounds wait to be mixed, and
+  // so at most render_memory::places() rendered sounds wait to be mixed, and
   // worker threads don't rush ahead of the mixing.
     {
       std::lock_guard<std::mutex> lock(mutexVectorRenderedSound);

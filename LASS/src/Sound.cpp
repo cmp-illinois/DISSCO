@@ -258,7 +258,11 @@ MultiTrack* Sound::render(
       cout << "\t Creating Envelopes..." << endl;
 
       if(getParam(DETUNE_FUNDAMENTAL) == 1.0){
-	cout << "\t using DETUNE" << endl;
+        // Bug fix: this was printed for every sound, because DETUNE_FUNDAMENTAL
+        // is on by default. A sound is only detuned if it has a spread.
+        // -- Tony Chai, 2026
+        if (getParam(DETUNE_SPREAD) != 0.0)
+          cout << "\t using DETUNE" << endl;
 //      showDetune();
 
         const DetuneSettings soundDetune{

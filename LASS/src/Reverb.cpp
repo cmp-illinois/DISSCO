@@ -26,6 +26,7 @@
 #include "AllPassFilter.h"
 #include "Reverb.h"
 #include "Types.h"
+#include <algorithm>
 #include <cmath>
 
 #ifdef __APPLE__
@@ -34,6 +35,9 @@
 
 //----------------------------------------------------------------------------//
 
+
+// How long each comb filter's echo takes to come back, in seconds.
+static const double COMB_DELAYS[REVERB_NUM_COMB_FILTERS] = {0.050, 0.056, 0.061, 0.068, 0.072, 0.078};
 
 /**
  *  default constructor
@@ -130,6 +134,7 @@ Reverb::Reverb(Envelope *percentReverb, float hilow_spread, float gainAllPass,
     }
   ConstructorCommon(percentReverb, &comb_gain_list[0], &lp_gain_list[0],
 		    gainAllPass, delay, samplingRate);
+  waitForEchoes(comb_gain_list, lp_gain_list, gainAllPass, delay);
   delete temp;
 }
 
@@ -168,6 +173,7 @@ Reverb::Reverb(Envelope *percentReverb, float *combGainList, float *lpGainList,
 
   ConstructorCommon(percentReverb, combGainList, lpGainList, gainAllPass,
 		    delay, samplingRate);
+  waitForEchoes(combGainList, lpGainList, gainAllPass, delay);
   // The medium constructor above frees its temporary copy; this one leaked it
   // on every construction. ConstructorCommon has already taken its own copy.
   delete temp;
@@ -220,12 +226,8 @@ void Reverb::ConstructorCommon(Envelope *percentReverbInput, float *combGainList
   //    actually, the above and below two lines probably won't be needed
   //gainDirect = 1 - percentReverb;
 
-  combdelay[0] = (long)(samplingRate*0.050);
-  combdelay[1] = (long)(samplingRate*0.056);
-  combdelay[2] = (long)(samplingRate*0.061);
-  combdelay[3] = (long)(samplingRate*0.068);
-  combdelay[4] = (long)(samplingRate*0.072);
-  combdelay[5] = (long)(samplingRate*0.078);
+  for(i=0;i<REVERB_NUM_COMB_FILTERS;i++)
+    combdelay[i] = (long)(samplingRate*COMB_DELAYS[i]);
 
   // Make comb filters (figure out low-pass gains better)
   for(i=0;i<REVERB_NUM_COMB_FILTERS;i++)
@@ -239,15 +241,36 @@ void Reverb::ConstructorCommon(Envelope *percentReverbInput, float *combGainList
 
   // Find the decay time
   float alpha = 0.0; // alpha is the steady state gain (which is also the max of the gain fn
-#define max(x,y) ((x) > (y) ? (x) : (y))
   for(i=0;i<6;i++)
-    alpha = static_cast<float>(max(alpha, combGainList[i]/(1.0 - lpGainList[i])));
+    alpha = static_cast<float>(std::max<double>(alpha, combGainList[i]/(1.0 - lpGainList[i])));
   float T_r = static_cast<float>(-3.0 * delay / log(alpha));
-  decay_duration = static_cast<float>(T_r*1.0);
+  decay_duration = T_r;
 
   for(i=0;i<REVERB_NUM_COMB_FILTERS;i++)
     echoesFade = echoesFade && echoFadesOut(combGainList[i], lpGainList[i]);
   allPassFades = std::abs(gainAllPass * (1 - gainAllPass * gainAllPass)) < 1;
+}
+
+void Reverb::waitForEchoes(const float *combGainList, const float *lpGainList,
+			   float gainAllPass, float delay)
+{
+  // Bug fix: with a short Delay the tail was far shorter than the echoes last,
+  // so the sound was cut off while they could still be heard. It now also lasts
+  // until the comb filters' and the all-pass filter's own echoes have faded by
+  // 60 dB. -- Tony Chai, 2026
+  for(int i=0;i<REVERB_NUM_COMB_FILTERS;i++)
+    decay_duration = std::max(decay_duration,
+                              fadeTime(combGainList[i] / (1 - std::abs(lpGainList[i])),
+                                       static_cast<float>(COMB_DELAYS[i])));
+  decay_duration = std::max(decay_duration,
+                            fadeTime(gainAllPass * (1 - gainAllPass * gainAllPass), delay));
+}
+
+float Reverb::fadeTime(float gain, float delay)
+{
+  // Gains that never fade are refused elsewhere (see echoesFadeOut).
+  gain = std::abs(gain);
+  return gain > 0 && gain < 1 ? -3 * delay / std::log10(gain) : 0;
 }
 
 bool Reverb::echoFadesOut(float combGain, float lpGain)
@@ -591,7 +614,7 @@ SoundSample *Reverb::constructAmp(SoundSample *wave)
 	{
 	  // yes, so find a new maximum over the whole window
 	  maxAmp = 0.0;
-	  for(pos = max(ctr1-windowRadius,0); pos < min(ctr1+windowRadius,nSamples); pos++)
+	  for(pos = std::max<decltype(pos)>(ctr1-windowRadius,0); pos < min(ctr1+windowRadius,nSamples); pos++)
 	    {
 	      if((*wave)[pos] > maxAmp)
 		{

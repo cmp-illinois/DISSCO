@@ -1,6 +1,6 @@
-// Tests for where cmod places sounds (SPA: Stereo, Multi-Pan, Polar) and for
-// its reverberation (REV_Medium, REV_Advanced), applied to whole sounds and to
-// single partials. -- Tony Chai, 2026
+// Tests for where cmod places sounds (SPA: Stereo, Multi-Pan, Polar), for its
+// reverberation (REV_Medium, REV_Advanced), applied to whole sounds and to
+// single partials, and for its filters (MakeFilter). -- Tony Chai, 2026
 //
 // Usage (ctest passes this): CmodSpaceTests <cmod>
 //
@@ -134,11 +134,20 @@ std::string advancedReverb(const std::string& apply, const Rows& rows)
                   {"Percent", "CombGainList", "LPGainList", "AllPass", "Delay"}, rows);
 }
 
+// The Filter field's MakeFilter function: Frequency in Hz, Band Width in octaves.
+std::string filter(const std::string& type, const std::string& frequency,
+                   const std::string& bandWidth, const std::string& gain = "")
+{
+    return "<Fun><Name>MakeFilter</Name><Type>" + type + "</Type><Frequency>" + frequency
+        + "</Frequency><BandWidth>" + bandWidth + "</BandWidth><dBGain>" + gain + "</dBGain></Fun>";
+}
+
 struct ProjectSpec {
     int channels = 1;
     int partials = 1;
     std::string spatialization;
     std::string reverberation;
+    std::string filter = "";
 };
 
 // A 1-second piece: the Top "0" places the Bottom "s1" over the whole second,
@@ -188,7 +197,7 @@ std::string projectXml(const ProjectSpec& spec)
           "<FrequencyContinuumFlag>0</FrequencyContinuumFlag><FrequencyEntry1>440"
           "</FrequencyEntry1><FrequencyEntry2/></FrequencyInfo><Loudness>45</Loudness>"
           "<Phase>0</Phase><Spatialization>" + spec.spatialization + "</Spatialization><Reverb>"
-        + spec.reverberation + "</Reverb><Filter/>"
+        + spec.reverberation + "</Reverb><Filter>" + spec.filter + "</Filter>"
           "<ModifierUsage samplingScope=\"per-sound\" version=\"1\"/><Modifiers/>"
           "</ExtraInfo></Event>";
     // Spectrum: equally strong harmonic partials.
@@ -801,6 +810,33 @@ void testReverbIsTheSameInEveryChannel()
     }
 }
 
+// The tail must be allowed to fade. When the file stops while the echoes are
+// still well above silence, the sound is cut off with a click. -50 dB is
+// about 0.3% of the sound's loudness.
+void testReverbTailsFadeOutBeforeTheSoundEnds()
+{
+    const std::vector<std::pair<std::string, ProjectSpec>> reverbs = {
+        {"Medium with the tutorial's settings", mediumSound(constant("1"))},
+        {"Medium with Delay 0.01", mediumSound(constant("1"), "0.5", "0.01")},
+        {"Medium with Hi/Low Spread 0.8", mediumSound(constant("1"), "0.8")},
+        {"Advanced with the tutorial's settings",
+         advancedSound("0.6, 0.6, 0.6, 0.6, 0.6, 0.6", "0.2, 0.2, 0.2, 0.2, 0.2, 0.2")},
+        // Quiet comb filters, so the all-pass filter's own echoes last longest.
+        {"Advanced with a long Delay",
+         advancedSound("0.2, 0.2, 0.2, 0.2, 0.2, 0.2", "0.2, 0.2, 0.2, 0.2, 0.2, 0.2", "0.3", "0.58")},
+    };
+    const double dry = level(drySound(1), 0, 1);
+    for (const auto& [what, spec] : reverbs) {
+        const Wave wave = compose(spec, what).at(0);
+        const double end = static_cast<double>(wave.size()) / sampleRate;
+        const double decibels = 20 * std::log10(std::max(level(wave, end - 0.02, end) / dry, 1e-9));
+        expect(end > 1.1, what + ": the sound ends without a tail");
+        expect(decibels < -50, what + ": the sound stops while its echoes are still at "
+                                   + std::to_string(decibels) + " dB (after "
+                                   + std::to_string(end - 1) + " s of tail)");
+    }
+}
+
 // Some gains make each echo louder than the one before, so the reverb would
 // grow forever. cmod must refuse them, not crash or cut the sound short.
 void testReverbThatNeverFadesIsReported()
@@ -904,6 +940,81 @@ void testWrongReverbSettingsAreReported()
 
 // ---------------------------------------------------------------------------
 
+// ---------------------------------------------------------------------------
+// Filters (LASS.Filters checks the filter curves themselves)
+
+// Each type changes the partials at 440, 880, ... 3520 Hz the way the tutorial
+// says, in both channels: 0.5 is a filter that halves a partial.
+void testFiltersChangeTheRightPartials()
+{
+    struct Case {
+        std::string what, xml;
+        int partial;
+        double low, high;
+    };
+    const std::vector<Case> cases = {
+        {"LPF at 1000 Hz keeps 440 Hz", filter("LPF", "1000", "1"), 1, 0.9, 1.3},
+        {"LPF at 1000 Hz reduces 3520 Hz", filter("LPF", "1000", "1"), 8, 0.0, 0.1},
+        {"HPF at 1000 Hz reduces 440 Hz", filter("HPF", "1000", "1"), 1, 0.0, 0.3},
+        {"HPF at 1000 Hz keeps 3520 Hz", filter("HPF", "1000", "1"), 8, 0.9, 1.2},
+        {"BPF at 880 Hz keeps 880 Hz", filter("BPF", "880", "1"), 2, 0.98, 1.02},
+        {"BPF at 880 Hz reduces 3520 Hz", filter("BPF", "880", "1"), 8, 0.0, 0.25},
+        {"NF at 880 Hz removes 880 Hz", filter("NF", "880", "1"), 2, 0.0, 0.02},
+        {"NF at 880 Hz keeps 3520 Hz", filter("NF", "880", "1"), 8, 0.95, 1.02},
+        {"PBEQF at 880 Hz with -6 dB halves 880 Hz", filter("PBEQF", "880", "1", "-6"), 2, 0.49, 0.51},
+        {"PBEQF at 880 Hz with 6 dB doubles 880 Hz", filter("PBEQF", "880", "1", "6"), 2, 1.97, 2.02},
+        {"LSF at 1500 Hz with -6 dB about halves 440 Hz", filter("LSF", "1500", "1", "-6"), 1, 0.48, 0.55},
+        {"LSF at 1500 Hz with -6 dB keeps 3520 Hz", filter("LSF", "1500", "1", "-6"), 8, 0.9, 1.05},
+        {"HSF at 1500 Hz with -6 dB keeps 440 Hz", filter("HSF", "1500", "1", "-6"), 1, 0.9, 1.05},
+        {"HSF at 1500 Hz with -6 dB about halves 3520 Hz", filter("HSF", "1500", "1", "-6"), 8, 0.48, 0.55},
+    };
+    std::map<std::string, std::vector<Wave>> sounds;  // one cmod run per filter
+    for (const Case& c : cases) {
+        if (!sounds.count(c.xml)) {
+            ProjectSpec spec;
+            spec.partials = 8;
+            spec.channels = 2;
+            spec.spatialization = space("MULTI_PAN", "SOUND", {{constant("1")}, {constant("1")}});
+            spec.filter = c.xml;
+            sounds[c.xml] = compose(spec, c.what);
+        }
+        const double frequency = 440.0 * c.partial;
+        for (size_t channel = 0; channel < 2; ++channel) {
+            const double gain = loudnessAt(sounds[c.xml].at(channel), frequency)
+                / loudnessAt(drySound(8), frequency);
+            expect(gain >= c.low && gain <= c.high,
+                   c.what + ": in channel " + std::to_string(channel + 1) + " it should be "
+                       + std::to_string(c.low) + " to " + std::to_string(c.high)
+                       + " times as loud as without the filter, but is " + std::to_string(gain));
+        }
+    }
+}
+
+// A filter can only work between 0 Hz and half the sample rate. Outside that,
+// cmod must say so instead of writing a broken or silent sound.
+void testImpossibleFilterSettingsAreReported()
+{
+    auto refuse = [](const std::string& frequency, const std::string& bandWidth,
+                     const std::string& field, const std::string& what) {
+        ProjectSpec spec;
+        spec.filter = filter("LPF", frequency, bandWidth);
+        expectProjectError(spec, {"Filter", field}, what);
+    };
+    refuse("0", "1", "Frequency", "a frequency of 0 Hz");
+    refuse("-500", "1", "Frequency", "a negative frequency");
+    refuse("22050", "1", "Frequency", "a frequency of half the sample rate");
+    refuse("30000", "1", "Frequency", "a frequency above half the sample rate");
+    refuse("1000", "0", "BandWidth", "a band width of 0");
+    refuse("1000", "-1", "BandWidth", "a negative band width");
+}
+
+void testUnknownFilterTypeIsReported()
+{
+    ProjectSpec spec;
+    spec.filter = filter("XYZ", "1000", "1");
+    expectProjectError(spec, {"Unknown filter Type", "XYZ"}, "filter type XYZ");
+}
+
 void runTest(const char* name, void (*test)(), std::vector<std::string>& failedTests)
 {
     currentTest = name;
@@ -956,11 +1067,15 @@ int main(int argc, char** argv)
     runTest("testReverbByPartialAffectsOnlyItsPartial", testReverbByPartialAffectsOnlyItsPartial, failedTests);
     runTest("testSoundReverbKeepsPartialsInPlace", testSoundReverbKeepsPartialsInPlace, failedTests);
     runTest("testReverbIsTheSameInEveryChannel", testReverbIsTheSameInEveryChannel, failedTests);
+    runTest("testReverbTailsFadeOutBeforeTheSoundEnds", testReverbTailsFadeOutBeforeTheSoundEnds, failedTests);
     runTest("testReverbThatNeverFadesIsReported", testReverbThatNeverFadesIsReported, failedTests);
     runTest("testStrongReverbsAreAccepted", testStrongReverbsAreAccepted, failedTests);
     runTest("testReverbWithoutDelayOrPercentageIsSkipped", testReverbWithoutDelayOrPercentageIsSkipped, failedTests);
     runTest("testReverbRowsThatDontMatchThePartials", testReverbRowsThatDontMatchThePartials, failedTests);
     runTest("testWrongReverbSettingsAreReported", testWrongReverbSettingsAreReported, failedTests);
+    runTest("testFiltersChangeTheRightPartials", testFiltersChangeTheRightPartials, failedTests);
+    runTest("testImpossibleFilterSettingsAreReported", testImpossibleFilterSettingsAreReported, failedTests);
+    runTest("testUnknownFilterTypeIsReported", testUnknownFilterTypeIsReported, failedTests);
 
     if (!failedTests.empty()) {
         std::cerr << '\n' << failedTests.size() << " CMOD space and reverb test(s) failed:\n";

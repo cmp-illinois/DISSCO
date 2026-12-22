@@ -152,38 +152,6 @@ int Note::HertzToPitch(float freqHz) {
 
 //----------------------------------------------------------------------------//
 
-void Note::setLoudnessMark(int dynamicNum, vector<string> dynamicNames) {
-  loudnessNum = dynamicNum;
-  loudnessMark = dynamicNames[loudnessNum];  // int dur[10] = {2, 4, 6, 8, 10, 16, 18, 32, 64, 80};
-  // int note = 23;
-  // int unit_note = 8;
-  // string pitch = "c";
-  // string output = "";
-  // while(note > 0){
-  //   int power = check_pow(unit_note);
-  //   while(power >= 0){
-  //     int beats = po(2, power);
-  //     if(note >= beats){
-  //       output += pitch + Output::int_to_str(unit_note/beats);
-  //       note -= beats;
-  //       if(note >= beats/2){
-  //         output += ".";
-  //         note -= beats/2;
-  //       }
-  //       output += " ";
-  //       break;
-  //     }
-  //     power--;
-  //   }
-  // }
-  // cout << output << endl;
-  // return 0;
-  Output::addProperty("Dynamic", loudnessMark);
-  Output::addProperty("Dynamic Level", loudnessNum);
-}
-
-//----------------------------------------------------------------------------//
-
 void Note::setLoudnessSones(float sones) {
   loudnessNum = -1;
   // cout << " sones: " << sones << endl;

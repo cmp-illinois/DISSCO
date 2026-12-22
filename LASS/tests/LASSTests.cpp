@@ -14,6 +14,7 @@
 #include "Sound.h"
 #include "Partial.h"
 #include "Score.h"
+#include "RenderMemory.h"
 #include "RenderRandom.h"
 #include "DynamicVariable.h"
 #include "SoundSample.h"
@@ -27,10 +28,12 @@
 #include <cstdlib>
 #include <ctime>
 #include <cstdint>
+#include <deque>
 #include <iostream>
 #include <limits>
 #include <memory>
 #include <random>
+#include <sstream>
 #include <stdexcept>
 #include <chrono>
 #include <thread>
@@ -140,6 +143,120 @@ void testMultiPanCloneIsIndependent()
             loudest = std::max(loudest, std::abs(static_cast<double>(expected->get(c)->getWave()[i])));
     expect(loudest > 0.0, "the original MultiPan produced silence, so the comparison proves nothing");
     expectSameChannels(*actual, *expected, "clone used after the original was deleted");
+}
+
+// The next tests check MultiPan with a track that is 1 at every sample, so each
+// channel's samples are its loudness: 0.25 means a quarter of the sound.
+// -- Tony Chai, 2026
+std::vector<std::vector<double>> multiPanLevels(MultiPan& pan, int channels, int samples = 1000)
+{
+    Track track(samples, 1000, true);
+    for (int i = 0; i < samples; i++) {
+        track.getWave()[i] = 1.0f;
+        if (track.hasAmp())
+            track.getAmp()[i] = 0.5f;
+    }
+    const std::unique_ptr<MultiTrack> spread(pan.spatialize_Track(track, channels));
+    std::vector<std::vector<double>> levels;
+    for (int c = 0; c < spread->size(); c++) {
+        levels.emplace_back();
+        for (int i = 0; i < samples; i++)
+            levels.back().push_back(spread->get(c)->getWave()[i]);
+        // The amplitude track, when there is one, moves with the sound.
+        if (track.hasAmp())
+            for (int i : {0, samples / 2, samples - 1})
+                expectNear(spread->get(c)->getAmp()[i], 0.5 * levels.back()[i],
+                           "amplitude track of channel " + std::to_string(c + 1) + " at sample "
+                               + std::to_string(i));
+    }
+    return levels;
+}
+
+// Speakers stand in a circle, the first one straight ahead (theta 0) and the
+// others counterclockwise. A sound at a speaker is loudest there, quietest at
+// the opposite one, equal in its two neighbors, and always 1 in total.
+void testMultiPanLocationFavorsTheNearestSpeaker()
+{
+    for (int channels : {4, 8})
+        for (int speaker = 0; speaker < channels; speaker++) {
+            const float theta = static_cast<float>(2.0 * M_PI * speaker / channels);
+            MultiPan pan(channels);
+            pan.addEntryLocation(0.0f, theta, 1.0f);
+            pan.addEntryLocation(1.0f, theta, 1.0f);
+            pan.doneAddEntryLocation();
+            const auto levels = multiPanLevels(pan, channels, 10);
+            const std::string what = std::to_string(channels) + " speakers, sound at speaker "
+                + std::to_string(speaker + 1);
+            double total = 0.0;
+            for (int c = 0; c < channels; c++) {
+                total += levels[c][5];
+                if (c != speaker)
+                    expect(levels[c][5] < levels[speaker][5] - 0.01,
+                           what + ": speaker " + std::to_string(c + 1) + " is as loud as the nearest one");
+                if (c != (speaker + channels / 2) % channels)
+                    expect(levels[c][5] > levels[(speaker + channels / 2) % channels][5] + 0.001,
+                           what + ": speaker " + std::to_string(c + 1) + " is as quiet as the opposite one");
+            }
+            expectNear(total, 1.0, what + ": all speakers together");
+            expectNear(levels[(speaker + 1) % channels][5], levels[(speaker + channels - 1) % channels][5],
+                       what + ": its two neighbors");
+        }
+}
+
+// Radius 0 is the middle of the circle: every speaker is equally loud.
+void testMultiPanRadiusZeroIsTheSameEverywhere()
+{
+    MultiPan pan(5);
+    pan.addEntryLocation(0.0f, 1.0f, 0.0f);
+    pan.addEntryLocation(1.0f, -2.0f, 0.0f);
+    pan.doneAddEntryLocation();
+    const auto levels = multiPanLevels(pan, 5, 10);
+    for (int c = 0; c < 5; c++)
+        expectNear(levels[c][5], 0.2, "channel " + std::to_string(c + 1) + " of 5");
+}
+
+// Entries at different times move the sound evenly from one to the next.
+void testMultiPanMovesBetweenItsEntries()
+{
+    MultiPan pan(2);
+    pan.addEntry(0.0, 1.0, 0.0);
+    pan.addEntry(0.5, 0.0, 1.0);
+    pan.addEntry(1.0, 0.5, 0.5);
+    pan.doneAddEntryLocation();
+    const auto levels = multiPanLevels(pan, 2);
+    const double expected[][3] = {{0, 1.0, 0.0}, {250, 0.5, 0.5}, {500, 0.0, 1.0}, {750, 0.25, 0.75}, {999, 0.5, 0.5}};
+    for (const auto& e : expected)
+        for (int c = 0; c < 2; c++)
+            expect(std::abs(levels[c][static_cast<size_t>(e[0])] - e[c + 1]) < 0.005,
+                   "channel " + std::to_string(c + 1) + " at sample " + std::to_string(static_cast<int>(e[0]))
+                       + ": expected " + std::to_string(e[c + 1]) + ", got "
+                       + std::to_string(levels[c][static_cast<size_t>(e[0])]));
+}
+
+// Given one envelope per channel, each channel follows its own, also after the
+// caller's envelopes are gone.
+void testMultiPanFollowsTheEnvelopesItIsGiven()
+{
+    auto line = [](float from, float to) {
+        std::vector<xy_point> points{{0.0f, from}, {1.0f, to}};
+        std::vector<envelope_segment> segments(1);
+        segments[0].interType = LINEAR;
+        segments[0].lengthType = FLEXIBLE;
+        return new Envelope(points, segments);
+    };
+    std::vector<Envelope*> envelopes{line(0, 1), line(1, 0), line(0.3f, 0.3f)};
+    MultiPan pan(3, envelopes);
+    for (Envelope* envelope : envelopes)
+        delete envelope;
+    const auto levels = multiPanLevels(pan, 3);
+    for (int i : {0, 250, 500, 999}) {
+        const double t = i / 1000.0;
+        const double expected[] = {t, 1.0 - t, 0.3};
+        for (int c = 0; c < 3; c++)
+            expect(std::abs(levels[c][i] - expected[c]) < 0.005,
+                   "channel " + std::to_string(c + 1) + " at sample " + std::to_string(i) + ": expected "
+                       + std::to_string(expected[c]) + ", got " + std::to_string(levels[c][i]));
+    }
 }
 
 // Sound::setDetune must reject invalid values and canonicalize direction to +/-1.
@@ -867,6 +984,144 @@ void testMixDoesNotDependOnHowFastSoundsArrive()
 }
 
 // ---------------------------------------------------------------------------
+// How many sounds are in memory at once, and the warning when there may be too
+// little memory for them (RenderMemory.h). -- Tony Chai, 2026
+
+// Every thread must have a place for its sound, or it has nothing to do. With
+// few threads the number stays 20, so those pieces need no more memory.
+void testEveryThreadHasAPlaceForItsSound()
+{
+    for (int threads : {1, 4, 10})
+        expect(render_memory::places(threads) == 20,
+               std::to_string(threads) + " threads: expected 20 places, got "
+                   + std::to_string(render_memory::places(threads)));
+    for (int threads : {11, 20, 21, 32, 64, 256})
+        expect(render_memory::places(threads) > threads,
+               std::to_string(threads) + " threads: expected more places than threads, got "
+                   + std::to_string(render_memory::places(threads)));
+}
+
+// 100 sounds of a million samples, 2 channels, 4 bytes per sample. A finished
+// sound takes 8 MB (2 tracks), and one being rendered 24 MB (6 tracks).
+void testMemoryNeededGrowsWithTheThreads()
+{
+    const std::deque<std::uint64_t> sounds(100, 1000000);
+    auto expectBytes = [](std::uint64_t actual, std::uint64_t expected, const std::string& what) {
+        expect(actual == expected, what + ": expected " + std::to_string(expected)
+                                       + " bytes, got " + std::to_string(actual));
+    };
+    // 20 places: 4 rendering and 16 finished; 64 places: 32 of each.
+    expectBytes(render_memory::bytesNeeded(sounds, 4, 2, false), 224000000, "4 threads");
+    expectBytes(render_memory::bytesNeeded(sounds, 32, 2, false), 1024000000, "32 threads");
+    expectBytes(render_memory::bytesNeeded(sounds, 4, 2, true), 448000000,
+                "4 threads, with amplitude tracks");
+    // Only the latest sounds can be in memory together, and a piece of 3
+    // sounds never needs more than those 3.
+    std::deque<std::uint64_t> longOneFirst(20, 1000000);
+    longOneFirst.push_front(500000000);
+    expectBytes(render_memory::bytesNeeded(longOneFirst, 4, 2, false), 224000000,
+                "a long sound that is already done");
+    expectBytes(render_memory::bytesNeeded({1000000, 1000000, 1000000}, 32, 2, false),
+                72000000, "3 sounds with 32 threads");
+}
+
+// The warning names a thread count that fits, and that is the largest one.
+void testMemoryWarningSuggestsThreadsThatFit()
+{
+    const std::deque<std::uint64_t> sounds(100, 1000000);
+    auto warningFor = [&](int threads, std::uint64_t piece, std::uint64_t available) {
+        return render_memory::warning(sounds, threads, 2, false, piece, available);
+    };
+    // 32 threads need 1024 MB for these sounds (see the test above).
+    expect(warningFor(32, 0, 1024000000).empty(), "enough memory: expected no warning, got \""
+               + warningFor(32, 0, 1024000000) + "\"");
+    expect(warningFor(32, 0, 0).empty(), "unknown memory: expected no warning, got \""
+               + warningFor(32, 0, 0) + "\"");
+    expect(!warningFor(32, 1, 1024000000).empty(),
+           "the piece itself also needs memory: expected a warning, got none");
+
+    // n threads (over 10) need n * 32 MB here: 15 fit in 500 MB, 16 don't.
+    const std::string tooMany = warningFor(32, 0, 500000000);
+    expect(tooMany.find("32 threads") != std::string::npos
+               && tooMany.find("Number of Threads to 15 or less") != std::string::npos,
+           "32 threads with 500 MB: expected a suggestion of 15 threads, got \"" + tooMany + "\"");
+
+    // While sounds render on a GPU there are twice as many threads: 7 become 14
+    // and fit in 500 MB, 8 become 16 and don't. The text names the project's
+    // own number. One thread stays one.
+    auto gpuWarningFor = [&](int threads, std::uint64_t available) {
+        return render_memory::warning(sounds, threads, 2, false, 0, available, true);
+    };
+    const std::string withGpu = gpuWarningFor(32, 500000000);
+    expect(withGpu.find("32 threads") != std::string::npos
+               && withGpu.find("Number of Threads to 7 or less") != std::string::npos,
+           "32 threads and a GPU with 500 MB: expected a suggestion of 7 threads, got \""
+               + withGpu + "\"");
+    expect(gpuWarningFor(7, 500000000).empty(), "7 threads and a GPU with 500 MB: expected no "
+               "warning, got \"" + gpuWarningFor(7, 500000000) + "\"");
+    expect(gpuWarningFor(1, 176000000).empty(), "1 thread and a GPU with 176 MB: expected no "
+               "warning, got \"" + gpuWarningFor(1, 176000000) + "\"");
+
+    // One thread needs 176 MB, so no thread count helps with 100 MB.
+    for (int threads : {1, 8}) {
+        const std::string noneFit = warningFor(threads, 0, 100000000);
+        expect(noneFit.find("Sample Rate") != std::string::npos
+                   && noneFit.find("Number of Threads") == std::string::npos,
+               std::to_string(threads) + " thread(s) with 100 MB: expected advice other than "
+                   "fewer threads, got \"" + noneFit + "\"");
+    }
+}
+
+// A real Score warns once when memory is short, not at all when there is
+// plenty, and mixes the same audio either way.
+void testScoreWarnsOnceWhenMemoryIsShort()
+{
+    const bool amplitudeTrackingBefore = Track::amplitudeTrackingEnabled();
+    std::string printed;
+    auto mixWith = [&printed](std::uint64_t available) {
+        std::ostringstream captured;
+        std::streambuf* const cerrBefore = std::cerr.rdbuf(captured.rdbuf());
+        Score score(4, 2, 22050);
+        score.setMemoryAvailable(available);
+        for (int k = 0; k < 40; k++) {
+            auto sound = std::make_unique<Sound>(1, static_cast<m_value_type>(220.0));
+            sound->setParam(START_TIME, static_cast<m_value_type>(k * 0.1));
+            sound->setParam(DURATION, static_cast<m_value_type>(0.1));
+            sound->setParam(LOUDNESS, -1.0);
+            score.add(sound.release());  // the Score deletes each sound once rendered
+        }
+        std::unique_ptr<MultiTrack> mixed(score.doneAddingSounds());
+        std::cerr.rdbuf(cerrBefore);
+        printed = captured.str();
+        return mixed;
+    };
+    auto warnings = [&printed] {
+        int count = 0;
+        for (size_t at = printed.find("enough free memory"); at != std::string::npos;
+             at = printed.find("enough free memory", at + 1))
+            count++;
+        return count;
+    };
+    const std::unique_ptr<MultiTrack> plenty = mixWith(1000000000000);
+    expect(warnings() == 0, "plenty of memory: expected no warning, got \"" + printed + "\"");
+    const std::unique_ptr<MultiTrack> little = mixWith(1000);
+    expect(warnings() == 1, "1000 bytes free: expected 1 warning, got "
+                                + std::to_string(warnings()));
+    expectIdenticalMix(*little, *plenty, "little memory vs plenty");
+    Track::setAmplitudeTracking(amplitudeTrackingBefore);
+}
+
+// macOS, Windows and Linux all report their free memory. Anything between
+// 10 MB and 100 TB is believable; a wrong unit would fall outside it.
+void testFreeMemoryIsKnownOnThisSystem()
+{
+    const std::uint64_t available = render_memory::bytesAvailable();
+    expect(available > 10000000 && available < 100000000000000,
+           "expected between 10 MB and 100 TB of free memory, got "
+               + std::to_string(available) + " bytes");
+}
+
+// ---------------------------------------------------------------------------
 // Ring modulation (RING_MOD_AMP = depth, RING_MOD_RATE = Hz), added in #236.
 // At depth m, a partial's amplitude is multiplied by (1 - m) + m*sin(2*pi*rate*t).
 // So a 440 Hz partial ring-modulated at 100 Hz keeps (1 - m) of its 440 Hz
@@ -1494,6 +1749,10 @@ int main()
     std::vector<std::string> failedTests;
 
     runTest("testMultiPanCloneIsIndependent", testMultiPanCloneIsIndependent, failedTests);
+    runTest("testMultiPanLocationFavorsTheNearestSpeaker", testMultiPanLocationFavorsTheNearestSpeaker, failedTests);
+    runTest("testMultiPanRadiusZeroIsTheSameEverywhere", testMultiPanRadiusZeroIsTheSameEverywhere, failedTests);
+    runTest("testMultiPanMovesBetweenItsEntries", testMultiPanMovesBetweenItsEntries, failedTests);
+    runTest("testMultiPanFollowsTheEnvelopesItIsGiven", testMultiPanFollowsTheEnvelopesItIsGiven, failedTests);
     runTest("testSoundSetDetuneValidation", testSoundSetDetuneValidation, failedTests);
     runTest("testSpatializerMultiTrackComposite", testSpatializerMultiTrackComposite, failedTests);
     runTest("testSpatializerSpreadsTrackOverIndependentChannels", testSpatializerSpreadsTrackOverIndependentChannels, failedTests);
@@ -1511,6 +1770,11 @@ int main()
     runTest("testALongPieceOfShortSoundsMixesExactly", testALongPieceOfShortSoundsMixesExactly, failedTests);
     runTest("testScoreMixesTheSameWayEveryTime", testScoreMixesTheSameWayEveryTime, failedTests);
     runTest("testMixDoesNotDependOnHowFastSoundsArrive", testMixDoesNotDependOnHowFastSoundsArrive, failedTests);
+    runTest("testEveryThreadHasAPlaceForItsSound", testEveryThreadHasAPlaceForItsSound, failedTests);
+    runTest("testMemoryNeededGrowsWithTheThreads", testMemoryNeededGrowsWithTheThreads, failedTests);
+    runTest("testMemoryWarningSuggestsThreadsThatFit", testMemoryWarningSuggestsThreadsThatFit, failedTests);
+    runTest("testScoreWarnsOnceWhenMemoryIsShort", testScoreWarnsOnceWhenMemoryIsShort, failedTests);
+    runTest("testFreeMemoryIsKnownOnThisSystem", testFreeMemoryIsKnownOnThisSystem, failedTests);
     runTest("testRingModulationAtDepthZeroChangesNothing", testRingModulationAtDepthZeroChangesNothing, failedTests);
     runTest("testRingModulationAtFullDepthReplacesThePitchWithSidebands", testRingModulationAtFullDepthReplacesThePitchWithSidebands, failedTests);
     runTest("testRingModulationAtHalfDepthKeepsHalfThePitch", testRingModulationAtHalfDepthKeepsHalfThePitch, failedTests);

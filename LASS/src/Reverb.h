@@ -221,6 +221,20 @@ class Reverb
   static bool echoFadesOut(float combGain, float lpGain);
 
   /**
+   * How long an echo that comes back every @p delay seconds, each time
+   * @p gain times as loud, takes to fade by 60 dB (in seconds). 0 for a gain
+   * that has no echo, or whose echoes never fade.
+   **/
+  static float fadeTime(float gain, float delay);
+
+  /**
+   * Makes the tail at least as long as the echoes of these settings need to
+   * fade. The built-in settings of the simple reverb fade in time without it.
+   **/
+  void waitForEchoes(const float *combGainList, const float *lpGainList,
+                     float gainAllPass, float delay);
+
+  /**
    * Whether all six echoes fade out (see echoFadesOut).
    **/
   bool echoesFadeOut() const { return echoesFade; }

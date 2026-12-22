@@ -241,6 +241,23 @@ sudo port clean gperf
 sudo port install libsndfile qt6
 ```
 
+### CMake reports that `/usr/bin/clang` is broken
+
+Read the lines above `CMake will not be able to correctly generate this
+project`. If they say `You have not agreed to the Xcode license agreements`,
+nothing is wrong with the compiler. macOS blocks Apple's build tools until the
+Xcode license is accepted, which can happen after Xcode is installed or updated.
+
+Run this from an administrator account:
+
+```sh
+sudo xcodebuild -license
+```
+
+Enter the Mac's login password (nothing appears while you type). Press Space to
+reach the end of the license, type `agree`, and press Return. Then repeat the
+`cmake --fresh` configuration command for your package manager.
+
 ### CMake uses a Conda or third-party compiler
 
 Both configuration commands explicitly select Apple Clang. If an old shell
