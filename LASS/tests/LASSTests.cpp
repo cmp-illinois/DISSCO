@@ -113,6 +113,120 @@ void testMultiPanCloneIsIndependent()
     expectSameChannels(*actual, *expected, "clone used after the original was deleted");
 }
 
+// The next tests check MultiPan with a track that is 1 at every sample, so each
+// channel's samples are its loudness: 0.25 means a quarter of the sound.
+// -- Tony Chai, 2026
+std::vector<std::vector<double>> multiPanLevels(MultiPan& pan, int channels, int samples = 1000)
+{
+    Track track(samples, 1000, true);
+    for (int i = 0; i < samples; i++) {
+        track.getWave()[i] = 1.0f;
+        if (track.hasAmp())
+            track.getAmp()[i] = 0.5f;
+    }
+    const std::unique_ptr<MultiTrack> spread(pan.spatialize_Track(track, channels));
+    std::vector<std::vector<double>> levels;
+    for (int c = 0; c < spread->size(); c++) {
+        levels.emplace_back();
+        for (int i = 0; i < samples; i++)
+            levels.back().push_back(spread->get(c)->getWave()[i]);
+        // The amplitude track, when there is one, moves with the sound.
+        if (track.hasAmp())
+            for (int i : {0, samples / 2, samples - 1})
+                expectNear(spread->get(c)->getAmp()[i], 0.5 * levels.back()[i],
+                           "amplitude track of channel " + std::to_string(c + 1) + " at sample "
+                               + std::to_string(i));
+    }
+    return levels;
+}
+
+// Speakers stand in a circle, the first one straight ahead (theta 0) and the
+// others counterclockwise. A sound at a speaker is loudest there, quietest at
+// the opposite one, equal in its two neighbors, and always 1 in total.
+void testMultiPanLocationFavorsTheNearestSpeaker()
+{
+    for (int channels : {4, 8})
+        for (int speaker = 0; speaker < channels; speaker++) {
+            const float theta = static_cast<float>(2.0 * M_PI * speaker / channels);
+            MultiPan pan(channels);
+            pan.addEntryLocation(0.0f, theta, 1.0f);
+            pan.addEntryLocation(1.0f, theta, 1.0f);
+            pan.doneAddEntryLocation();
+            const auto levels = multiPanLevels(pan, channels, 10);
+            const std::string what = std::to_string(channels) + " speakers, sound at speaker "
+                + std::to_string(speaker + 1);
+            double total = 0.0;
+            for (int c = 0; c < channels; c++) {
+                total += levels[c][5];
+                if (c != speaker)
+                    expect(levels[c][5] < levels[speaker][5] - 0.01,
+                           what + ": speaker " + std::to_string(c + 1) + " is as loud as the nearest one");
+                if (c != (speaker + channels / 2) % channels)
+                    expect(levels[c][5] > levels[(speaker + channels / 2) % channels][5] + 0.001,
+                           what + ": speaker " + std::to_string(c + 1) + " is as quiet as the opposite one");
+            }
+            expectNear(total, 1.0, what + ": all speakers together");
+            expectNear(levels[(speaker + 1) % channels][5], levels[(speaker + channels - 1) % channels][5],
+                       what + ": its two neighbors");
+        }
+}
+
+// Radius 0 is the middle of the circle: every speaker is equally loud.
+void testMultiPanRadiusZeroIsTheSameEverywhere()
+{
+    MultiPan pan(5);
+    pan.addEntryLocation(0.0f, 1.0f, 0.0f);
+    pan.addEntryLocation(1.0f, -2.0f, 0.0f);
+    pan.doneAddEntryLocation();
+    const auto levels = multiPanLevels(pan, 5, 10);
+    for (int c = 0; c < 5; c++)
+        expectNear(levels[c][5], 0.2, "channel " + std::to_string(c + 1) + " of 5");
+}
+
+// Entries at different times move the sound evenly from one to the next.
+void testMultiPanMovesBetweenItsEntries()
+{
+    MultiPan pan(2);
+    pan.addEntry(0.0, 1.0, 0.0);
+    pan.addEntry(0.5, 0.0, 1.0);
+    pan.addEntry(1.0, 0.5, 0.5);
+    pan.doneAddEntryLocation();
+    const auto levels = multiPanLevels(pan, 2);
+    const double expected[][3] = {{0, 1.0, 0.0}, {250, 0.5, 0.5}, {500, 0.0, 1.0}, {750, 0.25, 0.75}, {999, 0.5, 0.5}};
+    for (const auto& e : expected)
+        for (int c = 0; c < 2; c++)
+            expect(std::abs(levels[c][static_cast<size_t>(e[0])] - e[c + 1]) < 0.005,
+                   "channel " + std::to_string(c + 1) + " at sample " + std::to_string(static_cast<int>(e[0]))
+                       + ": expected " + std::to_string(e[c + 1]) + ", got "
+                       + std::to_string(levels[c][static_cast<size_t>(e[0])]));
+}
+
+// Given one envelope per channel, each channel follows its own, also after the
+// caller's envelopes are gone.
+void testMultiPanFollowsTheEnvelopesItIsGiven()
+{
+    auto line = [](float from, float to) {
+        std::vector<xy_point> points{{0.0f, from}, {1.0f, to}};
+        std::vector<envelope_segment> segments(1);
+        segments[0].interType = LINEAR;
+        segments[0].lengthType = FLEXIBLE;
+        return new Envelope(points, segments);
+    };
+    std::vector<Envelope*> envelopes{line(0, 1), line(1, 0), line(0.3f, 0.3f)};
+    MultiPan pan(3, envelopes);
+    for (Envelope* envelope : envelopes)
+        delete envelope;
+    const auto levels = multiPanLevels(pan, 3);
+    for (int i : {0, 250, 500, 999}) {
+        const double t = i / 1000.0;
+        const double expected[] = {t, 1.0 - t, 0.3};
+        for (int c = 0; c < 3; c++)
+            expect(std::abs(levels[c][i] - expected[c]) < 0.005,
+                   "channel " + std::to_string(c + 1) + " at sample " + std::to_string(i) + ": expected "
+                       + std::to_string(expected[c]) + ", got " + std::to_string(levels[c][i]));
+    }
+}
+
 // Sound::setDetune must reject invalid values and canonicalize direction to +/-1.
 void testSoundSetDetuneValidation()
 {
@@ -1297,6 +1411,10 @@ int main()
     std::vector<std::string> failedTests;
 
     runTest("testMultiPanCloneIsIndependent", testMultiPanCloneIsIndependent, failedTests);
+    runTest("testMultiPanLocationFavorsTheNearestSpeaker", testMultiPanLocationFavorsTheNearestSpeaker, failedTests);
+    runTest("testMultiPanRadiusZeroIsTheSameEverywhere", testMultiPanRadiusZeroIsTheSameEverywhere, failedTests);
+    runTest("testMultiPanMovesBetweenItsEntries", testMultiPanMovesBetweenItsEntries, failedTests);
+    runTest("testMultiPanFollowsTheEnvelopesItIsGiven", testMultiPanFollowsTheEnvelopesItIsGiven, failedTests);
     runTest("testSoundSetDetuneValidation", testSoundSetDetuneValidation, failedTests);
     runTest("testSpatializerMultiTrackComposite", testSpatializerMultiTrackComposite, failedTests);
     runTest("testSpatializerSpreadsTrackOverIndependentChannels", testSpatializerSpreadsTrackOverIndependentChannels, failedTests);
