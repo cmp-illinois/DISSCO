@@ -2,7 +2,10 @@
 // CMOD prints from, so LASSIE never offers a mark that cannot be printed.
 #include "NotationMarksTest.hpp"
 
+#include "../src/core/ModifierUsageQtAdapter.hpp"
 #include "../src/core/project_struct.hpp"
+#include "../src/dialogs/FunctionGenerator.hpp"
+#include "../src/dialogs/ModifierRulesDialog.hpp"
 #include "../src/widgets/EventAttributesViewController.hpp"
 #include "../src/widgets/Modifiers.hpp"
 #include "../src/widgets/ProjectViewController.hpp"
@@ -14,6 +17,7 @@
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDebug>
+#include <QDialogButtonBox>
 #include <QDir>
 #include <QDoubleSpinBox>
 #include <QGridLayout>
@@ -23,7 +27,9 @@
 #include <QScrollArea>
 #include <QStandardItemModel>
 #include <QSettings>
+#include <QTableWidget>
 #include <QTemporaryDir>
+#include <QTimer>
 
 namespace {
 
@@ -88,7 +94,8 @@ void typeInto(QDoubleSpinBox* box, const QString& text)
     box->selectAll();
     for (const QChar character : text) {
         const int key = character.isDigit() ? Qt::Key_0 + character.digitValue()
-                                            : Qt::Key_Period;
+            : character == QLatin1Char(',')  ? Qt::Key_Comma
+                                             : Qt::Key_Period;
         QKeyEvent press(QEvent::KeyPress, key, Qt::NoModifier, QString(character));
         QApplication::sendEvent(box, &press);
         QKeyEvent release(QEvent::KeyRelease, key, Qt::NoModifier, QString(character));
@@ -97,7 +104,154 @@ void typeInto(QDoubleSpinBox* box, const QString& text)
     }
 }
 
+// Clicks a button that opens a dialog, and calls use with that dialog as
+// soon as it is open. The dialog is closed afterwards if use left it open.
+template <typename Dialog, typename Use>
+bool clickAndUse(QPushButton* button, Use use)
+{
+    bool opened = false;
+    QTimer::singleShot(0, button, [&]() {
+        auto* dialog = dynamic_cast<Dialog*>(QApplication::activeModalWidget());
+        if (dialog) {
+            opened = true;
+            use(dialog);
+        }
+        if (auto* open = qobject_cast<QDialog*>(QApplication::activeModalWidget()))
+            open->reject();
+    });
+    button->click();
+    return opened;
+}
+
+QPushButton* buttonNamed(QWidget* parent, const QString& text)
+{
+    for (QPushButton* button : parent->findChildren<QPushButton*>())
+        if (button->text() == text)
+            return button;
+    return nullptr;
+}
+
 } // namespace
+
+// An exception's chance box shows one decimal of a percent. Editing only the
+// exception's ON/OFF condition must keep a finer chance as it was written;
+// typing a chance must store what was typed. Score marks and sound modifiers
+// use the same dialog.
+bool runExceptionChanceTest()
+{
+    bool passed = true;
+    const auto check = [&passed](bool condition, const QString& message) {
+        if (!condition) { qCritical().noquote() << message; passed = false; }
+        return condition;
+    };
+    for (const bool marks : {true, false}) {
+        const QString kind = marks ? "score mark" : "sound modifier";
+        Modifier earlier;
+        earlier.instance_id = "earlier";
+        Modifier target;
+        target.instance_id = "target";
+        if (marks) {
+            earlier.notation_mark = "staccato";
+            target.notation_mark = "tenuto";
+        }
+        ModifierChanceRule rule;
+        rule.on_chance = "0.0004";
+        rule.conditions << ModifierCondition{"earlier", true};
+        target.rules << rule;
+
+        ModifierRulesDialog dialog(target, {earlier});
+        dialog.show();
+        auto* table = dialog.findChild<QTableWidget*>();
+        QPushButton* edit = buttonNamed(&dialog, "Edit");
+        if (!check(table && edit, "The exceptions dialog is missing its table or Edit button"))
+            return false;
+        // Edits the exception: chooses ON (1) or OFF (2), and types a chance
+        // unless it is empty.
+        const auto editRule = [&](int state, const QString& chance) {
+            table->selectRow(0);
+            const bool opened = clickAndUse<QDialog>(edit, [&](QDialog* editor) {
+                editor->findChild<QComboBox*>()->setCurrentIndex(state);
+                if (!chance.isEmpty())
+                    typeInto(editor->findChild<QDoubleSpinBox*>(), chance);
+                editor->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Ok)->click();
+            });
+            check(opened, "Edit must open the exception");
+            return dialog.resultRules().value(0);
+        };
+        const ModifierChanceRule turned = editRule(2, "");
+        check(!turned.conditions.value(0).required_on && turned.on_chance == "0.0004",
+              "Changing a " + kind + " exception from ON to OFF must keep its chance 0.0004, "
+              "has: " + turned.on_chance);
+        const ModifierChanceRule zero = editRule(2, "0");
+        check(zero.on_chance == "0", "Typing 0 in a " + kind + " exception must store 0, has: "
+                                         + zero.on_chance);
+        const ModifierChanceRule quarter = editRule(1, "25");
+        check(quarter.conditions.value(0).required_on && quarter.on_chance == "0.25",
+              "Typing 25 in a " + kind + " exception must store 0.25, has: "
+                  + quarter.on_chance);
+    }
+    return passed;
+}
+
+// CMOD refuses a mark that doesn't say how often it is used (such a file was
+// written by hand). LASSIE must say so and save it as it is, not turn it into
+// a mark on every note.
+bool runMarkWithoutChanceTest(MainWindow& window, const QString& directory)
+{
+    bool passed = true;
+    const auto check = [&passed](bool condition, const QString& message) {
+        if (!condition) { qCritical().noquote() << message; passed = false; }
+        return condition;
+    };
+    QFile source(QFileInfo(qEnvironmentVariable("DISSCO_TEST_PROJECT"))
+                     .dir().filePath("roundtrip_notation_marks.dissco"));
+    const QString filename = QDir(directory).filePath("mark_without_chance.dissco");
+    QFile file(filename);
+    if (!check(source.open(QFile::ReadOnly) && file.open(QFile::WriteOnly),
+               "Cannot copy the mark table project"))
+        return false;
+    QByteArray xml = source.readAll();
+    const QByteArray end = "</NotationMarks>";
+    check(xml.count(end) == 1, "The test project must have one mark table");
+    xml.replace(end, "<Mark><Name>trill</Name></Mark>"
+                     "<Mark><Name>turn</Name><Usage id=\"turn-id\"/></Mark>"
+                     "<Mark><Name>prall</Name><Usage id=\"prall-id\">"
+                     "<DefaultOn number=\"0.5\"/></Usage></Mark>" + end);
+    file.write(xml);
+    file.close();
+
+    ProjectManager& manager = *Inst::get_project_manager();
+    for (const char* when : {"opened", "saved and reopened"}) {
+        auto* project = manager.open(filename);
+        if (!check(project && manager.bottomevents().size() == 1
+                       && manager.bottomevents()[0].extra_info.notation_marks.size() == 6,
+                   "The project must open with its 6 marks"))
+            return false;
+        const ExtraInfo& info = manager.bottomevents()[0].extra_info;
+        for (int index = 3; index < 6; ++index) {
+            const Modifier& mark = info.notation_marks[index];
+            check(mark.default_on_chance.isEmpty() && mark.default_on_envelope.isEmpty(),
+                  QString("%1, %2 has no chance and must not get one, has: %3")
+                      .arg(when, mark.notation_mark, mark.default_on_chance));
+        }
+        const QStringList problems =
+            analyzeModifierUsage(info.notation_marks, info.notation_mark_sampling_scope)
+                .diagnostics;
+        check(problems.value(0) == "Row 4 (trill) has no valid Default ON chance. "
+                                   "Enter a chance from 0% to 100%.",
+              "The page must name the mark without a chance, says: " + problems.value(0));
+        {
+            ProjectView view(&window, filename);
+            view.showAttributes("Bottom", 0);
+            QApplication::processEvents();
+            view.showAttributes("Top", 0);
+            QApplication::processEvents();
+            check(view.save(), "Cannot save the project with a mark without a chance");
+        }
+        manager.close(project);
+    }
+    return passed;
+}
 
 // A notation Bottom's Modifiers area lists score marks drawn by chance. It
 // is kept apart from the Bottom's sound modifiers.
@@ -186,6 +340,24 @@ bool runMarkTableTest(MainWindow& window, const QString& directory,
             settle();
             window.findChild<QScrollArea*>("eventsScrollArea")->widget()->grab().save(
                 screenshotDir + "/mark_table.png");
+        }
+
+        // A mark's envelope can't use CURRENT_PARTIAL_NUM (notes have no
+        // partials), nor can a value inside it, such as its scaling factor.
+        if (shown.size() == 3) {
+            QStringList offered;
+            const bool opened = clickAndUse<FunctionGenerator>(
+                shown[0]->findChild<QPushButton*>("defaultChanceEnvelopeButton"),
+                [&](FunctionGenerator* picker) {
+                    FunctionGenerator scale(picker, FunctionReturnType::functionReturnFloat);
+                    auto* menu = scale.findChild<QComboBox*>("functionOptions");
+                    for (int i = 0; i < menu->count(); ++i)
+                        offered << menu->itemText(i);
+                });
+            check(opened && offered.contains("CURRENT_CHILD_NUM")
+                      && !offered.contains("CURRENT_PARTIAL_NUM"),
+                  "A value in a mark's envelope must not offer CURRENT_PARTIAL_NUM, offers: "
+                      + offered.join(", "));
         }
 
         // Adding a row picks the first mark not yet listed, at 100%.
@@ -339,9 +511,15 @@ bool runDeleteEarlierBottomTest(MainWindow& window, const QString& directory)
         if (check(rows.size() == 3, QString("n3 must still show 3 mark rows, shows %1")
                                         .arg(rows.size()))) {
             // Row 2 is staccato (0.0004, shown as 0.0%): typing 0 must store
-            // 0. Row 3 is tenuto: typing 30.5 key by key must store 30.5%.
+            // 0, and count as a change at once, so that quitting right away
+            // asks to save. Row 3 is tenuto: typing 30,5 key by key, as where
+            // the decimal sign is a comma, must store 30.5%.
+            manager.modified() = false;
             typeInto(rows[1]->findChild<QDoubleSpinBox*>("defaultChanceSpin"), "0");
-            typeInto(rows[2]->findChild<QDoubleSpinBox*>("defaultChanceSpin"), "30.5");
+            check(manager.modified(), "Typing 0 over 0.0% must mark the project as changed");
+            auto* tenuto = rows[2]->findChild<QDoubleSpinBox*>("defaultChanceSpin");
+            tenuto->setLocale(QLocale(QLocale::French, QLocale::France));
+            typeInto(tenuto, "30,5");
             settle();
         }
         view.showAttributes("Top", 0);
@@ -361,7 +539,7 @@ bool runDeleteEarlierBottomTest(MainWindow& window, const QString& directory)
         const QList<Modifier>& n4 = manager.bottomevents()[2].extra_info.notation_marks;
         check(n3[1].default_on_chance == "0", "The 0 typed on n3's staccato row must be saved "
                                               "on n3, n3 has: " + n3[1].default_on_chance);
-        check(n3[2].default_on_chance == "0.305", "The 30.5 typed on n3's tenuto row must be "
+        check(n3[2].default_on_chance == "0.305", "The 30,5 typed on n3's tenuto row must be "
                                                   "saved on n3, n3 has: " + n3[2].default_on_chance);
         check(n4[1].default_on_chance == staccato && n4[2].default_on_chance == "1",
               "n4 must keep staccato " + staccato + " and tenuto 1, has: "
@@ -488,5 +666,8 @@ int runNotationMarksTest()
           "The score mark table check failed");
     check(runDeleteEarlierBottomTest(window, directory.path()),
           "The check for deleting an earlier Bottom failed");
+    check(runExceptionChanceTest(), "The check for an exception's chance failed");
+    check(runMarkWithoutChanceTest(window, directory.path()),
+          "The check for a mark without a chance failed");
     return passed ? 0 : 1;
 }

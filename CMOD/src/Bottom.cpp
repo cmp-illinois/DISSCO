@@ -398,13 +398,17 @@ void Bottom::buildChildren(){
 
   //Using the temporary events that were created, construct the actual children.
   //The code below is different from buildchildren in Event class.
+  double lastEndTime = 0.0;
   for (unsigned i = 0; i < childSoundsAndNotes.size(); i++) {
     SoundAndNoteWrapper* thisChild = childSoundsAndNotes[i];
     //Increment the static current child number.
     currChildNum = i;
-    // CURRENT_TYPE is this child's type while it is built, not the type of
-    // the last child placed by the loop above.
+    // While a child is built, CURRENT_TYPE is its type and
+    // PREVIOUS_CHILD_END_TIME is where the child before it ended, as when it
+    // was placed; the loop above left both at the last child's values.
     childType = thisChild->type;
+    previousChildEndTime = lastEndTime;
+    lastEndTime = thisChild->endTime;
     constructChild(thisChild);
     delete thisChild;
   }
@@ -1957,6 +1961,7 @@ void Bottom::initializeNotationMarks(pugi::xml_node notationMarksElement) {
 //-----------------------------------------------------------------------------/
 
 vector<string> Bottom::selectUsage(ModifierUsageRuntime& runtime,
+                                   const std::function<double()>& unitRandom,
                                    const string& field,
                                    const string& selectionField) {
   using dissco::modifier_usage::Selection;
@@ -2011,7 +2016,6 @@ vector<string> Bottom::selectUsage(ModifierUsageRuntime& runtime,
 
   Selection selection;
   try {
-    const auto unitRandom = []() { return Random::Rand(); };
     selection = hasDefaultOnEnvelope
         ? runtime.program->select(unitRandom, defaultOnChances)
         : runtime.program->select(unitRandom);
@@ -2048,8 +2052,11 @@ vector<string> Bottom::drawNotationMarks() {
   if (!notationMarkRuntime) {
     return drawn;
   }
+  // One number decides the whole list, up to 39 marks, so it needs more
+  // random digits than Rand() has.
   const vector<string> onIds =
-      selectUsage(*notationMarkRuntime, "Score marks", "Score mark selection");
+      selectUsage(*notationMarkRuntime, [] { return Random::RandPrecise(); },
+                  "Score marks", "Score mark selection");
   for (const string& id : onIds) {
     const auto& ids = notationMarkRuntime->modifierIds;
     const auto found = std::find(ids.begin(), ids.end(), id);
@@ -2358,7 +2365,8 @@ void Bottom::applyModifierUsage(Sound *s, int numPartials) {
     }
   }
   const vector<ModifierId> selectedIds = selectUsage(
-      *modifierUsageRuntime, "Modifiers", "Modifier Usage selection");
+      *modifierUsageRuntime, [] { return Random::Rand(); }, "Modifiers",
+      "Modifier Usage selection");
 
   // Selection IDs are already in Program order. A selected PARTIAL logical
   // modifier still uses its existing per-partial Probability envelope as a

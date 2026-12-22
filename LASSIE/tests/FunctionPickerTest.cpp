@@ -108,6 +108,22 @@ int runFunctionPickerTest()
               "after the Start Time picker closes, other pickers list CURRENT_TYPE again");
     }
 
+    // An envelope field offers exactly the functions CMOD builds an envelope
+    // from (Utilities::getEnvelope). Stochos gives a number, so it is offered
+    // for numbers, e.g. inside an envelope, but not as the envelope itself.
+    {
+        FunctionGenerator envelope(nullptr, FunctionReturnType::functionReturnENV);
+        QStringList names = menu(envelope);
+        names.removeAll(QString());
+        names.sort();
+        check(names == QStringList({"EnvLib", "MakeEnvelope", "ReadENVFile", "Select"}),
+              "envelope picker lists EnvLib, MakeEnvelope, ReadENVFile and Select, got: "
+                  + names.join(", "));
+        FunctionGenerator number(nullptr, FunctionReturnType::functionReturnFloat);
+        check(menu(number).contains("Stochos"),
+              "a number inside an envelope can still use Stochos");
+    }
+
     // Fields saved with the old names still open on the renamed function.
     {
         FunctionGenerator oldLN(nullptr, FunctionReturnType::functionReturnFloat,

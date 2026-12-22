@@ -467,13 +467,26 @@ namespace QtParser {
                 continue;
             }
             Modifier mark;
+            // CMOD refuses a mark without a chance. Its chance stays empty,
+            // so it is reported and saved as it was, rather than getting the
+            // 100% a new mark starts with.
+            mark.default_on_chance.clear();
             while (r.readNextStartElement()) {
-                if (r.name() == QStringView(u"Name"))
+                if (r.name() == QStringView(u"Name")) {
                     mark.notation_mark = readInner(r).trimmed();
-                else if (r.name() == QStringView(u"Usage"))
+                } else if (r.name() == QStringView(u"Usage")) {
+                    const bool hasDefaultOn =
+                        r.attributes().hasAttribute(QStringLiteral("defaultOn"));
                     parseModifierUsage(r, mark);
-                else
+                    if (mark.default_on_envelope.isEmpty()) {
+                        if (!hasDefaultOn)
+                            mark.default_on_chance.clear();
+                    } else if (mark.default_on_chance.isEmpty()) {
+                        mark.default_on_chance = QStringLiteral("1"); // for "Use number"
+                    }
+                } else {
                     r.skipCurrentElement();
+                }
             }
             info.notation_marks.append(mark);
         }

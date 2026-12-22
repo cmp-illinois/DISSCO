@@ -43,6 +43,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "Random.h"
 #include "Piece.h"
 #include "Patter.h"
+#include <functional>
 #include <memory>
 #include "ProbabilityEnvelope.h" // consider moving this into LASS.h
 #include <string>
@@ -113,10 +114,11 @@ class Bottom : public Event {
      **/
     double defaultOnEnvelopePosition(bool perBottom) const;
 
-    /** Draws one selection from runtime (sound modifiers or score marks) and
-     *  returns the IDs that are ON. field and selectionField name the list in
-     *  error messages. */
+    /** Draws one selection from runtime (sound modifiers or score marks) with
+     *  one number from unitRandom and returns the IDs that are ON. field and
+     *  selectionField name the list in error messages. */
     vector<string> selectUsage(ModifierUsageRuntime& runtime,
+                               const std::function<double()>& unitRandom,
                                const string& field,
                                const string& selectionField);
 

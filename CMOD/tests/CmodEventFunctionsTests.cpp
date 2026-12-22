@@ -28,11 +28,14 @@
 #include <fstream>
 #include <iostream>
 #include <iterator>
+#include <map>
 #include <sstream>
 #include <stdexcept>
 #include <string>
 #include <utility>
 #include <vector>
+
+#include <NotationMarks.hpp>
 
 #ifndef _WIN32
 #include <sys/wait.h>
@@ -1149,6 +1152,63 @@ void testMarkTableCurrentType()
     }
 }
 
+// PREVIOUS_CHILD_END_TIME in a mark's envelope is where the note before this
+// one ended, not where the Bottom's last note ends.
+void testMarkTablePreviousChildEndTime()
+{
+    EventSpec bottom = noteBottom("n1");
+    bottom.children = "2";
+    bottom.start = childNum + " * 0.5";
+    bottom.duration = "0.5";
+    // The first note follows nothing (0, a chance of 0%); the second follows
+    // a note that ended at 0.5 (a chance of 100%).
+    bottom.notationMarks = marksXml(
+        "per-note",
+        {markXml("accent", fun("EnvLib", {{"Env", "2"},
+                                          {"Scale", "2 * " + fun("PREVIOUS_CHILD_END_TIME")}}))});
+    const CmodRun run = composeScore(
+        projectXml({topOfNoteBottoms("20"), bottom}, 1, "0", noteXml("no0"), true));
+    const ReportNode report = parseParticel(run.particel);
+    const std::vector<const ReportNode*> bottoms = findAll(report, "n1");
+    require(bottoms.size() == 20, "expected 20 'n1' Bottoms in the particel, found "
+                                      + std::to_string(bottoms.size()));
+    for (const ReportNode* node : bottoms) {
+        std::vector<std::string> marks;
+        for (const ReportNode* note : findAll(*node, "Note"))
+            marks.push_back(note->property("Marks"));
+        expect(marks == std::vector<std::string>({"none", "accent"}),
+               "previous ends 0 and 0.5: expected marks {none, accent}, got " + listText(marks));
+    }
+}
+
+// One selection decides a whole table, so its random number must be fine
+// enough for every row. With all 39 marks at 50%, the last row must be ON for
+// about half of the notes too, not for all or none of them.
+void testMarkTableLongList()
+{
+    std::vector<std::string> rows;
+    for (const auto& mark : dissco::notation_marks::kMarks)
+        rows.push_back(markXml(std::string(mark.name), "0.5"));
+    const CmodRun run = composeScore(markTableProject(marksXml("per-note", rows)));
+
+    std::map<std::string, int> notesWith;
+    for (const auto& marks : marksByBottom(run)) {
+        for (std::string names : marks) {
+            names += ", ";
+            for (std::size_t end; (end = names.find(", ")) != std::string::npos;) {
+                ++notesWith[names.substr(0, end)];
+                names.erase(0, end + 2);
+            }
+        }
+    }
+    for (const auto& mark : dissco::notation_marks::kMarks) {
+        const std::string name(mark.name);
+        expect(notesWith[name] > 15 && notesWith[name] < 65,
+               name + " at 50% on 80 notes: expected about 40, got "
+                   + std::to_string(notesWith[name]));
+    }
+}
+
 // Marks checked on the Note object print on every note, together with the
 // drawn ones; a mark in both prints once.
 void testMarkTableMergesNoteObjectMarks()
@@ -1297,6 +1357,9 @@ int main(int argc, char** argv)
     runTest("mark table envelope, once per Bottom", testMarkTablePerBottomEnvelopeReadOnce,
             failedTests);
     runTest("mark table reads the note's CURRENT_TYPE", testMarkTableCurrentType, failedTests);
+    runTest("mark table reads the previous note's end time", testMarkTablePreviousChildEndTime,
+            failedTests);
+    runTest("mark table with all 39 marks", testMarkTableLongList, failedTests);
     runTest("mark table with Note object marks", testMarkTableMergesNoteObjectMarks,
             failedTests);
     runTest("no mark table draws nothing", testNoMarkTableDrawsNothing, failedTests);

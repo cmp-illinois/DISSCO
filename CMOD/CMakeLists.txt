@@ -103,6 +103,7 @@ if(BUILD_TESTING)
     add_executable(CmodEventFunctionsTests
         tests/CmodEventFunctionsTests.cpp
     )
+    target_link_libraries(CmodEventFunctionsTests PRIVATE DISSCO::NotationMarks)
     target_compile_features(CmodEventFunctionsTests PRIVATE cxx_std_20)
     add_dependencies(CmodEventFunctionsTests CMOD)
     add_test(NAME CMOD.EventFunctions

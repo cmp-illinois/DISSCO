@@ -9,6 +9,7 @@
 #include <QHeaderView>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QLineEdit>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QStringList>
@@ -89,6 +90,19 @@ public:
             ? existing->on_chance.toDouble() * 100.0
             : 50.0);
         form->addRow(tr("Use ON chance:"), m_chanceSpin);
+        // The box shows one decimal, so a chance such as 0.0004 shows as
+        // 0.0%. Until the user edits the box, the chance is kept as written.
+        bool valid = false;
+        const double chance = existing ? existing->on_chance.toDouble(&valid) : 0.0;
+        if (valid && chance >= 0.0 && chance <= 1.0)
+            m_uneditedChance = existing->on_chance;
+        connect(m_chanceSpin, &QDoubleSpinBox::valueChanged,
+                this, [this]() { m_uneditedChance.clear(); });
+        // Typing 0 over 0.0% changes no value, but is an edit too.
+        if (auto* edit = m_chanceSpin->findChild<QLineEdit*>()) {
+            connect(edit, &QLineEdit::textEdited,
+                    this, [this]() { m_uneditedChance.clear(); });
+        }
         root->addLayout(form);
 
         auto* buttons = new QDialogButtonBox(
@@ -103,7 +117,9 @@ public:
     ModifierChanceRule resultRule() const
     {
         ModifierChanceRule rule;
-        rule.on_chance = normalizedChance(m_chanceSpin->value());
+        rule.on_chance = m_uneditedChance.isEmpty()
+            ? normalizedChance(m_chanceSpin->value())
+            : m_uneditedChance;
         for (int index = 0; index < m_earlierModifiers.size(); ++index) {
             if (m_stateCombos[index]->currentIndex() == 0)
                 continue;
@@ -137,6 +153,8 @@ private:
     bool m_marks = false;
     QList<QComboBox*> m_stateCombos;
     QDoubleSpinBox* m_chanceSpin = nullptr;
+    // The exception's chance as it was opened; empty once it is edited.
+    QString m_uneditedChance;
 };
 
 } // namespace

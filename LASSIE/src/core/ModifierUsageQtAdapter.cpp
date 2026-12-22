@@ -138,6 +138,15 @@ void validateNotationMark(const QList<Modifier>& marks, int index,
                 .arg(index + 1)
                 .arg(name));
     }
+    const double chance = parseProbability(marks[index].default_on_chance);
+    if (marks[index].default_on_envelope.trimmed().isEmpty()
+        && !(chance >= 0.0 && chance <= 1.0)) {
+        diagnostics.append(
+            QObject::tr("Row %1 (%2) has no valid Default ON chance. "
+                        "Enter a chance from 0% to 100%.")
+                .arg(index + 1)
+                .arg(name));
+    }
     for (int earlier = 0; earlier < index; ++earlier) {
         if (marks[earlier].notation_mark == name) {
             diagnostics.append(

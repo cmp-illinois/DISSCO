@@ -91,13 +91,16 @@ public:
   string name;
   int type;
   Tempo tempo;
+  // Where this child ends, as PREVIOUS_CHILD_END_TIME gives it to the next one
+  double endTime;
 
-  SoundAndNoteWrapper(pugi::xml_node _element, TimeSpan _ts, string _name, int _type, Tempo _tempo ):
+  SoundAndNoteWrapper(pugi::xml_node _element, TimeSpan _ts, string _name, int _type, Tempo _tempo, double _endTime ):
     element(_element),
     ts(_ts),
     name(_name),
     type(_type),
-    tempo(_tempo){}
+    tempo(_tempo),
+    endTime(_endTime){}
 };
 
 

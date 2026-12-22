@@ -129,10 +129,13 @@ Modifiers::Modifiers(Eventtype eventType, unsigned eventIndex,
             });
     // The box shows one decimal, so a chance such as 0.0004 shows as 0.0%.
     // Typing 0 there changes no value and valueChanged stays silent, so a
-    // typed chance is also stored when editing ends or the row is saved.
+    // typed chance is also stored when editing ends or the row is saved. The
+    // project counts as changed from the first key, so quitting asks to save.
     if (auto* edit = ui->defaultChanceSpin->findChild<QLineEdit*>()) {
-        connect(edit, &QLineEdit::textEdited,
-                this, [this]() { m_chanceTyped = true; });
+        connect(edit, &QLineEdit::textEdited, this, [this]() {
+            m_chanceTyped = true;
+            emit dataChanged();
+        });
     }
     connect(ui->defaultChanceSpin, &QAbstractSpinBox::editingFinished,
             this, [this]() {
@@ -283,8 +286,13 @@ void Modifiers::openParameters()
 
 void Modifiers::openDefaultOnEnvelope()
 {
+    // Notes have no partials, so CMOD refuses CURRENT_PARTIAL_NUM in a mark's
+    // envelope.
+    QList<CMODFunction> excluded;
+    if (m_notationMark)
+        excluded << CMODFunction::function_staticCURRENT_PARTIAL_NUM;
     FunctionGenerator generator(this, FunctionReturnType::functionReturnENV,
-                                backendModifier().default_on_envelope);
+                                backendModifier().default_on_envelope, excluded);
     if (generator.exec() != QDialog::Accepted)
         return;
     const QString envelope = generator.getResultString().trimmed();

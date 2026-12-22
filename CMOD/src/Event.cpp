@@ -1314,7 +1314,7 @@ void Event::checkEvent(bool buildResult) {
     }
   } else if (childEventType == eventSound || childEventType == eventNote){
     childSoundsAndNotes.push_back(new SoundAndNoteWrapper
-		  (childElement, tsChild, childEventName, childType, tempo));
+		  (childElement, tsChild, childEventName, childType, tempo, previousChildEndTime));
   } else {
     e = new Event( childElement, tsChild, childType, tempo, utilities,
                   spatializationElement, reverberationElement, filterElement,
