@@ -180,14 +180,16 @@ bool runExceptionChanceTest()
             return dialog.resultRules().value(0);
         };
         const ModifierChanceRule turned = editRule(2, "");
-        check(!turned.conditions.value(0).required_on && turned.on_chance == "0.0004",
+        check(turned.conditions.size() == 1 && !turned.conditions.first().required_on
+                  && turned.on_chance == "0.0004",
               "Changing a " + kind + " exception from ON to OFF must keep its chance 0.0004, "
               "has: " + turned.on_chance);
         const ModifierChanceRule zero = editRule(2, "0");
         check(zero.on_chance == "0", "Typing 0 in a " + kind + " exception must store 0, has: "
                                          + zero.on_chance);
         const ModifierChanceRule quarter = editRule(1, "25");
-        check(quarter.conditions.value(0).required_on && quarter.on_chance == "0.25",
+        check(quarter.conditions.size() == 1 && quarter.conditions.first().required_on
+                  && quarter.on_chance == "0.25",
               "Typing 25 in a " + kind + " exception must store 0.25, has: "
                   + quarter.on_chance);
 
