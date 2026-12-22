@@ -78,6 +78,7 @@ Matrix::Matrix(const Matrix &orig) {
   matr = orig.matr;
   typeLayers = orig.typeLayers;
   typeProb = orig.typeProb;
+  typeOwed = orig.typeOwed;
 }
 
 //----------------------------------------------------------------------------//
@@ -89,6 +90,7 @@ Matrix& Matrix::operator=(const Matrix &orig) {
   matr = orig.matr;
   typeLayers = orig.typeLayers;
   typeProb = orig.typeProb;
+  typeOwed = orig.typeOwed;
   return *this;
 }
 
@@ -233,6 +235,7 @@ void Matrix::setDurations(Sieve* durSieve, int maxVal, vector<Envelope*> durEnvs
 //---------------------------------------------------------------------------//
 void Matrix::setTypeProbs(vector<double> typeProbVect) {
   typeProb = typeProbVect;
+  typeOwed.clear();
 }
 
 
@@ -392,11 +395,34 @@ bool Matrix::normalizeMatrix() {
 
 void Matrix::recomputeTypeProbs(int chosenType, int remaining) {
   if (remaining != 0) {
+    // At the first choice typeProb still holds the Weights, so this is the
+    // number of children each type should get.
+    if (typeOwed.empty()) {
+      for (double prob : typeProb) typeOwed.push_back(prob * (remaining + 1));
+    }
+    typeOwed[chosenType] -= 1;
+
+    bool allUsedUp = true;
     for (unsigned i = 0; i < typeProb.size(); i++) {
       if ((int)i == chosenType) {
-        typeProb[i] = round(typeProb[i] * (remaining + 1) - 1) / remaining;
+        // Bug fix: a type expected less than half a time got a negative share
+        // once it was chosen. Two negative numbers multiplied later looked like
+        // a good choice, so a rare type could take every place in the event.
+        // The share now never goes below 0. -- Tony Chai, 2026
+        typeProb[i] = std::max(0.0, round(typeProb[i] * (remaining + 1) - 1)) / remaining;
       } else {
         typeProb[i] = (typeProb[i] * (remaining + 1)) / remaining;
+      }
+      if (typeProb[i] > 0) allUsedUp = false;
+    }
+
+    // Bug fix: rounding could use up every share while children were left (three
+    // equal types and 4 children), and the event then always failed. The places
+    // left now go to the types that got less than they should.
+    // -- Tony Chai, 2026
+    if (allUsedUp) {
+      for (unsigned i = 0; i < typeProb.size(); i++) {
+        typeProb[i] = std::max(0.0, typeOwed[i]) / remaining;
       }
     }
   }
