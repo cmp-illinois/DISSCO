@@ -50,6 +50,16 @@ public:
     QString buildXMLString() const override;
     void populateFromXML(QXmlStreamReader& reader) override;
     void reset() override;
+    // In a field that needs an envelope (or a spatialization, reverb, filter
+    // or pattern), every entry must be one too. A number's entries can be any
+    // value.
+    void setReturnType(FunctionReturnType type) override {
+        using enum FunctionReturnType;
+        const bool object = type == functionReturnENV || type == functionReturnSPA
+            || type == functionReturnREV || type == functionReturnPAT
+            || type == functionReturnFIL;
+        m_entryType = object ? type : functionReturnMakeListFun;
+    }
 
 private:
     void addNode(const QString& initialText = QString());
@@ -58,6 +68,7 @@ private:
     QString joinedNodesText() const;
     static QStringList splitTopLevelCommas(const QString& s);
 
+    FunctionReturnType m_entryType = FunctionReturnType::functionReturnMakeListFun;
     FunctionEntryRow* m_indexRow;
     QVBoxLayout*      m_nodesLayout;
     QScrollArea*      m_scrollArea;

@@ -253,6 +253,127 @@ bool runMarkWithoutChanceTest(MainWindow& window, const QString& directory)
     return passed;
 }
 
+// CMOD refuses a condition that is neither on nor off, a condition on no
+// mark, and a sampling scope that is neither per-note nor per-bottom (files
+// written by hand). LASSIE must say so and save them as they are: leaving a
+// condition out would make its exception apply to more notes.
+bool runUnreadableMarkSettingsTest(MainWindow& window, const QString& directory)
+{
+    bool passed = true;
+    const auto check = [&passed](bool condition, const QString& message) {
+        if (!condition) { qCritical().noquote() << message; passed = false; }
+        return condition;
+    };
+    QFile source(QFileInfo(qEnvironmentVariable("DISSCO_TEST_PROJECT"))
+                     .dir().filePath("roundtrip_notation_marks.dissco"));
+    if (!check(source.open(QFile::ReadOnly), "Cannot read the mark table project"))
+        return false;
+    const QByteArray original = source.readAll();
+    const QByteArray staccato = "44444444-4444-4444-4444-444444444444";
+    const QByteArray when = "<When modifierId=\"" + staccato + "\" state=\"on\"/>";
+    const QByteArray scope = "<NotationMarks samplingScope=\"per-bottom\">";
+    check(original.count(when) == 1 && original.count(scope) == 1,
+          "The test project must have one condition and one mark table");
+
+    ProjectManager& manager = *Inst::get_project_manager();
+    // Opens the project with one piece replaced, looks at the Bottom, runs
+    // use on the page, saves, and returns the saved file.
+    const auto resave = [&](const QByteArray& before, const QByteArray& after,
+                            const auto& use) -> QByteArray {
+        const QString filename = QDir(directory).filePath("unreadable_marks.dissco");
+        QFile file(filename);
+        QByteArray xml = original;
+        xml.replace(before, after);
+        if (!check(file.open(QFile::WriteOnly) && file.write(xml) == xml.size(),
+                   "Cannot write the unreadable mark project"))
+            return {};
+        file.close();
+        auto* project = manager.open(filename);
+        if (!check(project && manager.bottomevents().size() == 1,
+                   "The project with unreadable mark settings must open"))
+            return {};
+        {
+            ProjectView view(&window, filename);
+            view.showAttributes("Bottom", 0);
+            QApplication::processEvents();
+            use();
+            view.showAttributes("Top", 0);
+            QApplication::processEvents();
+            check(view.save(), "Cannot save the project with unreadable mark settings");
+        }
+        manager.close(project);
+        return check(file.open(QFile::ReadOnly), "Cannot read the saved project")
+            ? file.readAll() : QByteArray();
+    };
+    const auto summary = [&]() {
+        auto* label = window.findChild<QLabel*>("modifierUsageSummaryLabel");
+        return label ? label->text() : QString();
+    };
+
+    const QByteArray misspelled = "<When modifierId=\"" + staccato + "\" state=\"of\"/>";
+    QByteArray saved = resave(when, misspelled, [&]() {
+        check(summary().contains("Row 3: exception 1 has a condition that is neither ON nor OFF"),
+              "The page must name the condition it can't read, says: " + summary());
+    });
+    check(saved.contains(misspelled), "A condition with state \"of\" must be saved as it was");
+
+    const QByteArray nameless = "<When modifierId=\"\" state=\"off\"/>";
+    saved = resave(when, when + nameless, [&]() {
+        check(summary().contains("needs attention"),
+              "The page must report a condition on no mark, says: " + summary());
+    });
+    check(saved.contains(when) && saved.contains(nameless),
+          "A condition on no mark must be saved as it was");
+
+    const QByteArray wrongScope = "<NotationMarks samplingScope=\"per-sound\">";
+    const auto scopeBox = [&]() {
+        return window.findChild<QComboBox*>("modifierSamplingScopeCombo");
+    };
+    saved = resave(scope, wrongScope, [&]() {
+        check(scopeBox()->currentIndex() == -1 && summary().contains("choose Per note or Once per"),
+              "The page must ask for a sampling scope, says: " + summary());
+    });
+    check(saved.contains(wrongScope), "An unreadable sampling scope must be saved as it was");
+    saved = resave(scope, wrongScope, [&]() { scopeBox()->setCurrentIndex(0); });
+    check(saved.contains("<NotationMarks samplingScope=\"per-note\">"),
+          "Choosing Per note must replace the unreadable sampling scope");
+    return passed;
+}
+
+// Row 39 can depend on 38 earlier marks. The exception's list of them must
+// scroll, so the chance and the buttons stay on a small laptop's screen.
+bool runLongExceptionTest()
+{
+    QList<Modifier> marks;
+    for (const auto& mark : dissco::notation_marks::kMarks) {
+        Modifier row;
+        row.notation_mark = QString::fromLatin1(mark.name.data(), qsizetype(mark.name.size()));
+        marks << row;
+    }
+    const Modifier last = marks.takeLast();
+    ModifierRulesDialog dialog(last, marks);
+    dialog.show();
+    int height = 0;
+    qsizetype states = 0;
+    bool okVisible = false;
+    const bool opened = clickAndUse<QDialog>(
+        buttonNamed(&dialog, "+ Add exception"), [&](QDialog* editor) {
+            editor->resize(editor->width(), 600);
+            QApplication::processEvents();
+            height = editor->height();
+            states = editor->findChildren<QComboBox*>().size();
+            QWidget* ok = editor->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Ok);
+            okVisible = editor->rect().contains(
+                QRect(ok->mapTo(editor, QPoint(0, 0)), ok->size()));
+        });
+    const bool passed = opened && states == 38 && height == 600 && okVisible;
+    if (!passed)
+        qCritical().noquote() << QString("An exception with 38 earlier marks must fit in 600 "
+                                         "pixels: %1 marks, %2 pixels, OK on screen: %3")
+                                     .arg(states).arg(height).arg(okVisible);
+    return passed;
+}
+
 // A notation Bottom's Modifiers area lists score marks drawn by chance. It
 // is kept apart from the Bottom's sound modifiers.
 bool runMarkTableTest(MainWindow& window, const QString& directory,
@@ -359,6 +480,23 @@ bool runMarkTableTest(MainWindow& window, const QString& directory,
                   "A value in a mark's envelope must not offer CURRENT_PARTIAL_NUM, offers: "
                       + offered.join(", "));
         }
+
+        // Nor can the page's other functions: CMOD refuses it anywhere in a
+        // notation Bottom.
+        int pickers = 0;
+        for (QPushButton* button : page->findChildren<QPushButton*>()) {
+            if (!button->isVisibleTo(page) || !button->isEnabled()
+                || !button->text().contains("Function"))
+                continue;
+            clickAndUse<FunctionGenerator>(button, [&](FunctionGenerator* picker) {
+                ++pickers;
+                check(picker->findChild<QComboBox*>("functionOptions")
+                              ->findText("CURRENT_PARTIAL_NUM") < 0,
+                      button->objectName() + " must not offer CURRENT_PARTIAL_NUM");
+            });
+        }
+        check(pickers >= 5, QString("The page must have its function buttons, found %1")
+                                .arg(pickers));
 
         // Adding a row picks the first mark not yet listed, at 100%.
         add->click();
@@ -669,5 +807,8 @@ int runNotationMarksTest()
     check(runExceptionChanceTest(), "The check for an exception's chance failed");
     check(runMarkWithoutChanceTest(window, directory.path()),
           "The check for a mark without a chance failed");
+    check(runUnreadableMarkSettingsTest(window, directory.path()),
+          "The check for mark settings LASSIE can't read failed");
+    check(runLongExceptionTest(), "The check for an exception with 38 earlier marks failed");
     return passed ? 0 : 1;
 }

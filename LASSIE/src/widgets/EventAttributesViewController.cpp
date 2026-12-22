@@ -1099,15 +1099,20 @@ void EventAttributesViewController::BSContinuumButtonClicked() {
 void EventAttributesViewController::insertFunctionString(FunctionButton button) {
     QLineEdit* target = nullptr;
     FunctionGenerator* gen = nullptr;
+    // Notes have no partials, so CMOD refuses CURRENT_PARTIAL_NUM anywhere in
+    // a notation Bottom.
+    QList<CMODFunction> excluded;
+    if (currentIsNotationBottom())
+        excluded << CMODFunction::function_staticCURRENT_PARTIAL_NUM;
 
     switch (button) {
     case maxChildDurFunButton:
         target = ui->maxChildDurEntry;
-        gen = new FunctionGenerator(nullptr, functionReturnFloat, target->text());
+        gen = new FunctionGenerator(nullptr, functionReturnFloat, target->text(), excluded);
         break;
     case unitsPerSecondFunButton:
         target = ui->unitsPerSecondEntry;
-        gen = new FunctionGenerator(nullptr, functionReturnInt, target->text());
+        gen = new FunctionGenerator(nullptr, functionReturnInt, target->text(), excluded);
         break;
     // case unitsPerBarFunButton:
     //     target = ui->unitsPerBarEntry;
@@ -1115,88 +1120,88 @@ void EventAttributesViewController::insertFunctionString(FunctionButton button) 
     //     break;
     case numOfChildFunButton1:
         target = ui->childCountEntry1;
-        gen = new FunctionGenerator(nullptr, functionReturnNumOfChildren, target->text());
+        gen = new FunctionGenerator(nullptr, functionReturnNumOfChildren, target->text(), excluded);
         break;
     case numOfChildFunButton2:
         target = ui->childCountEntry2;
-        gen = new FunctionGenerator(nullptr, functionReturnInt, target->text());
+        gen = new FunctionGenerator(nullptr, functionReturnInt, target->text(), excluded);
         break;
     case numOfChildFunButton3:
         target = ui->childCountEntry3;
-        gen = new FunctionGenerator(nullptr, functionReturnInt, target->text());
+        gen = new FunctionGenerator(nullptr, functionReturnInt, target->text(), excluded);
         break;
     case childEventDefStartTimeFunButton:
         target = ui->childDefEntry1;
         // The child's type is chosen after its start time, so the Start Time
         // can't use CURRENT_TYPE or CURRENT_LAYER (CMOD gives an error).
         // -- Tony Chai, 2026
-        gen = new FunctionGenerator(nullptr, functionReturnFloat, target->text(),
-                                    {CMODFunction::function_staticCURRENT_TYPE,
-                                     CMODFunction::function_staticCURRENT_LAYER});
+        excluded << CMODFunction::function_staticCURRENT_TYPE
+                 << CMODFunction::function_staticCURRENT_LAYER;
+        gen = new FunctionGenerator(nullptr, functionReturnFloat, target->text(), excluded);
         break;
     case childEventDefChildTypeFunButton:
         target = ui->childDefEntry2;
-        gen = new FunctionGenerator(nullptr, functionReturnInt, target->text());
+        gen = new FunctionGenerator(nullptr, functionReturnInt, target->text(), excluded);
         break;
     case childEventDefDurationFunButton:
         target = ui->childDefEntry3;
-        gen = new FunctionGenerator(nullptr, functionReturnFloat, target->text());
+        gen = new FunctionGenerator(nullptr, functionReturnFloat, target->text(), excluded);
         break;
     case childEventDefAttackSieveFunButton:
         target = ui->attackSieveEntry;
-        gen = new FunctionGenerator(nullptr, functionReturnSIV, target->text());
+        gen = new FunctionGenerator(nullptr, functionReturnSIV, target->text(), excluded);
         break;
     case childEventDefDurationSieveFunButton:
         target = ui->durationSieveEntry;
-        gen = new FunctionGenerator(nullptr, functionReturnSIV, target->text());
+        gen = new FunctionGenerator(nullptr, functionReturnSIV, target->text(), excluded);
         break;
     case sieveBuilderFunButton:
         target = ui->sieveBuilderEntry;
-        gen = new FunctionGenerator(nullptr, functionReturnSIV, target->text());
+        gen = new FunctionGenerator(nullptr, functionReturnSIV, target->text(), excluded);
         break;
     case envBuilderFunButton:
         target = ui->envBuilderEntry;
-        gen = new FunctionGenerator(nullptr, functionReturnENV, target->text());
+        gen = new FunctionGenerator(nullptr, functionReturnENV, target->text(), excluded);
         break;
     case attributesSpaFunButton:
         target = ui->spaEntry;
-        gen = new FunctionGenerator(nullptr, functionReturnSPA, target->text());
+        gen = new FunctionGenerator(nullptr, functionReturnSPA, target->text(), excluded);
         break;
     case attributesRevFunButton:
         target = ui->revEntry;
-        gen = new FunctionGenerator(nullptr, functionReturnREV, target->text());
+        gen = new FunctionGenerator(nullptr, functionReturnREV, target->text(), excluded);
         break;
     case attributesFilFunButton:
         target = ui->filEntry;
-        gen = new FunctionGenerator(nullptr, functionReturnFIL, target->text());
+        gen = new FunctionGenerator(nullptr, functionReturnFIL, target->text(), excluded);
         break;
     case attributesFilBuilderFunButton:
         target = ui->filBuilderEntry;
-        gen = new FunctionGenerator(nullptr, functionReturnFIL, target->text());
+        gen = new FunctionGenerator(nullptr, functionReturnFIL, target->text(), excluded);
         break;
     case BSLoudnessFunButton:
         target = ui->loudnessEntry;
-        gen = new FunctionGenerator(nullptr, functionReturnFloat, target->text());
+        gen = new FunctionGenerator(nullptr, functionReturnFloat, target->text(), excluded);
         break;
     case BSPhaseFunButton:
         target = ui->phaseEntry;
-        gen = new FunctionGenerator(nullptr, functionReturnFloat, target->text());
+        gen = new FunctionGenerator(nullptr, functionReturnFloat, target->text(), excluded);
         break;
     case BSWellTemperedFunButton:
         target = ui->wellTemperedEntry;
-        gen = new FunctionGenerator(nullptr, functionReturnFloat, target->text());
+        gen = new FunctionGenerator(nullptr, functionReturnFloat, target->text(), excluded);
         break;
     case BSFunFreq1FunButton:
         target = ui->funFreqEntry1;
-        gen = new FunctionGenerator(nullptr, functionReturnFloat, target->text());
+        gen = new FunctionGenerator(nullptr, functionReturnFloat, target->text(), excluded);
         break;
     case BSFunFreq2FunButton:
         target = ui->funFreqEntry2;
-        gen = new FunctionGenerator(nullptr, functionReturnPartialNum, target->text());
+        gen = new FunctionGenerator(nullptr, functionReturnPartialNum, target->text(), excluded);
         break;
     case BSContinuumFunButton:
         target = ui->continuumFreqEntry;
-        gen = new FunctionGenerator(nullptr, functionReturnFloat, target->text());
+        gen = new FunctionGenerator(nullptr, functionReturnFloat, target->text(), excluded);
         break;
     // case spectrumDeviationFunButton:
     //     target = ui->spectrumDeviationEntry;
@@ -1373,8 +1378,13 @@ void EventAttributesViewController::showSamplingScope()
             tr("Choose whether each sound gets its own modifier selection or "
                "every sound in this Bottom event shares one selection."));
     }
+    // A scope CMOD can't read shows as no choice, so that choosing either
+    // one counts as a change.
+    const ExtraInfo* extraInfo = currentBottomExtraInfo();
+    const bool unreadable = m_rowsShowNotationMarks && extraInfo
+        && extraInfo->unreadable_mark_scope;
     ui->modifierSamplingScopeCombo->setCurrentIndex(
-        *scope == ModifierSamplingScope::PerBottom ? 1 : 0);
+        unreadable ? -1 : *scope == ModifierSamplingScope::PerBottom ? 1 : 0);
 }
 
 ExtraInfo* EventAttributesViewController::currentBottomExtraInfo()
@@ -1472,6 +1482,12 @@ void EventAttributesViewController::updateModifierUsageSummary()
     const ModifierSamplingScope scope = bottomScope
         ? *bottomScope
         : ModifierSamplingScope::PerSound;
+    if (marks && extraInfo && extraInfo->unreadable_mark_scope) {
+        showSummary(
+            tr("Configuration needs attention: choose Per note or Once per "
+               "Bottom event above."));
+        return;
+    }
     const ModifierUsageAnalysis analysis =
         analyzeModifierUsage(*modifiers, scope);
     if (!analysis.isValid()) {
@@ -1679,6 +1695,8 @@ void EventAttributesViewController::modifierSamplingScopeChanged(int index)
 
     *scope = index == 1 ? ModifierSamplingScope::PerBottom
                         : ModifierSamplingScope::PerSound;
+    if (currentIsNotationBottom())
+        currentBottomExtraInfo()->unreadable_mark_scope.reset();
     updateModifierUsageSummary();
     MUtilities::modified();
 }

@@ -17,7 +17,7 @@ class Select : public QFrame {
     Q_OBJECT
 
 public:
-    Select(int selectIndex, QWidget *parent = nullptr);
+    Select(int selectIndex, FunctionReturnType entryType, QWidget *parent = nullptr);
     ~Select() override;
 
     int getSelectIndex() const { return m_selectIndex; }

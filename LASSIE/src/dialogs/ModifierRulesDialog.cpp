@@ -12,6 +12,8 @@
 #include <QLineEdit>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QScrollArea>
+#include <QScrollBar>
 #include <QStringList>
 #include <QTableWidget>
 #include <QVBoxLayout>
@@ -59,7 +61,10 @@ public:
         explanation->setWordWrap(true);
         root->addWidget(explanation);
 
-        auto* form = new QFormLayout;
+        // Up to 38 earlier marks: the list scrolls, so the chance and the
+        // buttons below it stay on the screen.
+        auto* conditions = new QWidget;
+        auto* conditionForm = new QFormLayout(conditions);
         for (int index = 0; index < earlierModifiers.size(); ++index) {
             const Modifier& modifier = earlierModifiers[index];
             auto* state = new QComboBox(this);
@@ -70,17 +75,27 @@ public:
             if (existing) {
                 for (const ModifierCondition& condition : existing->conditions) {
                     if (condition.modifier_id == modifier.instance_id) {
-                        state->setCurrentIndex(condition.required_on ? 1 : 2);
+                        if (!condition.unreadable_state)
+                            state->setCurrentIndex(condition.required_on ? 1 : 2);
                         break;
                     }
                 }
             }
 
-            form->addRow(modifierLabel(modifier, index + 1) + QStringLiteral(":"),
-                         state);
+            conditionForm->addRow(
+                modifierLabel(modifier, index + 1) + QStringLiteral(":"), state);
             m_stateCombos.append(state);
         }
+        auto* scroll = new QScrollArea(this);
+        scroll->setFrameShape(QFrame::NoFrame);
+        scroll->setWidgetResizable(true);
+        scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        scroll->setWidget(conditions);
+        scroll->setMinimumWidth(conditions->sizeHint().width()
+                                + scroll->verticalScrollBar()->sizeHint().width());
+        root->addWidget(scroll, 1);
 
+        auto* form = new QFormLayout;
         m_chanceSpin = new QDoubleSpinBox(this);
         m_chanceSpin->setRange(0.0, 100.0);
         m_chanceSpin->setDecimals(1);
@@ -369,8 +384,10 @@ QString ModifierRulesDialog::conditionSummary(
                 break;
             }
         }
-        parts.append(tr("%1 is %2")
-            .arg(label, condition.required_on ? tr("ON") : tr("OFF")));
+        parts.append(condition.unreadable_state
+            ? tr("%1 is neither ON nor OFF").arg(label)
+            : tr("%1 is %2").arg(
+                  label, condition.required_on ? tr("ON") : tr("OFF")));
     }
     return parts.isEmpty() ? tr("Invalid or empty context")
                            : parts.join(QStringLiteral(" / "));

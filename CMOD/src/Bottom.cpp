@@ -1995,6 +1995,15 @@ vector<string> Bottom::selectUsage(ModifierUsageRuntime& runtime,
   vector<double> defaultOnChances = runtime.defaultOnChances;
   if (hasDefaultOnEnvelope) {
     const double position = defaultOnEnvelopePosition(perBottom);
+    // A function inside the envelope that changes over time (MakeEnvelope or
+    // Stochos as its scaling factor) is read at the same position, not at the
+    // child's position inside this Bottom.
+    struct RestoreCheckPoint {
+      double& checkPoint;
+      const double childPosition;
+      ~RestoreCheckPoint() { checkPoint = childPosition; }
+    } restore{checkPoint, checkPoint};
+    checkPoint = position;
     for (std::size_t index = 0; index < defaultOnEnvelopes.size(); ++index) {
       if (defaultOnEnvelopes[index].empty()) {
         continue;

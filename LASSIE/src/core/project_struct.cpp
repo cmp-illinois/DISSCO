@@ -229,17 +229,13 @@ namespace QtParser {
             condition.modifier_id =
                 attributes.value(QStringLiteral("modifierId")).toString().trimmed();
 
-            bool validState = false;
-            bool requiredOn = true;
-            validState = parseModifierState(
-                attributes.value(QStringLiteral("state")).toString(),
-                requiredOn);
-            condition.required_on = requiredOn;
-
-            // Malformed predicates are ignored rather than being silently
-            // interpreted as an OFF dependency.
-            if (!condition.modifier_id.isEmpty() && validState)
-                rule.conditions.append(condition);
+            // A malformed condition is kept as written, not guessed or left
+            // out: either would change when the exception applies.
+            const QString state =
+                attributes.value(QStringLiteral("state")).toString();
+            if (!parseModifierState(state, condition.required_on))
+                condition.unreadable_state = state;
+            rule.conditions.append(condition);
             r.skipCurrentElement();
         }
         return rule;
@@ -456,11 +452,12 @@ namespace QtParser {
 
     inline void parseNotationMarks(QXmlStreamReader& r, ExtraInfo& info) {
         // r at <NotationMarks samplingScope="per-note|per-bottom">.
-        info.notation_mark_sampling_scope =
-            r.attributes().value(QStringLiteral("samplingScope")).trimmed()
-                    == QStringLiteral("per-bottom")
-                ? ModifierSamplingScope::PerBottom
-                : ModifierSamplingScope::PerSound;
+        const QString scope =
+            r.attributes().value(QStringLiteral("samplingScope")).toString();
+        if (scope == QStringLiteral("per-bottom"))
+            info.notation_mark_sampling_scope = ModifierSamplingScope::PerBottom;
+        else if (scope != QStringLiteral("per-note"))
+            info.unreadable_mark_scope = scope;
         while (r.readNextStartElement()) {
             if (r.name() != QStringView(u"Mark")) {
                 r.skipCurrentElement();

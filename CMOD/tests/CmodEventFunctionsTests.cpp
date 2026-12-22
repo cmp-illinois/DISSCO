@@ -1128,6 +1128,34 @@ void testMarkTableEnvelope()
     expect(marks[15].front() == "accent", "the Bottom at 15 seconds (chance 1) has an accent");
 }
 
+// A function inside the envelope that changes over time follows the parent's
+// timeline too. Here the scaling factor is a Stochos that gives Envelope 1's
+// value: 0 at the start of the piece, 1 in its middle. Read inside the
+// one-second Bottom instead, the notes at 0, 25, 50 and 75% would have
+// chances of 0, 50, 100 and 50% in every Bottom.
+void testMarkTableEnvelopeWithTimedScale()
+{
+    const std::string rising = fun("EnvLib", {{"Env", "1"}, {"Scale", "1"}});
+    const std::string timed = fun("Stochos", {{"Method", "FUNCTIONS"},
+                                              {"Envelopes", "<Envelope>" + rising + "</Envelope>"},
+                                              {"Offset", "0"}});
+    const CmodRun run = composeScore(markTableProject(marksXml(
+        "per-note", {markXml("accent", fun("EnvLib", {{"Env", "2"}, {"Scale", timed}}))})));
+    const auto marks = marksByBottom(run);
+    int early = 0;
+    int middle = 0;
+    for (int second = 0; second < 2; ++second) {
+        for (int note = 0; note < 4; ++note) {
+            early += marks[second][note] == "accent";       // 0 to 2 seconds
+            middle += marks[14 + second][note] == "accent"; // 14 to 16 seconds
+        }
+    }
+    expect(early <= 3, "in the first 2 seconds the chance is at most 12%: expected few of 8 "
+                       "notes with an accent, got " + std::to_string(early));
+    expect(middle >= 6, "from 14 to 16 seconds the chance is over 93%: expected most of 8 "
+                        "notes with an accent, got " + std::to_string(middle));
+}
+
 // Once per Bottom, the envelope is read once, at the Bottom's start. Here it
 // would give 50% for the first note, 100% for the second and 150% (an error)
 // for the third if it were read again for each note.
@@ -1368,6 +1396,8 @@ int main(int argc, char** argv)
     runTest("mark table, once per Bottom", testMarkTablePerBottom, failedTests);
     runTest("mark table exceptions", testMarkTableExceptions, failedTests);
     runTest("mark table Default ON envelope", testMarkTableEnvelope, failedTests);
+    runTest("mark table envelope with a timed scale", testMarkTableEnvelopeWithTimedScale,
+            failedTests);
     runTest("mark table envelope, once per Bottom", testMarkTablePerBottomEnvelopeReadOnce,
             failedTests);
     runTest("mark table reads the note's CURRENT_TYPE", testMarkTableCurrentType, failedTests);

@@ -722,6 +722,7 @@ bool Event::buildContinuum() {
     rawChildDuration = static_cast<float>(childPt.dur);
     tsChild.durationEDU = childPt.dur;
     tsChild.duration = childPt.dur * tempo.getEDUDurationInSeconds().To<float>();
+    previousChildEndTime = rawChildStartTime + rawChildDuration;
   } else {
     // Bug fix: CURRENT_TYPE and CURRENT_LAYER here gave the previous child's
     // type, since the type is chosen below. They now give an error in Start
@@ -900,6 +901,7 @@ bool Event::buildSweep() {
     rawChildDuration = static_cast<float>(childPt.dur);
     tsChild.durationEDU = childPt.dur;
     tsChild.duration = childPt.dur * tempo.getEDUDurationInSeconds().To<float>();
+    previousChildEndTime = rawChildStartTime + rawChildDuration;
   } else {
     // get the start time
     // Bug fix: Sweep never read the Start Time field (the line was commented
@@ -1490,6 +1492,7 @@ bool Event::buildDiscrete() {
     durEDU = static_cast<int>(maxChildDur);
   tsChild.startEDU = stimeEDU;
   tsChild.durationEDU = durEDU;
+  previousChildEndTime = stimeEDU + durEDU;
 
   tsChild.start = (float)stimeEDU *
     tempo.getEDUDurationInSeconds().To<float>();

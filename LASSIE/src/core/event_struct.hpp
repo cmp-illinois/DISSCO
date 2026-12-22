@@ -15,6 +15,7 @@
 #include <QUuid>
 
 #include <cmath>
+#include <optional>
 
 typedef enum {
     none,
@@ -228,6 +229,10 @@ inline bool hasCompleteMetadata(const QString& stableId,
 struct ModifierCondition {
     QString modifier_id;
     bool required_on = true;
+    // The state as written in the file when it is neither on nor off. CMOD
+    // refuses it, so it is shown as a problem and saved as it was; dropping
+    // the condition would make its exception apply more often.
+    std::optional<QString> unreadable_state = std::nullopt;
     bool operator==(const ModifierCondition&) const = default;
 };
 
@@ -291,6 +296,9 @@ struct ExtraInfo {
     QList<Modifier> notation_marks;
     ModifierSamplingScope notation_mark_sampling_scope =
         ModifierSamplingScope::PerSound;
+    // The marks' scope as written in the file when it is neither per-note nor
+    // per-bottom. CMOD refuses it; it is kept until the user chooses a scope.
+    std::optional<QString> unreadable_mark_scope = std::nullopt;
     bool operator==(const ExtraInfo&) const = default;
 };
 

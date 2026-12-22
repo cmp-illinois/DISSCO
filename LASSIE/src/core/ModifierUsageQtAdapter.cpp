@@ -201,13 +201,22 @@ ModifierUsageAnalysis analyzeModifierUsage(
         entry.rules.reserve(
             static_cast<std::size_t>(modifier.rules.size()));
 
-        for (const ModifierChanceRule& sourceRule : modifier.rules) {
+        for (int ruleIndex = 0; ruleIndex < modifier.rules.size(); ++ruleIndex) {
+            const ModifierChanceRule& sourceRule = modifier.rules[ruleIndex];
             Rule rule;
             rule.onChance = parseProbability(sourceRule.on_chance);
             rule.when.reserve(
                 static_cast<std::size_t>(sourceRule.conditions.size()));
             for (const ModifierCondition& condition
                  : sourceRule.conditions) {
+                if (condition.unreadable_state) {
+                    analysis.diagnostics.append(
+                        QObject::tr("Row %1: exception %2 has a condition "
+                                    "that is neither ON nor OFF. Edit or "
+                                    "remove that exception.")
+                            .arg(modifierIndex + 1)
+                            .arg(ruleIndex + 1));
+                }
                 rule.when.push_back(Predicate{
                     utf8(condition.modifier_id),
                     condition.required_on

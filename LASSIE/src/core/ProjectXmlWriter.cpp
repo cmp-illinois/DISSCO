@@ -107,9 +107,10 @@ void writeModifierUsage(QXmlStreamWriter& writer, const Modifier& modifier)
             writer.writeAttribute(QStringLiteral("modifierId"),
                                   condition.modifier_id);
             writer.writeAttribute(QStringLiteral("state"),
-                                  condition.required_on
-                                      ? QStringLiteral("on")
-                                      : QStringLiteral("off"));
+                                  condition.unreadable_state.value_or(
+                                      condition.required_on
+                                          ? QStringLiteral("on")
+                                          : QStringLiteral("off")));
         }
         writer.writeEndElement();
     }
@@ -191,10 +192,11 @@ void ProjectXmlWriter::writeBottomExtraInfo(QXmlStreamWriter& writer,
         writer.writeStartElement(QStringLiteral("NotationMarks"));
         writer.writeAttribute(
             QStringLiteral("samplingScope"),
-            extraInfo.notation_mark_sampling_scope
-                    == ModifierSamplingScope::PerBottom
-                ? QStringLiteral("per-bottom")
-                : QStringLiteral("per-note"));
+            extraInfo.unreadable_mark_scope.value_or(
+                extraInfo.notation_mark_sampling_scope
+                        == ModifierSamplingScope::PerBottom
+                    ? QStringLiteral("per-bottom")
+                    : QStringLiteral("per-note")));
         for (const Modifier& mark : extraInfo.notation_marks) {
             writer.writeStartElement(QStringLiteral("Mark"));
             writeElement(writer, QStringLiteral("Name"), mark.notation_mark);

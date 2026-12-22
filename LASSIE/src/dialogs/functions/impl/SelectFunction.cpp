@@ -48,8 +48,7 @@ SelectFunction::SelectFunction(QWidget* parent)
     connect(addButton, &QPushButton::clicked, this, [this]() { addNode(); });
     connect(m_insertFnButton, &QPushButton::clicked, this, [this]() {
         if (!m_lastFocusedEdit) return;
-        FunctionGenerator gen(this, FunctionReturnType::functionReturnMakeListFun,
-                              m_lastFocusedEdit->text());
+        FunctionGenerator gen(this, m_entryType, m_lastFocusedEdit->text());
         if (gen.exec() == QDialog::Accepted && !gen.getResultString().isEmpty())
             m_lastFocusedEdit->setText(gen.getResultString());
     });
@@ -57,7 +56,7 @@ SelectFunction::SelectFunction(QWidget* parent)
 
 void SelectFunction::addNode(const QString& initialText) {
     const int insertAt = m_nodesLayout->count() - 1;  // before the trailing stretch
-    auto* node = new Select(insertAt, m_scrollArea->widget());
+    auto* node = new Select(insertAt, m_entryType, m_scrollArea->widget());
 
     connect(node, &Select::deleteRequested,
             this, [this](Select* n) { removeNode(n); });
