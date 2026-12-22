@@ -14,6 +14,7 @@ var searchData=
   ['instance_5fid_11',['instance_id',['../structModifier.html#a4d90ccd5cb9e09ddb23e287c9fd9f078',1,'Modifier']]],
   ['inversefunction_12',['InverseFunction',['../classInverseFunction.html',1,'InverseFunction'],['../classInverseFunction.html#a9171cb8b44237fb7093dfc5f02a83c5d',1,'InverseFunction::InverseFunction()']]],
   ['inversefunction_2ehpp_13',['InverseFunction.hpp',['../InverseFunction_8hpp.html',1,'']]],
-  ['isregistered_14',['isRegistered',['../classFunctionRegistry.html#ac66cdead7f70ffdd3432d408fe64ad29',1,'FunctionRegistry']]],
-  ['isvalid_15',['isValid',['../structModifierUsageAnalysis.html#a97b25475e9185698205e991eb92e27e1',1,'ModifierUsageAnalysis']]]
+  ['isnotationbottom_14',['isNotationBottom',['../namespaceModifierUiPolicy.html#a8dc95909c2c80f5d9bb07b39286e07d4',1,'ModifierUiPolicy']]],
+  ['isregistered_15',['isRegistered',['../classFunctionRegistry.html#ac66cdead7f70ffdd3432d408fe64ad29',1,'FunctionRegistry']]],
+  ['isvalid_16',['isValid',['../structModifierUsageAnalysis.html#a97b25475e9185698205e991eb92e27e1',1,'ModifierUsageAnalysis']]]
 ];

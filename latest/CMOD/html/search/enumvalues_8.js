@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['ornament_0',['Ornament',['../namespacedissco_1_1notation__marks.html#a7a52042798fef21588465428d8daf265ae4d7e2fff97ef663babce3cf0e3108a3',1,'dissco::notation_marks']]],
-  ['output_1',['Output',['../classCmodError.html#a95049bd4f3d2e9daede92d3752248690a29c2c02a361c9d7028472e5d92cd4a54',1,'CmodError']]]
+  ['length_0',['Length',['../namespacedissco_1_1notation__marks.html#a48c81c0fde82bbdba855361c93bb436baba2a9c6c8c77e03f83ef8bf543612275',1,'dissco::notation_marks']]]
 ];

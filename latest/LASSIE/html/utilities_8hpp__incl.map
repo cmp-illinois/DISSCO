@@ -9,10 +9,10 @@
 <area shape="rect" id="Node000005" href="$project__struct_8hpp.html" title="In&#45;memory model of a DISSCO project and its top&#45;level manager." alt="" coords="225,157,395,184"/>
 <area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="190,107,273,149,268,151,189,112"/>
 <area shape="poly" id="edge9_Node000005_Node000003" title=" " alt="" coords="262,188,94,233,93,228,263,182"/>
-<area shape="rect" id="Node000006" title=" " alt="" coords="810,308,879,336"/>
-<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="395,174,650,195,763,210,802,220,825,230,836,244,843,260,848,294,844,291,838,261,831,247,822,234,801,225,762,216,649,200,396,179"/>
-<area shape="rect" id="Node000007" title=" " alt="" coords="323,308,377,336"/>
-<area shape="poly" id="edge6_Node000005_Node000007" title=" " alt="" coords="227,186,189,199,155,215,144,224,138,234,138,246,144,258,170,276,212,291,310,314,305,315,211,296,167,281,140,262,132,247,133,233,140,221,152,210,187,194,232,184"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="814,308,883,336"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="395,168,508,170,635,179,695,187,749,198,793,212,825,230,836,244,844,260,851,294,846,291,839,261,832,247,822,234,791,217,748,203,694,192,634,184,508,176,396,173"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="278,308,332,336"/>
+<area shape="poly" id="edge6_Node000005_Node000007" title=" " alt="" coords="222,183,180,203,160,216,144,234,138,249,141,263,152,274,169,285,214,301,264,314,259,314,213,306,166,290,148,278,136,265,133,249,140,231,157,212,177,198,227,181"/>
 <area shape="rect" id="Node000008" title=" " alt="" coords="154,232,213,260"/>
 <area shape="poly" id="edge7_Node000005_Node000008" title=" " alt="" coords="290,184,220,227,217,222,285,186"/>
 <area shape="rect" id="Node000009" title=" " alt="" coords="236,232,301,260"/>
@@ -25,10 +25,12 @@
 <area shape="poly" id="edge12_Node000005_Node000012" title=" " alt="" coords="359,182,521,227,516,229,358,188"/>
 <area shape="rect" id="Node000013" href="$event__struct_8hpp.html" title=" " alt="" coords="681,232,811,260"/>
 <area shape="poly" id="edge13_Node000005_Node000013" title=" " alt="" coords="389,182,668,230,663,233,388,188"/>
-<area shape="poly" id="edge15_Node000013_Node000006" title=" " alt="" coords="764,258,818,299,813,298,763,263"/>
-<area shape="poly" id="edge14_Node000013_Node000007" title=" " alt="" coords="683,260,393,315,392,310,678,259"/>
-<area shape="rect" id="Node000014" title=" " alt="" coords="718,308,779,336"/>
-<area shape="poly" id="edge16_Node000013_Node000014" title=" " alt="" coords="748,259,750,294,746,291,745,262"/>
-<area shape="rect" id="Node000015" title=" " alt="" coords="632,308,694,336"/>
-<area shape="poly" id="edge17_Node000013_Node000015" title=" " alt="" coords="734,260,690,300,688,295,729,261"/>
+<area shape="poly" id="edge15_Node000013_Node000006" title=" " alt="" coords="765,258,821,299,815,298,764,263"/>
+<area shape="poly" id="edge14_Node000013_Node000007" title=" " alt="" coords="683,260,347,316,347,311,678,257"/>
+<area shape="rect" id="Node000014" title=" " alt="" coords="729,308,790,336"/>
+<area shape="poly" id="edge16_Node000013_Node000014" title=" " alt="" coords="750,258,756,294,752,291,747,263"/>
+<area shape="rect" id="Node000015" title=" " alt="" coords="544,308,606,336"/>
+<area shape="poly" id="edge17_Node000013_Node000015" title=" " alt="" coords="718,260,620,304,619,299,713,261"/>
+<area shape="rect" id="Node000016" title=" " alt="" coords="630,308,704,336"/>
+<area shape="poly" id="edge18_Node000013_Node000016" title=" " alt="" coords="734,260,694,300,691,295,729,262"/>
 </map>

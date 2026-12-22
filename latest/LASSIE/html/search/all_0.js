@@ -6,7 +6,7 @@ var searchData=
   ['adjustboundary_3',['adjustBoundary',['../classEnvLibDrawingArea.html#a049ecb2a281b1b7801303d5cc354f890',1,'EnvLibDrawingArea']]],
   ['allocate_4',['allocate',['../namespaceRandomOrderIntId.html#afdd05e73403cd63f59edf7633eaf0ac7',1,'RandomOrderIntId']]],
   ['amplitude_5',['amplitude',['../structModifier.html#a0c643e40c44ea277288b9a081a9a836f',1,'Modifier']]],
-  ['analyzemodifierusage_6',['analyzeModifierUsage',['../ModifierUsageQtAdapter_8cpp.html#a1fc53dde22a30485078927449563fec7',1,'analyzeModifierUsage(const QList&lt; Modifier &gt; &amp;modifiers, ModifierSamplingScope scope):&#160;ModifierUsageQtAdapter.cpp'],['../ModifierUsageQtAdapter_8hpp.html#a1fc53dde22a30485078927449563fec7',1,'analyzeModifierUsage(const QList&lt; Modifier &gt; &amp;modifiers, ModifierSamplingScope scope):&#160;ModifierUsageQtAdapter.cpp']]],
+  ['analyzemodifierusage_6',['analyzeModifierUsage',['../ModifierUsageQtAdapter_8cpp.html#a862d49f6bc273300c151e043ce035c51',1,'analyzeModifierUsage(const QList&lt; Modifier &gt; &amp;modifiers, ModifierSamplingScope scope, bool notationMarks):&#160;ModifierUsageQtAdapter.cpp'],['../ModifierUsageQtAdapter_8hpp.html#a862d49f6bc273300c151e043ce035c51',1,'analyzeModifierUsage(const QList&lt; Modifier &gt; &amp;modifiers, ModifierSamplingScope scope, bool notationMarks):&#160;ModifierUsageQtAdapter.cpp']]],
   ['applydelete_7',['applyDelete',['../namespaceLayerRefs.html#a410d03c150173c0657c0336438235edd',1,'LayerRefs']]],
   ['applyhow_5fflag_8',['applyhow_flag',['../structModifier.html#a9d3630d6fac9553b982d9ee388b288e6',1,'Modifier']]],
   ['applyrename_9',['applyRename',['../namespaceLayerRefs.html#aa403055b505274bee957a47ea9e9c6b5',1,'LayerRefs']]],

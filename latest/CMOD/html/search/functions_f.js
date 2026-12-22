@@ -14,7 +14,7 @@ var searchData=
   ['setendtime_11',['setEndTime',['../classNote.html#a5034ac5ba073d411747904c8220fba8d',1,'Note']]],
   ['setloudnessmark_12',['setLoudnessMark',['../classNote.html#a92e5a56dbce119824bc7d82d0266fbaa',1,'Note']]],
   ['setloudnesssones_13',['setLoudnessSones',['../classNote.html#ae4e19820d3ebbdfe382849fb91026c1e',1,'Note']]],
-  ['setmodifiers_14',['setModifiers',['../classNote.html#a8d59a15aebdb303e46907ae538003cd8',1,'Note']]],
+  ['setmodifiers_14',['setModifiers',['../classNote.html#a2d5132e533314548eea4c753482e9ff5',1,'Note']]],
   ['setparenttimespan_15',['setParentTimeSpan',['../classBottom.html#af876d06858e9f70df8665dfbcc326ac2',1,'Bottom']]],
   ['setpitchnum_16',['setPitchNum',['../classNote.html#a5e7113f5302e348d18d3e75a2ab7c400',1,'Note']]],
   ['setpitchwelltempered_17',['setPitchWellTempered',['../classNote.html#a28bc31df03279f2e2ea425dd786c46a5',1,'Note']]],
@@ -30,6 +30,6 @@ var searchData=
   ['simplify_27',['simplify',['../classRational.html#a3fb8b1352d832b704bfd7803258b9eef',1,'Rational']]],
   ['simplifyratio_28',['simplifyRatio',['../classRational.html#a4eb110b5eb50059260987f269ca404ab',1,'Rational']]],
   ['simplifysign_29',['simplifySign',['../classRational.html#ab6753b2b7f9183c14661102bebcbc1d7',1,'Rational']]],
-  ['soundandnotewrapper_30',['SoundAndNoteWrapper',['../classSoundAndNoteWrapper.html#a63e73071ae67fc5dbf003107faa3bd99',1,'SoundAndNoteWrapper']]],
+  ['soundandnotewrapper_30',['SoundAndNoteWrapper',['../classSoundAndNoteWrapper.html#acd8f65cef6e262685ee1ccee46059f56',1,'SoundAndNoteWrapper']]],
   ['str_5fto_5fint_31',['str_to_int',['../classNote.html#a03026f5244abb170a163ee10e199ffdf',1,'Note']]]
 ];

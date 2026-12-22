@@ -73,8 +73,10 @@ $(function() {
 <div id="doc-content">
 <div class="header">
   <div class="summary">
+<a href="#nested-classes">Classes</a> &#124;
 <a href="#pub-methods">Public Member Functions</a> &#124;
 <a href="#pub-static-methods">Static Public Member Functions</a> &#124;
+<a href="#pub-static-attribs">Static Public Attributes</a> &#124;
 <a href="#friends">Friends</a> &#124;
 <a href="classNote-members.html">List of all members</a>  </div>
   <div class="headertitle"><div class="title">Note Class Reference</div></div>
@@ -86,6 +88,10 @@ $(function() {
 
 <p><code>#include &lt;<a class="el" href="Note_8h_source.html">Note.h</a>&gt;</code></p>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
+Classes</h2></td></tr>
+<tr class="memitem:ScoreMark" id="r_ScoreMark"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structNote_1_1ScoreMark.html">ScoreMark</a></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a11dfaf68eb7a094b121add4adb18620e" id="r_a11dfaf68eb7a094b121add4adb18620e"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a11dfaf68eb7a094b121add4adb18620e">Note</a> ()</td></tr>
@@ -99,7 +105,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a93196e0ab249a4737fe399315a11f3f5" id="r_a93196e0ab249a4737fe399315a11f3f5"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a93196e0ab249a4737fe399315a11f3f5">HertzToPitch</a> (float freqHz)</td></tr>
 <tr class="memitem:a92e5a56dbce119824bc7d82d0266fbaa" id="r_a92e5a56dbce119824bc7d82d0266fbaa"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a92e5a56dbce119824bc7d82d0266fbaa">setLoudnessMark</a> (int dynamicNum, std::vector&lt; std::string &gt; dynamicNames)</td></tr>
 <tr class="memitem:ae4e19820d3ebbdfe382849fb91026c1e" id="r_ae4e19820d3ebbdfe382849fb91026c1e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae4e19820d3ebbdfe382849fb91026c1e">setLoudnessSones</a> (float sones)</td></tr>
-<tr class="memitem:a8d59a15aebdb303e46907ae538003cd8" id="r_a8d59a15aebdb303e46907ae538003cd8"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8d59a15aebdb303e46907ae538003cd8">setModifiers</a> (std::vector&lt; std::string &gt; modNames)</td></tr>
+<tr class="memitem:a2d5132e533314548eea4c753482e9ff5" id="r_a2d5132e533314548eea4c753482e9ff5"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2d5132e533314548eea4c753482e9ff5">setModifiers</a> (const std::vector&lt; std::string &gt; &amp;checked, const std::vector&lt; <a class="el" href="structNote_1_1ScoreMark.html">ScoreMark</a> &gt; &amp;drawn)</td></tr>
+<tr class="memitem:a99ece8fffab89c41eead27bfb57c8314" id="r_a99ece8fffab89c41eead27bfb57c8314"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a99ece8fffab89c41eead27bfb57c8314">markNames</a> () const</td></tr>
 <tr class="memitem:a6469987da6a248005ba67e4d0ce5ffc4" id="r_a6469987da6a248005ba67e4d0ce5ffc4"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6469987da6a248005ba67e4d0ce5ffc4">setStaffNum</a> (int noteStaff)</td></tr>
 <tr class="memitem:a67aa25c488baabade89a6dd5189af301" id="r_a67aa25c488baabade89a6dd5189af301"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a67aa25c488baabade89a6dd5189af301">getStaffNum</a> ()</td></tr>
 <tr class="memitem:a5e7113f5302e348d18d3e75a2ab7c400" id="r_a5e7113f5302e348d18d3e75a2ab7c400"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5e7113f5302e348d18d3e75a2ab7c400">setPitchNum</a> (int notePitchNum)</td></tr>
@@ -111,6 +118,10 @@ Public Member Functions</h2></td></tr>
 Static Public Member Functions</h2></td></tr>
 <tr class="memitem:a03026f5244abb170a163ee10e199ffdf" id="r_a03026f5244abb170a163ee10e199ffdf"><td class="memItemLeft" align="right" valign="top">static int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a03026f5244abb170a163ee10e199ffdf">str_to_int</a> (string s)</td></tr>
 <tr class="memitem:a6e1a38b045f9de544534ebc01db170b3" id="r_a6e1a38b045f9de544534ebc01db170b3"><td class="memItemLeft" align="right" valign="top">static string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6e1a38b045f9de544534ebc01db170b3">int_to_str</a> (int n)</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
+Static Public Attributes</h2></td></tr>
+<tr class="memitem:ab57ed95ed8d404b501c44c27efeef334" id="r_ab57ed95ed8d404b501c44c27efeef334"><td class="memItemLeft" align="right" valign="top">static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab57ed95ed8d404b501c44c27efeef334">kChecked</a> = -1</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-friends" class="groupheader"><a id="friends" name="friends"></a>
 Friends</h2></td></tr>
@@ -231,7 +242,7 @@ Here is the call graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Note_8cpp_source.html#l00404">404</a> of file <a class="el" href="Note_8cpp_source.html">Note.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Note_8cpp_source.html#l00463">463</a> of file <a class="el" href="Note_8cpp_source.html">Note.cpp</a>.</p>
 
 </div>
 </div>
@@ -250,7 +261,7 @@ Here is the call graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Note_8cpp_source.html#l00400">400</a> of file <a class="el" href="Note_8cpp_source.html">Note.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Note_8cpp_source.html#l00459">459</a> of file <a class="el" href="Note_8cpp_source.html">Note.cpp</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -287,7 +298,7 @@ Here is the caller graph for this function:</div>
 <p>Get the text associated with this <a class="el" href="classNote.html" title="A single notated event emitted by a Bottom event.">Note</a>.</p>
 <dl class="section return"><dt>Returns</dt><dd>the text associated with this <a class="el" href="classNote.html" title="A single notated event emitted by a Bottom event.">Note</a>. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="Note_8cpp_source.html#l00421">421</a> of file <a class="el" href="Note_8cpp_source.html">Note.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Note_8cpp_source.html#l00480">480</a> of file <a class="el" href="Note_8cpp_source.html">Note.cpp</a>.</p>
 
 </div>
 </div>
@@ -407,7 +418,7 @@ Here is the caller graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>The string representation of the given int </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="Note_8cpp_source.html#l00438">438</a> of file <a class="el" href="Note_8cpp_source.html">Note.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Note_8cpp_source.html#l00497">497</a> of file <a class="el" href="Note_8cpp_source.html">Note.cpp</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -450,7 +461,41 @@ Here is the caller graph for this function:</div>
 </div><div class="memdoc">
 <p>Judge if this note has pitch. </p>
 
-<p class="definition">Definition at line <a class="el" href="Note_8cpp_source.html#l00412">412</a> of file <a class="el" href="Note_8cpp_source.html">Note.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Note_8cpp_source.html#l00471">471</a> of file <a class="el" href="Note_8cpp_source.html">Note.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a99ece8fffab89c41eead27bfb57c8314" name="a99ece8fffab89c41eead27bfb57c8314"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a99ece8fffab89c41eead27bfb57c8314">&#9670;&#160;</a></span>markNames()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">string Note::markNames </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>The note's score marks, e.g. "accent, staccato", or "none". </p>
+
+<p class="definition">Definition at line <a class="el" href="Note_8cpp_source.html#l00224">224</a> of file <a class="el" href="Note_8cpp_source.html">Note.cpp</a>.</p>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classNote_a99ece8fffab89c41eead27bfb57c8314_icgraph.png" border="0" usemap="#aclassNote_a99ece8fffab89c41eead27bfb57c8314_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassNote_a99ece8fffab89c41eead27bfb57c8314_icgraph" id="aclassNote_a99ece8fffab89c41eead27bfb57c8314_icgraph">
+<area shape="rect" title=" " alt="" coords="623,5,764,33"/>
+<area shape="rect" href="classBottom.html#a8375b8cbfeebf69b5b140563422270e5" title=" " alt="" coords="435,5,575,33"/>
+<area shape="poly" title=" " alt="" coords="605,19,576,22,576,17,611,19"/>
+<area shape="rect" href="classBottom.html#ad5249403159b27ec898f289b15c93915" title=" " alt="" coords="217,5,387,33"/>
+<area shape="poly" title=" " alt="" coords="417,19,388,22,388,17,422,19"/>
+<area shape="rect" href="classBottom.html#a32e301cf566271d4072951c1a851e88c" title=" " alt="" coords="5,5,169,33"/>
+<area shape="poly" title=" " alt="" coords="198,19,169,22,169,17,204,19"/>
+</map>
+</div>
 
 </div>
 </div>
@@ -630,8 +675,8 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
-<a id="a8d59a15aebdb303e46907ae538003cd8" name="a8d59a15aebdb303e46907ae538003cd8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8d59a15aebdb303e46907ae538003cd8">&#9670;&#160;</a></span>setModifiers()</h2>
+<a id="a2d5132e533314548eea4c753482e9ff5" name="a2d5132e533314548eea4c753482e9ff5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2d5132e533314548eea4c753482e9ff5">&#9670;&#160;</a></span>setModifiers()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -639,24 +684,29 @@ Here is the caller graph for this function:</div>
         <tr>
           <td class="memname">void Note::setModifiers </td>
           <td>(</td>
-          <td class="paramtype">std::vector&lt; std::string &gt;</td>          <td class="paramname"><span class="paramname"><em>modNames</em></span></td><td>)</td>
+          <td class="paramtype">const std::vector&lt; std::string &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>checked</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype">const std::vector&lt; <a class="el" href="structNote_1_1ScoreMark.html">ScoreMark</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>drawn</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Attaches score marks (accent, staccato, trill, fermata, ...) to the note. Names that are not in <a class="el" href="namespacedissco_1_1notation__marks.html#a65ea96314a4e14989e0c10912eb440c2">dissco::notation_marks::kMarks</a> are left out, with one warning per name. </p><dl class="params"><dt>Parameters</dt><dd>
+<p>Sets the note's score marks (accent, staccato, trill, fermata, ...). A name listed twice prints once. Names that are not in <a class="el" href="namespacedissco_1_1notation__marks.html#a65ea96314a4e14989e0c10912eb440c2">dissco::notation_marks::kMarks</a> are left out, with one warning per name. The checked marks all stay; a drawn mark that contradicts one of them is left out. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">modNames</td><td>LilyPond mark names to attach to this note </td></tr>
+    <tr><td class="paramname">checked</td><td>LilyPond names of the marks checked on the <a class="el" href="classNote.html" title="A single notated event emitted by a Bottom event.">Note</a> object </td></tr>
+    <tr><td class="paramname">drawn</td><td>the marks the <a class="el" href="classBottom.html" title="Concrete leaf Event that produces Sounds and Notes.">Bottom</a> drew by chance </td></tr>
   </table>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="Note_8cpp_source.html#l00224">224</a> of file <a class="el" href="Note_8cpp_source.html">Note.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Note_8cpp_source.html#l00234">234</a> of file <a class="el" href="Note_8cpp_source.html">Note.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><img src="classNote_a8d59a15aebdb303e46907ae538003cd8_cgraph.png" border="0" usemap="#aclassNote_a8d59a15aebdb303e46907ae538003cd8_cgraph" loading="lazy" alt=""/></div>
-<map name="aclassNote_a8d59a15aebdb303e46907ae538003cd8_cgraph" id="aclassNote_a8d59a15aebdb303e46907ae538003cd8_cgraph">
+<div class="center"><img src="classNote_a2d5132e533314548eea4c753482e9ff5_cgraph.png" border="0" usemap="#aclassNote_a2d5132e533314548eea4c753482e9ff5_cgraph" loading="lazy" alt=""/></div>
+<map name="aclassNote_a2d5132e533314548eea4c753482e9ff5_cgraph" id="aclassNote_a2d5132e533314548eea4c753482e9ff5_cgraph">
 <area shape="rect" title=" " alt="" coords="5,14,146,42"/>
 <area shape="rect" href="namespacedissco_1_1notation__marks.html#a71c94f87cc5f4705a5983e7bd9a9c8c3" title=" " alt="" coords="194,5,366,50"/>
 <area shape="poly" title=" " alt="" coords="146,25,181,27,175,28,146,30"/>
@@ -665,8 +715,8 @@ Here is the call graph for this function:</div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><img src="classNote_a8d59a15aebdb303e46907ae538003cd8_icgraph.png" border="0" usemap="#aclassNote_a8d59a15aebdb303e46907ae538003cd8_icgraph" loading="lazy" alt=""/></div>
-<map name="aclassNote_a8d59a15aebdb303e46907ae538003cd8_icgraph" id="aclassNote_a8d59a15aebdb303e46907ae538003cd8_icgraph">
+<div class="center"><img src="classNote_a2d5132e533314548eea4c753482e9ff5_icgraph.png" border="0" usemap="#aclassNote_a2d5132e533314548eea4c753482e9ff5_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassNote_a2d5132e533314548eea4c753482e9ff5_icgraph" id="aclassNote_a2d5132e533314548eea4c753482e9ff5_icgraph">
 <area shape="rect" title=" " alt="" coords="623,5,764,33"/>
 <area shape="rect" href="classBottom.html#a8375b8cbfeebf69b5b140563422270e5" title=" " alt="" coords="435,5,575,33"/>
 <area shape="poly" title=" " alt="" coords="605,19,576,22,576,17,611,19"/>
@@ -695,7 +745,7 @@ Here is the caller graph for this function:</div>
 </div><div class="memdoc">
 <p>Set or get the pitch number of this <a class="el" href="classNote.html" title="A single notated event emitted by a Bottom event.">Note</a>. </p>
 
-<p class="definition">Definition at line <a class="el" href="Note_8cpp_source.html#l00408">408</a> of file <a class="el" href="Note_8cpp_source.html">Note.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Note_8cpp_source.html#l00467">467</a> of file <a class="el" href="Note_8cpp_source.html">Note.cpp</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -793,7 +843,7 @@ Here is the caller graph for this function:</div>
 </div><div class="memdoc">
 <p>Set or get the staff number of this <a class="el" href="classNote.html" title="A single notated event emitted by a Bottom event.">Note</a>. </p>
 
-<p class="definition">Definition at line <a class="el" href="Note_8cpp_source.html#l00394">394</a> of file <a class="el" href="Note_8cpp_source.html">Note.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Note_8cpp_source.html#l00453">453</a> of file <a class="el" href="Note_8cpp_source.html">Note.cpp</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -878,7 +928,7 @@ Here is the caller graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>The parsed int </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="Note_8cpp_source.html#l00427">427</a> of file <a class="el" href="Note_8cpp_source.html">Note.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Note_8cpp_source.html#l00486">486</a> of file <a class="el" href="Note_8cpp_source.html">Note.cpp</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -941,6 +991,31 @@ Here is the caller graph for this function:</div>
 </div><div class="memdoc">
 
 <p class="definition">Definition at line <a class="el" href="Note_8h_source.html#l00072">72</a> of file <a class="el" href="Note_8h_source.html">Note.h</a>.</p>
+
+</div>
+</div>
+<a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="ab57ed95ed8d404b501c44c27efeef334" name="ab57ed95ed8d404b501c44c27efeef334"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab57ed95ed8d404b501c44c27efeef334">&#9670;&#160;</a></span>kChecked</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int Note::kChecked = -1</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="Note_8h_source.html#l00084">84</a> of file <a class="el" href="Note_8h_source.html">Note.h</a>.</p>
 
 </div>
 </div>

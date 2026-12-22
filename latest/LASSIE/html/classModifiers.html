@@ -111,19 +111,23 @@ Signals</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a2d7a9c312eed8f9e9818c26bbbcff0a4" id="r_a2d7a9c312eed8f9e9818c26bbbcff0a4"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2d7a9c312eed8f9e9818c26bbbcff0a4">Modifiers</a> (<a class="el" href="event__struct_8hpp.html#ab79062bb6e4e9edab1293c4d05ad3b65">Eventtype</a> eventType, unsigned eventIndex, int modifierIndex, QWidget *parent=nullptr)</td></tr>
+<tr class="memitem:a78873145b6b742751fa7157e3cef8698" id="r_a78873145b6b742751fa7157e3cef8698"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a78873145b6b742751fa7157e3cef8698">Modifiers</a> (<a class="el" href="event__struct_8hpp.html#ab79062bb6e4e9edab1293c4d05ad3b65">Eventtype</a> eventType, unsigned eventIndex, int modifierIndex, bool notationMark, QWidget *parent=nullptr)</td></tr>
 <tr class="memitem:a10549cf0f4dcc61df2321aa23a0fdb64" id="r_a10549cf0f4dcc61df2321aa23a0fdb64"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a10549cf0f4dcc61df2321aa23a0fdb64">~Modifiers</a> () override</td></tr>
 <tr class="memitem:aef599aec7ea255ca3923b6ba13eb41db" id="r_aef599aec7ea255ca3923b6ba13eb41db"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aef599aec7ea255ca3923b6ba13eb41db">setModifierIndex</a> (int modifierIndex)</td></tr>
 <tr class="memitem:a236532091cbc41fd513c6e22106eea26" id="r_a236532091cbc41fd513c6e22106eea26"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a236532091cbc41fd513c6e22106eea26">saveModifierToBackend</a> ()</td></tr>
+<tr class="memitem:a83d36e2d464fcc755798239dd377e7df" id="r_a83d36e2d464fcc755798239dd377e7df"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a83d36e2d464fcc755798239dd377e7df">refresh</a> ()</td></tr>
+<tr class="memitem:a57f1be0f79a6623222bc20608ce1e85e" id="r_a57f1be0f79a6623222bc20608ce1e85e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a57f1be0f79a6623222bc20608ce1e85e">setOverallChance</a> (std::optional&lt; double &gt; chance)</td></tr>
+<tr class="memitem:adb7a1919cdad8c1fda2e2c5aa4ef07bc" id="r_adb7a1919cdad8c1fda2e2c5aa4ef07bc"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adb7a1919cdad8c1fda2e2c5aa4ef07bc">setEventIndex</a> (unsigned eventIndex)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Compact ordered row for one configured <a class="el" href="structModifier.html">Modifier</a> instance.</p>
-<p>Activation settings stay visible in the list. Detailed synthesis fields and conditional exceptions are edited atomically in dialogs. </p>
+<p>Activation settings stay visible in the list. Detailed synthesis fields and conditional exceptions are edited atomically in dialogs.</p>
+<p>On a notation Bottom the row is one score mark of its mark list instead: it chooses a mark (each mark once per list) and has no synthesis parameters. </p>
 
-<p class="definition">Definition at line <a class="el" href="Modifiers_8hpp_source.html#l00020">20</a> of file <a class="el" href="Modifiers_8hpp_source.html">Modifiers.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Modifiers_8hpp_source.html#l00025">25</a> of file <a class="el" href="Modifiers_8hpp_source.html">Modifiers.hpp</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a2d7a9c312eed8f9e9818c26bbbcff0a4" name="a2d7a9c312eed8f9e9818c26bbbcff0a4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2d7a9c312eed8f9e9818c26bbbcff0a4">&#9670;&#160;</a></span>Modifiers()</h2>
+<a id="a78873145b6b742751fa7157e3cef8698" name="a78873145b6b742751fa7157e3cef8698"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a78873145b6b742751fa7157e3cef8698">&#9670;&#160;</a></span>Modifiers()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -146,26 +150,35 @@ Public Member Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>notationMark</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
           <td class="paramtype">QWidget *</td>          <td class="paramname"><span class="paramname"><em>parent</em></span><span class="paramdefsep"> = </span><span class="paramdefval">nullptr</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Modifiers_8cpp_source.html#l00030">30</a> of file <a class="el" href="Modifiers_8cpp_source.html">Modifiers.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Modifiers_8cpp_source.html#l00035">35</a> of file <a class="el" href="Modifiers_8cpp_source.html">Modifiers.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><img src="classModifiers_a2d7a9c312eed8f9e9818c26bbbcff0a4_cgraph.png" border="0" usemap="#aclassModifiers_a2d7a9c312eed8f9e9818c26bbbcff0a4_cgraph" loading="lazy" alt=""/></div>
-<map name="aclassModifiers_a2d7a9c312eed8f9e9818c26bbbcff0a4_cgraph" id="aclassModifiers_a2d7a9c312eed8f9e9818c26bbbcff0a4_cgraph">
-<area shape="rect" title=" " alt="" coords="5,29,155,57"/>
-<area shape="poly" title=" " alt="" coords="53,28,49,20,53,11,63,5,80,3,98,5,109,14,103,14,96,10,80,8,65,10,57,14,55,20,59,29"/>
+<div class="center"><img src="classModifiers_a78873145b6b742751fa7157e3cef8698_cgraph.png" border="0" usemap="#aclassModifiers_a78873145b6b742751fa7157e3cef8698_cgraph" loading="lazy" alt=""/></div>
+<map name="aclassModifiers_a78873145b6b742751fa7157e3cef8698_cgraph" id="aclassModifiers_a78873145b6b742751fa7157e3cef8698_cgraph">
+<area shape="rect" title=" " alt="" coords="5,36,155,64"/>
+<area shape="poly" title=" " alt="" coords="43,36,38,27,43,17,57,11,80,9,105,12,120,20,114,21,103,17,80,15,58,17,46,21,43,27,49,35"/>
+<area shape="rect" href="classModifiers.html#a6799ccd3dbd1981d5db0a24105c6d352" title=" " alt="" coords="203,5,378,33"/>
+<area shape="poly" title=" " alt="" coords="155,36,190,33,185,35,156,42"/>
+<area shape="rect" href="namespaceNoteModifierSelection.html#ad6585f22cf66a939da775092c9c058db" title=" " alt="" coords="208,57,373,102"/>
+<area shape="poly" title=" " alt="" coords="155,58,195,65,190,66,155,63"/>
 </map>
 </div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><img src="classModifiers_a2d7a9c312eed8f9e9818c26bbbcff0a4_icgraph.png" border="0" usemap="#aclassModifiers_a2d7a9c312eed8f9e9818c26bbbcff0a4_icgraph" loading="lazy" alt=""/></div>
-<map name="aclassModifiers_a2d7a9c312eed8f9e9818c26bbbcff0a4_icgraph" id="aclassModifiers_a2d7a9c312eed8f9e9818c26bbbcff0a4_icgraph">
+<div class="center"><img src="classModifiers_a78873145b6b742751fa7157e3cef8698_icgraph.png" border="0" usemap="#aclassModifiers_a78873145b6b742751fa7157e3cef8698_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassModifiers_a78873145b6b742751fa7157e3cef8698_icgraph" id="aclassModifiers_a78873145b6b742751fa7157e3cef8698_icgraph">
 <area shape="rect" title=" " alt="" coords="286,57,435,85"/>
 <area shape="poly" title=" " alt="" coords="400,42,387,38,360,36,335,38,322,43,318,48,324,58,319,56,313,48,318,39,334,33,360,31,388,33,405,42"/>
 <area shape="rect" href="classModifiers.html#aea234c34a2fc90c847fefc2ab16274a8" title=" " alt="" coords="22,5,221,33"/>
@@ -202,7 +215,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Modifiers_8cpp_source.html#l00247">247</a> of file <a class="el" href="Modifiers_8cpp_source.html">Modifiers.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Modifiers_8cpp_source.html#l00385">385</a> of file <a class="el" href="Modifiers_8cpp_source.html">Modifiers.cpp</a>.</p>
 
 </div>
 </div>
@@ -229,6 +242,23 @@ Here is the caller graph for this function:</div>
   </tr>
 </table>
 </div><div class="memdoc">
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classModifiers_a6799ccd3dbd1981d5db0a24105c6d352_icgraph.png" border="0" usemap="#aclassModifiers_a6799ccd3dbd1981d5db0a24105c6d352_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassModifiers_a6799ccd3dbd1981d5db0a24105c6d352_icgraph" id="aclassModifiers_a6799ccd3dbd1981d5db0a24105c6d352_icgraph">
+<area shape="rect" title=" " alt="" coords="483,57,658,85"/>
+<area shape="rect" href="classModifiers.html#a78873145b6b742751fa7157e3cef8698" title=" " alt="" coords="286,57,435,85"/>
+<area shape="poly" title=" " alt="" coords="465,71,435,74,435,69,470,71"/>
+<area shape="poly" title=" " alt="" coords="395,42,384,38,360,36,339,38,327,43,324,48,329,58,324,56,318,48,323,39,337,33,360,31,385,33,400,42"/>
+<area shape="rect" href="classModifiers.html#aea234c34a2fc90c847fefc2ab16274a8" title=" " alt="" coords="22,5,221,33"/>
+<area shape="poly" title=" " alt="" coords="276,54,189,36,189,31,281,52"/>
+<area shape="rect" href="classModifiers.html#a2142be08c59a0ab1e6a7bd9f6be1ba50" title=" " alt="" coords="5,57,238,85"/>
+<area shape="poly" title=" " alt="" coords="268,72,239,74,238,69,273,71"/>
+<area shape="rect" href="classModifiers.html#aedecbe6286f9cb96eaf1f4c41b57811d" title=" " alt="" coords="15,109,228,137"/>
+<area shape="poly" title=" " alt="" coords="281,89,189,111,188,106,276,89"/>
+</map>
+</div>
 
 </div>
 </div>
@@ -259,10 +289,14 @@ Here is the call graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classModifiers_aea234c34a2fc90c847fefc2ab16274a8_cgraph.png" border="0" usemap="#aclassModifiers_aea234c34a2fc90c847fefc2ab16274a8_cgraph" loading="lazy" alt=""/></div>
 <map name="aclassModifiers_aea234c34a2fc90c847fefc2ab16274a8_cgraph" id="aclassModifiers_aea234c34a2fc90c847fefc2ab16274a8_cgraph">
-<area shape="rect" title=" " alt="" coords="5,29,205,57"/>
-<area shape="rect" href="classModifiers.html#a2d7a9c312eed8f9e9818c26bbbcff0a4" title=" " alt="" coords="253,29,402,57"/>
-<area shape="poly" title=" " alt="" coords="205,41,240,43,235,43,205,46"/>
-<area shape="poly" title=" " alt="" coords="289,28,283,20,288,11,303,5,327,3,353,5,369,14,364,14,352,10,327,8,304,10,291,15,288,20,294,30"/>
+<area shape="rect" title=" " alt="" coords="5,36,205,64"/>
+<area shape="rect" href="classModifiers.html#a78873145b6b742751fa7157e3cef8698" title=" " alt="" coords="253,36,402,64"/>
+<area shape="poly" title=" " alt="" coords="205,47,240,49,235,50,205,52"/>
+<area shape="poly" title=" " alt="" coords="291,35,285,27,290,17,304,11,327,9,352,12,367,21,362,20,351,17,327,15,306,17,294,21,291,27,296,36"/>
+<area shape="rect" href="classModifiers.html#a6799ccd3dbd1981d5db0a24105c6d352" title=" " alt="" coords="450,5,625,33"/>
+<area shape="poly" title=" " alt="" coords="402,36,437,34,432,35,403,42"/>
+<area shape="rect" href="namespaceNoteModifierSelection.html#ad6585f22cf66a939da775092c9c058db" title=" " alt="" coords="455,57,620,102"/>
+<area shape="poly" title=" " alt="" coords="403,58,442,66,437,65,402,63"/>
 </map>
 </div>
 
@@ -295,10 +329,14 @@ Here is the call graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classModifiers_a2142be08c59a0ab1e6a7bd9f6be1ba50_cgraph.png" border="0" usemap="#aclassModifiers_a2142be08c59a0ab1e6a7bd9f6be1ba50_cgraph" loading="lazy" alt=""/></div>
 <map name="aclassModifiers_a2142be08c59a0ab1e6a7bd9f6be1ba50_cgraph" id="aclassModifiers_a2142be08c59a0ab1e6a7bd9f6be1ba50_cgraph">
-<area shape="rect" title=" " alt="" coords="5,29,238,57"/>
-<area shape="rect" href="classModifiers.html#a2d7a9c312eed8f9e9818c26bbbcff0a4" title=" " alt="" coords="286,29,435,57"/>
-<area shape="poly" title=" " alt="" coords="238,41,273,43,268,43,238,46"/>
-<area shape="poly" title=" " alt="" coords="319,28,313,20,318,11,334,5,360,3,388,5,405,14,400,14,387,10,360,8,335,10,322,15,318,20,324,30"/>
+<area shape="rect" title=" " alt="" coords="5,36,238,64"/>
+<area shape="rect" href="classModifiers.html#a78873145b6b742751fa7157e3cef8698" title=" " alt="" coords="286,36,435,64"/>
+<area shape="poly" title=" " alt="" coords="238,47,273,49,268,50,238,52"/>
+<area shape="poly" title=" " alt="" coords="324,35,318,27,323,17,337,11,360,9,385,12,400,21,395,20,384,17,360,15,339,17,327,21,324,27,329,36"/>
+<area shape="rect" href="classModifiers.html#a6799ccd3dbd1981d5db0a24105c6d352" title=" " alt="" coords="483,5,658,33"/>
+<area shape="poly" title=" " alt="" coords="435,36,465,35,470,34,436,42"/>
+<area shape="rect" href="namespaceNoteModifierSelection.html#ad6585f22cf66a939da775092c9c058db" title=" " alt="" coords="488,57,653,102"/>
+<area shape="poly" title=" " alt="" coords="436,58,475,66,470,65,435,63"/>
 </map>
 </div>
 
@@ -331,12 +369,35 @@ Here is the call graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classModifiers_aedecbe6286f9cb96eaf1f4c41b57811d_cgraph.png" border="0" usemap="#aclassModifiers_aedecbe6286f9cb96eaf1f4c41b57811d_cgraph" loading="lazy" alt=""/></div>
 <map name="aclassModifiers_aedecbe6286f9cb96eaf1f4c41b57811d_cgraph" id="aclassModifiers_aedecbe6286f9cb96eaf1f4c41b57811d_cgraph">
-<area shape="rect" title=" " alt="" coords="5,29,219,57"/>
-<area shape="rect" href="classModifiers.html#a2d7a9c312eed8f9e9818c26bbbcff0a4" title=" " alt="" coords="267,29,416,57"/>
-<area shape="poly" title=" " alt="" coords="219,41,254,43,249,43,219,46"/>
-<area shape="poly" title=" " alt="" coords="302,28,296,20,301,11,316,5,341,3,368,5,384,14,379,14,367,10,341,8,317,10,304,15,301,20,307,30"/>
+<area shape="rect" title=" " alt="" coords="5,36,219,64"/>
+<area shape="rect" href="classModifiers.html#a78873145b6b742751fa7157e3cef8698" title=" " alt="" coords="267,36,416,64"/>
+<area shape="poly" title=" " alt="" coords="218,47,254,49,249,50,219,52"/>
+<area shape="poly" title=" " alt="" coords="305,35,299,27,304,17,318,11,341,9,366,12,381,21,376,20,365,17,341,15,320,17,308,21,305,27,310,36"/>
+<area shape="rect" href="classModifiers.html#a6799ccd3dbd1981d5db0a24105c6d352" title=" " alt="" coords="464,5,639,33"/>
+<area shape="poly" title=" " alt="" coords="416,36,451,34,446,35,417,42"/>
+<area shape="rect" href="namespaceNoteModifierSelection.html#ad6585f22cf66a939da775092c9c058db" title=" " alt="" coords="469,57,634,102"/>
+<area shape="poly" title=" " alt="" coords="417,58,456,66,451,65,416,63"/>
 </map>
 </div>
+
+</div>
+</div>
+<a id="a83d36e2d464fcc755798239dd377e7df" name="a83d36e2d464fcc755798239dd377e7df"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a83d36e2d464fcc755798239dd377e7df">&#9670;&#160;</a></span>refresh()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Modifiers::refresh </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="Modifiers_8cpp_source.html#l00182">182</a> of file <a class="el" href="Modifiers_8cpp_source.html">Modifiers.cpp</a>.</p>
 
 </div>
 </div>
@@ -355,7 +416,34 @@ Here is the call graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Modifiers_8cpp_source.html#l00141">141</a> of file <a class="el" href="Modifiers_8cpp_source.html">Modifiers.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Modifiers_8cpp_source.html#l00187">187</a> of file <a class="el" href="Modifiers_8cpp_source.html">Modifiers.cpp</a>.</p>
+
+</div>
+</div>
+<a id="adb7a1919cdad8c1fda2e2c5aa4ef07bc" name="adb7a1919cdad8c1fda2e2c5aa4ef07bc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adb7a1919cdad8c1fda2e2c5aa4ef07bc">&#9670;&#160;</a></span>setEventIndex()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Modifiers::setEventIndex </td>
+          <td>(</td>
+          <td class="paramtype">unsigned</td>          <td class="paramname"><span class="paramname"><em>eventIndex</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="Modifiers_8hpp_source.html#l00046">46</a> of file <a class="el" href="Modifiers_8hpp_source.html">Modifiers.hpp</a>.</p>
 
 </div>
 </div>
@@ -374,7 +462,26 @@ Here is the call graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Modifiers_8cpp_source.html#l00135">135</a> of file <a class="el" href="Modifiers_8cpp_source.html">Modifiers.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Modifiers_8cpp_source.html#l00176">176</a> of file <a class="el" href="Modifiers_8cpp_source.html">Modifiers.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a57f1be0f79a6623222bc20608ce1e85e" name="a57f1be0f79a6623222bc20608ce1e85e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a57f1be0f79a6623222bc20608ce1e85e">&#9670;&#160;</a></span>setOverallChance()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Modifiers::setOverallChance </td>
+          <td>(</td>
+          <td class="paramtype">std::optional&lt; double &gt;</td>          <td class="paramname"><span class="paramname"><em>chance</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="Modifiers_8cpp_source.html#l00278">278</a> of file <a class="el" href="Modifiers_8cpp_source.html">Modifiers.cpp</a>.</p>
 
 </div>
 </div>

@@ -8,5 +8,6 @@ var searchData=
   ['restartsremaining_5',['restartsRemaining',['../classEvent.html#afc44d7912e4f7026f999477d2af21204',1,'Event']]],
   ['reverberationelement_6',['reverberationElement',['../classEvent.html#ab8770f73ab1c2991259f0f58a6b790e5',1,'Event']]],
   ['reverbeventnames_7',['reverbEventnames',['../classUtilities.html#a1a80fa9c42cf4d2253734f9b75b81af9',1,'Utilities']]],
-  ['rules_8',['rules',['../structdissco_1_1modifier__usage_1_1Entry.html#a0954490d15d998bd8020e3f0e1f26f87',1,'dissco::modifier_usage::Entry']]]
+  ['row_8',['row',['../structNote_1_1ScoreMark.html#ad43e1a336f0a6e189259ff293a74c71d',1,'Note::ScoreMark']]],
+  ['rules_9',['rules',['../structdissco_1_1modifier__usage_1_1Entry.html#a0954490d15d998bd8020e3f0e1f26f87',1,'dissco::modifier_usage::Entry']]]
 ];

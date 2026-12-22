@@ -113,27 +113,32 @@ $(function() {
 <div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>    QString contextKey(<span class="keyword">const</span> <a class="code hl_struct" href="structModifierChanceRule.html">ModifierChanceRule</a>&amp; rule) <span class="keyword">const</span>;</div>
 <div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>    <span class="keywordtype">bool</span> hasDuplicateContext(<span class="keyword">const</span> <a class="code hl_struct" href="structModifierChanceRule.html">ModifierChanceRule</a>&amp; candidate,</div>
 <div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>                             <span class="keywordtype">int</span> ignoredIndex = -1) <span class="keyword">const</span>;</div>
-<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>    <span class="keywordtype">bool</span> hasAmbiguousContext(<span class="keyword">const</span> <a class="code hl_struct" href="structModifierChanceRule.html">ModifierChanceRule</a>&amp; candidate,</div>
-<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>                             <span class="keywordtype">int</span> ignoredIndex = -1) <span class="keyword">const</span>;</div>
-<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>    <span class="keywordtype">int</span> selectedRuleIndex() <span class="keyword">const</span>;</div>
-<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span> </div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>    QList&lt;Modifier&gt; m_earlierModifiers;</div>
-<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>    QList&lt;ModifierChanceRule&gt; m_rules;</div>
-<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>    QTableWidget* m_table = <span class="keyword">nullptr</span>;</div>
-<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>    QLabel* m_explanation = <span class="keyword">nullptr</span>;</div>
-<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>    QPushButton* m_addButton = <span class="keyword">nullptr</span>;</div>
-<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>    QPushButton* m_editButton = <span class="keyword">nullptr</span>;</div>
-<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>    QPushButton* m_removeButton = <span class="keyword">nullptr</span>;</div>
-<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>};</div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>    <span class="keywordtype">bool</span> neverBothTrue(<span class="keyword">const</span> <a class="code hl_struct" href="structModifierCondition.html">ModifierCondition</a>&amp; a,</div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>                       <span class="keyword">const</span> <a class="code hl_struct" href="structModifierCondition.html">ModifierCondition</a>&amp; b) <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>    <span class="keywordtype">bool</span> hasAmbiguousContext(<span class="keyword">const</span> <a class="code hl_struct" href="structModifierChanceRule.html">ModifierChanceRule</a>&amp; candidate,</div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>                             <span class="keywordtype">int</span> ignoredIndex = -1) <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>    <span class="keywordtype">int</span> selectedRuleIndex() <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span> </div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>    QList&lt;Modifier&gt; m_earlierModifiers;</div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>    QList&lt;ModifierChanceRule&gt; m_rules;</div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>    <span class="comment">// True for a notation Bottom&#39;s score marks: the text says &quot;mark&quot;.</span></div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>    <span class="keywordtype">bool</span> m_marks = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>    QTableWidget* m_table = <span class="keyword">nullptr</span>;</div>
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>    QLabel* m_explanation = <span class="keyword">nullptr</span>;</div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>    QPushButton* m_addButton = <span class="keyword">nullptr</span>;</div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>    QPushButton* m_editButton = <span class="keyword">nullptr</span>;</div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>    QPushButton* m_removeButton = <span class="keyword">nullptr</span>;</div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>};</div>
 </div>
-<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span> </div>
-<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span><span class="preprocessor">#endif </span><span class="comment">// MODIFIERRULESDIALOG_HPP</span></div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span> </div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span><span class="preprocessor">#endif </span><span class="comment">// MODIFIERRULESDIALOG_HPP</span></div>
 <div class="ttc" id="aclassModifierRulesDialog_html_a68af0b700fa996713a239c1bb3b74e11"><div class="ttname"><a href="classModifierRulesDialog.html#a68af0b700fa996713a239c1bb3b74e11">ModifierRulesDialog::resultRules</a></div><div class="ttdeci">QList&lt; ModifierChanceRule &gt; resultRules() const</div><div class="ttdef"><b>Definition</b> <a href="#l00026">ModifierRulesDialog.hpp:26</a></div></div>
-<div class="ttc" id="aclassModifierRulesDialog_html_a98f85ed007570d2e240e4fca67048856"><div class="ttname"><a href="classModifierRulesDialog.html#a98f85ed007570d2e240e4fca67048856">ModifierRulesDialog::accept</a></div><div class="ttdeci">void accept() override</div><div class="ttdef"><b>Definition</b> <a href="ModifierRulesDialog_8cpp_source.html#l00213">ModifierRulesDialog.cpp:213</a></div></div>
-<div class="ttc" id="aclassModifierRulesDialog_html_af5e00336cb36dbd5403837736a30c95e"><div class="ttname"><a href="classModifierRulesDialog.html#af5e00336cb36dbd5403837736a30c95e">ModifierRulesDialog::ModifierRulesDialog</a></div><div class="ttdeci">ModifierRulesDialog(const Modifier &amp;target, const QList&lt; Modifier &gt; &amp;earlierModifiers, QWidget *parent=nullptr)</div><div class="ttdef"><b>Definition</b> <a href="ModifierRulesDialog_8cpp_source.html#l00136">ModifierRulesDialog.cpp:136</a></div></div>
+<div class="ttc" id="aclassModifierRulesDialog_html_a98f85ed007570d2e240e4fca67048856"><div class="ttname"><a href="classModifierRulesDialog.html#a98f85ed007570d2e240e4fca67048856">ModifierRulesDialog::accept</a></div><div class="ttdeci">void accept() override</div><div class="ttdef"><b>Definition</b> <a href="ModifierRulesDialog_8cpp_source.html#l00297">ModifierRulesDialog.cpp:297</a></div></div>
+<div class="ttc" id="aclassModifierRulesDialog_html_af5e00336cb36dbd5403837736a30c95e"><div class="ttname"><a href="classModifierRulesDialog.html#af5e00336cb36dbd5403837736a30c95e">ModifierRulesDialog::ModifierRulesDialog</a></div><div class="ttdeci">ModifierRulesDialog(const Modifier &amp;target, const QList&lt; Modifier &gt; &amp;earlierModifiers, QWidget *parent=nullptr)</div><div class="ttdef"><b>Definition</b> <a href="ModifierRulesDialog_8cpp_source.html#l00198">ModifierRulesDialog.cpp:198</a></div></div>
 <div class="ttc" id="aevent__struct_8hpp_html"><div class="ttname"><a href="event__struct_8hpp.html">event_struct.hpp</a></div></div>
-<div class="ttc" id="astructModifierChanceRule_html"><div class="ttname"><a href="structModifierChanceRule.html">ModifierChanceRule</a></div><div class="ttdef"><b>Definition</b> <a href="event__struct_8hpp_source.html#l00234">event_struct.hpp:234</a></div></div>
-<div class="ttc" id="astructModifier_html"><div class="ttname"><a href="structModifier.html">Modifier</a></div><div class="ttdef"><b>Definition</b> <a href="event__struct_8hpp_source.html#l00241">event_struct.hpp:241</a></div></div>
+<div class="ttc" id="astructModifierChanceRule_html"><div class="ttname"><a href="structModifierChanceRule.html">ModifierChanceRule</a></div><div class="ttdef"><b>Definition</b> <a href="event__struct_8hpp_source.html#l00239">event_struct.hpp:239</a></div></div>
+<div class="ttc" id="astructModifierCondition_html"><div class="ttname"><a href="structModifierCondition.html">ModifierCondition</a></div><div class="ttdef"><b>Definition</b> <a href="event__struct_8hpp_source.html#l00229">event_struct.hpp:229</a></div></div>
+<div class="ttc" id="astructModifier_html"><div class="ttname"><a href="structModifier.html">Modifier</a></div><div class="ttdef"><b>Definition</b> <a href="event__struct_8hpp_source.html#l00246">event_struct.hpp:246</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>

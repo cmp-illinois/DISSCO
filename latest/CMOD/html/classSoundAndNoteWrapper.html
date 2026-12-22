@@ -101,7 +101,7 @@ Collaboration diagram for SoundAndNoteWrapper:</div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a63e73071ae67fc5dbf003107faa3bd99" id="r_a63e73071ae67fc5dbf003107faa3bd99"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a63e73071ae67fc5dbf003107faa3bd99">SoundAndNoteWrapper</a> (pugi::xml_node _element, <a class="el" href="structTimeSpan.html">TimeSpan</a> _ts, string _name, int _type, <a class="el" href="classTempo.html">Tempo</a> _tempo)</td></tr>
+<tr class="memitem:acd8f65cef6e262685ee1ccee46059f56" id="r_acd8f65cef6e262685ee1ccee46059f56"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acd8f65cef6e262685ee1ccee46059f56">SoundAndNoteWrapper</a> (pugi::xml_node _element, <a class="el" href="structTimeSpan.html">TimeSpan</a> _ts, string _name, int _type, <a class="el" href="classTempo.html">Tempo</a> _tempo, double _endTime)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
@@ -110,6 +110,7 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:af7b4809675b8195ba05084abf53c6674" id="r_af7b4809675b8195ba05084abf53c6674"><td class="memItemLeft" align="right" valign="top">string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af7b4809675b8195ba05084abf53c6674">name</a></td></tr>
 <tr class="memitem:a7f8f15b14021ebd6839c85e3938c0995" id="r_a7f8f15b14021ebd6839c85e3938c0995"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7f8f15b14021ebd6839c85e3938c0995">type</a></td></tr>
 <tr class="memitem:a5b2e5664d0fc858838a7df618df94c6e" id="r_a5b2e5664d0fc858838a7df618df94c6e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classTempo.html">Tempo</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5b2e5664d0fc858838a7df618df94c6e">tempo</a></td></tr>
+<tr class="memitem:af55f2d3f26e23ba58097054e93d2b514" id="r_af55f2d3f26e23ba58097054e93d2b514"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af55f2d3f26e23ba58097054e93d2b514">endTime</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Per-child snapshot used while a <a class="el" href="classBottom.html" title="Concrete leaf Event that produces Sounds and Notes.">Bottom</a> event is building its notes. </p>
@@ -117,8 +118,8 @@ Public Attributes</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="Event_8h_source.html#l00085">85</a> of file <a class="el" href="Event_8h_source.html">Event.h</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a63e73071ae67fc5dbf003107faa3bd99" name="a63e73071ae67fc5dbf003107faa3bd99"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a63e73071ae67fc5dbf003107faa3bd99">&#9670;&#160;</a></span>SoundAndNoteWrapper()</h2>
+<a id="acd8f65cef6e262685ee1ccee46059f56" name="acd8f65cef6e262685ee1ccee46059f56"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acd8f65cef6e262685ee1ccee46059f56">&#9670;&#160;</a></span>SoundAndNoteWrapper()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -149,7 +150,12 @@ Public Attributes</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="classTempo.html">Tempo</a></td>          <td class="paramname"><span class="paramname"><em>_tempo</em></span>&#160;)</td>
+          <td class="paramtype"><a class="el" href="classTempo.html">Tempo</a></td>          <td class="paramname"><span class="paramname"><em>_tempo</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>_endTime</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -159,7 +165,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Event_8h_source.html#l00095">95</a> of file <a class="el" href="Event_8h_source.html">Event.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Event_8h_source.html#l00097">97</a> of file <a class="el" href="Event_8h_source.html">Event.h</a>.</p>
 
 </div>
 </div>
@@ -177,6 +183,22 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p class="definition">Definition at line <a class="el" href="Event_8h_source.html#l00089">89</a> of file <a class="el" href="Event_8h_source.html">Event.h</a>.</p>
+
+</div>
+</div>
+<a id="af55f2d3f26e23ba58097054e93d2b514" name="af55f2d3f26e23ba58097054e93d2b514"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af55f2d3f26e23ba58097054e93d2b514">&#9670;&#160;</a></span>endTime</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">double SoundAndNoteWrapper::endTime</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="Event_8h_source.html#l00095">95</a> of file <a class="el" href="Event_8h_source.html">Event.h</a>.</p>
 
 </div>
 </div>

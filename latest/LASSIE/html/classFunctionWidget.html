@@ -202,6 +202,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a22734ad7c9bedbc967e04d7c003f5f4d" id="r_a22734ad7c9bedbc967e04d7c003f5f4d"><td class="memItemLeft" align="right" valign="top">virtual QString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a22734ad7c9bedbc967e04d7c003f5f4d">buildXMLString</a> () const =0</td></tr>
 <tr class="memitem:a6664cfeb6794b48bbebfee30318cf1d2" id="r_a6664cfeb6794b48bbebfee30318cf1d2"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6664cfeb6794b48bbebfee30318cf1d2">populateFromXML</a> (QXmlStreamReader &amp;reader)=0</td></tr>
 <tr class="memitem:a8db2ace0be73e66b0b24b2a8ea75b1f5" id="r_a8db2ace0be73e66b0b24b2a8ea75b1f5"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8db2ace0be73e66b0b24b2a8ea75b1f5">reset</a> ()=0</td></tr>
+<tr class="memitem:a7c5a86fddfefb655d35ef9a077e19211" id="r_a7c5a86fddfefb655d35ef9a077e19211"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7c5a86fddfefb655d35ef9a077e19211">setReturnType</a> (<a class="el" href="lassie_8hpp.html#ae2c60d9441531af374b18eeaf728ed99">FunctionReturnType</a>)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
@@ -634,6 +635,36 @@ Here is the caller graph for this function:</div>
 <p>Clear all fields back to their default state. </p>
 
 <p>Implemented in <a class="el" href="classDecayFunction.html#ae619a11eeb2b16e80015a7ea41cca365">DecayFunction</a>, <a class="el" href="classExpandPatternFunction.html#ae53498c1f3651e8cec98e375143d75c6">ExpandPatternFunction</a>, <a class="el" href="classGetPatternFunction.html#ae32c17149fc46fd66f863e24f36cf22a">GetPatternFunction</a>, <a class="el" href="classMakeEnvelopeFunction.html#af87984de84359f2ca30b587e335f55d6">MakeEnvelopeFunction</a>, <a class="el" href="classMakeFilterFunction.html#a23cea107364d3325947e408440651ebf">MakeFilterFunction</a>, <a class="el" href="classMakeSieveFunction.html#a1d39ab5672566076af7e6e626a973efa">MakeSieveFunction</a>, <a class="el" href="classMultiEntryFunction.html#a64829d62760bc1a3b813191178741195">MultiEntryFunction</a>, <a class="el" href="classRandomOrderIntFunction.html#a446b6376ba4a53e9203fa26b1e5a0fd3">RandomOrderIntFunction</a>, <a class="el" href="classRevFunctionBase.html#a2f07e58d3fb4d3e4f85cdd81ea9a2ba8">RevFunctionBase</a>, <a class="el" href="classSelectFunction.html#ab589bcd77f8ae534d7a8dadac2acc1e5">SelectFunction</a>, <a class="el" href="classSPAFunction.html#a3b2a9f80eaec36a3108edcae95fe2eb8">SPAFunction</a>, <a class="el" href="classStochosFunction.html#aa1c31996f0a61bcfd12b6dd27461b3c7">StochosFunction</a>, and <a class="el" href="classValuePickFunction.html#aebc3c1ffe89bc8aa3d84841ee41c8162">ValuePickFunction</a>.</p>
+
+</div>
+</div>
+<a id="a7c5a86fddfefb655d35ef9a077e19211" name="a7c5a86fddfefb655d35ef9a077e19211"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7c5a86fddfefb655d35ef9a077e19211">&#9670;&#160;</a></span>setReturnType()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void FunctionWidget::setReturnType </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="lassie_8hpp.html#ae2c60d9441531af374b18eeaf728ed99">FunctionReturnType</a></td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>The kind of value the picker was opened for, set right after the widget is made. For functions whose entries must be of that kind. </p>
+
+<p>Reimplemented in <a class="el" href="classSelectFunction.html#aae793cb8b8eb5cb8617baaa5340379b3">SelectFunction</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="FunctionWidget_8hpp_source.html#l00062">62</a> of file <a class="el" href="FunctionWidget_8hpp_source.html">FunctionWidget.hpp</a>.</p>
 
 </div>
 </div>

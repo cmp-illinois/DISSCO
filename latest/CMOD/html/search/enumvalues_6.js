@@ -1,8 +1,7 @@
 var searchData=
 [
-  ['kbarline_0',['kBarline',['../structNoteType.html#a8515a9809c7ee368ef5db4c4baa2f01eaa9f561b71e870b706bf35981c1539be9',1,'NoteType']]],
-  ['knote_1',['kNote',['../structNoteType.html#a8515a9809c7ee368ef5db4c4baa2f01eacd4f082937d1a3711a4249bda06bb6b3',1,'NoteType']]],
-  ['krest_2',['kRest',['../structNoteType.html#a8515a9809c7ee368ef5db4c4baa2f01eadbfaccee4dc2d9abe006bdd4e38dc42e',1,'NoteType']]],
-  ['ktimesignature_3',['kTimeSignature',['../structNoteType.html#a8515a9809c7ee368ef5db4c4baa2f01ea43dac5027b5fe46999f042d01cd08c20',1,'NoteType']]],
-  ['kunknown_4',['kUnknown',['../structNoteType.html#a8515a9809c7ee368ef5db4c4baa2f01ea2bba256a6c8ee48b67d8ee366e5249fb',1,'NoteType']]]
+  ['instrumentspecific_0',['InstrumentSpecific',['../namespacedissco_1_1notation__marks.html#a7a52042798fef21588465428d8daf265a56811b8dd9d3b0bcf00083a9c19750f2',1,'dissco::notation_marks']]],
+  ['internal_1',['Internal',['../classCmodError.html#a95049bd4f3d2e9daede92d3752248690aafbf0897a5a83fdd873dfb032ec695d3',1,'CmodError']]],
+  ['invalidprobability_2',['InvalidProbability',['../namespacedissco_1_1modifier__usage.html#a81781cdce67e6031d84252ead99c90d8aacd06a23e18a4ddb4cda7de5cb9fabdb',1,'dissco::modifier_usage']]],
+  ['invalidsamplingscope_3',['InvalidSamplingScope',['../namespacedissco_1_1modifier__usage.html#a81781cdce67e6031d84252ead99c90d8a1195ecb460a48237a0d8bf6e60d68b99',1,'dissco::modifier_usage']]]
 ];

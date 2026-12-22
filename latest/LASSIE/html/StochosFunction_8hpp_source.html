@@ -104,38 +104,39 @@ $(function() {
 <div class="line"><a id="l00035" name="l00035"></a><span class="lineno"><a class="line" href="classStochosFunction.html#aa2b89ae93de30ab711cb9caadd0a0889">   35</a></span>    QString <a class="code hl_function" href="classStochosFunction.html#aa2b89ae93de30ab711cb9caadd0a0889">displayName</a>()<span class="keyword"> const override </span>{ <span class="keywordflow">return</span> QStringLiteral(<span class="stringliteral">&quot;Stochos&quot;</span>); }</div>
 <div class="foldopen" id="foldopen00036" data-start="{" data-end="}">
 <div class="line"><a id="l00036" name="l00036"></a><span class="lineno"><a class="line" href="classStochosFunction.html#aff3a09cd9e0bc712e16dcd9ecc611f60">   36</a></span>    QList&lt;FunctionReturnType&gt; <a class="code hl_function" href="classStochosFunction.html#aff3a09cd9e0bc712e16dcd9ecc611f60">supportedReturnTypes</a>()<span class="keyword"> const override </span>{</div>
-<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>        <span class="keywordflow">return</span> {</div>
-<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>            <a class="code hl_enumvalue" href="lassie_8hpp.html#ae2c60d9441531af374b18eeaf728ed99a98f73d9c119890720a155065daec273a">FunctionReturnType::functionReturnInt</a>,</div>
-<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>            <a class="code hl_enumvalue" href="lassie_8hpp.html#ae2c60d9441531af374b18eeaf728ed99afe297e8dcd415188895c548c99af7e7e">FunctionReturnType::functionReturnFloat</a>,</div>
-<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>            <a class="code hl_enumvalue" href="lassie_8hpp.html#ae2c60d9441531af374b18eeaf728ed99a88c6970440f324a18a254750a321b65e">FunctionReturnType::functionReturnENV</a>,</div>
-<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>            <a class="code hl_enumvalue" href="lassie_8hpp.html#ae2c60d9441531af374b18eeaf728ed99aeec4669e0eb622ff3596776aee1a8eba">FunctionReturnType::functionReturnMakeListFun</a>,</div>
-<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>        };</div>
-<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>    }</div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>        <span class="comment">// Not functionReturnENV: Stochos gives a number, and CMOD refuses it</span></div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>        <span class="comment">// in a field that needs an envelope (Utilities::getEnvelope).</span></div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>        <span class="keywordflow">return</span> {</div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>            <a class="code hl_enumvalue" href="lassie_8hpp.html#ae2c60d9441531af374b18eeaf728ed99a98f73d9c119890720a155065daec273a">FunctionReturnType::functionReturnInt</a>,</div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>            <a class="code hl_enumvalue" href="lassie_8hpp.html#ae2c60d9441531af374b18eeaf728ed99afe297e8dcd415188895c548c99af7e7e">FunctionReturnType::functionReturnFloat</a>,</div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>            <a class="code hl_enumvalue" href="lassie_8hpp.html#ae2c60d9441531af374b18eeaf728ed99aeec4669e0eb622ff3596776aee1a8eba">FunctionReturnType::functionReturnMakeListFun</a>,</div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>        };</div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>    }</div>
 </div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span> </div>
-<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>    QString <a class="code hl_function" href="classStochosFunction.html#a9e7fa2788184624eaa8b57203b4811f0">buildXMLString</a>() <span class="keyword">const override</span>;</div>
-<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classStochosFunction.html#a065127f38e0ea524990452ebcc20ea8a">populateFromXML</a>(QXmlStreamReader&amp; reader) <span class="keyword">override</span>;</div>
-<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classStochosFunction.html#aa1c31996f0a61bcfd12b6dd27461b3c7">reset</a>() <span class="keyword">override</span>;</div>
-<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span> </div>
-<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span><span class="keyword">private</span>:</div>
-<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>    <span class="keywordtype">void</span> addNode();</div>
-<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>    <span class="keywordtype">void</span> removeNode(<a class="code hl_class" href="classStochos.html">Stochos</a>* node);</div>
-<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>    <span class="keywordtype">void</span> clearNodes();</div>
-<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>    <span class="keywordtype">void</span> reindexNodes();</div>
-<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>    QString joinedNodesText() <span class="keyword">const</span>;</div>
-<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>    <span class="keywordtype">bool</span> isRangeMode() <span class="keyword">const</span>;</div>
-<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span> </div>
-<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>    QRadioButton*     m_methodRange;</div>
-<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>    QRadioButton*     m_methodFunctions;</div>
-<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>    QLineEdit*        m_offsetEdit;</div>
-<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>    QScrollArea*      m_scrollArea;</div>
-<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>    QVBoxLayout*      m_nodesLayout;</div>
-<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>    QLineEdit*        m_lastFocusedEdit = <span class="keyword">nullptr</span>;</div>
-<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>    QPushButton*      m_insertFnButton;</div>
-<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>};</div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span> </div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>    QString <a class="code hl_function" href="classStochosFunction.html#a9e7fa2788184624eaa8b57203b4811f0">buildXMLString</a>() <span class="keyword">const override</span>;</div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classStochosFunction.html#a065127f38e0ea524990452ebcc20ea8a">populateFromXML</a>(QXmlStreamReader&amp; reader) <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classStochosFunction.html#aa1c31996f0a61bcfd12b6dd27461b3c7">reset</a>() <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span> </div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span><span class="keyword">private</span>:</div>
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>    <span class="keywordtype">void</span> addNode();</div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>    <span class="keywordtype">void</span> removeNode(<a class="code hl_class" href="classStochos.html">Stochos</a>* node);</div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>    <span class="keywordtype">void</span> clearNodes();</div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>    <span class="keywordtype">void</span> reindexNodes();</div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>    QString joinedNodesText() <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>    <span class="keywordtype">bool</span> isRangeMode() <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span> </div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>    QRadioButton*     m_methodRange;</div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>    QRadioButton*     m_methodFunctions;</div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>    QLineEdit*        m_offsetEdit;</div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>    QScrollArea*      m_scrollArea;</div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>    QVBoxLayout*      m_nodesLayout;</div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>    QLineEdit*        m_lastFocusedEdit = <span class="keyword">nullptr</span>;</div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>    QPushButton*      m_insertFnButton;</div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>};</div>
 </div>
-<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span> </div>
-<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span><span class="preprocessor">#endif </span><span class="comment">// STOCHOSFUNCTION_HPP</span></div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span> </div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span><span class="preprocessor">#endif </span><span class="comment">// STOCHOSFUNCTION_HPP</span></div>
 <div class="ttc" id="aFunctionWidget_8hpp_html"><div class="ttname"><a href="FunctionWidget_8hpp.html">FunctionWidget.hpp</a></div></div>
 <div class="ttc" id="aclassFunctionEntryRow_html"><div class="ttname"><a href="classFunctionEntryRow.html">FunctionEntryRow</a></div><div class="ttdef"><b>Definition</b> <a href="FunctionEntryRow_8hpp_source.html#l00016">FunctionEntryRow.hpp:16</a></div></div>
 <div class="ttc" id="aclassFunctionWidget_html_aea5e13a6c630b4d9c8e0afdbbb9d73b3"><div class="ttname"><a href="classFunctionWidget.html#aea5e13a6c630b4d9c8e0afdbbb9d73b3">FunctionWidget::FunctionWidget</a></div><div class="ttdeci">FunctionWidget(QWidget *parent=nullptr)</div><div class="ttdef"><b>Definition</b> <a href="FunctionWidget_8hpp_source.html#l00030">FunctionWidget.hpp:30</a></div></div>
@@ -150,7 +151,6 @@ $(function() {
 <div class="ttc" id="aclassStochos_html"><div class="ttname"><a href="classStochos.html">Stochos</a></div><div class="ttdef"><b>Definition</b> <a href="Stochos_8hpp_source.html#l00019">Stochos.hpp:19</a></div></div>
 <div class="ttc" id="alassie_8hpp_html_a3b22db4d0c717ee8d4c739478f654744"><div class="ttname"><a href="lassie_8hpp.html#a3b22db4d0c717ee8d4c739478f654744">CMODFunction</a></div><div class="ttdeci">CMODFunction</div><div class="ttdoc">Identifier for every CMOD-callable function the user can pick.</div><div class="ttdef"><b>Definition</b> <a href="lassie_8hpp_source.html#l00069">lassie.hpp:69</a></div></div>
 <div class="ttc" id="alassie_8hpp_html_a3b22db4d0c717ee8d4c739478f654744a3b608713b6c75e8a634bfe416f7e82cd"><div class="ttname"><a href="lassie_8hpp.html#a3b22db4d0c717ee8d4c739478f654744a3b608713b6c75e8a634bfe416f7e82cd">CMODFunction::functionStochos</a></div><div class="ttdeci">@ functionStochos</div><div class="ttdef"><b>Definition</b> <a href="lassie_8hpp_source.html#l00083">lassie.hpp:83</a></div></div>
-<div class="ttc" id="alassie_8hpp_html_ae2c60d9441531af374b18eeaf728ed99a88c6970440f324a18a254750a321b65e"><div class="ttname"><a href="lassie_8hpp.html#ae2c60d9441531af374b18eeaf728ed99a88c6970440f324a18a254750a321b65e">FunctionReturnType::functionReturnENV</a></div><div class="ttdeci">@ functionReturnENV</div><div class="ttdef"><b>Definition</b> <a href="lassie_8hpp_source.html#l00027">lassie.hpp:27</a></div></div>
 <div class="ttc" id="alassie_8hpp_html_ae2c60d9441531af374b18eeaf728ed99a98f73d9c119890720a155065daec273a"><div class="ttname"><a href="lassie_8hpp.html#ae2c60d9441531af374b18eeaf728ed99a98f73d9c119890720a155065daec273a">FunctionReturnType::functionReturnInt</a></div><div class="ttdeci">@ functionReturnInt</div><div class="ttdef"><b>Definition</b> <a href="lassie_8hpp_source.html#l00023">lassie.hpp:23</a></div></div>
 <div class="ttc" id="alassie_8hpp_html_ae2c60d9441531af374b18eeaf728ed99aeec4669e0eb622ff3596776aee1a8eba"><div class="ttname"><a href="lassie_8hpp.html#ae2c60d9441531af374b18eeaf728ed99aeec4669e0eb622ff3596776aee1a8eba">FunctionReturnType::functionReturnMakeListFun</a></div><div class="ttdeci">@ functionReturnMakeListFun</div><div class="ttdef"><b>Definition</b> <a href="lassie_8hpp_source.html#l00038">lassie.hpp:38</a></div></div>
 <div class="ttc" id="alassie_8hpp_html_ae2c60d9441531af374b18eeaf728ed99afe297e8dcd415188895c548c99af7e7e"><div class="ttname"><a href="lassie_8hpp.html#ae2c60d9441531af374b18eeaf728ed99afe297e8dcd415188895c548c99af7e7e">FunctionReturnType::functionReturnFloat</a></div><div class="ttdeci">@ functionReturnFloat</div><div class="ttdef"><b>Definition</b> <a href="lassie_8hpp_source.html#l00024">lassie.hpp:24</a></div></div>

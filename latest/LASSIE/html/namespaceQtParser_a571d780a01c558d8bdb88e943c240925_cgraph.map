@@ -1,26 +1,30 @@
 <map id="QtParser::parseExtraInfo" name="QtParser::parseExtraInfo">
-<area shape="rect" id="Node000001" title=" " alt="" coords="5,96,185,124"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,141,185,169"/>
 <area shape="rect" id="Node000002" href="$namespaceQtParser.html#a1c607189c29e0941542d67ce06688db6" title="Consume any remaining children of the element currently being read, advancing to its EndElement." alt="" coords="249,5,421,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="121,93,172,68,232,42,256,36,251,39,234,47,174,72,124,98"/>
-<area shape="rect" id="Node000003" href="$namespaceQtParser.html#a387efee55ea44adf6780ea1bffc18d68" title=" " alt="" coords="233,57,437,102"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="184,96,219,93,215,96,186,101"/>
-<area shape="rect" id="Node000004" href="$namespaceQtParser.html#ab06fb415401799718483a80844375996" title="Capture the inner content of the element currently at StartElement. Returns plain text for text&#45;only ..." alt="" coords="1043,136,1190,164"/>
-<area shape="poly" id="edge13_Node000001_Node000004" title=" " alt="" coords="185,111,1028,144,1027,149,185,116"/>
-<area shape="rect" id="Node000006" href="$namespaceQtParser.html#a56ec96ed6c93fec2529fa92dcdb5f351" title=" " alt="" coords="245,176,425,204"/>
-<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="136,122,234,155,275,170,270,171,232,160,136,127"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="419,54,485,42,586,34,688,42,791,59,893,82,1060,131,1054,131,891,87,790,64,687,47,586,39,485,47,420,59"/>
-<area shape="rect" id="Node000005" href="$namespaceQtParser.html#a2bd311787418e867c53dc77117fc3db9" title=" " alt="" coords="485,57,687,102"/>
-<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="437,77,472,78,467,80,438,82"/>
-<area shape="rect" id="Node000007" href="$namespaceQtParser.html#a573d00e495962e6d43cb0136e1fbcaa0" title=" " alt="" coords="500,176,673,204"/>
-<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="425,187,486,189,481,190,426,192"/>
-<area shape="poly" id="edge12_Node000007_Node000004" title=" " alt="" coords="673,181,1030,156,1025,157,674,186"/>
-<area shape="rect" id="Node000008" href="$namespaceQtParser.html#a53cfb388bac1e2f4ea842b4f94041dbb" title=" " alt="" coords="735,227,950,254"/>
-<area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="660,202,757,223,751,223,660,207"/>
-<area shape="poly" id="edge11_Node000008_Node000004" title=" " alt="" coords="893,223,949,206,1060,170,1065,169,951,211,894,229"/>
-<area shape="rect" id="Node000009" href="$namespaceModifierUsageImportPolicy.html#a17e94bf0dbb5a77d14740439b5a6dab6" title=" " alt="" coords="1018,208,1215,252"/>
-<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="950,234,1005,234,1000,234,950,239"/>
-<area shape="rect" id="Node000010" href="$namespaceQtParser.html#abdf08e73a7103831369cd249c5e41d11" title=" " alt="" coords="998,276,1235,304"/>
-<area shape="poly" id="edge9_Node000008_Node000010" title=" " alt="" coords="924,252,1023,273,1018,273,923,258"/>
-<area shape="rect" id="Node000011" href="$namespaceQtParser.html#af29915f8225de418d99395fca9bc08e5" title=" " alt="" coords="1283,276,1490,304"/>
-<area shape="poly" id="edge10_Node000010_Node000011" title=" " alt="" coords="1235,287,1270,290,1265,290,1235,292"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="110,139,161,95,195,70,231,49,264,37,260,40,234,54,198,75,165,99,113,143"/>
+<area shape="rect" id="Node000003" href="$namespaceQtParser.html#a387efee55ea44adf6780ea1bffc18d68" title=" " alt="" coords="233,133,437,178"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="184,153,219,154,215,156,186,158"/>
+<area shape="rect" id="Node000004" href="$namespaceQtParser.html#ab06fb415401799718483a80844375996" title="Capture the inner content of the element currently at StartElement. Returns plain text for text&#45;only ..." alt="" coords="1057,167,1204,194"/>
+<area shape="poly" id="edge16_Node000001_Node000004" title=" " alt="" coords="140,138,185,127,232,118,438,96,521,92,599,92,760,105,964,134,1020,145,1073,162,1068,162,1018,150,963,139,759,110,598,98,521,98,438,102,233,123,186,132,143,143"/>
+<area shape="rect" id="Node000006" href="$namespaceQtParser.html#a56ec96ed6c93fec2529fa92dcdb5f351" title=" " alt="" coords="245,252,425,280"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="118,167,170,199,234,231,269,247,264,247,232,236,168,203,118,172"/>
+<area shape="rect" id="Node000012" href="$namespaceQtParser.html#a8a7fe25989babdeaff26439a743fc862" title=" " alt="" coords="485,227,701,254"/>
+<area shape="poly" id="edge13_Node000001_Node000012" title=" " alt="" coords="147,167,233,187,355,208,472,226,467,227,354,213,232,192,147,172"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="437,145,485,143,593,141,701,143,884,155,1045,171,1039,172,883,160,701,148,593,146,485,148,438,151"/>
+<area shape="rect" id="Node000005" href="$namespaceQtParser.html#a2bd311787418e867c53dc77117fc3db9" title=" " alt="" coords="492,158,694,203"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="437,163,479,169,474,169,438,168"/>
+<area shape="rect" id="Node000007" href="$namespaceQtParser.html#a573d00e495962e6d43cb0136e1fbcaa0" title=" " alt="" coords="506,279,680,306"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="426,272,494,282,488,282,426,278"/>
+<area shape="poly" id="edge12_Node000007_Node000004" title=" " alt="" coords="654,275,749,254,1039,198,1045,197,750,259,655,281"/>
+<area shape="rect" id="Node000008" href="$namespaceQtParser.html#a53cfb388bac1e2f4ea842b4f94041dbb" title=" " alt="" coords="749,268,964,296"/>
+<area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="680,286,736,287,731,287,680,292"/>
+<area shape="poly" id="edge11_Node000008_Node000004" title=" " alt="" coords="909,265,963,247,1080,201,1085,200,965,252,910,270"/>
+<area shape="rect" id="Node000009" href="$namespaceModifierUsageImportPolicy.html#a17e94bf0dbb5a77d14740439b5a6dab6" title=" " alt="" coords="1032,294,1229,339"/>
+<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="964,293,1019,302,1014,302,964,298"/>
+<area shape="rect" id="Node000010" href="$namespaceQtParser.html#abdf08e73a7103831369cd249c5e41d11" title=" " alt="" coords="1012,243,1249,270"/>
+<area shape="poly" id="edge9_Node000008_Node000010" title=" " alt="" coords="964,269,994,269,999,269,964,275"/>
+<area shape="rect" id="Node000011" href="$namespaceQtParser.html#af29915f8225de418d99395fca9bc08e5" title=" " alt="" coords="1297,243,1504,270"/>
+<area shape="poly" id="edge10_Node000010_Node000011" title=" " alt="" coords="1249,254,1284,256,1279,257,1250,259"/>
+<area shape="poly" id="edge15_Node000012_Node000004" title=" " alt="" coords="666,223,749,210,904,193,1044,185,1039,186,904,199,750,215,667,229"/>
+<area shape="poly" id="edge14_Node000012_Node000008" title=" " alt="" coords="686,252,752,265,746,265,686,258"/>
 </map>

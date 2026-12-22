@@ -110,7 +110,7 @@ Friends</h2></td></tr>
 <div class="textblock"><p>A validated modifier-usage program.</p>
 <p>The program is movable but deliberately not copyable because PerBottom sampling owns a cached selection for one runtime <a class="el" href="classBottom.html" title="Concrete leaf Event that produces Sounds and Notes.">Bottom</a> instance. </p>
 
-<p class="definition">Definition at line <a class="el" href="ModifierUsage_8hpp_source.html#l00090">90</a> of file <a class="el" href="ModifierUsage_8hpp_source.html">ModifierUsage.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ModifierUsage_8hpp_source.html#l00093">93</a> of file <a class="el" href="ModifierUsage_8hpp_source.html">ModifierUsage.hpp</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a8af8bd9a886887c76ee54c3480361168" name="a8af8bd9a886887c76ee54c3480361168"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a8af8bd9a886887c76ee54c3480361168">&#9670;&#160;</a></span>Program() <span class="overload">[1/2]</span></h2>
@@ -348,7 +348,7 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 <p>Exact marginal ON probability for every modifier, in configured order. Empty when compilation explicitly skipped the exponential preview. </p>
 
-<p class="definition">Definition at line <a class="el" href="ModifierUsage_8cpp_source.html#l00228">228</a> of file <a class="el" href="ModifierUsage_8cpp_source.html">ModifierUsage.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ModifierUsage_8cpp_source.html#l00253">253</a> of file <a class="el" href="ModifierUsage_8cpp_source.html">ModifierUsage.cpp</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -379,7 +379,7 @@ Here is the caller graph for this function:</div>
 <p>Select modifiers with one uniform random value in [0, 1).</p>
 <p>Non-empty PerSound programs call nextUnit once per invocation. Non-empty PerBottom programs call it only for the first invocation and return that cached selection thereafter. Empty programs draw nothing. A missing callback or a non-finite/out-of-range result throws std::invalid_argument or std::domain_error respectively. </p>
 
-<p class="definition">Definition at line <a class="el" href="ModifierUsage_8cpp_source.html#l00143">143</a> of file <a class="el" href="ModifierUsage_8cpp_source.html">ModifierUsage.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ModifierUsage_8cpp_source.html#l00168">168</a> of file <a class="el" href="ModifierUsage_8cpp_source.html">ModifierUsage.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -426,7 +426,7 @@ Here is the caller graph for this function:</div>
 </div><div class="memdoc">
 <p>Same as select(nextUnit), but uses defaultOnChances (one per modifier, in configured order) instead of each modifier's compiled Default ON chance. Exceptions still take precedence. This supports Default ON values that change over time. A size mismatch throws std::invalid_argument; a chance outside [0, 1] throws std::domain_error. </p>
 
-<p class="definition">Definition at line <a class="el" href="ModifierUsage_8cpp_source.html#l00148">148</a> of file <a class="el" href="ModifierUsage_8cpp_source.html">ModifierUsage.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ModifierUsage_8cpp_source.html#l00173">173</a> of file <a class="el" href="ModifierUsage_8cpp_source.html">ModifierUsage.cpp</a>.</p>
 
 </div>
 </div>
@@ -461,7 +461,7 @@ Here is the caller graph for this function:</div>
 <p>Invalid configurations return diagnostics and no <a class="el" href="classdissco_1_1modifier__usage_1_1Program.html">Program</a>. <a class="el" href="structdissco_1_1modifier__usage_1_1Rule.html">Rule</a> order has no semantic effect: the most-specific matching rule wins. Two rules of equal specificity that can match the same history are rejected as ambiguous.</p>
 <p>Exact overall-usage calculation is exponential in the number of modifiers in the worst case, as required for arbitrary dependencies on earlier decisions. Runtime callers should select <a class="el" href="namespacedissco_1_1modifier__usage.html#a1282e634eaa434d5473ffa071ce248dba72ef2b9b6965d078e3c7f95487a82d1c">OverallUsageMode::Skip</a>. </p>
 
-<p class="definition">Definition at line <a class="el" href="ModifierUsage_8cpp_source.html#l00234">234</a> of file <a class="el" href="ModifierUsage_8cpp_source.html">ModifierUsage.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ModifierUsage_8cpp_source.html#l00259">259</a> of file <a class="el" href="ModifierUsage_8cpp_source.html">ModifierUsage.cpp</a>.</p>
 
 </div>
 </div>

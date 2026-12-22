@@ -1,7 +1,6 @@
 var searchData=
 [
-  ['instrumentspecific_0',['InstrumentSpecific',['../namespacedissco_1_1notation__marks.html#a7a52042798fef21588465428d8daf265a56811b8dd9d3b0bcf00083a9c19750f2',1,'dissco::notation_marks']]],
-  ['internal_1',['Internal',['../classCmodError.html#a95049bd4f3d2e9daede92d3752248690aafbf0897a5a83fdd873dfb032ec695d3',1,'CmodError']]],
-  ['invalidprobability_2',['InvalidProbability',['../namespacedissco_1_1modifier__usage.html#a81781cdce67e6031d84252ead99c90d8aacd06a23e18a4ddb4cda7de5cb9fabdb',1,'dissco::modifier_usage']]],
-  ['invalidsamplingscope_3',['InvalidSamplingScope',['../namespacedissco_1_1modifier__usage.html#a81781cdce67e6031d84252ead99c90d8a1195ecb460a48237a0d8bf6e60d68b99',1,'dissco::modifier_usage']]]
+  ['fermata_0',['Fermata',['../namespacedissco_1_1notation__marks.html#a7a52042798fef21588465428d8daf265ae9b0ff55b699a2ccae3fffc7554e1832',1,'dissco::notation_marks::Fermata'],['../namespacedissco_1_1notation__marks.html#a48c81c0fde82bbdba855361c93bb436bae9b0ff55b699a2ccae3fffc7554e1832',1,'dissco::notation_marks::Fermata']]],
+  ['force_1',['Force',['../namespacedissco_1_1notation__marks.html#a48c81c0fde82bbdba855361c93bb436ba9eb6b78a99cdb6ffd3d40d18621d9f80',1,'dissco::notation_marks']]],
+  ['forwardreference_2',['ForwardReference',['../namespacedissco_1_1modifier__usage.html#a81781cdce67e6031d84252ead99c90d8a7e37f2aff533091462989c02c0cac8a1',1,'dissco::modifier_usage']]]
 ];

@@ -1,6 +1,10 @@
 <map id="Modifiers::moveUpRequested" name="Modifiers::moveUpRequested">
-<area shape="rect" id="Node000001" title=" " alt="" coords="5,29,219,57"/>
-<area shape="rect" id="Node000002" href="$classModifiers.html#a2d7a9c312eed8f9e9818c26bbbcff0a4" title=" " alt="" coords="267,29,416,57"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="219,41,254,43,249,43,219,46"/>
-<area shape="poly" id="edge2_Node000002_Node000002" title=" " alt="" coords="302,28,296,20,301,11,316,5,341,3,368,5,384,14,379,14,367,10,341,8,317,10,304,15,301,20,307,30"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,36,219,64"/>
+<area shape="rect" id="Node000002" href="$classModifiers.html#a78873145b6b742751fa7157e3cef8698" title=" " alt="" coords="267,36,416,64"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="218,47,254,49,249,50,219,52"/>
+<area shape="poly" id="edge4_Node000002_Node000002" title=" " alt="" coords="305,35,299,27,304,17,318,11,341,9,366,12,381,21,376,20,365,17,341,15,320,17,308,21,305,27,310,36"/>
+<area shape="rect" id="Node000003" href="$classModifiers.html#a6799ccd3dbd1981d5db0a24105c6d352" title=" " alt="" coords="464,5,639,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="416,36,451,34,446,35,417,42"/>
+<area shape="rect" id="Node000004" href="$namespaceNoteModifierSelection.html#ad6585f22cf66a939da775092c9c058db" title=" " alt="" coords="469,57,634,102"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="417,58,456,66,451,65,416,63"/>
 </map>

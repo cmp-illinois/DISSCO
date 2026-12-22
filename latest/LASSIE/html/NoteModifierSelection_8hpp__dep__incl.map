@@ -1,7 +1,9 @@
 <map id="LASSIE/src/widgets/NoteModifierSelection.hpp" name="LASSIE/src/widgets/NoteModifierSelection.hpp">
-<area shape="rect" id="Node000001" title=" " alt="" coords="154,5,351,50"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="251,5,448,50"/>
 <area shape="rect" id="Node000002" href="$EventAttributesViewController_8cpp.html" title=" " alt="" coords="5,98,254,143"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="214,58,160,100,157,95,209,60"/>
-<area shape="rect" id="Node000003" href="$NoteModifierSelection_8cpp.html" title=" " alt="" coords="278,98,474,143"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="294,57,349,98,344,97,293,62"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="286,56,183,100,181,95,280,57"/>
+<area shape="rect" id="Node000003" href="$Modifiers_8cpp.html" title=" " alt="" coords="277,98,422,143"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="351,64,352,99,347,96,348,68"/>
+<area shape="rect" id="Node000004" href="$NoteModifierSelection_8cpp.html" title=" " alt="" coords="446,98,642,143"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="411,54,500,98,495,97,409,60"/>
 </map>

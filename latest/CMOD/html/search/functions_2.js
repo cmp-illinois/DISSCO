@@ -18,13 +18,14 @@ var searchData=
   ['choosel_15',['ChooseL',['../classSieve.html#a658ce35fb5337b62508d155abf9e0d4d',1,'Sieve']]],
   ['choosesweep_16',['chooseSweep',['../classMatrix.html#aaa7d4921250359bd14dcd38cdca7cf47',1,'Matrix']]],
   ['cmoderror_17',['CmodError',['../classCmodError.html#ae54c3da345a824e6a46dc8019693bb15',1,'CmodError']]],
-  ['compile_18',['compile',['../namespacedissco_1_1modifier__usage.html#a5057dc70d4bbdff05f15b0ed9285d43c',1,'dissco::modifier_usage']]],
+  ['compile_18',['compile',['../structBottom_1_1ModifierUsageRuntime.html#a700ae2d33823db2260ccb9437ffbd66f',1,'Bottom::ModifierUsageRuntime::compile()'],['../namespacedissco_1_1modifier__usage.html#a5057dc70d4bbdff05f15b0ed9285d43c',1,'dissco::modifier_usage::compile()']]],
   ['computationstart_19',['computationStart',['../classPiece.html#a3955b429f332396846539be4c6d096a1',1,'Piece']]],
-  ['constructchild_20',['constructChild',['../classBottom.html#ad5249403159b27ec898f289b15c93915',1,'Bottom::constructChild(SoundAndNoteWrapper *_SoundNoteWrapper)'],['../classBottom.html#a12bda6f7a74c8368968da6a97ac13455',1,'Bottom::constructChild(TimeSpan ts, int type, string name, Tempo tempo)']]],
-  ['constructtupletnames_21',['ConstructTupletNames',['../structTimeSignature.html#aa5b16f0fa1d1c88ae9b58971512bb195',1,'TimeSignature']]],
-  ['convertsecondstoedus_22',['convertSecondsToEDUs',['../classTempo.html#a3122d6fb16d6e52a94564b27c96d505e',1,'Tempo']]],
-  ['createscorefilesdirectory_23',['createScoreFilesDirectory',['../structPieceHelper.html#a83d099d9ffdc29cf83935b927d172aa0',1,'PieceHelper']]],
-  ['createsoundfilesdirectory_24',['createSoundFilesDirectory',['../structPieceHelper.html#abfe0ff1bd5655dfcdd27a11bba4248eb',1,'PieceHelper']]],
-  ['crossovermutation_25',['crossoverMutation',['../classPiece.html#a2095ac0c2cea8c497b51fa597025dd54',1,'Piece']]],
-  ['cumulweights_26',['CumulWeights',['../classSieve.html#a49f14c1ba5facbc1845ec653c83b3183',1,'Sieve']]]
+  ['conflict_20',['conflict',['../namespacedissco_1_1notation__marks.html#a936b65c3f65627a7b9aec0bd54623153',1,'dissco::notation_marks']]],
+  ['constructchild_21',['constructChild',['../classBottom.html#ad5249403159b27ec898f289b15c93915',1,'Bottom::constructChild(SoundAndNoteWrapper *_SoundNoteWrapper)'],['../classBottom.html#a12bda6f7a74c8368968da6a97ac13455',1,'Bottom::constructChild(TimeSpan ts, int type, string name, Tempo tempo)']]],
+  ['constructtupletnames_22',['ConstructTupletNames',['../structTimeSignature.html#aa5b16f0fa1d1c88ae9b58971512bb195',1,'TimeSignature']]],
+  ['convertsecondstoedus_23',['convertSecondsToEDUs',['../classTempo.html#a3122d6fb16d6e52a94564b27c96d505e',1,'Tempo']]],
+  ['createscorefilesdirectory_24',['createScoreFilesDirectory',['../structPieceHelper.html#a83d099d9ffdc29cf83935b927d172aa0',1,'PieceHelper']]],
+  ['createsoundfilesdirectory_25',['createSoundFilesDirectory',['../structPieceHelper.html#abfe0ff1bd5655dfcdd27a11bba4248eb',1,'PieceHelper']]],
+  ['crossovermutation_26',['crossoverMutation',['../classPiece.html#a2095ac0c2cea8c497b51fa597025dd54',1,'Piece']]],
+  ['cumulweights_27',['CumulWeights',['../classSieve.html#a49f14c1ba5facbc1845ec653c83b3183',1,'Sieve']]]
 ];

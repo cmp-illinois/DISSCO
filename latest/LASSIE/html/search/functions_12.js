@@ -7,6 +7,5 @@ var searchData=
   ['updatepaletteitemname_4',['updatePaletteItemName',['../classProjectView.html#abcaace094c5294d27b99e6076354578d',1,'ProjectView']]],
   ['updatepaletteview_5',['updatePaletteView',['../classProjectView.html#a7ffd2be2dbfeb057b3b8062cf5fa54d3',1,'ProjectView']]],
   ['updateprojectseed_6',['updateProjectSeed',['../namespaceProjectXmlWriter.html#a755ec56bc879e5e1e50195bae958ee52',1,'ProjectXmlWriter']]],
-  ['updater_7',['Updater',['../classUpdater.html#a7634e7b7771823f31b1d7305e9ff8d2a',1,'Updater']]],
-  ['usagesummaryvisible_8',['usageSummaryVisible',['../namespaceModifierUiPolicy.html#a2147d50a8650893c6c1bcba71c54ca10',1,'ModifierUiPolicy']]]
+  ['updater_7',['Updater',['../classUpdater.html#a7634e7b7771823f31b1d7305e9ff8d2a',1,'Updater']]]
 ];

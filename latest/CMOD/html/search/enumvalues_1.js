@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['conflictingpredicate_0',['ConflictingPredicate',['../namespacedissco_1_1modifier__usage.html#a81781cdce67e6031d84252ead99c90d8adb672e9868f1076121b0e7fc0ebd5104',1,'dissco::modifier_usage']]]
+  ['bow_0',['Bow',['../namespacedissco_1_1notation__marks.html#a48c81c0fde82bbdba855361c93bb436ba48fce5d02f6935e50f256d5dedac4437',1,'dissco::notation_marks']]]
 ];

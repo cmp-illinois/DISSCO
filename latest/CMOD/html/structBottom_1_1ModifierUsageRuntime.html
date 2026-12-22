@@ -77,12 +77,17 @@ $(function() {
 <div id="doc-content">
 <div class="header">
   <div class="summary">
+<a href="#pub-methods">Public Member Functions</a> &#124;
 <a href="#pub-attribs">Public Attributes</a> &#124;
 <a href="structBottom_1_1ModifierUsageRuntime-members.html">List of all members</a>  </div>
   <div class="headertitle"><div class="title">Bottom::ModifierUsageRuntime Struct Reference</div></div>
 </div><!--header-->
 <div class="contents">
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
+Public Member Functions</h2></td></tr>
+<tr class="memitem:a700ae2d33823db2260ccb9437ffbd66f" id="r_a700ae2d33823db2260ccb9437ffbd66f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a700ae2d33823db2260ccb9437ffbd66f">compile</a> (<a class="el" href="structdissco_1_1modifier__usage_1_1Config.html">dissco::modifier_usage::Config</a> config, const vector&lt; string &gt; &amp;adapterDiagnostics, const string &amp;errorTitle, const string &amp;context, const string &amp;suggestion)</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:a7aa2e70727dda10f3e0712f7beecd05b" id="r_a7aa2e70727dda10f3e0712f7beecd05b"><td class="memItemLeft" align="right" valign="top">std::optional&lt; <a class="el" href="classdissco_1_1modifier__usage_1_1Program.html">dissco::modifier_usage::Program</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7aa2e70727dda10f3e0712f7beecd05b">program</a></td></tr>
@@ -90,11 +95,70 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:a019932ae291f984a91400f83bd375339" id="r_a019932ae291f984a91400f83bd375339"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacedissco_1_1modifier__usage.html#afdd2fec6870b24bb236eaf00b1a93fd2">dissco::modifier_usage::SamplingScope</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a019932ae291f984a91400f83bd375339">scope</a></td></tr>
 <tr class="memitem:abed761fedf50ba152ff788cb494666ec" id="r_abed761fedf50ba152ff788cb494666ec"><td class="memItemLeft" align="right" valign="top">std::vector&lt; double &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abed761fedf50ba152ff788cb494666ec">defaultOnChances</a></td></tr>
 <tr class="memitem:ad0ee769d5e40dce0cf5414b43af2e399" id="r_ad0ee769d5e40dce0cf5414b43af2e399"><td class="memItemLeft" align="right" valign="top">std::vector&lt; string &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad0ee769d5e40dce0cf5414b43af2e399">defaultOnEnvelopes</a></td></tr>
+<tr class="memitem:ac08947259e99ab63ee7c5e73d71a6c95" id="r_ac08947259e99ab63ee7c5e73d71a6c95"><td class="memItemLeft" align="right" valign="top">std::vector&lt; string &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac08947259e99ab63ee7c5e73d71a6c95">labels</a></td></tr>
+<tr class="memitem:ae33fbc528fc7e531ba6cfeeabeee68cb" id="r_ae33fbc528fc7e531ba6cfeeabeee68cb"><td class="memItemLeft" align="right" valign="top">std::optional&lt; vector&lt; string &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae33fbc528fc7e531ba6cfeeabeee68cb">perBottomOnIds</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="Bottom_8cpp_source.html#l00049">49</a> of file <a class="el" href="Bottom_8cpp_source.html">Bottom.cpp</a>.</p>
-</div><a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<p class="definition">Definition at line <a class="el" href="Bottom_8cpp_source.html#l00053">53</a> of file <a class="el" href="Bottom_8cpp_source.html">Bottom.cpp</a>.</p>
+</div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a700ae2d33823db2260ccb9437ffbd66f" name="a700ae2d33823db2260ccb9437ffbd66f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a700ae2d33823db2260ccb9437ffbd66f">&#9670;&#160;</a></span>compile()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Bottom::ModifierUsageRuntime::compile </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structdissco_1_1modifier__usage_1_1Config.html">dissco::modifier_usage::Config</a></td>          <td class="paramname"><span class="paramname"><em>config</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const vector&lt; string &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>adapterDiagnostics</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const string &amp;</td>          <td class="paramname"><span class="paramname"><em>errorTitle</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const string &amp;</td>          <td class="paramname"><span class="paramname"><em>context</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const string &amp;</td>          <td class="paramname"><span class="paramname"><em>suggestion</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="Bottom_8cpp_source.html#l00070">70</a> of file <a class="el" href="Bottom_8cpp_source.html">Bottom.cpp</a>.</p>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="structBottom_1_1ModifierUsageRuntime_a700ae2d33823db2260ccb9437ffbd66f_cgraph.png" border="0" usemap="#astructBottom_1_1ModifierUsageRuntime_a700ae2d33823db2260ccb9437ffbd66f_cgraph" loading="lazy" alt=""/></div>
+<map name="astructBottom_1_1ModifierUsageRuntime_a700ae2d33823db2260ccb9437ffbd66f_cgraph" id="astructBottom_1_1ModifierUsageRuntime_a700ae2d33823db2260ccb9437ffbd66f_cgraph">
+<area shape="rect" title=" " alt="" coords="5,5,232,50"/>
+<area shape="rect" href="namespacedissco_1_1modifier__usage.html#a5057dc70d4bbdff05f15b0ed9285d43c" title=" " alt="" coords="280,5,450,50"/>
+<area shape="poly" title=" " alt="" coords="232,25,267,28,261,28,232,30"/>
+</map>
+</div>
+
+</div>
+</div>
+<a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
 <a id="abed761fedf50ba152ff788cb494666ec" name="abed761fedf50ba152ff788cb494666ec"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#abed761fedf50ba152ff788cb494666ec">&#9670;&#160;</a></span>defaultOnChances</h2>
 
@@ -107,7 +171,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Bottom_8cpp_source.html#l00056">56</a> of file <a class="el" href="Bottom_8cpp_source.html">Bottom.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Bottom_8cpp_source.html#l00061">61</a> of file <a class="el" href="Bottom_8cpp_source.html">Bottom.cpp</a>.</p>
 
 </div>
 </div>
@@ -123,7 +187,23 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Bottom_8cpp_source.html#l00057">57</a> of file <a class="el" href="Bottom_8cpp_source.html">Bottom.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Bottom_8cpp_source.html#l00062">62</a> of file <a class="el" href="Bottom_8cpp_source.html">Bottom.cpp</a>.</p>
+
+</div>
+</div>
+<a id="ac08947259e99ab63ee7c5e73d71a6c95" name="ac08947259e99ab63ee7c5e73d71a6c95"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac08947259e99ab63ee7c5e73d71a6c95">&#9670;&#160;</a></span>labels</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt;string&gt; Bottom::ModifierUsageRuntime::labels</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="Bottom_8cpp_source.html#l00063">63</a> of file <a class="el" href="Bottom_8cpp_source.html">Bottom.cpp</a>.</p>
 
 </div>
 </div>
@@ -139,7 +219,23 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Bottom_8cpp_source.html#l00051">51</a> of file <a class="el" href="Bottom_8cpp_source.html">Bottom.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Bottom_8cpp_source.html#l00055">55</a> of file <a class="el" href="Bottom_8cpp_source.html">Bottom.cpp</a>.</p>
+
+</div>
+</div>
+<a id="ae33fbc528fc7e531ba6cfeeabeee68cb" name="ae33fbc528fc7e531ba6cfeeabeee68cb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae33fbc528fc7e531ba6cfeeabeee68cb">&#9670;&#160;</a></span>perBottomOnIds</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::optional&lt;vector&lt;string&gt; &gt; Bottom::ModifierUsageRuntime::perBottomOnIds</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="Bottom_8cpp_source.html#l00066">66</a> of file <a class="el" href="Bottom_8cpp_source.html">Bottom.cpp</a>.</p>
 
 </div>
 </div>
@@ -155,7 +251,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Bottom_8cpp_source.html#l00050">50</a> of file <a class="el" href="Bottom_8cpp_source.html">Bottom.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Bottom_8cpp_source.html#l00054">54</a> of file <a class="el" href="Bottom_8cpp_source.html">Bottom.cpp</a>.</p>
 
 </div>
 </div>
@@ -174,7 +270,7 @@ Public Attributes</h2></td></tr>
 <div class="line">      <a class="code hl_enumvalue" href="namespacedissco_1_1modifier__usage.html#afdd2fec6870b24bb236eaf00b1a93fd2a9c7dbb6174c753b91cf06dc8c9cb9e8e">dissco::modifier_usage::SamplingScope::PerSound</a></div>
 <div class="ttc" id="anamespacedissco_1_1modifier__usage_html_afdd2fec6870b24bb236eaf00b1a93fd2a9c7dbb6174c753b91cf06dc8c9cb9e8e"><div class="ttname"><a href="namespacedissco_1_1modifier__usage.html#afdd2fec6870b24bb236eaf00b1a93fd2a9c7dbb6174c753b91cf06dc8c9cb9e8e">dissco::modifier_usage::SamplingScope::PerSound</a></div><div class="ttdeci">@ PerSound</div><div class="ttdef"><b>Definition</b> <a href="ModifierUsage_8hpp_source.html#l00016">ModifierUsage.hpp:16</a></div></div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="Bottom_8cpp_source.html#l00052">52</a> of file <a class="el" href="Bottom_8cpp_source.html">Bottom.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Bottom_8cpp_source.html#l00056">56</a> of file <a class="el" href="Bottom_8cpp_source.html">Bottom.cpp</a>.</p>
 
 </div>
 </div>

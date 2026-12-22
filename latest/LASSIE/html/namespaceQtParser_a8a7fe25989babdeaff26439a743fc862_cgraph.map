@@ -1,0 +1,14 @@
+<map id="QtParser::parseNotationMarks" name="QtParser::parseNotationMarks">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,100,222,128"/>
+<area shape="rect" id="Node000002" href="$namespaceQtParser.html#a53cfb388bac1e2f4ea842b4f94041dbb" title=" " alt="" coords="270,75,484,103"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="222,101,257,100,251,101,222,107"/>
+<area shape="rect" id="Node000006" href="$namespaceQtParser.html#ab06fb415401799718483a80844375996" title="Capture the inner content of the element currently at StartElement. Returns plain text for text&#45;only ..." alt="" coords="578,126,724,154"/>
+<area shape="poly" id="edge6_Node000001_Node000006" title=" " alt="" coords="222,117,562,133,561,138,222,122"/>
+<area shape="rect" id="Node000003" href="$namespaceModifierUsageImportPolicy.html#a17e94bf0dbb5a77d14740439b5a6dab6" title=" " alt="" coords="552,5,749,50"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="442,72,534,54,539,53,443,77"/>
+<area shape="rect" id="Node000004" href="$namespaceQtParser.html#abdf08e73a7103831369cd249c5e41d11" title=" " alt="" coords="532,74,769,102"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="484,86,519,88,514,89,485,91"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="456,101,565,123,559,123,455,106"/>
+<area shape="rect" id="Node000005" href="$namespaceQtParser.html#af29915f8225de418d99395fca9bc08e5" title=" " alt="" coords="817,74,1025,102"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="770,85,804,88,799,88,770,90"/>
+</map>

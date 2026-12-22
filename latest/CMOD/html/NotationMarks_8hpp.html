@@ -104,9 +104,11 @@ This graph shows which files directly or indirectly include this file:</div>
 <div class="dyncontent">
 <div class="center"><img src="NotationMarks_8hpp__dep__incl.png" border="0" usemap="#aCMOD_2src_2NotationMarks_8hppdep" loading="lazy" alt=""/></div>
 <map name="aCMOD_2src_2NotationMarks_8hppdep" id="aCMOD_2src_2NotationMarks_8hppdep">
-<area shape="rect" title=" " alt="" coords="5,5,219,33"/>
-<area shape="rect" href="Note_8cpp.html" title=" " alt="" coords="38,81,186,109"/>
-<area shape="poly" title=" " alt="" coords="114,47,114,82,110,79,110,51"/>
+<area shape="rect" title=" " alt="" coords="70,5,284,33"/>
+<area shape="rect" href="Bottom_8cpp.html" title=" " alt="" coords="5,81,170,109"/>
+<area shape="poly" title=" " alt="" coords="152,42,105,83,102,78,147,44"/>
+<area shape="rect" href="Note_8cpp.html" title=" " alt="" coords="194,81,341,109"/>
+<area shape="poly" title=" " alt="" coords="206,41,254,81,249,80,204,46"/>
 </map>
 </div>
 </div>
@@ -132,11 +134,26 @@ Enumerations</h2></td></tr>
 &#160;&#160;<a class="el" href="namespacedissco_1_1notation__marks.html#a7a52042798fef21588465428d8daf265a4937a9dd7f2d01c611a77ea7defc30fe">dissco::notation_marks::RepeatSign</a>
 <br />
  }</td></tr>
+<tr class="memitem:a48c81c0fde82bbdba855361c93bb436b" id="r_a48c81c0fde82bbdba855361c93bb436b"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacedissco_1_1notation__marks.html#a48c81c0fde82bbdba855361c93bb436b">dissco::notation_marks::Exclusive</a> { <br />
+&#160;&#160;<a class="el" href="namespacedissco_1_1notation__marks.html#a48c81c0fde82bbdba855361c93bb436ba6adf97f83acf6453d4a6a4b1070f3754">dissco::notation_marks::None</a>
+, <a class="el" href="namespacedissco_1_1notation__marks.html#a48c81c0fde82bbdba855361c93bb436ba9eb6b78a99cdb6ffd3d40d18621d9f80">dissco::notation_marks::Force</a>
+, <a class="el" href="namespacedissco_1_1notation__marks.html#a48c81c0fde82bbdba855361c93bb436baba2a9c6c8c77e03f83ef8bf543612275">dissco::notation_marks::Length</a>
+, <a class="el" href="namespacedissco_1_1notation__marks.html#a48c81c0fde82bbdba855361c93bb436bae4d7e2fff97ef663babce3cf0e3108a3">dissco::notation_marks::Ornament</a>
+, <br />
+&#160;&#160;<a class="el" href="namespacedissco_1_1notation__marks.html#a48c81c0fde82bbdba855361c93bb436bae9b0ff55b699a2ccae3fffc7554e1832">dissco::notation_marks::Fermata</a>
+, <a class="el" href="namespacedissco_1_1notation__marks.html#a48c81c0fde82bbdba855361c93bb436ba48fce5d02f6935e50f256d5dedac4437">dissco::notation_marks::Bow</a>
+, <a class="el" href="namespacedissco_1_1notation__marks.html#a48c81c0fde82bbdba855361c93bb436ba9bd99a0beea48f10663fc4a7d7a33140">dissco::notation_marks::Opening</a>
+, <a class="el" href="namespacedissco_1_1notation__marks.html#a48c81c0fde82bbdba855361c93bb436ba9d6ed21319e83fcd50539c7d52b6433d">dissco::notation_marks::Pedal</a>
+<br />
+ }</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a979c0f48a6861c53d773502d70f5a1fe" id="r_a979c0f48a6861c53d773502d70f5a1fe"><td class="memItemLeft" align="right" valign="top">constexpr std::string_view&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacedissco_1_1notation__marks.html#a979c0f48a6861c53d773502d70f5a1fe">dissco::notation_marks::heading</a> (<a class="el" href="namespacedissco_1_1notation__marks.html#a7a52042798fef21588465428d8daf265">Group</a> group)</td></tr>
 <tr class="memitem:a71c94f87cc5f4705a5983e7bd9a9c8c3" id="r_a71c94f87cc5f4705a5983e7bd9a9c8c3"><td class="memItemLeft" align="right" valign="top">constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacedissco_1_1notation__marks.html#a71c94f87cc5f4705a5983e7bd9a9c8c3">dissco::notation_marks::isPrintable</a> (std::string_view name)</td></tr>
+<tr class="memitem:a6d1e198b8a689756a648f456ab277767" id="r_a6d1e198b8a689756a648f456ab277767"><td class="memItemLeft" align="right" valign="top">constexpr <a class="el" href="namespacedissco_1_1notation__marks.html#a48c81c0fde82bbdba855361c93bb436b">Exclusive</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacedissco_1_1notation__marks.html#a6d1e198b8a689756a648f456ab277767">dissco::notation_marks::exclusiveKind</a> (std::string_view name)</td></tr>
+<tr class="memitem:a936b65c3f65627a7b9aec0bd54623153" id="r_a936b65c3f65627a7b9aec0bd54623153"><td class="memItemLeft" align="right" valign="top">constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacedissco_1_1notation__marks.html#a936b65c3f65627a7b9aec0bd54623153">dissco::notation_marks::conflict</a> (std::string_view a, std::string_view b)</td></tr>
+<tr class="memitem:a30874bd9e3f4fabea312b500e3b48796" id="r_a30874bd9e3f4fabea312b500e3b48796"><td class="memItemLeft" align="right" valign="top">constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacedissco_1_1notation__marks.html#a30874bd9e3f4fabea312b500e3b48796">dissco::notation_marks::belongsToNoteEnd</a> (std::string_view name)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>

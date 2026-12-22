@@ -272,54 +272,55 @@ $(function() {
 <div class="line"><a id="l00183" name="l00183"></a><span class="lineno">  183</span>        <span class="keywordflow">return</span> *it;</div>
 <div class="line"><a id="l00184" name="l00184"></a><span class="lineno">  184</span>    FunctionWidget* w = <a class="code hl_function" href="classFunctionRegistry.html#a2533dd10f3042e64520beaad70002952">FunctionRegistry::instance</a>().<a class="code hl_function" href="classFunctionRegistry.html#a6bab99d477293332677ab3399c6f17a2">create</a>(<span class="keywordtype">id</span>);</div>
 <div class="line"><a id="l00185" name="l00185"></a><span class="lineno">  185</span>    <span class="keywordflow">if</span> (!w) <span class="keywordflow">return</span> <span class="keyword">nullptr</span>;</div>
-<div class="line"><a id="l00186" name="l00186"></a><span class="lineno">  186</span>    <span class="keyword">const</span> <span class="keywordtype">int</span> pageIndex = ui-&gt;functionStackedWidget-&gt;addWidget(w);</div>
-<div class="line"><a id="l00187" name="l00187"></a><span class="lineno">  187</span>    m_registeredWidgets.insert(<span class="keywordtype">id</span>, w);</div>
-<div class="line"><a id="l00188" name="l00188"></a><span class="lineno">  188</span>    m_registeredPageIndex.insert(<span class="keywordtype">id</span>, pageIndex);</div>
-<div class="line"><a id="l00189" name="l00189"></a><span class="lineno">  189</span>    connect(w, &amp;<a class="code hl_signal" href="classFunctionWidget.html#a18e240ccf56093e61a9989420ec5155a">FunctionWidget::xmlChanged</a>, <span class="keyword">this</span>, [<span class="keyword">this</span>, w]() {</div>
-<div class="line"><a id="l00190" name="l00190"></a><span class="lineno">  190</span>        ui-&gt;resultTextEdit-&gt;setPlainText(<a class="code hl_function" href="namespaceFunctionXmlFormat.html#aa1b10621389b1dd1e6fc21892121ce0f">FunctionXmlFormat::preview</a>(w-&gt;<a class="code hl_function" href="classFunctionWidget.html#a22734ad7c9bedbc967e04d7c003f5f4d">buildXMLString</a>()));</div>
-<div class="line"><a id="l00191" name="l00191"></a><span class="lineno">  191</span>    });</div>
-<div class="line"><a id="l00192" name="l00192"></a><span class="lineno">  192</span>    <span class="keywordflow">return</span> w;</div>
-<div class="line"><a id="l00193" name="l00193"></a><span class="lineno">  193</span>}</div>
-<div class="line"><a id="l00194" name="l00194"></a><span class="lineno">  194</span> </div>
-<div class="line"><a id="l00195" name="l00195"></a><span class="lineno">  195</span><span class="keywordtype">void</span> FunctionGenerator::handleFunctionChanged(<span class="keywordtype">int</span> index)</div>
-<div class="line"><a id="l00196" name="l00196"></a><span class="lineno">  196</span>{</div>
-<div class="line"><a id="l00197" name="l00197"></a><span class="lineno">  197</span>    QVariant functionData = ui-&gt;functionOptions-&gt;itemData(index);</div>
-<div class="line"><a id="l00198" name="l00198"></a><span class="lineno">  198</span>    <span class="keywordflow">if</span> (!functionData.isValid()) <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00199" name="l00199"></a><span class="lineno">  199</span>    <span class="keyword">const</span> <a class="code hl_enumeration" href="lassie_8hpp.html#a3b22db4d0c717ee8d4c739478f654744">CMODFunction</a> <span class="keywordtype">id</span> = <span class="keyword">static_cast&lt;</span><a class="code hl_enumeration" href="lassie_8hpp.html#a3b22db4d0c717ee8d4c739478f654744">CMODFunction</a><span class="keyword">&gt;</span>(functionData.toInt());</div>
-<div class="line"><a id="l00200" name="l00200"></a><span class="lineno">  200</span> </div>
-<div class="line"><a id="l00201" name="l00201"></a><span class="lineno">  201</span>    <span class="keywordflow">if</span> (<span class="keywordtype">id</span> == <a class="code hl_enumvalue" href="lassie_8hpp.html#a3b22db4d0c717ee8d4c739478f654744ad246f3023ba957e7670c213fb2ad7d80">NOT_A_FUNCTION</a>) {</div>
-<div class="line"><a id="l00202" name="l00202"></a><span class="lineno">  202</span>        ui-&gt;resultTextEdit-&gt;clear();</div>
-<div class="line"><a id="l00203" name="l00203"></a><span class="lineno">  203</span>        ui-&gt;functionStackedWidget-&gt;setCurrentIndex(0);</div>
-<div class="line"><a id="l00204" name="l00204"></a><span class="lineno">  204</span>        resizeToFitCurrentPage();</div>
-<div class="line"><a id="l00205" name="l00205"></a><span class="lineno">  205</span>        <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00206" name="l00206"></a><span class="lineno">  206</span>    }</div>
-<div class="line"><a id="l00207" name="l00207"></a><span class="lineno">  207</span> </div>
-<div class="line"><a id="l00208" name="l00208"></a><span class="lineno">  208</span>    <span class="keywordflow">if</span> (FunctionWidget* w = ensureRegisteredWidget(<span class="keywordtype">id</span>)) {</div>
-<div class="line"><a id="l00209" name="l00209"></a><span class="lineno">  209</span>        ui-&gt;functionStackedWidget-&gt;setCurrentIndex(m_registeredPageIndex.value(<span class="keywordtype">id</span>));</div>
-<div class="line"><a id="l00210" name="l00210"></a><span class="lineno">  210</span>        ui-&gt;resultTextEdit-&gt;setPlainText(<a class="code hl_function" href="namespaceFunctionXmlFormat.html#aa1b10621389b1dd1e6fc21892121ce0f">FunctionXmlFormat::preview</a>(w-&gt;<a class="code hl_function" href="classFunctionWidget.html#a22734ad7c9bedbc967e04d7c003f5f4d">buildXMLString</a>()));</div>
-<div class="line"><a id="l00211" name="l00211"></a><span class="lineno">  211</span>        resizeToFitCurrentPage();</div>
-<div class="line"><a id="l00212" name="l00212"></a><span class="lineno">  212</span>    }</div>
-<div class="line"><a id="l00213" name="l00213"></a><span class="lineno">  213</span>}</div>
-<div class="line"><a id="l00214" name="l00214"></a><span class="lineno">  214</span> </div>
-<div class="line"><a id="l00215" name="l00215"></a><span class="lineno">  215</span><span class="keywordtype">void</span> FunctionGenerator::resizeToFitCurrentPage()</div>
-<div class="line"><a id="l00216" name="l00216"></a><span class="lineno">  216</span>{</div>
-<div class="line"><a id="l00217" name="l00217"></a><span class="lineno">  217</span>    <span class="keyword">const</span> <span class="keywordtype">int</span> current = ui-&gt;functionStackedWidget-&gt;currentIndex();</div>
-<div class="line"><a id="l00218" name="l00218"></a><span class="lineno">  218</span>    setMinimumSize(0, 0);</div>
-<div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; ui-&gt;functionStackedWidget-&gt;count(); ++i) {</div>
-<div class="line"><a id="l00220" name="l00220"></a><span class="lineno">  220</span>        ui-&gt;functionStackedWidget-&gt;widget(i)-&gt;setSizePolicy(</div>
-<div class="line"><a id="l00221" name="l00221"></a><span class="lineno">  221</span>            i == current ? QSizePolicy::Expanding : QSizePolicy::Ignored,</div>
-<div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span>            i == current ? QSizePolicy::Expanding : QSizePolicy::Ignored);</div>
-<div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span>    }</div>
-<div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span>    ui-&gt;functionStackedWidget-&gt;layout()-&gt;activate();</div>
-<div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span>    layout()-&gt;activate();</div>
-<div class="line"><a id="l00226" name="l00226"></a><span class="lineno">  226</span>    <span class="keyword">const</span> QSize ideal = sizeHint();</div>
-<div class="line"><a id="l00227" name="l00227"></a><span class="lineno">  227</span>    m_heightWithoutResult = ideal.height() - ui-&gt;resultTextEdit-&gt;minimumHeight();</div>
-<div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span>    resize(ideal);</div>
-<div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span>    setMinimumSize(ideal);</div>
-<div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span>    <span class="comment">// The new width can re-wrap the Result String and change its height.</span></div>
-<div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span>    fitDialogToResultBox();</div>
-<div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span>    resize(width(), minimumHeight());</div>
-<div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span>}</div>
+<div class="line"><a id="l00186" name="l00186"></a><span class="lineno">  186</span>    w-&gt;<a class="code hl_function" href="classFunctionWidget.html#a7c5a86fddfefb655d35ef9a077e19211">setReturnType</a>(m_returnType);</div>
+<div class="line"><a id="l00187" name="l00187"></a><span class="lineno">  187</span>    <span class="keyword">const</span> <span class="keywordtype">int</span> pageIndex = ui-&gt;functionStackedWidget-&gt;addWidget(w);</div>
+<div class="line"><a id="l00188" name="l00188"></a><span class="lineno">  188</span>    m_registeredWidgets.insert(<span class="keywordtype">id</span>, w);</div>
+<div class="line"><a id="l00189" name="l00189"></a><span class="lineno">  189</span>    m_registeredPageIndex.insert(<span class="keywordtype">id</span>, pageIndex);</div>
+<div class="line"><a id="l00190" name="l00190"></a><span class="lineno">  190</span>    connect(w, &amp;<a class="code hl_signal" href="classFunctionWidget.html#a18e240ccf56093e61a9989420ec5155a">FunctionWidget::xmlChanged</a>, <span class="keyword">this</span>, [<span class="keyword">this</span>, w]() {</div>
+<div class="line"><a id="l00191" name="l00191"></a><span class="lineno">  191</span>        ui-&gt;resultTextEdit-&gt;setPlainText(<a class="code hl_function" href="namespaceFunctionXmlFormat.html#aa1b10621389b1dd1e6fc21892121ce0f">FunctionXmlFormat::preview</a>(w-&gt;<a class="code hl_function" href="classFunctionWidget.html#a22734ad7c9bedbc967e04d7c003f5f4d">buildXMLString</a>()));</div>
+<div class="line"><a id="l00192" name="l00192"></a><span class="lineno">  192</span>    });</div>
+<div class="line"><a id="l00193" name="l00193"></a><span class="lineno">  193</span>    <span class="keywordflow">return</span> w;</div>
+<div class="line"><a id="l00194" name="l00194"></a><span class="lineno">  194</span>}</div>
+<div class="line"><a id="l00195" name="l00195"></a><span class="lineno">  195</span> </div>
+<div class="line"><a id="l00196" name="l00196"></a><span class="lineno">  196</span><span class="keywordtype">void</span> FunctionGenerator::handleFunctionChanged(<span class="keywordtype">int</span> index)</div>
+<div class="line"><a id="l00197" name="l00197"></a><span class="lineno">  197</span>{</div>
+<div class="line"><a id="l00198" name="l00198"></a><span class="lineno">  198</span>    QVariant functionData = ui-&gt;functionOptions-&gt;itemData(index);</div>
+<div class="line"><a id="l00199" name="l00199"></a><span class="lineno">  199</span>    <span class="keywordflow">if</span> (!functionData.isValid()) <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00200" name="l00200"></a><span class="lineno">  200</span>    <span class="keyword">const</span> <a class="code hl_enumeration" href="lassie_8hpp.html#a3b22db4d0c717ee8d4c739478f654744">CMODFunction</a> <span class="keywordtype">id</span> = <span class="keyword">static_cast&lt;</span><a class="code hl_enumeration" href="lassie_8hpp.html#a3b22db4d0c717ee8d4c739478f654744">CMODFunction</a><span class="keyword">&gt;</span>(functionData.toInt());</div>
+<div class="line"><a id="l00201" name="l00201"></a><span class="lineno">  201</span> </div>
+<div class="line"><a id="l00202" name="l00202"></a><span class="lineno">  202</span>    <span class="keywordflow">if</span> (<span class="keywordtype">id</span> == <a class="code hl_enumvalue" href="lassie_8hpp.html#a3b22db4d0c717ee8d4c739478f654744ad246f3023ba957e7670c213fb2ad7d80">NOT_A_FUNCTION</a>) {</div>
+<div class="line"><a id="l00203" name="l00203"></a><span class="lineno">  203</span>        ui-&gt;resultTextEdit-&gt;clear();</div>
+<div class="line"><a id="l00204" name="l00204"></a><span class="lineno">  204</span>        ui-&gt;functionStackedWidget-&gt;setCurrentIndex(0);</div>
+<div class="line"><a id="l00205" name="l00205"></a><span class="lineno">  205</span>        resizeToFitCurrentPage();</div>
+<div class="line"><a id="l00206" name="l00206"></a><span class="lineno">  206</span>        <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00207" name="l00207"></a><span class="lineno">  207</span>    }</div>
+<div class="line"><a id="l00208" name="l00208"></a><span class="lineno">  208</span> </div>
+<div class="line"><a id="l00209" name="l00209"></a><span class="lineno">  209</span>    <span class="keywordflow">if</span> (FunctionWidget* w = ensureRegisteredWidget(<span class="keywordtype">id</span>)) {</div>
+<div class="line"><a id="l00210" name="l00210"></a><span class="lineno">  210</span>        ui-&gt;functionStackedWidget-&gt;setCurrentIndex(m_registeredPageIndex.value(<span class="keywordtype">id</span>));</div>
+<div class="line"><a id="l00211" name="l00211"></a><span class="lineno">  211</span>        ui-&gt;resultTextEdit-&gt;setPlainText(<a class="code hl_function" href="namespaceFunctionXmlFormat.html#aa1b10621389b1dd1e6fc21892121ce0f">FunctionXmlFormat::preview</a>(w-&gt;<a class="code hl_function" href="classFunctionWidget.html#a22734ad7c9bedbc967e04d7c003f5f4d">buildXMLString</a>()));</div>
+<div class="line"><a id="l00212" name="l00212"></a><span class="lineno">  212</span>        resizeToFitCurrentPage();</div>
+<div class="line"><a id="l00213" name="l00213"></a><span class="lineno">  213</span>    }</div>
+<div class="line"><a id="l00214" name="l00214"></a><span class="lineno">  214</span>}</div>
+<div class="line"><a id="l00215" name="l00215"></a><span class="lineno">  215</span> </div>
+<div class="line"><a id="l00216" name="l00216"></a><span class="lineno">  216</span><span class="keywordtype">void</span> FunctionGenerator::resizeToFitCurrentPage()</div>
+<div class="line"><a id="l00217" name="l00217"></a><span class="lineno">  217</span>{</div>
+<div class="line"><a id="l00218" name="l00218"></a><span class="lineno">  218</span>    <span class="keyword">const</span> <span class="keywordtype">int</span> current = ui-&gt;functionStackedWidget-&gt;currentIndex();</div>
+<div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span>    setMinimumSize(0, 0);</div>
+<div class="line"><a id="l00220" name="l00220"></a><span class="lineno">  220</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; ui-&gt;functionStackedWidget-&gt;count(); ++i) {</div>
+<div class="line"><a id="l00221" name="l00221"></a><span class="lineno">  221</span>        ui-&gt;functionStackedWidget-&gt;widget(i)-&gt;setSizePolicy(</div>
+<div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span>            i == current ? QSizePolicy::Expanding : QSizePolicy::Ignored,</div>
+<div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span>            i == current ? QSizePolicy::Expanding : QSizePolicy::Ignored);</div>
+<div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span>    }</div>
+<div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span>    ui-&gt;functionStackedWidget-&gt;layout()-&gt;activate();</div>
+<div class="line"><a id="l00226" name="l00226"></a><span class="lineno">  226</span>    layout()-&gt;activate();</div>
+<div class="line"><a id="l00227" name="l00227"></a><span class="lineno">  227</span>    <span class="keyword">const</span> QSize ideal = sizeHint();</div>
+<div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span>    m_heightWithoutResult = ideal.height() - ui-&gt;resultTextEdit-&gt;minimumHeight();</div>
+<div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span>    resize(ideal);</div>
+<div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span>    setMinimumSize(ideal);</div>
+<div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span>    <span class="comment">// The new width can re-wrap the Result String and change its height.</span></div>
+<div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span>    fitDialogToResultBox();</div>
+<div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span>    resize(width(), minimumHeight());</div>
+<div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span>}</div>
 <div class="ttc" id="aFunctionGenerator_8hpp_html"><div class="ttname"><a href="FunctionGenerator_8hpp.html">FunctionGenerator.hpp</a></div></div>
 <div class="ttc" id="aFunctionRegistry_8hpp_html"><div class="ttname"><a href="FunctionRegistry_8hpp.html">FunctionRegistry.hpp</a></div></div>
 <div class="ttc" id="aFunctionWidget_8hpp_html"><div class="ttname"><a href="FunctionWidget_8hpp.html">FunctionWidget.hpp</a></div></div>
@@ -338,6 +339,7 @@ $(function() {
 <div class="ttc" id="aclassFunctionWidget_html_a22734ad7c9bedbc967e04d7c003f5f4d"><div class="ttname"><a href="classFunctionWidget.html#a22734ad7c9bedbc967e04d7c003f5f4d">FunctionWidget::buildXMLString</a></div><div class="ttdeci">virtual QString buildXMLString() const =0</div></div>
 <div class="ttc" id="aclassFunctionWidget_html_a62272a2c379e0070770409cbe2eb51f2"><div class="ttname"><a href="classFunctionWidget.html#a62272a2c379e0070770409cbe2eb51f2">FunctionWidget::readInner</a></div><div class="ttdeci">static QString readInner(QXmlStreamReader &amp;reader)</div><div class="ttdef"><b>Definition</b> <a href="FunctionWidget_8cpp_source.html#l00005">FunctionWidget.cpp:5</a></div></div>
 <div class="ttc" id="aclassFunctionWidget_html_a6664cfeb6794b48bbebfee30318cf1d2"><div class="ttname"><a href="classFunctionWidget.html#a6664cfeb6794b48bbebfee30318cf1d2">FunctionWidget::populateFromXML</a></div><div class="ttdeci">virtual void populateFromXML(QXmlStreamReader &amp;reader)=0</div></div>
+<div class="ttc" id="aclassFunctionWidget_html_a7c5a86fddfefb655d35ef9a077e19211"><div class="ttname"><a href="classFunctionWidget.html#a7c5a86fddfefb655d35ef9a077e19211">FunctionWidget::setReturnType</a></div><div class="ttdeci">virtual void setReturnType(FunctionReturnType)</div><div class="ttdef"><b>Definition</b> <a href="FunctionWidget_8hpp_source.html#l00062">FunctionWidget.hpp:62</a></div></div>
 <div class="ttc" id="alassie_8hpp_html_a3b22db4d0c717ee8d4c739478f654744"><div class="ttname"><a href="lassie_8hpp.html#a3b22db4d0c717ee8d4c739478f654744">CMODFunction</a></div><div class="ttdeci">CMODFunction</div><div class="ttdoc">Identifier for every CMOD-callable function the user can pick.</div><div class="ttdef"><b>Definition</b> <a href="lassie_8hpp_source.html#l00069">lassie.hpp:69</a></div></div>
 <div class="ttc" id="alassie_8hpp_html_a3b22db4d0c717ee8d4c739478f654744ad246f3023ba957e7670c213fb2ad7d80"><div class="ttname"><a href="lassie_8hpp.html#a3b22db4d0c717ee8d4c739478f654744ad246f3023ba957e7670c213fb2ad7d80">CMODFunction::NOT_A_FUNCTION</a></div><div class="ttdeci">@ NOT_A_FUNCTION</div><div class="ttdef"><b>Definition</b> <a href="lassie_8hpp_source.html#l00123">lassie.hpp:123</a></div></div>
 <div class="ttc" id="alassie_8hpp_html_ae2c60d9441531af374b18eeaf728ed99"><div class="ttname"><a href="lassie_8hpp.html#ae2c60d9441531af374b18eeaf728ed99">FunctionReturnType</a></div><div class="ttdeci">FunctionReturnType</div><div class="ttdoc">Value categories produced by a CMOD function call.</div><div class="ttdef"><b>Definition</b> <a href="lassie_8hpp_source.html#l00022">lassie.hpp:22</a></div></div>
