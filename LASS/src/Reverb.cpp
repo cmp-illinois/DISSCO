@@ -28,6 +28,8 @@
 #include "Reverb.h"
 #include "Types.h"
 
+#include <memory>
+
 #ifdef __APPLE__
 #include <vecLib/vDSP.h>
 #endif
@@ -283,13 +285,15 @@ m_sample_type Reverb::do_reverb(m_sample_type x_t, float x_value, Envelope *perc
   y += lpcfilter[5]->do_filter(x_t);
   y /= (m_sample_type)REVERB_NUM_COMB_FILTERS;
 
-  // after adding up the results, run it through an allpass filter
-  y = apfilter->do_filter(y);
-  // Mix it with the input sound
-  float durationofEnv = percentReverb->getDuration();
-  float EnvelopeValueAtx = percentReverb->getValue(x_value,durationofEnv);
-  y = (EnvelopeValueAtx*y) + ((1 - EnvelopeValueAtx)*x_t);
-  return y;
+  return finish_reverb_sample(x_t, y, x_value);
+}
+
+m_sample_type Reverb::finish_reverb_sample(m_sample_type input, m_sample_type combAverage,
+                                          float envelopePosition)
+{
+  const auto wet = apfilter->do_filter(combAverage);
+  const float mix = percentReverb->getValue(envelopePosition, percentReverb->getDuration());
+  return mix * wet + (1 - mix) * input;
 }
 
 /**
@@ -387,37 +391,21 @@ SoundSample *Reverb::do_reverb_SoundSample(SoundSample *inWave)
 }
 SoundSample *Reverb::do_reverb_SoundSample(SoundSample *inWave, Envelope *percentReverbinput)
 {
-  SoundSample *outWave;
-
   Envelope* temp = new Envelope(*percentReverbinput);
   delete percentReverb;
   percentReverb = temp;
 
-  outWave = new SoundSample(inWave->getSampleCount(),
-			    inWave->getSamplingRate());
-
-#ifdef __APPLE__
-  // macOS buffer path: process entire audio buffer at once using
-  // do_filter_buffer (tight loops / vDSP SIMD) instead of per-sample calls.
-  long N = (long)inWave->getSampleCount();
-  float* inData  = &(*inWave)[0];
+  const auto N = inWave->getSampleCount();
+  auto outWave = std::make_unique<SoundSample>(N, inWave->getSamplingRate());
+  if (N == 0) return outWave.release();
+  const float* inData = &(*inWave)[0];
   float* outData = &(*outWave)[0];
 
-  // Accumulate the 6 comb filter outputs.
-  vector<float> combSum(N, 0.0f);
-  vector<float> filterBuf(N);
-  for (int f = 0; f < REVERB_NUM_COMB_FILTERS; f++) {
-    lpcfilter[f]->do_filter_buffer(inData, filterBuf.data(), N);
-    vDSP_vadd(combSum.data(), 1, filterBuf.data(), 1,
-              combSum.data(), 1, (vDSP_Length)N);
-  }
-
-  // Scale by 1 / REVERB_NUM_COMB_FILTERS.
-  float scale = 1.0f / (float)REVERB_NUM_COMB_FILTERS;
-  vDSP_vsmul(combSum.data(), 1, &scale, combSum.data(), 1, (vDSP_Length)N);
-
-  // All-pass filter into outData.
-  apfilter->do_filter_buffer(combSum.data(), outData, N);
+#ifdef __APPLE__
+  vector<float> combAverage(N);
+  LPCombFilter::do_filter_bank_buffer(lpcfilter, REVERB_NUM_COMB_FILTERS,
+                                     inData, combAverage.data(), N);
+  apfilter->do_filter_buffer(combAverage.data(), outData, N);
 
   // Precompute envelope values and apply wet/dry mix:
   //   out[i] = env[i] * apOut[i] + (1-env[i]) * in[i]
@@ -437,13 +425,12 @@ SoundSample *Reverb::do_reverb_SoundSample(SoundSample *inWave, Envelope *percen
            outData, 1, (vDSP_Length)N);
 
 #else
-  for (int i = 0; i < inWave->getSampleCount(); i++)
-    (*outWave)[i] = do_reverb((*inWave)[i],
-                              (float)i / inWave->getSampleCount(),
-                              percentReverb);
+  LPCombFilter::do_filter_bank_buffer(lpcfilter, REVERB_NUM_COMB_FILTERS, inData, outData, N);
+  for (m_sample_count_type i = 0; i < N; ++i)
+    outData[i] = finish_reverb_sample(inData[i], outData[i], static_cast<float>(i) / N);
 #endif
 
-  return outWave;
+  return outWave.release();
 }
 
 /**

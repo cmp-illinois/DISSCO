@@ -35,3 +35,8 @@ vcpkg.json
 
 # Doxygen output (built locally or in CI)
 /docs/
+
+# Local CUDA handoff, generated comparisons, and Python cache
+/LASS/CUDA/AGENTS.md
+/LASS/CUDA/*/comparison_results.txt
+/LASS/CUDA/**/__pycache__/

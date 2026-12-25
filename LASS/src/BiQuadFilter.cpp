@@ -45,7 +45,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include <cmath>
 #include <memory>
 #ifdef LASS_WITH_CUDA
-#include "../CUDA/BiquadCuda.h"
+#include "../CUDA/Biquad/BiquadCuda.h"
+#include <vector>
 #endif
 #include "SoundSample.h"
 #include "Track.h"
@@ -201,19 +202,21 @@ MultiTrack* BiQuadFilter::try_filter_MultiTrack_cuda(MultiTrack& inWave)
 
 	const lass_cuda::BiquadCoefficients coefficients{ba0, ba1, ba2, ba3, ba4};
 	auto result = std::make_unique<MultiTrack>();
+	std::vector<lass_cuda::BiquadChannel> channels;
+	channels.reserve(inWave.size());
 	for (Track* track : inWave) {
 		SoundSample& input = track->getWave();
 		const m_sample_count_type count = input.getSampleCount();
 		auto output = std::make_unique<SoundSample>(count, input.getSamplingRate());
-		if (count > 0 && !lass_cuda::filterBiquad(&input[0], &(*output)[0],
-				static_cast<std::size_t>(count), coefficients)) {
-			return nullptr;
-		}
+		if (count > 0)
+			channels.push_back({&input[0], &(*output)[0], static_cast<std::size_t>(count)});
 		auto newTrack = std::make_unique<Track>(output.get());
 		output.release();
 		result->add(newTrack.get());
 		newTrack.release();
 	}
+	if (!lass_cuda::filterBiquadChannels(channels.data(), channels.size(), coefficients))
+		return nullptr;
 	return result.release();
 #else
 	(void)inWave;

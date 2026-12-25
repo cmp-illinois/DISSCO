@@ -35,6 +35,7 @@ struct BenchmarkCase {
     int seconds;
     int channels;
     int partials;
+    bool large = false;
 };
 
 constexpr BenchmarkCase kCases[] = {
@@ -47,6 +48,14 @@ constexpr BenchmarkCase kCases[] = {
     {"render_4s_2ch_24p", "render", 4, 2, 24},
     {"render_8s_4ch_8p", "render", 8, 4, 8},
     {"render_8s_4ch_32p", "render", 8, 4, 32},
+    {"filter_1s_1ch", "filter", 1, 1, 0, true},
+    {"filter_1s_8ch", "filter", 1, 8, 0, true},
+    {"filter_8s_32ch", "filter", 8, 32, 0, true},
+    {"filter_64s_2ch", "filter", 64, 2, 0, true},
+    {"filter_256s_2ch", "filter", 256, 2, 0, true},
+    {"filter_128s_16ch", "filter", 128, 16, 0, true},
+    {"render_16s_8ch_8p", "render", 16, 8, 8, true},
+    {"render_32s_8ch_4p", "render", 32, 8, 4, true},
 };
 
 class DiscardBuffer : public std::streambuf {
@@ -125,7 +134,11 @@ std::pair<double, double> measure(const BenchmarkCase& test, int repetitions,
         }
     }
     std::sort(timings.begin(), timings.end());
-    return {timings[timings.size() / 2], magnitude};
+    const auto middle = timings.size() / 2;
+    const double median = timings.size() % 2 == 0
+        ? (timings[middle - 1] + timings[middle]) / 2.0
+        : timings[middle];
+    return {median, magnitude};
 }
 
 std::pair<double, double> measureFilter(const BenchmarkCase& test, int repetitions) {
@@ -188,9 +201,11 @@ int main(int argc, char** argv) {
         int repetitions = 3;
         std::string suite = "all";
         bool quick = false;
+        bool large = false;
         for (int arg = 1; arg < argc; ++arg) {
             const std::string option(argv[arg]);
             if (option == "--quick") quick = true;
+            else if (option == "--large") large = true;
             else if (option == "--suite=filter") suite = "filter";
             else if (option == "--suite=render") suite = "render";
             else if (option == "--suite=all") suite = "all";
@@ -199,6 +214,7 @@ int main(int argc, char** argv) {
             else
                 throw std::invalid_argument("unknown argument: " + option);
         }
+        if (quick && large) throw std::invalid_argument("Choose one of --quick and --large");
 
 #ifdef LASS_BENCH_WITH_CUDA
         if (!lass_cuda::hasUsableGpu())
@@ -208,6 +224,7 @@ int main(int argc, char** argv) {
         std::cout << "case,suite,seconds,channels,partials,samples_per_channel,"
                      "backend,repetitions,median_ms,sampled_magnitude\n";
         for (const auto& test : kCases) {
+            if (test.large && !large) continue;
             if (suite != "all" && suite != test.suite) continue;
             if (quick && std::string(test.name) != "filter_1s_2ch" &&
                 std::string(test.name) != "render_1s_2ch_8p") continue;

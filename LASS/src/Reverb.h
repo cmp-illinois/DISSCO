@@ -195,8 +195,7 @@ class Reverb
   Track &do_reverb_Track(Track &inWave);
 
   /**
-   * This method calls do_reverb(m_sample_type x) for each sample in a track
-   * and builds a new SoundSample on the fly.
+   * Apply the comb bank, all-pass filter, and wet/dry mix to one SoundSample.
    *
    * @return The original TraSoundSample remains intact and untouched.  The
    * return is a reference to a NEW SoundSample, which the caller is
@@ -267,6 +266,9 @@ class Reverb
   void xml_read( XmlReader::xmltag *reverbtag);
 
  private:
+  m_sample_type finish_reverb_sample(m_sample_type input, m_sample_type combAverage,
+                                     float envelopePosition);
+
   /**
    * Reconstruct an Amp SoundSample given the Wave SoundSample.  The input
    * SoundSample is unmodified.  The returned SoundSample has been allocated

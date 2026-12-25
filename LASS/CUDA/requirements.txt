@@ -1,0 +1,3 @@
+# Used by install_prereqs.sh when the system CMake is missing or too old.
+# The comparison scripts use Python's standard library.
+cmake>=3.25

@@ -1,289 +1,116 @@
-# LASS CUDA biquad filtering
+# LASS CUDA filters
 
-LASS is DISSCO's additive sound synthesis library. A `Sound` mixes its
-partials into a multichannel signal before applying a sound-level
-`BiQuadFilter`. The optional CUDA backend accelerates that filter step; it
-does not synthesize the partials on the GPU. Sound-level reverb and
-spatialization can follow the filter. The focused test and benchmark generate
-audio in memory, so they do not need an SND file, a GUI, or an audio output
-device.
+LASS uses optional CUDA backends for audio filters. See the [Biquad](Biquad/README.md) and [LPComb](LPComb/README.md) guides for each backend's build, tests, and comparison report.
 
-At build time, `LASS_ENABLE_CUDA=ON` selects the CUDA backend if CMake finds a
-CUDA compiler and toolkit. `LASS_ENABLE_CUDA=OFF` builds the CPU version. At
-runtime, the CUDA build tries the GPU for at least 32,768 samples across all
-channels. Shorter sounds, unavailable GPUs, and CUDA errors use the CPU path.
-The sample threshold is a heuristic, not a measured performance crossover.
+## Requirements
 
-## Prerequisites
+| Dependency | Purpose |
+| --- | --- |
+| CMake 3.25 or newer, Make, and C/C++ compilers with C++20 support | Configure and build standalone LASS |
+| libsndfile headers and link library | Required by the LASS build |
+| Python 3.9 or newer | Run the comparison scripts |
+| CUDA toolkit with `nvcc`, CUB headers, and a compatible host compiler | Compile the CUDA backends |
+| NVIDIA GPU with a working driver | Run the CUDA test and benchmark |
 
-The commands below are for a Linux shell at the **DISSCO repository root**.
-Use a checkout containing the CUDA test, benchmark, and comparison script.
-The [Delta example](#example-uiuc-ncsa-delta) uses its module system and Slurm;
-on another system, provide the same tools and run the executables on an NVIDIA
-GPU machine without the Slurm step.
+Standalone LASS needs no Qt installation. The comparison scripts use the Python standard library. [NVIDIA's Linux installation guide](https://docs.nvidia.com/cuda/cuda-installation-guide-linux/) lists the supported GPUs, distributions, and host compilers for each toolkit.
 
-| Requirement | Used for | Check |
-| --- | --- | --- |
-| CMake 3.25 or newer | Configure standalone `LASS` | `cmake --version` |
-| C and C++ compilers, plus GNU Make | Build LASS and libsndfile with CMake's default Unix Makefiles generator | `cc --version`, `c++ --version`, `make --version` |
-| libsndfile headers and library | Required by `LASS/CMakeLists.txt` even when no file is written | Check `sndfile.h` and `libsndfile.so` below |
-| CUDA toolkit with `nvcc` | Compile the CUDA backend | `nvcc --version` |
-| Accessible NVIDIA GPU and compatible driver | Run the CUDA test and benchmark | `nvidia-smi -L` on a GPU node |
-| Python 3.9 or newer | Compare benchmark CSV files; build libsndfile from source | `python3 --version` |
-| Git and network access | Only for the source-install example below | `git --version` |
+### Ubuntu and Debian
 
-Start in the repository root and check the tools available before configuring:
+From the DISSCO repository root, run the shared package installer. It uses the existing CUDA toolkit when `nvcc` is on `PATH` and installs the distribution's `nvidia-cuda-toolkit` package otherwise. It uses [requirements.txt](requirements.txt) to install CMake in a local virtual environment when the system version is missing or too old. Start with a Linux host whose NVIDIA driver already works.
 
-```sh
-pwd
-test -f LASS/CMakeLists.txt
-test -f cmake-modules/FindSndFile.cmake
-test -f LASS/CUDA/BiquadCudaTest.cpp
-test -f LASS/CUDA/BiquadBenchmark.cpp
-test -f LASS/CUDA/compare_benchmark.py
-cmake --version                 # first line must report 3.25 or newer
-cc --version
-c++ --version
-make --version
-python3 -c 'import sys; assert sys.version_info >= (3, 9), sys.version; print(sys.version)'
+```bash
+bash LASS/CUDA/install_prereqs.sh
+if [[ -x build-lass-prereqs/bin/cmake ]]; then
+    source build-lass-prereqs/bin/activate
+fi
 ```
 
-Each `test -f` command must exit successfully. If a prerequisite is missing,
-install or load it in the user environment before continuing. The standalone
-LASS build requires libsndfile but does not require the Qt-based DISSCO UI.
+If your GPU needs a newer toolkit than your distribution provides, install a compatible toolkit and put its `nvcc` on `PATH` before running the installer. [NVIDIA toolkit installation guide](https://docs.nvidia.com/cuda/cuda-installation-guide-linux/)
 
-### Provide libsndfile without administrator access
+### Google Colab
 
-If libsndfile is already installed, set `LASS_SNDFILE_PREFIX` to its install
-directory and skip the source build. The prefix must contain
-`include/sndfile.h` and `lib/libsndfile.so`. A Conda environment containing
-libsndfile can also serve as the prefix; the rest of this guide does not
-require Conda. On Delta, `module spider libsndfile` checks whether a module is
-available; an absent module does not prevent a user-owned source installation.
-For an existing installation, set the prefix with
-`export LASS_SNDFILE_PREFIX=/path/to/libsndfile-prefix`.
+Select a GPU under **Runtime → Change runtime type**. Put a DISSCO checkout containing these files at `/content/DISSCO`, then run this cell. [Google Colab FAQ](https://research.google.com/colaboratory/faq.html)
 
-When no usable installation exists, build [libsndfile 1.2.2 from its upstream
-source](https://github.com/libsndfile/libsndfile/releases/tag/1.2.2) in your
-home directory. This builds the shared library with optional file codecs,
-utilities, examples, and its own tests disabled. Those codecs are unnecessary
-for the generated test audio. No `sudo` or system package manager is needed.
-
-```sh
-git --version
-git clone --depth 1 --branch 1.2.2 \
-  https://github.com/libsndfile/libsndfile.git "$HOME/libsndfile-1.2.2-src"
-export LASS_SNDFILE_PREFIX="$HOME/.local/libsndfile-1.2.2"
-cmake -S "$HOME/libsndfile-1.2.2-src" -B "$HOME/libsndfile-1.2.2-build" \
-  -DCMAKE_BUILD_TYPE=Release \
-  -DCMAKE_INSTALL_PREFIX="$LASS_SNDFILE_PREFIX" \
-  -DCMAKE_INSTALL_LIBDIR=lib \
-  -DBUILD_SHARED_LIBS=ON -DBUILD_TESTING=OFF \
-  -DBUILD_PROGRAMS=OFF -DBUILD_EXAMPLES=OFF \
-  -DENABLE_EXTERNAL_LIBS=OFF -DENABLE_MPEG=OFF
-cmake --build "$HOME/libsndfile-1.2.2-build" --parallel 4
-cmake --install "$HOME/libsndfile-1.2.2-build"
+```bash
+%%bash
+set -e
+cd /content/DISSCO
+nvidia-smi -L
+bash LASS/CUDA/install_prereqs.sh
 ```
 
-If the source was downloaded on another machine, copy it to the cluster and
-start at the `cmake -S` command. Verify either installation before configuring
-LASS:
+Run the build and test commands from the filter README in `%%bash` cells, with `cd /content/DISSCO` at the start of each cell. Download the generated report from Colab's Files pane before ending the runtime.
 
-```sh
-test -r "$LASS_SNDFILE_PREFIX/include/sndfile.h"
-test -r "$LASS_SNDFILE_PREFIX/lib/libsndfile.so"
-ls -l "$LASS_SNDFILE_PREFIX/include/sndfile.h" \
-  "$LASS_SNDFILE_PREFIX/lib/libsndfile.so"
-export LD_LIBRARY_PATH="$LASS_SNDFILE_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-```
+### UIUC NCSA ICRN JupyterHub
 
-Both `test -r` commands must succeed. Keep `LASS_SNDFILE_PREFIX` and
-`LD_LIBRARY_PATH` set when building and running the test binaries. If the
-library is installed under `lib64`, use that directory in the checks, CMake
-option, and library path.
+Start a workspace with an A100 or H200 slice from the Hub Control Panel. In a VS Code workspace, open **View → Terminal**. Run the checks below, including `nvidia-smi -L` and `nvcc --version`, before using the filter's build instructions. If `nvcc` is missing, use a user-installed CUDA Toolkit compatible with the workspace's driver. If libsndfile is missing, use the user-owned installation below. [ICRN server options](https://docs.ncsa.illinois.edu/systems/icrn/en/latest/user_guide/accessing.html) · [ICRN VS Code](https://docs.ncsa.illinois.edu/systems/icrn/en/latest/user_guide/vscode.html) · [NVIDIA toolkit installation](https://docs.nvidia.com/cuda/cuda-installation-guide-linux/)
 
-## Build CPU and CUDA versions
+External API automation needs the running server's base URL and a short-lived token with access to that server. Request it at `/hub/token`. Authenticate to the server's `/api/status` endpoint before uploading or starting a kernel, using the `/user/…` server base without the VS Code application path or a query string. [JupyterHub token setup](https://jupyterhub.readthedocs.io/en/stable/howto/rest.html#create-an-api-token) · [Jupyter Server REST API](https://jupyter-server.readthedocs.io/en/stable/developers/rest-api.html)
 
-Use separate build directories and the same compiler, source revision, and
-Release settings for a useful comparison. `BUILD_TESTING=ON` creates the
-benchmark target. A `cmake --build` command only builds a directory that was
-already configured: run the matching `cmake -S ... -B ...` command first for
-each directory. On Delta, load the CUDA module before configuring both builds
-so they use the same host compiler; `LASS_ENABLE_CUDA=OFF` still keeps CUDA out
-of the CPU build. Run these commands from the DISSCO repository root:
+### UIUC NCSA Delta
 
-```sh
-cmake -S LASS -B build-lass-cpu \
-  -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_STANDARD=20 \
-  -DCMAKE_MODULE_PATH="$PWD/cmake-modules" -DBUILD_TESTING=ON \
-  -DLASS_ENABLE_CUDA=OFF \
-  -DSNDFILE_INCLUDE_DIR="$LASS_SNDFILE_PREFIX/include" \
-  -DSNDFILE_LIBRARY="$LASS_SNDFILE_PREFIX/lib/libsndfile.so"
-cmake --build build-lass-cpu --target lass-biquad-benchmark --parallel 4
+Load a CUDA toolkit and obtain an allocation for the GPU run. This example uses an A100 partition and a CUDA 13.2 module. Check the available module versions, partitions, and accounts before using the example. [Delta software](https://docs.ncsa.illinois.edu/systems/delta/en/latest/user_guide/software.html), [Delta GPU jobs](https://docs.ncsa.illinois.edu/systems/delta/en/latest/user_guide/running_jobs.html)
 
-cmake -S LASS -B build-lass-cuda \
-  -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_STANDARD=20 \
-  -DCMAKE_MODULE_PATH="$PWD/cmake-modules" -DBUILD_TESTING=ON \
-  -DLASS_ENABLE_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=80 \
-  -DSNDFILE_INCLUDE_DIR="$LASS_SNDFILE_PREFIX/include" \
-  -DSNDFILE_LIBRARY="$LASS_SNDFILE_PREFIX/lib/libsndfile.so"
-cmake --build build-lass-cuda \
-  --target lass-cuda-biquad-test lass-biquad-benchmark --parallel 4
-```
-
-`80` targets NVIDIA A100 GPUs; select the architecture of the GPU used on a
-different machine. The CUDA configuration must print **`CUDA biquad filtering
-enabled`**. If it instead says the compiler or toolkit is unavailable, the
-CUDA build did not enable GPU filtering. In that case, verify `command -v nvcc`
-and `nvcc --version`, then reconfigure. Successfully building
-`lass-cuda-biquad-test` is an additional check that CMake created the CUDA
-target. A missing target indicates that CUDA was not enabled. If `nvcc` rejects
-the host compiler, load a compiler supported by that CUDA toolkit and
-configure a fresh CUDA build directory.
-
-After pulling a revision that adds or changes CMake targets, rerun the
-`cmake -S LASS -B ...` command for each existing build directory before using
-`cmake --build`. If `build-lass-cpu` does not exist, the CPU configure command
-above creates it. If Make reports a missing `lass-biquad-benchmark` target,
-the build directory has not been regenerated with this target; rerun its
-configure command, then build. Keep the same libsndfile
-paths and CUDA module when reconfiguring. If the libsndfile prefix is no longer
-set in the shell, inspect the paths used by an earlier CUDA build:
-
-```sh
-grep -E '^SNDFILE_(INCLUDE_DIR|LIBRARY):' build-lass-cuda/CMakeCache.txt
-```
-
-## Example: UIUC NCSA Delta
-
-Delta uses [Lmod modules](https://docs.ncsa.illinois.edu/systems/delta/en/latest/user_guide/software.html)
-for software and [Slurm jobs](https://docs.ncsa.illinois.edu/systems/delta/en/latest/user_guide/running_jobs.html)
-for GPU access. The example uses a CUDA 13.2 module and an A100 GPU. Module
-versions, partitions, and accounts can change; inspect the current system
-before using the example. A CUDA module supplies the toolkit, but `nvidia-smi`
-must be checked inside a GPU allocation rather than on a login node.
-
-A prior correctness run on Delta used an A100-SXM4-40GB. Its `nvidia-smi`
-output reported driver `595.71.05` and `CUDA Version: 13.2`. That CUDA version
-is the driver's reported capability; check `nvcc --version` separately for the
-toolkit selected for a new build.
-
-On a login node, check the module and available GPU account. Load the module
-before configuring both build directories with the commands above:
-
-```sh
+```bash
 module spider cuda
-module spider cuda/13.2
 module load cuda/13.2
-module list
-command -v nvcc
-nvcc --version
 accounts
 sinfo -p gpuA100x4-interactive
-```
-
-`command -v nvcc` must print a path. `accounts` lists usable projects; select
-one that permits GPU jobs. `sinfo` checks that the example partition exists.
-If `cuda/13.2` is unavailable, choose an available CUDA module and verify that
-its compiler supports the loaded C++ compiler. Use the CUDA build commands in
-the previous section after loading the module.
-
-Set the account to a value reported by `accounts`, then request one GPU. Use
-the same allocation for the CPU and CUDA runs so they use the same host:
-
-```sh
 export DELTA_GPU_ACCOUNT=your_gpu_account
 srun --account="$DELTA_GPU_ACCOUNT" --partition=gpuA100x4-interactive \
   --time=00:30:00 --nodes=1 --ntasks=1 --cpus-per-task=4 \
   --mem=16g --gpus-per-node=1 --pty bash
 ```
 
-Inside the allocated shell, return to the DISSCO repository root if needed,
-set the same libsndfile paths used for the build, and verify the runtime
-environment. Change the prefix below if an existing installation was used:
+Run both benchmarks inside the same GPU allocation so they use the same host. Check `printenv SLURM_JOB_ID` and `nvidia-smi -L` from the allocated shell. You can compile on a login node by setting the target GPU architecture explicitly, for example `LASS_CUDA_ARCH=80` for A100 in the Biquad build commands. Keep the same host compiler and libsndfile paths for both builds.
 
-```sh
+### libsndfile on a cluster without administrator access
+
+If libsndfile is already available, use its installation prefix. A site module or an environment containing the libsndfile development files can provide it. Otherwise, build it into a directory you own. The example uses the upstream 1.2.2 source and disables optional codecs and utilities. [libsndfile 1.2.2 release](https://github.com/libsndfile/libsndfile/releases/tag/1.2.2)
+
+```bash
+git clone --depth 1 --branch 1.2.2 \
+  https://github.com/libsndfile/libsndfile.git "$HOME/libsndfile-1.2.2-src"
 export LASS_SNDFILE_PREFIX="$HOME/.local/libsndfile-1.2.2"
+cmake -S "$HOME/libsndfile-1.2.2-src" -B "$HOME/libsndfile-1.2.2-build" \
+  -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$LASS_SNDFILE_PREFIX" \
+  -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_SHARED_LIBS=ON -DBUILD_TESTING=OFF \
+  -DBUILD_PROGRAMS=OFF -DBUILD_EXAMPLES=OFF -DENABLE_EXTERNAL_LIBS=OFF -DENABLE_MPEG=OFF
+cmake --build "$HOME/libsndfile-1.2.2-build" --parallel 4
+cmake --install "$HOME/libsndfile-1.2.2-build"
+```
+
+Set `LASS_SNDFILE_PREFIX` to the chosen installation and run the following commands in both the build and GPU job shells. Use `lib64` in place of `lib` if that is where the library is installed.
+
+```bash
+test -r "$LASS_SNDFILE_PREFIX/include/sndfile.h"
+test -r "$LASS_SNDFILE_PREFIX/lib/libsndfile.so"
+export CMAKE_PREFIX_PATH="$LASS_SNDFILE_PREFIX${CMAKE_PREFIX_PATH:+:$CMAKE_PREFIX_PATH}"
 export LD_LIBRARY_PATH="$LASS_SNDFILE_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-printenv SLURM_JOB_ID
-hostname
-module list
+```
+
+For a nonstandard layout, pass `-DSNDFILE_INCLUDE_DIR=...` and `-DSNDFILE_LIBRARY=...` explicitly when configuring both builds.
+
+## Before building
+
+Run these checks in the shell where you configured the environment. Check the GPU from the runtime or job allocation that will run the tests. `nvcc --version` reports the toolkit version. `nvidia-smi` reports the driver and GPU.
+
+```bash
+cmake --version
+cc --version
+c++ --version
+make --version
+python3 --version
+nvcc --version
 nvidia-smi -L
-nvidia-smi
-ls -l "$LASS_SNDFILE_PREFIX/lib/libsndfile.so"
-ldd ./build-lass-cuda/lass-cuda-biquad-test
 ```
 
-`SLURM_JOB_ID` must be set, `nvidia-smi -L` must list an NVIDIA GPU, and
-`ldd` must not report `not found` for libsndfile or another shared library.
-The driver version shown by `nvidia-smi` and the toolkit version shown by
-`nvcc --version` are different checks.
+## Adding a CUDA filter
 
-If `lass-cuda-biquad-test` prints `No usable CUDA device; GPU test skipped`,
-the CUDA result has **not** been tested. Check `hostname` and `nvidia-smi -L`
-before retrying. Delta's [login nodes have no GPUs](https://docs.ncsa.illinois.edu/systems/delta/en/latest/user_guide/architecture.html);
-return to a login shell and start the `srun --pty bash` GPU allocation above
-if the current host is a login node. A CUDA module provides `nvcc` for builds,
-but loading it does not allocate a GPU. An `salloc` allocation alone can leave
-the shell on the login node; launch a command with `srun` or use the interactive
-`srun --pty bash` example above.
+Give each filter its own directory under `LASS/CUDA/`.
 
-If the prompt is on a GPU compute node within a GPU allocation and
-`nvidia-smi -L` still cannot communicate with the driver, the node's GPU is
-not usable for this test. Record `hostname`, `SLURM_JOB_ID`, and the
-`nvidia-smi` error, then try a new GPU allocation or report the issue to Delta
-support. Installing a driver in a user environment will not resolve a missing
-node driver.
+1. Include the CUDA implementation and the headers needed to integrate it with LASS. Document when callers use the GPU and when they use the CPU path.
+2. Write a `README.md` that explains each source file and script, the filter behavior, the build and run commands, and how to interpret the tests and benchmarks. Link to this guide for shared prerequisites.
+3. Provide correctness tests and matched CPU/GPU benchmarks. Save a `comparison_results.txt` with the workloads, numerical tolerances and observed errors, timings, and CPU/GPU ratios. Make skipped or failed comparisons clear in the report and verify that GPU timing runs actually used CUDA.
 
-## Run the correctness test and benchmark
-
-Run these commands **inside the GPU allocation**, after the environment checks:
-
-```sh
-./build-lass-cuda/lass-cuda-biquad-test
-./build-lass-cpu/lass-biquad-benchmark > cpu.csv
-./build-lass-cuda/lass-biquad-benchmark > cuda.csv
-python3 LASS/CUDA/compare_benchmark.py cpu.csv cuda.csv
-```
-
-The correctness test compares the CUDA kernel with a CPU recurrence and checks
-two independent channels through the public filter path. Exit status `0` is a
-pass; `1` is a failure; `77` means it skipped because no usable GPU was found.
-Its near-unit-pole case permits `0.001` absolute error; other cases use a
-`0.0002` absolute limit plus a small relative term. Check this test before
-interpreting benchmark results.
-
-The benchmark prints CSV. It warms up once, then reports the median of three
-timed runs for each case. `filter` cases time only multichannel biquad filtering
-on generated three-tone audio, scaling from 1 second and 2 channels to 32
-seconds and 8 channels. `render` cases time a complete LASS `Sound::render`
-call with 8 to 32 partials, tremolo, vibrato, phase modulation, mixing, and
-the biquad filter. At fixed duration and channel count, more partials increase
-synthesis work but not the filter's input size. The CUDA benchmark checks that
-every timed channel actually completed on the GPU and exits with an error if
-the CUDA path fell back to CPU.
-
-The comparison script reports **CPU time / CUDA time** for each matching case.
-For example, `2.0x` means CUDA took half as long; `0.5x` means CUDA took twice
-as long. A larger synthesis does not guarantee a larger GPU benefit because
-only the filter step is accelerated. The CSV files include a sampled output
-magnitude for a basic output sanity check; the correctness test is the numeric
-comparison.
-
-For a quick environment check, append `--quick --repetitions=1` to both
-benchmark commands. To run only one group, append `--suite=filter` or
-`--suite=render` to both commands. Exit the allocated shell when finished to
-release the GPU job.
-
-## Implementation notes
-
-The CPU and CUDA versions use the same five normalized biquad coefficients.
-The filter keeps two previous input samples and two previous output samples;
-each channel starts with zero history. The CUDA implementation divides each
-channel into 256-sample chunks, summarizes each chunk's effect on filter state,
-scans those summaries to find the starting state for each chunk, and then
-filters the chunks in parallel. It copies a channel back only after CUDA work
-completes successfully. Floating-point operation order differs from the CPU
-recurrence, so small output differences are expected. The corrected CPU filter
-also resets both histories between channels; audio can differ from older
-builds that reused output history.
+`CudaRuntime.h`, `CudaRuntime.cu`, and `CudaRuntime.cuh` provide shared device detection and CUDA resource handling. `SampleComparison.h` measures sample errors. `benchmark_report.py` runs the test and benchmark executables and writes the report for each filter's comparison entry point.

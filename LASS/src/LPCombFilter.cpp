@@ -38,6 +38,18 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "LPCombFilter.h"
 #include "LowPassFilter.h"
 
+#if defined(LASS_WITH_CUDA) || defined(__APPLE__)
+#include <vector>
+#endif
+#ifdef LASS_WITH_CUDA
+#include "../CUDA/LPComb/LPCombCuda.h"
+#include <new>
+#endif
+#ifdef __APPLE__
+#include <algorithm>
+#include <vecLib/vDSP.h>
+#endif
+
 //----------------------------------------------------------------------------//
 LPCombFilter::LPCombFilter(float gain, long delay, float lpf_gain)
 {
@@ -71,6 +83,70 @@ m_sample_type LPCombFilter::do_filter(m_sample_type x_t)
 
 	return y_t;
 }
+
+//----------------------------------------------------------------------------//
+void LPCombFilter::do_filter_bank_buffer(LPCombFilter* const* filters, std::size_t filterCount,
+                                        const float* input, float* output,
+                                        m_sample_count_type count)
+{
+	if (count <= 0 || filterCount == 0) return;
+#ifdef LASS_WITH_CUDA
+	// Avoid transfer and launch costs for small buffers.
+	constexpr m_sample_count_type minimumCudaSamples = 32768;
+	if (count >= minimumCudaSamples &&
+	    try_filter_bank_cuda(filters, filterCount, input, output, static_cast<std::size_t>(count)))
+		return;
+#endif
+	const float divisor = static_cast<float>(filterCount);
+#ifdef __APPLE__
+	std::fill_n(output, count, 0.0f);
+	std::vector<float> scratch(count);
+	for (std::size_t filter = 0; filter < filterCount; ++filter) {
+		filters[filter]->do_filter_buffer(input, scratch.data(), count);
+		vDSP_vadd(output, 1, scratch.data(), 1, output, 1, static_cast<vDSP_Length>(count));
+	}
+	const float scale = 1.0f / divisor;
+	vDSP_vsmul(output, 1, &scale, output, 1, static_cast<vDSP_Length>(count));
+#else
+	for (m_sample_count_type sample = 0; sample < count; ++sample) {
+		const float value = input[sample];
+		float sum = filters[0]->do_filter(value);
+		for (std::size_t filter = 1; filter < filterCount; ++filter)
+			sum += filters[filter]->do_filter(value);
+		output[sample] = sum / divisor;
+	}
+#endif
+}
+
+#ifdef LASS_WITH_CUDA
+bool LPCombFilter::try_filter_bank_cuda(LPCombFilter* const* filters, std::size_t filterCount,
+                                       const float* input, float* output, std::size_t count) try
+{
+	// Very short delay lines provide little work for a block-wide scan.
+	constexpr long minimumCudaDelay = 128;
+	std::vector<lass_cuda::LPCombState> states;
+	states.reserve(filterCount);
+	for (std::size_t i = 0; i < filterCount; ++i) {
+		auto& filter = *filters[i];
+		if (filter.D < minimumCudaDelay) return false;
+		states.push_back({filter.g, filter.lpf_g, filter.lpf->get_state(),
+		                  filter.x_hist->raw_array(), static_cast<std::size_t>(filter.D),
+		                  static_cast<std::size_t>(filter.x_hist->raw_back())});
+	}
+	if (!lass_cuda::filterLPCombBank(input, output, count, states.data(), states.size()))
+		return false;
+
+	for (std::size_t i = 0; i < filterCount; ++i) {
+		auto& filter = *filters[i];
+		const auto cursor = static_cast<long>(states[i].cursor);
+		filter.x_hist->raw_back() = filter.x_hist->raw_front() = cursor;
+		filter.lpf->set_state(states[i].lowPassState);
+	}
+	return true;
+} catch (const std::bad_alloc&) {
+	return false;
+}
+#endif
 
 //----------------------------------------------------------------------------//
 #ifdef __APPLE__

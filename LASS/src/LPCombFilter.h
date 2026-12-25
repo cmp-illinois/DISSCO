@@ -28,6 +28,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef __LP_COMB_FILTER_H
 #define __LP_COMB_FILTER_H
 
+#include <cstddef>
+
 //----------------------------------------------------------------------------//
 #include "StandardHeaders.h"
 
@@ -45,10 +47,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
  * The comb filter class implements a comb filter with a lowpass feedback loop
  * as described on page 385 of 'Elements of Computer Music':
  *
- *  y(t) = x[t-D] + g * lowpass(x(t-D))<BR>
- *   where lowpass(s[t]) = s[t] + coef*lowpass(s[t-1])
+ *  y(t) = x(t-D) + g * s(t-D)<BR>
+ *   where s(t) = y(t) + coef * s(t-1)
  *
- *   Note that for stability, we must make sure that: -1 < g/(1 - coef) < +1
+ *   A sufficient stability condition is |g| + |coef| < 1.
  * <PRE>
  *                       ______________________
  *                      |                      |
@@ -93,6 +95,15 @@ public:
 	 * \return The filtered sample
 	 **/
 	m_sample_type do_filter(m_sample_type x_t);
+
+	/**
+	 * Apply a bank of independent comb filters to one channel and return
+	 * their average. The bank keeps its history for subsequent calls.
+	 * Use separate input/output buffers and a nonempty bank of initialized,
+	 * distinct filters. Long buffers may use the optional CUDA backend.
+	 **/
+	static void do_filter_bank_buffer(LPCombFilter* const* filters, std::size_t filterCount,
+	                                  const float* input, float* output, m_sample_count_type count);
 
 #ifdef __APPLE__
 	/**
@@ -150,6 +161,8 @@ public:
 	void xml_read( XmlReader::xmltag *lptag);
 
 private:
+	static bool try_filter_bank_cuda(LPCombFilter* const* filters, std::size_t filterCount,
+	                                 const float* input, float* output, std::size_t count);
 
 	/**
 	 * The gain for the comb component of the filter
